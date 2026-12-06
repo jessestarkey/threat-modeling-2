@@ -1179,7 +1179,7 @@ technical_assets:
     used_as_client_by_human: false
     out_of_scope: false
     size: service 
-    technology: database
+    technology: monitoring
     tags:
       - ops:requires-backup
       - compliance:fips-validated

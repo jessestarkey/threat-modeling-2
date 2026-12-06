@@ -508,6 +508,9 @@ the custom categories and the fork led to these fixes:
     `trusted-thin-client` no longer counts as a CDS guard.
   - `exposed-admin-panel` covers network exposure and step-up authentication, and it leaves
     server-side role checks to `broken-function-level-authorization`.
+  - Threagile's built-in `sql-nosql-injection` counts an HTTP or binary link (meant for REST-based
+    NoSQL databases) only into a technology with a query language, such as `database`. Upstream
+    fired on any HTTPS link into any datastore, including vaults, file stores, and log sinks.
 - **Raised once rather than per asset.**
   - `cluster-control-plane-audit-gap` is a built-in, so it attaches to the shared runtime (the
     cluster) once instead of to every container, which a script rule cannot do. It takes the

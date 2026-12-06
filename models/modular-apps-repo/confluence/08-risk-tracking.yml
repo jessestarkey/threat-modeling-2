@@ -57,3 +57,85 @@ risk_tracking:
     ticket: TBD
     date: 2026-11-18
     checked_by: Pending ISSO review
+
+  unencrypted-asset@postgres-database:
+    status: mitigated
+    justification: >
+      Azure Database for PostgreSQL Flexible Server encrypts its storage, backups,
+      and snapshots at rest with FIPS 140-validated modules, and this server uses a
+      customer-managed key held in the platform Key Vault. The model records the
+      asset's encryption as none, so the finding is closed here rather than by
+      editing the model.
+    ticket: CHG-2041
+    date: 2026-12-05
+    checked_by: Jesse Starkey
+
+  hardcoded-credentials-secrets-sprawl@confluence:
+    status: mitigated
+    justification: >
+      Confluence reads its database password at runtime from Key Vault through the
+      Secrets Store CSI driver, under a workload identity scoped to that one secret.
+      No credential appears in the image, the Helm values, or the repository, and
+      the pipeline's gitleaks stage blocks a commit that adds one.
+    ticket: CHG-2047
+    date: 2026-12-05
+    checked_by: Jesse Starkey
+
+  untested-incident-response-plan:
+    status: mitigated
+    justification: >
+      Program IR plan v3.2 was exercised through a tabletop on 2026-10-14 that
+      included a Confluence data-exposure scenario, covering detection,
+      containment, and stakeholder notification. Findings from the exercise were
+      folded into the plan before this review.
+    ticket: IR-EX-2026-03
+    date: 2026-12-05
+    checked_by: Jesse Starkey
+
+  missing-waf@confluence:
+    status: false-positive
+    justification: >
+      Every inbound path to Confluence passes the Confluence Application Gateway,
+      whose WAF runs the OWASP Core Rule Set in prevention mode. The rule fires
+      because the WAF sits on the gateway, one hop in front of the asset, rather
+      than on a link that ends at Confluence itself.
+    ticket: TBD
+    date: 2026-12-05
+    checked_by: Jesse Starkey
+
+  sql-nosql-injection@aks-csi-driver@aks-etcd-datastore@aks-csi-driver>aks-etcd-datastore:
+    status: false-positive
+    justification: >
+      AKS etcd is Microsoft-managed and reachable only through the Kubernetes API
+      server, which reads and writes it through its own typed storage layer. The
+      CSI driver calls the API server, never etcd itself, so no component builds
+      an etcd query from input it receives.
+    ticket: TBD
+    date: 2026-12-05
+    checked_by: Jesse Starkey
+
+  policy-exception-local-auth@confluence:
+    status: accepted
+    justification: >
+      AO waiver AOW-2026-118 for the vendor break-glass account, which Atlassian
+      support requires for recovery when the identity provider is down.
+      Expiration: 2027-06-30. Extension count: 0. Compensating measures: the
+      password is vault-generated, rotated after each use, and checked out
+      through the PAM broker, and the login path accepts connections only from the
+      management VNet. Accepting authority: AO.
+    ticket: POAM-0312
+    date: 2026-12-05
+    checked_by: Jesse Starkey
+
+  mutable-container-filesystem@confluence:
+    status: accepted
+    justification: >
+      Confluence writes its home directory, plugin cache, and temporary files
+      under paths inside the image, so a read-only root filesystem stops it from
+      starting. Expiration: 2027-03-31. Extension count: 1. Compensating
+      measures: the pod runs as a non-root user with all capabilities dropped, and
+      Defender for Containers alerts on any new executable written at runtime.
+      Accepting authority: ISSM.
+    ticket: POAM-0298
+    date: 2026-12-05
+    checked_by: Jesse Starkey
