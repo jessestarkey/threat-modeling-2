@@ -45,6 +45,7 @@
     <li class="toc-l1"><a href="#data-asset-diagram">Data Asset Diagram</a><span class="toc-fill"></span><a class="toc-page" href="#data-asset-diagram"></a></li>
     <li class="toc-l1"><a href="#application-features">Application Features and Scoping</a><span class="toc-fill"></span><a class="toc-page" href="#application-features"></a></li>
     <li class="toc-l1"><a href="#security-requirements">Security Requirements and Abuse Cases</a><span class="toc-fill"></span><a class="toc-page" href="#security-requirements"></a></li>
+    <li class="toc-l1"><a href="#security-design">Security Design</a><span class="toc-fill"></span><a class="toc-page" href="#security-design"></a></li>
     <li class="toc-l1"><a href="#model-failures">Potential Model Failures</a><span class="toc-fill"></span><a class="toc-page" href="#model-failures"></a></li>
 
     <li class="toc-l0"><a href="#impact-methodology">Part II: Application Risks</a><span class="toc-fill"></span><a class="toc-page" href="#impact-methodology"></a></li>
@@ -165,16 +166,12 @@
 <section id="application-features" style="page: content;">
   <h2 class="section-heading">Application Features and Scoping</h2>
   <p>This section establishes which features the application has, and therefore which of the
-  security requirements in the next section apply. It has two parts. First, the feature checklist
-  records facts that no tag or model field captures, such as whether any local accounts exist. It
-  shows the options selected for each item, and it lists the requirement sections each item affects and the tags
-  and model fields its selections imply. A reviewer checks that each implied tag and field appears on
-  the asset that has the feature. Where an answer rules out a section, the next section shows it as
-  not applicable, with the reason.</p>
-  <p>Second, the questions explain how each capability the application has is implemented and
-  verified. A question that the checklist rules out is left out, and a question that depends on an
-  unanswered checklist item appears as pending. Both parts are grouped by the same focus areas as the
-  requirements, and any entry without a focus area falls under Uncategorized.</p>
+  security requirements in the next section apply. The feature checklist records facts that no tag
+  or model field captures, such as whether any local accounts exist. It shows the options selected
+  for each item, and it lists the requirement sections each item affects and the tags and model
+  fields its selections imply. A reviewer checks that each implied tag and field appears on the asset
+  that has the feature. Where an answer rules out a section, the next section shows it as not
+  applicable, with the reason.</p>
   {% if feature_checklist %}
   <h2 class="domain-heading">Feature Checklist</h2>
   <table class="asset-table feature-checklist">
@@ -194,18 +191,6 @@
     {% endfor %}
   </table>
   {% endif %}
-  {% for group in question_domain_groups %}
-  <h2 class="domain-heading{% if feature_checklist or not loop.first %} focus-break{% endif %}">{{ group.domain }}</h2>
-  {% for q_title, q_text in group.entries %}
-  <h3 class="category-heading">{{ q_title }}</h3>
-  {% for para in (q_text or '').split('\n') if para.strip() %}<p>{{ para.strip() }}</p>{% endfor %}
-  {% endfor %}
-  {% for entry in group.absent %}
-  <h3 class="category-heading question-absent">{{ entry.question }}</h3>
-  {% if entry.status == 'pending' %}<p class="question-note">Pending: {{ entry.reason }}.</p>
-  {% else %}<p class="question-note missing">Not answered: this question applies to the model but has no answer.</p>{% endif %}
-  {% endfor %}
-  {% endfor %}
 </section>
 
 <section id="security-requirements" style="page: content;">
@@ -256,6 +241,43 @@
   </div>
   {% endif %}
   {% endfor %}
+</section>
+
+<section id="security-design" style="page: content;">
+  <h2 class="section-heading">Security Design</h2>
+  <p>This section describes how the application meets the requirements in the previous section,
+  grouped by the same focus areas. Each design element states its objective under its name, and
+  records its status (implemented, inherited from the platform or program, partial, or planned),
+  how it is implemented and verified, and the requirement sections it meets. An element that meets several sections is written once, and a
+  section can be met by several elements. After each focus area's table, the report lists any
+  applicable requirement section in that area that no element cites, meaning its implementation is
+  not documented.</p>
+  {% if security_design_groups %}
+  {% for group in security_design_groups %}
+  <h2 class="domain-heading{% if not loop.first %} focus-break{% endif %}">{{ group.domain }}</h2>
+  {% if group.rows %}
+  <table class="compact-risk-table design-table">
+    <thead><tr><th>Design Element</th><th>Status</th><th>Implementation</th><th>Requirements</th></tr></thead>
+    {% for row in group.rows %}
+    <tr>
+      <td><div class="design-name">{{ row.name }}</div>{% if row.description %}<div class="design-description">{{ row.description }}</div>{% endif %}</td>
+      <td>{{ row.status or '—' }}</td>
+      <td>{% for para in row.implementation %}<p>{{ para }}</p>{% else %}—{% endfor %}</td>
+      <td>{% for rid in row.requirements %}<div>{{ rid }}</div>{% else %}—{% endfor %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No design elements are documented for this focus area.</p>
+  {% endif %}
+  {% if group.gaps %}
+  <p class="design-gap"><strong>Not covered by a design element:</strong></p>
+  <ul class="design-gap">{% for title in group.gaps %}<li>{{ title }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% endfor %}
+  {% else %}
+  <p>No security design is documented in this model.</p>
+  {% endif %}
 </section>
 
 

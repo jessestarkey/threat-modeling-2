@@ -25,7 +25,7 @@ Where a number here disagrees with the code, the code is right and this document
 - [Risk calibration](#risk-calibration)
 - [Mission criticality](#mission-criticality)
 - [Unguarded access from internet](#unguarded-access-from-internet)
-- [Application features and requirement tailoring](#application-features-and-requirement-tailoring)
+- [Application features, requirement tailoring, and security design](#application-features-requirement-tailoring-and-security-design)
 - [Source of truth, by topic](#source-of-truth-by-topic)
 - [Keeping this in sync](#keeping-this-in-sync)
 - [Appendix: Calibration table](#appendix-calibration-table)
@@ -629,13 +629,14 @@ waiver, which defers to this rule where it fires, mirrors the same gate
 (`is_internet_side_caller()`). Additionally, the report's Communication Link column names the
 link's source when it is not the row's asset, since link titles repeat across sources.
 
-## Application features and requirement tailoring
+## Application features, requirement tailoring, and security design
 
-The report prints the application's features and questions first, as "Application Features and
-Scoping," and the security requirements after them, because the answers decide which requirement
-sections apply. Applicability works at two levels. First, a focus area's tag triggers decide
-whether its block of questions and requirements applies at all (`01-metadata-lib.yml` and
-`02-abuse-and-reqs-lib.yml` share the same triggers). Second, within a block, the answers decide
+The report runs in three steps: the application's features first, as "Application Features and
+Scoping," then the security requirements, and then the security design that meets them, because the
+features decide which requirement sections apply, and the design answers the ones that do.
+Applicability works at two levels. First, a focus area's tag triggers decide whether its block of
+requirements applies at all (`01-metadata-lib.yml` and `02-abuse-and-reqs-lib.yml` share the same
+triggers). Second, within a block, the answers decide
 which sections apply, since a block's triggers are broad. For example, the Identity block fires on
 any OAuth or SAML feature, while the password requirements apply only where local passwords exist.
 
@@ -653,11 +654,23 @@ authorization facts (such as the hosting environment, the impact level, and self
 or network infrastructure) stay outside it, and their tags are placed per asset as the model is
 built, along with the tags that record evidence of a control, topology, or a policy waiver.
 
-The 28 questions that follow the checklist are short, since the precise criteria live in the
-requirement rows. Each question has an `asked_when` list, either "always" or the checklist
-selections that make it apply. The report leaves out a question that the checklist rules out,
-lists one that depends on an unanswered item as pending, and warns about one that applies but has
-no answer.
+The security design records how the application meets the requirements it keeps, in the
+`security_design` section of `02-abuse-and-reqs.yml`, grouped by focus area. Each design element
+has a name, a one-sentence description of its objective, a status (implemented, inherited, partial,
+or planned), an implementation statement, and the requirement section IDs it meets. The relation runs both ways, since one element can meet
+several sections and one section can be met by several elements, so each implementation is written
+once rather than repeated per requirement. `01-metadata-lib.yml` suggests 28 starting elements,
+each with the IDs it usually meets and the checklist selections that make it relevant, and authors
+rename, split, or add rows to fit the application. Coverage is checked through the IDs rather than
+through the elements: under each focus area, the report lists the applicable requirement sections
+that no element cites, and `validate_model.py` warns about an unknown status or focus area, an ID
+that matches no section, and a citation of a section marked not applicable.
+
+This structure keeps the intent of the program's SABER framework (focus areas, and a stated
+implementation for each outcome) without its outcome IDs. SABER describes what a whole system
+achieves and maps to NIST SP 800-53, whereas an application threat model answers ASVS and AISVS
+sections, so the design elements are named per application. An inherited element names the platform
+or system control it inherits, which is where a SABER outcome can be cited.
 
 An author tailors a section out by replacing its rows with "Not applicable: <reason>" in the
 model, rather than deleting it, and the report then shows the section as not applicable with that

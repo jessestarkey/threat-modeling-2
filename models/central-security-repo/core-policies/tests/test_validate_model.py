@@ -39,6 +39,30 @@ class InternetReachableWarnings(unittest.TestCase):
         self.assertEqual(validate_model.internet_reachable_warnings(assets), [])
 
 
+class SecurityDesignWarnings(unittest.TestCase):
+    MODEL = {"security_requirements": {
+        "ASVS V6.1: Authentication Documentation": "6.1.1 | Verify ... | 1",
+        "ASVS V6.2: Password Security": "Not applicable: every login federates to the IdP.",
+    }}
+    AREAS = {"Identity", "Data"}
+
+    def warnings(self, rows, area="Identity"):
+        return validate_model.security_design_warnings(dict(self.MODEL, security_design={area: rows}), self.AREAS)
+
+    def test_a_well_formed_row_passes(self):
+        row = {"name": "SSO", "description": "Users authenticate through the IdP.", "status": "Inherited",
+               "requirements": ["ASVS V6.1"], "implementation": "Keycloak."}
+        self.assertEqual(self.warnings([row]), [])
+
+    def test_each_problem_is_named(self):
+        row = {"name": "SSO", "status": "done", "requirements": ["ASVS V6.9", "ASVS V6.2"], "implementation": ""}
+        warnings = " | ".join(self.warnings([row], area="Identity Stuff"))
+        for expected in ("focus area 'Identity Stuff'", "has no description", "has no implementation", "status 'done'",
+                         "'ASVS V6.9', which matches no requirement section",
+                         "'ASVS V6.2', which is marked not applicable"):
+            self.assertIn(expected, warnings)
+
+
 class RetiredTags(unittest.TestCase):
     def test_the_retired_tag_fails_validation(self):
         with tempfile.TemporaryDirectory() as app:

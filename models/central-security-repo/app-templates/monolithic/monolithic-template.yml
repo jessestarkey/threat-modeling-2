@@ -83,6 +83,15 @@ abuse_cases:
 security_requirements:
   Some Security Requirement: Some Description
 
+# How the application meets each requirement section, grouped by focus area. Each row is written
+# once and lists every requirement it meets (see 02-abuse-and-reqs-template.yml, SECURITY DESIGN).
+security_design:
+  Identity:
+    - name: Some Design Element
+      status: planned # values: implemented, inherited, partial, planned
+      requirements: [Some Security Requirement]
+      implementation: Some description of how the requirements are met, and how it is verified
+
 
 
 # Tags can be used for anything, it's just a tag. Also risk rules can act based on tags if you like.

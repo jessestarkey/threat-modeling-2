@@ -65,65 +65,78 @@ class Scoping(unittest.TestCase):
         self.assertEqual(report.not_applicable_reason("  not applicable:\n  no files are handled"), "no files are handled")
         self.assertEqual(report.not_applicable_reason("6.2.1 | Verify that passwords ... | 1"), "")
 
-    def test_features_section_comes_before_the_requirements(self):
+    def test_sections_run_from_scoping_to_requirements_to_design(self):
         template = (Path(report.__file__).parent / "templates" / "report.html.jinja").read_text(encoding="utf-8")
-        self.assertLess(template.index('<section id="application-features"'),
-                        template.index('<section id="security-requirements"'))
-        self.assertNotIn("open-questions", template)
+        positions = [template.index(f'<section id="{s}"')
+                     for s in ("application-features", "security-requirements", "security-design")]
+        self.assertEqual(positions, sorted(positions))
+        self.assertNotIn("question_domain_groups", template)
 
-    def test_library_questions_and_checklist_load_with_their_domains(self):
+    def test_library_design_elements_and_checklist_load(self):
         import yaml
-        library = Path(__file__).resolve().parents[2] / "libraries" / "01-metadata-lib.yml"
-        blocks = yaml.safe_load(library.read_text(encoding="utf-8"))["categories"]
-        questions = [q["question"] for block in blocks for q in (block.get("questions") or [])]
+        libraries = Path(__file__).resolve().parents[2] / "libraries"
+        blocks = yaml.safe_load((libraries / "01-metadata-lib.yml").read_text(encoding="utf-8"))["categories"]
+        requirement_blocks = yaml.safe_load((libraries / "02-abuse-and-reqs-lib.yml").read_text(encoding="utf-8"))["categories"]
+        known = {i for block in requirement_blocks for title in (block.get("security_requirements") or {})
+                 for i in report.control_ids(title)}
+        elements = [e for block in blocks for e in (block.get("design_elements") or [])]
         features = [f for block in blocks for f in (block.get("features") or [])]
-        self.assertEqual(len(questions), 28)
+        self.assertEqual(len(elements), 28)
         self.assertEqual(len(features), 24)
-        self.assertTrue(all("asked_when" in q for block in blocks for q in block["questions"]))
-        self.assertEqual(sorted(report.QUESTION_DOMAIN_MAP), sorted(questions))
+        self.assertFalse(any("questions" in block for block in blocks), "the prose questions are retired")
+        for element in elements:
+            with self.subTest(element=element["name"]):
+                self.assertTrue(element["description"] and element["suggested_when"])
+                self.assertIsInstance(element["requirements"], list)
+                self.assertEqual([i for i in element["requirements"] if i not in known], [],
+                                 "every suggested requirement ID names a section in library 02")
         for item in features:
             with self.subTest(feature=item["feature"][:60]):
                 self.assertTrue(item.get("affects") and item.get("scoping"), "every item names what it affects and how")
                 self.assertIn(item["feature"], report.FEATURE_INDEX)
 
-    def test_confluence_questions_all_come_from_the_library(self):
-        # An author's own question has no domain and renders under Uncategorized, so the
-        # fixture model sticks to library questions.
+    def test_confluence_checklist_items_all_come_from_the_library(self):
         import yaml
         model = Path(__file__).resolve().parents[3] / "modular-apps-repo" / "confluence" / "01-metadata.yml"
         questions = yaml.safe_load(model.read_text(encoding="utf-8"))["questions"]
         for question in questions:
-            with self.subTest(question=question[:60]):
-                if question.startswith(report.FEATURE_PREFIX):
+            if question.startswith(report.FEATURE_PREFIX):
+                with self.subTest(question=question[:60]):
                     self.assertIn(question[len(report.FEATURE_PREFIX):], report.FEATURE_INDEX)
-                else:
-                    self.assertIn(question, report.QUESTION_DOMAIN_MAP)
 
-    def test_questions_follow_the_checklist(self):
-        model = {
-            "Feature: OAuth, OIDC, and SAML roles": "",
-            "Describe how each authentication mechanism is implemented, enforced, and documented": "Via Entra ID.",
-        }
-        rows = report.feature_checklist(model)
-        status = {e["question"]: e for e in report.question_status(model, rows)["Identity"]}
-        self.assertEqual(status["For each OAuth or OIDC role the asset plays, describe how tokens are validated and "
-                                "scoped, and how the flows are secured"]["status"], "pending")
-        self.assertEqual(status["Describe how sessions are created, timed out, ended, and re-authenticated"]["status"],
-                         "missing", "an always-asked question the model leaves out")
-        self.assertNotIn("Describe how each authentication mechanism is implemented, enforced, and documented", status)
-        detection = {e["question"]: e for e in report.question_status({"Describe what is logged, where the logs go, and "
-                                                                        "what error messages reveal": "SIEM."}, [])["Detection"]}
-        monitoring = detection["Describe how the model is monitored for anomalies, abuse, and drift, and whether its lifecycle is audited"]
-        self.assertEqual(monitoring["status"], "not asked", "its checklist item is in a focus area the model does not cover")
-        no_ai = {"Feature: AI use and model sourcing": "None", "Feature: Agent capabilities": "None"}
-        ai = report.question_status(no_ai, report.feature_checklist(no_ai))["Artificial Intelligence"]
-        self.assertTrue(ai and all(e["status"] == "not asked" for e in ai), "an application that uses no AI")
+    def test_every_suggested_when_names_a_real_checklist_option(self):
+        import yaml
+        library = Path(__file__).resolve().parents[2] / "libraries" / "01-metadata-lib.yml"
+        blocks = yaml.safe_load(library.read_text(encoding="utf-8"))["categories"]
+        for block in blocks:
+            for element in block.get("design_elements") or []:
+                when = element["suggested_when"]
+                for condition in ([] if when == "always" else when):
+                    feature, option = (part.strip() for part in condition.split(":", 1))
+                    with self.subTest(element=element["name"], condition=condition):
+                        self.assertIn(option, report.FEATURE_INDEX[feature]["options"])
 
-    def test_every_asked_when_names_a_real_checklist_option(self):
-        for question, when in report.QUESTION_ASKED_WHEN.items():
-            for feature, option in (when or []):
-                with self.subTest(question=question[:50]):
-                    self.assertIn(option, report.FEATURE_INDEX[feature]["options"])
+    def test_design_groups_report_the_sections_no_element_cites(self):
+        requirements = [
+            {"title": "ASVS V6.1: Authentication Documentation", "not_applicable": ""},
+            {"title": "ASVS V6.2: Password Security", "not_applicable": "every login federates"},
+            {"title": "ASVS V7.1: Session Management Documentation", "not_applicable": ""},
+            {"title": "CP-9 / AC-5: Backup Access Separation and Immutability", "not_applicable": ""},
+            {"title": "CP-4: Tested Restoration Procedure", "not_applicable": ""},
+        ]
+        design = {"Identity": [{"name": "SSO", "status": "Inherited", "requirements": ["ASVS V6.1"],
+                                "implementation": "Keycloak federates every login.\nMFA is enforced."}],
+                  "Recovery": [{"name": "Backups", "status": "implemented", "requirements": ["AC-5"],
+                                "implementation": "Immutable vault."}]}
+        groups = {g["domain"]: g for g in report.design_groups(design, requirements)}
+        self.assertEqual(list(groups), ["Identity", "Recovery"], "focus areas in DOMAIN_ORDER")
+        self.assertEqual(groups["Identity"]["gaps"], ["ASVS V7.1: Session Management Documentation"],
+                         "V6.2 is not applicable, and V6.1 is cited")
+        self.assertEqual(groups["Recovery"]["gaps"], ["CP-4: Tested Restoration Procedure"],
+                         "citing either control ID of 'CP-9 / AC-5' covers that section")
+        sso = groups["Identity"]["rows"][0]
+        self.assertEqual(sso["status"], "Inherited")
+        self.assertEqual(sso["implementation"], ["Keycloak federates every login.", "MFA is enforced."])
 
     def test_feature_checklist_marks_the_selected_options(self):
         rows = report.feature_checklist({

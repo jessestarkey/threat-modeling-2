@@ -95,13 +95,12 @@ metadata_fields:
   questions:
     type: map
     notes: >
-      Flat map of question string to answer string, where both are free text. The report prints
-      these first, as "Application Features and Scoping", because the answers decide which
-      security requirement sections apply (see 01-metadata-lib.yml). Keys that start with
-      "Feature: " are feature checklist items, whose value is the item's options that apply,
+      Flat map of string to string. This framework uses it for the feature checklist: each key is
+      "Feature: <item>" from 01-metadata-lib.yml, and its value is the item's options that apply,
       separated by commas (with [ANSWER REQUIRED] appended while unconfirmed). The report prints
-      them as a table, with the tags and model fields each selection implies. Unanswered questions
-      (an empty string value) appear as findings in the report.
+      the checklist first, as "Application Features and Scoping", because the answers decide
+      which security requirement sections apply, with the tags and model fields each selection
+      implies. How the application meets the requirements goes in security_design instead.
 
   tags_available:
     type: list of strings
@@ -162,6 +161,16 @@ abuse_and_reqs_fields:
     notes: >
       Flat map of title string → requirement string (free text block scalar).
       Title becomes the key, and the value is the requirement narrative.
+
+  security_design:
+    type: map
+    notes: >
+      A field of this framework, not of Threagile, which ignores it. It maps each focus area to a
+      list of design elements, each with a name, a one-sentence description of its objective, a
+      status (implemented, inherited, partial, or planned), requirements (a list of the section IDs it meets, such as ASVS V6.1 or CP-9), and
+      an implementation statement. The report prints it after the requirements, as "Security
+      Design", and lists under each focus area the applicable sections that no element cites
+      (see 02-abuse-and-reqs-template.yml).
 
 
 # ==============================================================================

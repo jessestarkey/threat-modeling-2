@@ -17,6 +17,8 @@
 #      rather than deleting the section, and leave the OWASP rows unedited.
 #   5. Keep each title as it is, since the report pairs an abuse case with the
 #      requirement section that shares its control ID.
+#   6. Document the security design in the security_design section below (see
+#      SECURITY DESIGN).
 #
 # OUTPUT FORMAT (paste blocks from the library as they are):
 #
@@ -30,8 +32,61 @@
 #   Provide this template, the library file, and the full system model to an
 #   AI assistant, and ask it to select and tailor the applicable blocks.
 #   Review the output for accuracy before committing.
+#
+# SECURITY DESIGN:
+#   This section records how the application meets the requirements above,
+#   grouped by the same focus areas. The report prints it after the
+#   requirements, as "Security Design".
+#
+#   Start from the design_elements in 01-metadata-lib.yml. Each one suggests a
+#   row, with the requirement IDs it usually meets and the checklist selections
+#   that make it relevant (suggested_when). Copy the relevant ones, then rename,
+#   split, or add rows to fit the application. Each row has five fields:
+#     name:           a short name for the design element
+#     description:    one sentence stating the element's objective (copy the
+#                     library's, or write one for your own row)
+#     status:         implemented, inherited (met by the platform or program),
+#                     partial, or planned
+#     requirements:   the section IDs the row meets, such as ASVS V6.1 or CP-9,
+#                     as they appear in the titles above
+#     implementation: how the application meets them, which tool or control
+#                     enforces it, and how it is verified
+#   Write each implementation once and list every requirement it meets, rather
+#   than repeating it per requirement. A section can also be met by several
+#   rows. Do not cite a section marked not applicable.
+#
+#   Keep each implementation short: one paragraph of facts, and at most one
+#   paragraph of open items that starts with [ANSWER REQUIRED] and numbers
+#   them (1), (2), and so on. Separate paragraphs with a blank line.
+#     Weak:   "Yes, we use an IdP."
+#     Strong: "All user and administrator logins federate to Entra ID over
+#              OIDC, with MFA enforced by conditional access. No local accounts
+#              exist. Verified by a quarterly sign-in log review."
+#   For an inherited row, name where the control comes from, such as the
+#   platform tool or the system-level control it inherits.
+#
+#   Under each focus area, the report lists the applicable requirement sections
+#   that no row cites, so a missing implementation shows up on review.
+#   validate_model.py warns about an unknown status or focus area, and about a
+#   requirement ID that matches no section or cites one marked not applicable.
+#
+# OUTPUT FORMAT:
+#
+#   security_design:
+#     Identity:
+#       - name: Enterprise SSO
+#         description: Every user and service is authenticated through approved
+#           mechanisms that are enforced at each entry point and documented.
+#         status: inherited
+#         requirements: [ASVS V6.1, ASVS V6.3, ASVS V6.5]
+#         implementation: >
+#           All user and administrator logins federate to Entra ID over OIDC,
+#           with MFA enforced by conditional access. Verified by a quarterly
+#           sign-in log review.
 # ==============================================================================
 
 abuse_cases:
 
 security_requirements:
+
+security_design:

@@ -21,9 +21,13 @@ Checks per app folder:
   8. No asset uses a retired tag, such as net:internet-reachable, which the internet_reachable
      field replaced.
 
-It also warns, without failing, about an asset that receives a link from an internet-facing asset
-(internet: true) but sets neither internet nor internet_reachable. The author decides, since a
-link from the edge does not always carry internet traffic onward (see docs/risk-methodology.md).
+It also warns, without failing, about two kinds of problem. First, an asset that receives a link
+from an internet-facing asset (internet: true) but sets neither internet nor internet_reachable.
+The author decides, since a link from the edge does not always carry internet traffic onward (see
+docs/risk-methodology.md). Second, a security_design row with an unknown focus area or status, a
+missing name, description, or implementation, a requirement ID that matches no requirement section in the model,
+or a citation of a section marked not applicable. Requirement sections that no row cites are not
+warned about, since a model in progress has many; the report lists them per focus area.
 
 Usage:
   python validate_model.py                  # validate every app folder
@@ -40,6 +44,8 @@ import yaml
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 APPS_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", "modular-apps-repo"))
+LIBRARIES_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "libraries"))
+DESIGN_STATUSES = {"implemented", "inherited", "partial", "planned"}
 
 CANONICAL_FRAGMENTS = [
     "01-metadata.yml",
@@ -68,6 +74,54 @@ def deep_merge(a: dict, b: dict) -> dict:
 RETIRED_TAGS = {
     "net:internet-reachable": "set the technical asset's internet_reachable field instead",
 }
+
+
+def focus_areas() -> set:
+    """The focus area names, from 01-metadata-lib.yml's categories."""
+    with open(os.path.join(LIBRARIES_DIR, "01-metadata-lib.yml"), encoding="utf-8") as f:
+        return {c["name"] for c in (yaml.safe_load(f) or {}).get("categories") or []}
+
+
+def control_ids(title: str) -> list:
+    """The control IDs a requirement section's title is keyed on, as generate_report.py reads them:
+    'CP-9 / AC-5: Backups' gives ['CP-9', 'AC-5']."""
+    return [part.strip() for part in str(title).split(":", 1)[0].split("/") if part.strip()]
+
+
+def security_design_warnings(model: dict, areas: set) -> list:
+    """Problems in the security_design rows of 02-abuse-and-reqs.yml."""
+    requirements = model.get("security_requirements") or {}
+    known = {i for title in requirements for i in control_ids(title)}
+    ruled_out = {i for title, text in requirements.items()
+                 if str(text or "").strip().lower().startswith("not applicable")
+                 for i in control_ids(title)}
+    design = model.get("security_design") or {}
+    if not isinstance(design, dict):
+        return ["02-abuse-and-reqs.yml: security_design must map each focus area to a list of rows"]
+    warnings = []
+    for area, rows in design.items():
+        if area not in areas:
+            warnings.append(f"02-abuse-and-reqs.yml: security_design focus area '{area}' is not one of: "
+                            f"{', '.join(sorted(areas))}")
+        for row in rows or []:
+            name = (row or {}).get("name") or "(unnamed)"
+            where = f"02-abuse-and-reqs.yml: security_design '{area}' row '{name}'"
+            if not (row or {}).get("name"):
+                warnings.append(f"{where} has no name")
+            if not str((row or {}).get("description") or "").strip():
+                warnings.append(f"{where} has no description")
+            if not str((row or {}).get("implementation") or "").strip():
+                warnings.append(f"{where} has no implementation")
+            status = str((row or {}).get("status") or "").strip().lower()
+            if status not in DESIGN_STATUSES:
+                warnings.append(f"{where} has status '{status}', not one of: {', '.join(sorted(DESIGN_STATUSES))}")
+            for rid in (row or {}).get("requirements") or []:
+                rid = str(rid).strip()
+                if rid not in known:
+                    warnings.append(f"{where} cites '{rid}', which matches no requirement section in the model")
+                elif rid in ruled_out:
+                    warnings.append(f"{where} cites '{rid}', which is marked not applicable")
+    return warnings
 
 
 def internet_reachable_warnings(technical_assets: dict) -> list:
@@ -256,7 +310,7 @@ def validate_app(app_dir: str) -> tuple:
     for tag in sorted(used & set(RETIRED_TAGS)):
         errors.append(f"tag '{tag}' is retired: {RETIRED_TAGS[tag]}")
 
-    return errors, internet_reachable_warnings(technical_assets)
+    return errors, internet_reachable_warnings(technical_assets) + security_design_warnings(model, focus_areas())
 
 
 def main():

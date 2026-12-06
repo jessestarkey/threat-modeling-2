@@ -122,11 +122,6 @@ technical_overview:
 # the PMO ISSE reviews it during the Continuous Certification to Field (CCTF)
 # process.
 #
-# QUESTION SOURCE:
-# Questions come from 01-metadata-lib.yml. For each focus area whose triggers match
-# your technical assets' tags or machine types, copy that focus area's questions
-# below.
-#
 # FEATURE CHECKLIST:
 #   The checklist is the intake for a new model, so answer every item in every
 #   focus area, including the ones that do not apply (answer them None or No).
@@ -140,23 +135,6 @@ technical_overview:
 #   The report prints the checklist as a table that marks each selected option
 #   and lists the implied tags, so that a reviewer can check them.
 #
-# WHICH QUESTIONS TO ANSWER:
-#   Each library question has an asked_when list. Answer every question marked
-#   "always", and every question whose listed checklist selections include one
-#   you made. The report leaves the others out.
-#
-# ANSWER FORMAT:
-#   For each question, explain how the capability is implemented, which tool
-#   enforces it, and how it is verified. Do not answer with a bare "Yes" or "No".
-#   Keep each answer short: one paragraph of facts, and at most one paragraph of
-#   open items that starts with [ANSWER REQUIRED] and numbers them (1), (2),
-#   and so on. Separate paragraphs with a blank line.
-#     Weak:   "Yes, we use an IdP."
-#     Strong: "All user and administrator logins federate to Entra ID over
-#              OIDC, with MFA enforced by conditional access. No local accounts
-#              exist. Verified by a quarterly sign-in log review."
-#   If a control is platform-inherited, name the specific platform tool.
-#
 # TAILORING THE REQUIREMENTS:
 #   Each checklist item in the library has a `scoping` note that names the
 #   requirement sections its answer can rule out. In 02-abuse-and-reqs.yml,
@@ -169,30 +147,29 @@ technical_overview:
 #   Remove any abuse case that pairs with a section marked not applicable, since
 #   the report warns about that combination.
 #
+# SECURITY DESIGN:
+#   How the application meets the requirements it keeps is documented in the
+#   security_design section of 02-abuse-and-reqs.yml, not here (see that
+#   template).
+#
 # AI ASSISTANCE (optional):
 #   Provide this template, 01-metadata-lib.yml, and a description of your
 #   system's architecture and tags to an AI assistant. Then, ask it to draft the
 #   narrative sections (management_summary_comment, threat_landscape, and
 #   technical_overview), select the focus areas whose triggers match your tags and
-#   machine types, and draft "[ANSWER REQUIRED]" guidance for each question,
-#   rather than inventing compliance answers. Review the output for accuracy
+#   machine types, and mark the checklist answers it cannot confirm with
+#   [ANSWER REQUIRED] rather than guessing them. Review the output for accuracy
 #   before committing, and get the real answers from whoever actually knows the
-#   implementation.
+#   application.
 # ==============================================================================
 
 questions:
 
   # ----------------------------------------------------------------------------
-  # Copy question blocks from 01-metadata-lib.yml for each focus area that applies,
-  # and delete this comment block once the questions are filled in.
+  # Copy every checklist item from 01-metadata-lib.yml, and delete this comment
+  # block once the checklist is answered.
   #
   # EXAMPLE (from the Identity focus area):
   #
   # "Feature: Authentication mechanisms": "Enterprise IdP, MFA"
-  #
-  # "Describe how each authentication mechanism is implemented, enforced,
-  # and documented": >
-  #   All user and administrator logins federate to Entra ID over OIDC, with
-  #   MFA enforced by conditional access. The OIDC client is documented in the
-  #   SSP, section 4.2. Verified by a quarterly sign-in log review.
   # ----------------------------------------------------------------------------

@@ -25,8 +25,8 @@ threagile_version: 1.0.0
 # don't need to mean anything yet.
 #
 # WHAT TO EXPECT IN THE RENDERED REPORT:
-# Open Questions, Abuse Cases, and Security Requirements render fully and
-# correctly, each on its own page -- exactly like a fully-designed model.
+# The feature checklist, Abuse Cases, Security Requirements, and Security
+# Design render fully and correctly -- exactly like a fully-designed model.
 # Diagrams still render (as a single trivial box). Potential Model
 # Failures will show 2-3 expected, harmless findings ("Unknown
 # Technology," "Unnecessary Data Asset," "Unnecessary Technical Asset")
@@ -56,8 +56,8 @@ author:
 
 management_summary_comment: >
   Requirements-gathering phase for [system name] -- architecture not yet
-  designed. This report covers Open Questions, Abuse Cases, and Security
-  Requirements only; Technical Assets, Data Assets, and Trust Boundaries
+  designed. This report covers the feature checklist, Abuse Cases, Security
+  Requirements, and Security Design only; Technical Assets, Data Assets, and Trust Boundaries
   below are placeholders (see this file's own header).
 
 mission_criticality: mission-support # values: administrative, mission-support, mission-essential, mission-critical
@@ -89,6 +89,15 @@ abuse_cases:
 
 security_requirements:
   Some Security Requirement: Some Description
+
+# How the application meets each requirement section, grouped by focus area. Each row is written
+# once and lists every requirement it meets (see 02-abuse-and-reqs-template.yml, SECURITY DESIGN).
+security_design:
+  Identity:
+    - name: Some Design Element
+      status: planned # values: implemented, inherited, partial, planned
+      requirements: [Some Security Requirement]
+      implementation: Some description of how the requirements are met, and how it is verified
 
 
 

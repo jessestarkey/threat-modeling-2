@@ -158,9 +158,16 @@ th { background: #eef2f6; }
 .feature-checklist .select-note { color: #777; }
 .feature-checklist .implied-tag { color: #1a3a5c; }
 
-.question-absent { color: #777; }
-.question-note { color: #555; font-size: 9pt; font-style: italic; }
-.question-note.missing { color: #8a6d00; }
+/* Security Design: one row per design element, and the requirement sections no element cites. */
+.design-table th:nth-child(1), .design-table td:nth-child(1) { width: 1.9in; }
+.design-name { font-weight: 700; }
+.design-description { font-size: 8pt; color: #666; margin-top: 2px; }
+.design-table th:nth-child(2), .design-table td:nth-child(2) { width: 0.8in; }
+.design-table th:nth-child(4), .design-table td:nth-child(4) { width: 1.0in; }
+.design-table td p { margin: 0 0 4px 0; }
+.design-gap { color: #8a6d00; font-size: 9pt; }
+p.design-gap { margin-bottom: 2px; }
+ul.design-gap { margin: 0 0 10px 0; padding-left: 18px; }
 
 .req-not-applicable { color: #555; font-size: 9pt; border-left: 3px solid #bbb; padding-left: 8px; }
 
