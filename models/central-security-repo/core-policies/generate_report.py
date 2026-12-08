@@ -1,7 +1,9 @@
-"""Builds report.pdf directly from Threagile's structured output, rather than from Threagile's
+"""Builds report.md directly from Threagile's structured output, rather than from Threagile's
 own rendered PDF. It reads risks.json, risks.xlsx, risk-categories.json, the injected model,
-stats.json, and the diagram sources, and renders the content, table of contents, and PDF
-bookmarks in one Jinja2 and WeasyPrint pass, so there is one layout engine to keep consistent.
+stats.json, and the diagram sources, and renders the report through templates/report.md.jinja.
+
+The PDF path (templates/report.html.jinja and report.css, rendered by WeasyPrint) is commented out
+rather than deleted, so it can be restored by uncommenting the import and render_pdf() below.
 
 Each finding merges two sources: risks.json for the structured fields (severity, synthetic_id,
 status, and most_relevant_*), and risks.xlsx for the Action and Mitigation text. The richer report
@@ -25,7 +27,8 @@ from pathlib import Path
 import openpyxl
 import yaml
 from jinja2 import Environment, FileSystemLoader
-from weasyprint import HTML
+# PDF output is disabled, while the Markdown report is the deliverable (see render_pdf()).
+# from weasyprint import HTML
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 LIBRARIES_DIR = SCRIPT_DIR.parent / "libraries"
@@ -932,8 +935,8 @@ def render_diagram_svg(gv_path: str, title: str, confidentiality_by_label: dict 
                         vpc_by_label: dict = None,
                         devops_link_pairs: set = None,
                         path_tags_by_pair: dict = None) -> str:
-    """Renders the restyled diagram for the report, and also writes it as standalone .svg and
-    .html files next to the .gv source, since the report shows it only at page size."""
+    """Writes the restyled diagram as standalone .svg and .html files next to the .gv source, and
+    returns the .svg file's name, which the Markdown report embeds as an image."""
     with open(gv_path, encoding="utf-8") as f:
         dot_source = f.read()
 
@@ -942,13 +945,14 @@ def render_diagram_svg(gv_path: str, title: str, confidentiality_by_label: dict 
     # vector icons. The PDF copy also keeps the light print theme, while the standalone files are
     # viewed on screen, so they take the dark theme.
     screen_theme = dfd.DARK
-    svg_for_pdf = dfd.build_svg(dot_source, title=title, print_size_in=print_size_in,
-                                 confidentiality_by_label=confidentiality_by_label,
-                                 icon_by_label=icon_by_label,
-                                 vpc_by_label=vpc_by_label,
-                                 devops_link_pairs=devops_link_pairs,
-                                 path_tags_by_pair=path_tags_by_pair,
-                                 for_print=True)
+    # The print copy is only needed by the disabled PDF report (see render_pdf()).
+    # svg_for_pdf = dfd.build_svg(dot_source, title=title, print_size_in=print_size_in,
+    #                              confidentiality_by_label=confidentiality_by_label,
+    #                              icon_by_label=icon_by_label,
+    #                              vpc_by_label=vpc_by_label,
+    #                              devops_link_pairs=devops_link_pairs,
+    #                              path_tags_by_pair=path_tags_by_pair,
+    #                              for_print=True)
     svg_for_file = dfd.build_svg(dot_source, title=title, print_size_in=print_size_in,
                                   confidentiality_by_label=confidentiality_by_label,
                                   icon_by_label=icon_by_label,
@@ -975,7 +979,7 @@ def render_diagram_svg(gv_path: str, title: str, confidentiality_by_label: dict 
     if os.path.exists(png_path):
         os.remove(png_path)
 
-    return svg_for_pdf
+    return os.path.basename(base + ".svg")
 
 
 # The statuses a security_design row can take, as the report shows them.
@@ -1348,18 +1352,50 @@ def run_self_checks(context: dict, risks_json_count: int) -> bool:
     return ok
 
 
-def render(context: dict, output_path: str) -> None:
-    env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=True)
-    template = env.get_template("report.html.jinja")
-    html_string = template.render(**context)
+def md_cell(value) -> str:
+    """Keeps a value on one Markdown table row: whitespace collapses to single spaces, and a pipe
+    is escaped so it does not end the cell."""
+    return " ".join(str(value if value is not None else "").split()).replace("|", "\\|")
 
+
+# A colored marker per severity, matching the PDF's severity colors, so the level stands out in a
+# table at a glance.
+SEVERITY_MARKERS = {"critical": "🔴", "high": "🟠", "elevated": "🟡",
+                    "medium": "🔵", "low": "🟢"}
+
+
+def md_severity(value) -> str:
+    """Formats a severity as its colored marker and name, such as a red circle and Critical."""
+    level = str(value or "").lower()
+    marker = SEVERITY_MARKERS.get(level)
+    return f"{marker} {level.capitalize()}" if marker else level.capitalize()
+
+
+def md_code(value) -> str:
+    """Formats a tag or field name as inline code."""
+    return f"`{value}`"
+
+
+def render_markdown(context: dict) -> str:
+    env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=False,
+                      trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True)
+    env.filters["cell"] = md_cell
+    env.filters["code"] = md_code
+    env.filters["sev"] = md_severity
+    text = env.get_template("report.md.jinja").render(**context)
+    # Optional sections leave runs of blank lines behind, which Markdown ignores but a reader of
+    # the raw file does not, so they collapse to one.
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip() + "\n"
+
+
+def render(context: dict, output_path: str) -> None:
     out_dir = os.path.dirname(os.path.abspath(output_path)) or "."
-    fd, tmp_path = tempfile.mkstemp(dir=out_dir, suffix=".pdf")
+    fd, tmp_path = tempfile.mkstemp(dir=out_dir, suffix=".md")
     os.close(fd)
     try:
-        HTML(string=html_string, base_url=str(TEMPLATES_DIR)).write_pdf(
-            tmp_path, stylesheets=[str(TEMPLATES_DIR / "report.css")]
-        )
+        with open(tmp_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(render_markdown(context))
         os.replace(tmp_path, output_path)
     except Exception:
         os.remove(tmp_path)
@@ -1370,15 +1406,35 @@ def render(context: dict, output_path: str) -> None:
     print(f"Generated {output_path}: {findings} findings across {categories} categories")
 
 
+# PDF output is disabled. To restore it, uncomment this function and the weasyprint import, return
+# svg_for_pdf from render_diagram_svg(), and call render_pdf() from main().
+# def render_pdf(context: dict, output_path: str) -> None:
+#     env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=True)
+#     template = env.get_template("report.html.jinja")
+#     html_string = template.render(**context)
+#
+#     out_dir = os.path.dirname(os.path.abspath(output_path)) or "."
+#     fd, tmp_path = tempfile.mkstemp(dir=out_dir, suffix=".pdf")
+#     os.close(fd)
+#     try:
+#         HTML(string=html_string, base_url=str(TEMPLATES_DIR)).write_pdf(
+#             tmp_path, stylesheets=[str(TEMPLATES_DIR / "report.css")]
+#         )
+#         os.replace(tmp_path, output_path)
+#     except Exception:
+#         os.remove(tmp_path)
+#         raise
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True, help="path to the injected model YAML")
     parser.add_argument("--output-dir", required=True,
                          help="Threagile output dir containing risks.json/risks.xlsx/stats.json/diagrams")
-    parser.add_argument("-o", "--out", default=None, help="output PDF path (default: <output-dir>/report.pdf)")
+    parser.add_argument("-o", "--out", default=None, help="output Markdown path (default: <output-dir>/report.md)")
     args = parser.parse_args()
 
-    out_path = args.out or os.path.join(args.output_dir, "report.pdf")
+    out_path = args.out or os.path.join(args.output_dir, "report.md")
 
     model = load_model(args.model)
     context = build_context(model, args.output_dir)

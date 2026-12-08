@@ -286,6 +286,26 @@ class FindingClasses(unittest.TestCase):
         self.assertIn("<strong>Mitigation:</strong> Only text.", render("{{ mitigation('', 'Only text.') }}"))
         self.assertEqual(render("{{ mitigation('', '') }}"), "")
 
+    def test_markdown_cell_stays_on_one_table_row(self):
+        self.assertEqual(report.md_cell("Line one.\n  Line | two."), "Line one. Line \\| two.")
+        self.assertEqual(report.md_cell(None), "")
+
+    def test_markdown_mitigation_leads_with_the_action_and_lists_one_step_per_line(self):
+        import jinja2
+        env = jinja2.Environment(loader=jinja2.FileSystemLoader(str(Path(report.__file__).parent / "templates")),
+                                 trim_blocks=True, lstrip_blocks=True)
+        source = env.loader.get_source(env, "report.md.jinja")[0]
+        macro = source[source.index("{% macro mitigation("):]
+        macro = macro[:macro.index("{% endmacro %}") + len("{% endmacro %}")]
+        render = lambda call: env.from_string(macro + call).render().strip()
+
+        self.assertEqual(render("{{ mitigation('Do X.', 'Step one.\\n\\nStep two.') }}"),
+                         "**Mitigation:** Do X.\n\n- Step one.\n- Step two.")
+        self.assertEqual(render("{{ mitigation('Do X.', 'One paragraph.') }}"),
+                         "**Mitigation:** Do X.\n\nOne paragraph.")
+        self.assertEqual(render("{{ mitigation('', 'Only text.') }}"), "**Mitigation:** Only text.")
+        self.assertEqual(render("{{ mitigation('', '') }}"), "")
+
     def test_split_keeps_every_category_exactly_once(self):
         cats = [category("w", "weakness-shown"), category("c", "control-not-evidenced"), category("u", None)]
         report.annotate_finding_classes(cats, {})

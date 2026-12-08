@@ -1,0 +1,654 @@
+{#- The Markdown report. It follows report.html.jinja section for section, and renders with
+    trim_blocks and lstrip_blocks, so the Jinja tags below leave no stray whitespace. The cell
+    filter (see generate_report.py) keeps a value on one table row. -#}
+{% macro mitigation(action, text) %}
+{% set steps = (text or '').splitlines() | map('trim') | select | list %}
+{% if action %}
+**Mitigation:** {{ action }}
+
+{% if steps | length > 1 %}
+{% for s in steps %}
+- {{ s }}
+{% endfor %}
+
+{% elif steps %}
+{{ steps[0] }}
+
+{% endif %}
+{% elif steps | length > 1 %}
+**Mitigation:**
+
+{% for s in steps %}
+- {{ s }}
+{% endfor %}
+
+{% elif steps %}
+**Mitigation:** {{ steps[0] }}
+
+{% endif %}
+{% endmacro %}
+{% macro enrichment_head(e) %}
+**Description:** {{ e.description }}
+
+**Impact:** {{ e.impact }}
+
+{% endmacro %}
+{% macro enrichment_tail(e) %}
+{% if e.asvs %}
+**ASVS:** {{ e.asvs }}
+
+{% endif %}
+{% if e.cheat_sheet %}
+**Cheat Sheet:** {{ e.cheat_sheet }}
+
+{% endif %}
+{% if e.references %}
+**References:** {{ e.references }}
+
+{% endif %}
+{% endmacro %}
+{% macro finding_rows(findings) %}
+| Severity | Asset | Communication Link | Likelihood | Impact Rating | Status |
+|---|---|---|---|---|---|
+{% for f in findings %}
+| {{ f.severity | sev }} | {{ (f.most_relevant_technical_asset or '—') | cell }} | {{ (f.communication_link or '—') | cell }} | {{ f.exploitation_likelihood | capitalize }} | {{ f.exploitation_impact | capitalize }} | {{ f.risk_status | replace('-', ' ') | capitalize }} |
+{% endfor %}
+
+{% endmacro %}
+{% macro severity_summary(groups) %}
+| Category | {% for s in severity_order %}{{ s | sev }} | {% endfor %}Total |
+|---|{% for sev in severity_order %}---|{% endfor %}---|
+{% for group in groups %}
+| **{{ group.domain }}** | {% for sev in severity_order %} | {% endfor %} |
+{% for cat in group.categories %}
+| [{{ cat.title | cell }}](#cat-{{ cat.slug }}) | {% for sev in severity_order %}{% set n = cat.findings | selectattr('severity', 'equalto', sev) | list | length %}{{ n if n else '' }} | {% endfor %}{{ cat.findings | length }} |
+{% endfor %}
+{% endfor %}
+
+{% endmacro %}
+{#- The PDF repeats this marking in every page footer (see report.css). A Markdown file has no
+    pages, so it opens and closes the document instead. -#}
+**— CONFIDENTIAL —**
+
+# {{ application_name }}
+
+## Threat Model Report
+
+| | |
+|---|---|
+| **Date** | {{ date }} |
+| **Author** | {{ author.get('name', '') }}{% if author.get('role') %} ({{ author.role }}){% endif %} |
+| **Mission Criticality** | {{ mission_criticality }} |
+
+## Table of Contents
+
+- [Part I: Application Profile](#methodology)
+  - [Threagile Methodology](#methodology)
+  - [Executive Summary](#executive-summary)
+  - [Data-Flow Diagram](#data-flow-diagram)
+  - [Data Asset Diagram](#data-asset-diagram)
+  - [Application Features and Scoping](#application-features)
+  - [Security Requirements and Abuse Cases](#security-requirements)
+  - [Security Design](#security-design)
+  - [Potential Model Failures](#model-failures)
+- [Part II: Application Risks](#impact-methodology)
+  - [Risk Methodology](#impact-methodology)
+  - [Severity Analysis of {{ remaining_finding_count }} Open Risks in {{ remaining_categories | length }} Categories](#impact-analysis)
+  - [Severity Analysis of {{ accepted_finding_count }} Accepted Risks in {{ accepted_categories | length }} Categories](#accepted-risks)
+  - [Severity Analysis of {{ closed_finding_count }} Closed Risks in {{ closed_categories | length }} Categories](#closed-risks)
+  - [Identified Risks by Vulnerability Category](#risks-by-category)
+{% for group in all_domain_groups %}
+    - [{{ group.domain }}](#domain-{{ group.slug }})
+{% endfor %}
+- [Part III: Application Components](#data-assets)
+  - [Data Assets](#data-assets)
+  - [Technical Assets](#technical-assets)
+  - [Out of Scope Assets](#out-of-scope-assets)
+  - [Trust Boundaries](#trust-boundaries)
+  - [Shared Runtimes](#shared-runtimes)
+  - [Disclaimer](#disclaimer)
+
+---
+
+<a id="methodology"></a>
+# Part I: Application Profile
+
+## Threagile Methodology
+
+This report was produced with **Threagile**, an open-source, model-driven threat modeling engine.
+The system's architecture, technical assets, trust boundaries, data flows, and data assets are
+described as structured data rather than drawn by hand. Threagile then analyzes that model against a
+library of risk rules, which shows where the architecture does not meet the expected security
+properties. Additionally, this model's custom risk-injection engine extends that analysis with risk
+categories built for this organization's compliance and hardening requirements.
+
+<a id="executive-summary"></a>
+## Executive Summary
+
+This section covers what the system does, how it is built, and where its identified risks stand.
+
+### Mission Criticality
+
+This model is rated **{{ mission_criticality }}**. The rating changes no finding's score. However,
+at Mission Essential or above, the incident-response readiness checks (IR plan testing, breach
+notification, forensic chain of custody, and containment disposition) apply to the model's assets.
+
+| Level | Meaning |
+|---|---|
+{% for level, meaning in [
+  ("Administrative", "Supports administrative or back-office work. Its loss affects no mission function."),
+  ("Mission Support", "Supports the mission. Its loss degrades mission functions, which continue through documented workarounds."),
+  ("Mission Essential", "Needed to accomplish the mission. Its loss stops at least one mission function until the system is restored."),
+  ("Mission Critical", "Core operational system. Its loss causes immediate mission failure, with no workaround."),
+] %}
+{% if level == mission_criticality %}
+| **{{ level }}** | **{{ meaning }}** |
+{% else %}
+| {{ level }} | {{ meaning }} |
+{% endif %}
+{% endfor %}
+
+### Application Overview
+
+{{ management_summary_comment }}
+
+| Severity | Unchecked | In progress | In discussion | Mitigated | Accepted | False positive | Total |
+|---|---|---|---|---|---|---|---|
+{% for sev in severity_order %}
+{% set by_status = stats.get(sev, {}) %}
+| {{ sev | sev }} | {% for status in ['unchecked', 'in-progress', 'in-discussion', 'mitigated', 'accepted', 'false-positive'] %}{{ by_status.get(status, 0) }} | {% endfor %}{{ by_status.values() | sum }} |
+{% endfor %}
+
+{% if threat_landscape.description %}
+### Threat Landscape
+
+{% for para in threat_landscape.description.split('\n') if para.strip() %}
+{{ para.strip() }}
+
+{% endfor %}
+{% endif %}
+{% if technical_overview.description %}
+### Technical Overview
+
+{% for para in technical_overview.description.split('\n') if para.strip() %}
+{{ para.strip() }}
+
+{% endfor %}
+{% endif %}
+<a id="data-flow-diagram"></a>
+## Data-Flow Diagram
+
+This diagram shows every technical asset, trust boundary, and communication link in the application
+model. Small icons in the corner of a node or boundary mark specific application components or cloud
+services where they are tagged. The accompanying
+[data-flow-diagram.html](data-flow-diagram.html) file is an interactive version, with zoom and link
+filters.
+
+![Data-Flow Diagram]({{ data_flow_diagram }})
+
+<a id="data-asset-diagram"></a>
+## Data Asset Diagram
+
+This diagram maps each data asset to every technical asset that sends, receives, or stores it. Each
+box's border shows its Confidentiality level (see Data Assets). A solid edge means the technical
+asset stores the data asset, whereas a dashed edge means the data asset is processed by or passes
+through that asset without being stored there. The accompanying
+[data-asset-diagram.html](data-asset-diagram.html) file is an interactive version.
+
+![Data Asset Diagram]({{ data_asset_diagram }})
+
+<a id="application-features"></a>
+## Application Features and Scoping
+
+This section establishes which features the application has, and therefore which of the security
+requirements in the next section apply. The feature checklist records facts that no tag or model
+field captures, such as whether any local accounts exist. It shows the options selected for each
+item, and it lists the requirement sections each item affects and the tags and model fields its
+selections imply. A reviewer checks that each implied tag and field appears on the asset that has
+the feature. Where an answer rules out a section, the next section shows it as not applicable, with
+the reason.
+
+{% if feature_checklist %}
+### Feature Checklist
+
+| Focus Area | Feature | Selection | Sections affected, and implied tags and fields |
+|---|---|---|---|
+{% for row in feature_checklist %}
+{% set answers = (row.options | selectattr('selected') | map(attribute='label') | list) + (row.unknown | list) %}
+{% set flags = ([] if row.answered else ['**Not answered**']) + (['**To be confirmed**'] if row.confirm else []) %}
+| {{ row.domain }} | {{ row.feature | cell }}{% if not row.multiple %} *(select one)*{% endif %} | {{ (answers | map('cell') | list + flags) | join('<br>') or '—' }} | {{ ([(row.affects or '—') | cell] + (row.tags | map('code') | list) + (row.fields | map('code') | list)) | join('<br>') }} |
+{% endfor %}
+
+{% endif %}
+<a id="security-requirements"></a>
+## Security Requirements and Abuse Cases
+
+This section covers the mandatory controls and constraints for the application model, drawn from
+OWASP ASVS and AISVS or NIST SP 800-53 and grouped by focus area. Where an abuse case describes an
+attacker goal that a requirement answers, it appears above that requirement's table, and abuse cases
+that no requirement in this model answers are listed at the end of their focus area. Additionally,
+requirement sections that the application's features rule out are marked not applicable, with the
+reason ({{ not_applicable_requirement_count }} in this model). Each section's requirement rows are
+collapsed beneath its heading. Any tailored entry that does not belong to a focus area falls under
+Uncategorized.
+
+{% for group in requirement_abuse_groups %}
+### {{ group.domain }}
+
+{% for req in group.entries %}
+#### {{ req.title }}
+
+{% for ac_title, ac_text in req.abuse_cases %}
+> **Abuse case: {{ ac_title.split(':', 1)[-1].strip() }}**
+> {{ ac_text | cell }}
+
+{% endfor %}
+{% if req.not_applicable %}
+**Not applicable:** {{ req.not_applicable }}
+
+{% elif req.rows %}
+<details>
+<summary>{{ req.rows | length }} requirement{{ 's' if req.rows | length != 1 }}</summary>
+
+| # | Description | Level |
+|---|---|---|
+{% for row in req.rows %}
+| {{ row.num }} | {{ row.description | cell }} | {{ row.level }} |
+{% endfor %}
+
+</details>
+
+{% else %}
+{{ req.text }}
+
+{% endif %}
+{% endfor %}
+{% if group.unmapped %}
+#### Abuse cases without a mapped requirement
+
+No requirement section in this model answers these attacker goals.
+
+{% for ac_title, ac_text in group.unmapped %}
+> **{{ ac_title }}**
+> {{ ac_text | cell }}
+
+{% endfor %}
+{% endif %}
+{% endfor %}
+<a id="security-design"></a>
+## Security Design
+
+This section describes how the application meets the requirements in the previous section, grouped
+by the same focus areas. Each design element states its objective under its name, and records its
+status (implemented, inherited from the platform or program, partial, or planned), how it is
+implemented and verified, and the requirement sections it meets. An element that meets several
+sections is written once, and a section can be met by several elements. After each focus area's
+table, the report lists any applicable requirement section in that area that no element cites,
+meaning its implementation is not documented.
+
+{% if security_design_groups %}
+{% for group in security_design_groups %}
+### {{ group.domain }}
+
+{% if group.rows %}
+| Design Element | Status | Implementation | Requirements |
+|---|---|---|---|
+{% for row in group.rows %}
+| **{{ row.name | cell }}**{% if row.description %}<br>*{{ row.description | cell }}*{% endif %} | {{ row.status or '—' }} | {{ (row.implementation | map('cell') | list) | join('<br><br>') or '—' }} | {{ row.requirements | join('<br>') or '—' }} |
+{% endfor %}
+
+{% else %}
+No design elements are documented for this focus area.
+
+{% endif %}
+{% if group.gaps %}
+**Not covered by a design element:**
+
+{% for title in group.gaps %}
+- {{ title }}
+{% endfor %}
+
+{% endif %}
+{% endfor %}
+{% else %}
+No security design is documented in this model.
+
+{% endif %}
+<a id="model-failures"></a>
+## Potential Model Failures
+
+This section lists the findings from Threagile's model-consistency rules, such as unreferenced or
+unnecessary assets and incomplete boundary or link content. These findings do not indicate an
+architecture risk. Instead, they flag problems in how the model was authored, so the fix is to
+correct the model rather than to add mitigating controls.
+
+{% if model_failure_categories %}
+{% for cat in model_failure_categories %}
+### {{ cat.title }}
+
+{% for f in cat.findings %}
+#### {{ f.severity | sev }}: {{ f.title }}
+
+**Asset:** {{ f.most_relevant_technical_asset or '—' }}
+
+{{ mitigation(f.action, f.mitigation) }}
+{% endfor %}
+{% endfor %}
+{% else %}
+No model-failure findings in this run.
+
+{% endif %}
+---
+
+<a id="impact-methodology"></a>
+# Part II: Application Risks
+
+## Risk Methodology
+
+Every finding receives a Severity on a five-level scale, {{ 'low' | sev }} < {{ 'medium' | sev }} <
+{{ 'elevated' | sev }} < {{ 'high' | sev }} < {{ 'critical' | sev }}.
+Each finding starts from a baseline Likelihood and Impact set by its rule. The baseline is then
+tailored to the asset that the finding lands on, based on (1) how attractive the asset is to an
+attacker, (2) whether it can be reached from the internet, and (3) how the asset is rated on the
+security property that the threat endangers (confidentiality, integrity, or availability). Finally,
+the tailored Likelihood and Impact combine into a Severity, as shown below (rows are Likelihood,
+columns are Impact).
+
+| | Low (1) | Medium (2) | High (3) | Very-High (5) |
+|---|---|---|---|---|
+{% for row, cells in [
+  ("Unlikely (1)", ["low", "medium", "medium", "elevated"]),
+  ("Possible (2)", ["medium", "elevated", "elevated", "high"]),
+  ("Likely (3)", ["medium", "elevated", "high", "high"]),
+  ("Very-Likely (5)", ["elevated", "high", "high", "critical"]),
+] %}
+| **{{ row }}** | {{ cells | map('sev') | join(' | ') }} |
+{% endfor %}
+
+
+For further details, see the program's Application Risk Methodology.
+
+<a id="impact-analysis"></a>
+## Severity Analysis of {{ remaining_finding_count }} Open Risks in {{ remaining_categories | length }} Categories
+
+This section covers open risks, which are the findings marked unchecked, in progress, or in
+discussion. These risks have been neither mitigated nor accepted.
+
+Open risks are split by what the threat model can show. **Model Weaknesses**
+({{ remaining_weakness_finding_count }}) are findings that the model's own facts demonstrate, such
+as data sent over a plain-HTTP link or a static secret used to authenticate. **Control
+Verifications** ({{ remaining_control_finding_count }}) are findings raised because an interface or
+capability exists, while the model cannot show whether the control is in place. A reviewer confirms
+each one, and its Severity is the rating that applies if the control turns out to be missing.
+
+Each table counts a category's open findings by Severity, and each category links to its full detail
+under Identified Risks by Vulnerability Category.
+
+### Model Weaknesses ({{ remaining_weakness_finding_count }})
+
+{% if remaining_weakness_domain_groups %}
+{{ severity_summary(remaining_weakness_domain_groups) }}
+{% else %}
+No open model weaknesses.
+
+{% endif %}
+### Control Verifications ({{ remaining_control_finding_count }})
+
+{% if remaining_control_domain_groups %}
+{{ severity_summary(remaining_control_domain_groups) }}
+{% else %}
+No open control verifications.
+
+{% endif %}
+{% if remaining_unclassified_finding_count %}
+### Other Open Risks ({{ remaining_unclassified_finding_count }})
+
+Findings from rules that carry no finding class.
+
+{{ severity_summary(remaining_unclassified_domain_groups) }}
+{% endif %}
+<a id="accepted-risks"></a>
+## Severity Analysis of {{ accepted_finding_count }} Accepted Risks in {{ accepted_categories | length }} Categories
+
+This section covers accepted risks, which are findings whose vulnerability is still present in the
+architecture, but which a documented decision tolerates rather than remediates. Each acceptance
+records a justification, a ticket reference, a reviewer, and a date.
+
+{% if accepted_categories %}
+{% for group in accepted_domain_groups %}
+### {{ group.domain }}
+
+{% for cat in group.categories %}
+#### [{{ cat.title }}](#cat-{{ cat.slug }})
+
+| Severity | Asset | Justification | Ticket | Checked By | Date |
+|---|---|---|---|---|---|
+{% for f in cat.findings %}
+| {{ f.severity | sev }} | {{ (f.most_relevant_technical_asset or '—') | cell }} | {{ (f.justification or '—') | cell }} | {{ (f.ticket or '—') | cell }} | {{ (f.checked_by or '—') | cell }} | {{ f.closed_date or '—' }} |
+{% endfor %}
+
+{% endfor %}
+{% endfor %}
+{% else %}
+No accepted risks in this run.
+
+{% endif %}
+<a id="closed-risks"></a>
+## Severity Analysis of {{ closed_finding_count }} Closed Risks in {{ closed_categories | length }} Categories
+
+This section covers closed risks, which are the mitigated and false-positive findings. In these, the
+vulnerability is either fixed or was never a real exposure. Each one has a justification, a
+reviewer, and a date from its `risk_tracking` entry.
+
+{% if closed_categories %}
+{% for group in closed_domain_groups %}
+### {{ group.domain }}
+
+{% for cat in group.categories %}
+#### [{{ cat.title }}](#cat-{{ cat.slug }})
+
+| Severity | Asset | Status | Justification | Checked By | Date |
+|---|---|---|---|---|---|
+{% for f in cat.findings %}
+| {{ f.severity | sev }} | {{ (f.most_relevant_technical_asset or '—') | cell }} | {{ f.risk_status | replace('-', ' ') | capitalize }} | {{ (f.justification or '—') | cell }} | {{ (f.checked_by or '—') | cell }} | {{ f.closed_date or '—' }} |
+{% endfor %}
+
+{% endfor %}
+{% endfor %}
+{% else %}
+No closed risks in this run.
+
+{% endif %}
+<a id="risks-by-category"></a>
+## Identified Risks by Vulnerability Category
+
+This section gives the full detail of every finding, grouped by focus area. Each category shows
+its findings, while its description and mitigation are collapsed beneath them. Each category's
+detection logic, false positives, and risk assessment are in the program's Threat Catalogue.
+
+{% for group in all_domain_groups %}
+<a id="domain-{{ group.slug }}"></a>
+### {{ group.domain }}
+
+{% for cat in group.categories %}
+<a id="cat-{{ cat.slug }}"></a>
+{% if cat.shared %}
+{#- Every finding in this category shares its STRIDE, function, CWE, action, and mitigation, so
+    those are shown once, while severity, likelihood, impact, and status stay per asset. -#}
+#### {{ cat.title }}
+
+**STRIDE:** {{ cat.shared.stride }} · **Function:** {{ cat.shared.function }} · **CWE:** {{ cat.shared.cwe }}{% if cat.finding_class_label %} · **Finding class:** {{ cat.finding_class_label }}{% endif %}
+
+
+{{ finding_rows(cat.findings) }}
+<details>
+<summary>Description and mitigation</summary>
+
+{% if cat.enrichment %}{{ enrichment_head(cat.enrichment) }}{% endif %}
+{{ mitigation(cat.shared.action, cat.shared.mitigation) }}
+{% if cat.enrichment %}{{ enrichment_tail(cat.enrichment) }}{% endif %}
+</details>
+
+
+{% else %}
+{#- The findings disagree on STRIDE, function, CWE, action, or mitigation, so each keeps its own
+    block, and only the first carries the category's description. -#}
+{% for f in cat.findings %}
+#### {{ f.title }}
+
+**STRIDE:** {{ f.stride }} · **Function:** {{ f.function }} · **CWE:** {{ f.cwe }}
+
+{{ finding_rows([f]) }}
+<details>
+<summary>{{ 'Description and mitigation' if loop.first and cat.enrichment else 'Mitigation' }}</summary>
+
+{% if loop.first and cat.enrichment %}{{ enrichment_head(cat.enrichment) }}{% endif %}
+{{ mitigation(f.action, f.mitigation) }}
+{% if loop.first and cat.enrichment %}{{ enrichment_tail(cat.enrichment) }}{% endif %}
+</details>
+
+
+{% endfor %}
+{% endif %}
+{% endfor %}
+{% endfor %}
+---
+
+<a id="data-assets"></a>
+# Part III: Application Components
+
+## Data Assets
+
+This section outlines the information that the application model processes or stores, regardless
+of which technical asset handles it. Each entry records who is accountable for it (**Owner**),
+roughly how much of it exists (**Quantity**), where it comes from (**Origin**), and its
+Confidentiality, Integrity, and Availability ratings, which are defined below.
+
+### Confidentiality
+
+| Level | Meaning |
+|---|---|
+| Public | No confidentiality requirement. Freely shareable. |
+| Internal | Internal to the organization. Not for public release. |
+| Restricted | Limited distribution within the organization. Need-to-know basis. |
+| Confidential | Sensitive business or personal data. Restricted by policy. |
+| Strictly-Confidential | Highest sensitivity. CUI, classified, or regulated data. |
+
+### Integrity and Availability
+
+Integrity and Availability share one five-level scale, which rates what happens if the asset is
+modified (Integrity) or made unavailable (Availability). Technical Assets (the next section) uses
+the same scale, applied to the asset itself rather than to a specific payload.
+
+| Level | If modified (Integrity) | If unavailable (Availability) |
+|---|---|---|
+| Archive | Historical/reference data. Modification has minimal impact. | Minimal operational impact. |
+| Operational | Operational data. Modification causes limited disruption. | Causes limited disruption. |
+| Important | Important data. Modification causes significant disruption. | Causes significant disruption. |
+| Critical | Critical data. Modification causes major mission impact. | Causes major mission impact. |
+| Mission-Critical | Modification causes immediate mission failure. | Causes immediate mission failure. |
+
+{% for a in data_assets %}
+### {{ a.title }}
+
+| Owner | Quantity | Origin | Confidentiality | Integrity | Availability |
+|---|---|---|---|---|---|
+| {{ a.owner | cell }} | {{ a.quantity }} | {{ a.origin | cell }} | {{ a.confidentiality }} | {{ a.integrity }} | {{ a.availability }} |
+
+{% if a.description %}
+{{ a.description }}
+
+{% endif %}
+{% endfor %}
+
+<a id="technical-assets"></a>
+## Technical Assets
+
+This section describes every component in the application model's architecture, with its
+risk-relevant attributes: **Type** (external-entity, process, or datastore), **Technology** (its
+technical classification), **Machine** (physical, virtual, container, or serverless), and
+**Encryption**. Confidentiality, Integrity, and Availability use the scale defined in Data Assets,
+applied to the asset itself rather than to a specific payload.
+
+Relative Attacker Attractiveness (RAA) is a score that Threagile computes for each asset from its
+exposure, size, and CIA ratings, and it estimates how appealing a target the asset is relative to
+the rest of the model. Both rule sources use RAA in their likelihood scoring, so it helps explain why
+some findings are rated more severely than others.
+
+{% for a in technical_assets %}
+### {{ a.title }}
+
+| Type | Technology | Machine | Encryption | Confidentiality | Integrity | Availability | RAA |
+|---|---|---|---|---|---|---|---|
+| {{ a.type }} | {{ a.technology }} | {{ a.machine }} | {{ a.encryption }} | {{ a.confidentiality }} | {{ a.integrity }} | {{ a.availability }} | {{ '—' if a.raa is none else (a.raa | round | int) }} |
+
+{% if a.description %}
+{{ a.description }}
+
+{% endif %}
+{% endfor %}
+<a id="out-of-scope-assets"></a>
+## Out of Scope Assets
+
+{% if out_of_scope_assets %}
+This section lists the assets excluded from the threat model's accreditation boundary, with the
+justification for each.
+
+| Asset | Justification |
+|---|---|
+{% for a in out_of_scope_assets %}
+| **{{ a.title | cell }}** | {{ (a.justification_out_of_scope or '—') | cell }} |
+{% endfor %}
+
+{% else %}
+No technical assets in this model are marked out of scope.
+
+{% endif %}
+<a id="trust-boundaries"></a>
+## Trust Boundaries
+
+This section lists every network, cluster, and namespace boundary in the model, nested to match the
+architecture, with its tags and technical assets.
+
+{% macro boundary(b, depth=0) %}
+{{ '  ' * depth }}- **{{ b.title }}** ({{ b.type }}){% if b.description %}: {{ b.description | cell }}{% endif %}{% if b.tags %} Tags: {{ b.tags | map('code') | join(' ') }}.{% endif %}{% if b.assets %} Assets inside: {{ b.assets | join(', ') }}.{% endif %}
+
+{% for child in b.children %}{{ boundary(child, depth + 1) }}{% endfor %}
+{% endmacro %}
+{% for root in trust_boundary_tree %}{{ boundary(root) }}{% endfor %}
+
+<a id="shared-runtimes"></a>
+## Shared Runtimes
+
+This section lists the compute platforms, such as a shared Kubernetes cluster, that host several
+technical assets that do not otherwise share a trust boundary. Thus, it shows the blast radius if the
+platform itself is compromised.
+
+{% for rt in shared_runtimes %}
+### {{ rt.title }}
+
+{% if rt.description %}
+{{ rt.description }}
+
+{% endif %}
+{% if rt.tags %}
+**Tags:** {{ rt.tags | map('code') | join(' ') }}
+
+{% endif %}
+{% if rt.assets %}
+**Assets running:** {{ rt.assets | join(', ') }}
+
+{% endif %}
+{% endfor %}
+<a id="disclaimer"></a>
+## Disclaimer
+
+This report was generated by an automated threat-modeling process (Threagile, extended with a custom
+risk-injection engine), and it is a point-in-time analysis of the architecture as modeled. It
+supports, but does not replace, manual security review, penetration testing, and continuous
+monitoring. Thus, identified risks should be triaged and tracked to resolution through the
+organization's standard risk-management process.
+
+---
+
+**— CONFIDENTIAL —**
