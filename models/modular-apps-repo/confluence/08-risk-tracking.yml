@@ -73,10 +73,10 @@ risk_tracking:
   hardcoded-credentials-secrets-sprawl@confluence:
     status: mitigated
     justification: >
-      Confluence reads its database password at runtime from Key Vault through the
-      Secrets Store CSI driver, under a workload identity scoped to that one secret.
-      No credential appears in the image, the Helm values, or the repository, and
-      the pipeline's gitleaks stage blocks a commit that adds one.
+      Mitigated by the design element Configuration and Secrets Management. For
+      this asset specifically, the CSI driver's workload identity is scoped to the
+      one database secret, and the pipeline's gitleaks stage blocks a commit that
+      adds a credential.
     ticket: CHG-2047
     date: 2026-12-05
     checked_by: Jesse Starkey
@@ -84,10 +84,9 @@ risk_tracking:
   untested-incident-response-plan:
     status: mitigated
     justification: >
-      Program IR plan v3.2 was exercised through a tabletop on 2026-10-14 that
-      included a Confluence data-exposure scenario, covering detection,
-      containment, and stakeholder notification. Findings from the exercise were
-      folded into the plan before this review.
+      Mitigated by the design element Incident Response Readiness. The
+      tabletop on 2026-10-14 exercised program IR plan v3.2 with a Confluence
+      data-exposure scenario.
     ticket: IR-EX-2026-03
     date: 2026-12-05
     checked_by: Jesse Starkey

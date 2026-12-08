@@ -11,6 +11,11 @@
 # 1. RUN the pipeline against your completed model to produce the findings.
 # 2. REVIEW each finding and decide its status:
 #    (a) mitigated: a control is in place, and 'justification' says which.
+#        Where a security_design row in 02-abuse-and-reqs.yml already describes
+#        that control, cite the row by name rather than restating it, and add
+#        only what is specific to this finding, such as the asset or the
+#        evidence. For example: "Mitigated by the design element
+#        Configuration and Secrets Management, which covers this asset."
 #    (b) accepted: the risk is formally accepted (with a POA&M where needed),
 #        and 'justification' gives the business reason, written around the
 #        four elements in 08-risk-tracking-lib.yml (expiration, extension

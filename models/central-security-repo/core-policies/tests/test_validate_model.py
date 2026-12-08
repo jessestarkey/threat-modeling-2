@@ -46,13 +46,24 @@ class SecurityDesignWarnings(unittest.TestCase):
     }}
     AREAS = {"Identity", "Data"}
 
+    ELEMENTS = {"Authentication": "Every user and service is authenticated."}
+
     def warnings(self, rows, area="Identity"):
-        return validate_model.security_design_warnings(dict(self.MODEL, security_design={area: rows}), self.AREAS)
+        return validate_model.security_design_warnings(dict(self.MODEL, security_design={area: rows}), self.AREAS,
+                                                       self.ELEMENTS)
 
     def test_a_well_formed_row_passes(self):
         row = {"name": "SSO", "description": "Users authenticate through the IdP.", "status": "Inherited",
                "requirements": ["ASVS V6.1"], "implementation": "Keycloak."}
         self.assertEqual(self.warnings([row]), [])
+
+    def test_a_library_element_keeps_its_description(self):
+        row = {"name": "Authentication", "description": "Confluence users log in through Entra ID.",
+               "status": "inherited", "requirements": ["ASVS V6.1"], "implementation": "Entra ID."}
+        self.assertEqual(len(self.warnings([row])), 1)
+        self.assertIn("changes the library element's description", self.warnings([row])[0])
+        row["description"] = "Every user and service is   authenticated."
+        self.assertEqual(self.warnings([row]), [], "whitespace and line wrapping do not count as a change")
 
     def test_each_problem_is_named(self):
         row = {"name": "SSO", "status": "done", "requirements": ["ASVS V6.9", "ASVS V6.2"], "implementation": ""}

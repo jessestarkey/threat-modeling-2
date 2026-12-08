@@ -81,7 +81,7 @@ class Scoping(unittest.TestCase):
                  for i in report.control_ids(title)}
         elements = [e for block in blocks for e in (block.get("design_elements") or [])]
         features = [f for block in blocks for f in (block.get("features") or [])]
-        self.assertEqual(len(elements), 28)
+        self.assertEqual(len(elements), 30)
         self.assertEqual(len(features), 24)
         self.assertFalse(any("questions" in block for block in blocks), "the prose questions are retired")
         for element in elements:
@@ -94,6 +94,21 @@ class Scoping(unittest.TestCase):
             with self.subTest(feature=item["feature"][:60]):
                 self.assertTrue(item.get("affects") and item.get("scoping"), "every item names what it affects and how")
                 self.assertIn(item["feature"], report.FEATURE_INDEX)
+
+    def test_confluence_design_rows_use_the_library_vocabulary(self):
+        # The fixture shows the intended practice: each row copies a library element's name and
+        # description, and only its implementation is specific to the application.
+        import yaml
+        root = Path(__file__).resolve().parents[2]
+        blocks = yaml.safe_load((root / "libraries" / "01-metadata-lib.yml").read_text(encoding="utf-8"))["categories"]
+        library = {e["name"]: e["description"] for block in blocks for e in block.get("design_elements") or []}
+        model = root.parent / "modular-apps-repo" / "confluence" / "02-abuse-and-reqs.yml"
+        design = yaml.safe_load(model.read_text(encoding="utf-8"))["security_design"]
+        for area, rows in design.items():
+            for row in rows:
+                with self.subTest(row=row["name"]):
+                    self.assertIn(row["name"], library)
+                    self.assertEqual(" ".join(row["description"].split()), library[row["name"]])
 
     def test_confluence_checklist_items_all_come_from_the_library(self):
         import yaml

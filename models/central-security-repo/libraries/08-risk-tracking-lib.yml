@@ -27,8 +27,11 @@
 #    - mitigated:      A technical control has been implemented.
 #    - accepted:       Formal AO approval (POA&M) is on file to accept the risk.
 #    - false-positive: The engine flagged a risk that is contextually invalid.
-# 8. PROVIDE a detailed 'justification' explaining exactly *how* the risk
-#    is mitigated or *why* it is accepted.
+# 8. PROVIDE a 'justification' explaining how the risk is mitigated or why
+#    it is accepted. Where a security_design row in 02-abuse-and-reqs.yml
+#    already describes the control, cite the row by name rather than
+#    restating it, and add only what is specific to this finding, so the
+#    implementation is written in one place.
 # 9. LINK an official issue tracker or POA&M number in the 'ticket' field.
 #
 # FOR status: accepted ENTRIES SPECIFICALLY, write the 'justification' around

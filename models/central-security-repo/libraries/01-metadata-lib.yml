@@ -21,10 +21,14 @@
 #      the report records what was tailored out and why.
 #   4. Then, document the security design in the security_design section of
 #      02-abuse-and-reqs.yml, grouped by focus area. Each focus area's
-#      design_elements below suggest a starting set of rows. An element's
-#      suggested_when is either "always" or the checklist selections that make
-#      it relevant (any one is enough). Copy the relevant elements, then rename,
-#      split, or add rows to fit the application. Each row records a name, a
+#      design_elements below are the shared vocabulary for its rows. An
+#      element's suggested_when is either "always" or the checklist selections
+#      that make it relevant (any one is enough). Copy each relevant element's
+#      name and description as they are, since they stay generic so that every
+#      application reads the same, and write everything specific to the
+#      application (its tools, settings, and evidence) in the implementation.
+#      Add a row of your own only for a design element the library lacks, and
+#      give it a generic name and description too. Each row records a name, a
 #      one-sentence description of its objective, a status (implemented,
 #      inherited, partial, or planned), the requirement IDs it meets, and an
 #      implementation statement saying how the application meets them, which
@@ -219,6 +223,12 @@ categories:
           - "OAuth, OIDC, and SAML roles: SAML service provider"
           - "OAuth, OIDC, and SAML roles: Consent management"
 
+      - name: "Emergency Access Accounts"
+        description: "Local and break-glass accounts provide emergency access without becoming a standing bypass of the identity provider."
+        requirements: ["ASVS V6.2", "ASVS V6.4"]
+        suggested_when:
+          - "Authentication mechanisms: Local accounts (including break-glass)"
+
   - name: "Device and Infrastructure"
     triggers:
       - machine:container
@@ -249,11 +259,17 @@ categories:
 
     design_elements:
 
-      - name: "Workload Hardening and Administration"
-        description: "Containers and virtual machines run hardened, patched, least-privilege images, and they are monitored and administered only through controlled paths."
-        requirements: ["CM-14", "CM-7", "SC-7(21)", "SC-5", "AC-6", "CM-6", "SI-2", "SI-4", "AC-17",
-          "SC-28"]
-        suggested_when: always
+      - name: "Container Hardening"
+        description: "Containers run trusted, least-privilege images within enforced resource and network limits."
+        requirements: ["CM-14", "CM-7", "SC-7(21)", "SC-5", "AC-6"]
+        suggested_when:
+          - "Compute and workload identity: Containers"
+
+      - name: "Virtual Machine Hardening"
+        description: "Virtual machines run hardened, patched, monitored images, and they are administered only through controlled paths."
+        requirements: ["CM-6", "SI-2", "SI-4", "AC-17", "SC-28"]
+        suggested_when:
+          - "Compute and workload identity: Virtual machines"
 
   - name: "Network and Environment"
     triggers:

@@ -76,10 +76,13 @@ RETIRED_TAGS = {
 }
 
 
-def focus_areas() -> set:
-    """The focus area names, from 01-metadata-lib.yml's categories."""
+def design_library() -> tuple:
+    """(focus area names, {design element name: description}) from 01-metadata-lib.yml."""
     with open(os.path.join(LIBRARIES_DIR, "01-metadata-lib.yml"), encoding="utf-8") as f:
-        return {c["name"] for c in (yaml.safe_load(f) or {}).get("categories") or []}
+        categories = (yaml.safe_load(f) or {}).get("categories") or []
+    elements = {e["name"]: " ".join(str(e["description"]).split())
+                for c in categories for e in c.get("design_elements") or []}
+    return {c["name"] for c in categories}, elements
 
 
 def control_ids(title: str) -> list:
@@ -88,8 +91,10 @@ def control_ids(title: str) -> list:
     return [part.strip() for part in str(title).split(":", 1)[0].split("/") if part.strip()]
 
 
-def security_design_warnings(model: dict, areas: set) -> list:
-    """Problems in the security_design rows of 02-abuse-and-reqs.yml."""
+def security_design_warnings(model: dict, areas: set, elements: dict = None) -> list:
+    """Problems in the security_design rows of 02-abuse-and-reqs.yml. elements maps each library
+    design element's name to its description, which a row of that name keeps word for word, so the
+    shared vocabulary reads the same in every application."""
     requirements = model.get("security_requirements") or {}
     known = {i for title in requirements for i in control_ids(title)}
     ruled_out = {i for title, text in requirements.items()
@@ -108,8 +113,12 @@ def security_design_warnings(model: dict, areas: set) -> list:
             where = f"02-abuse-and-reqs.yml: security_design '{area}' row '{name}'"
             if not (row or {}).get("name"):
                 warnings.append(f"{where} has no name")
-            if not str((row or {}).get("description") or "").strip():
+            description = " ".join(str((row or {}).get("description") or "").split())
+            if not description:
                 warnings.append(f"{where} has no description")
+            elif (row or {}).get("name") in (elements or {}) and description != elements[row["name"]]:
+                warnings.append(f"{where} changes the library element's description. Keep it as it is, "
+                                f"and put this application's specifics in the implementation")
             if not str((row or {}).get("implementation") or "").strip():
                 warnings.append(f"{where} has no implementation")
             status = str((row or {}).get("status") or "").strip().lower()
@@ -310,7 +319,8 @@ def validate_app(app_dir: str) -> tuple:
     for tag in sorted(used & set(RETIRED_TAGS)):
         errors.append(f"tag '{tag}' is retired: {RETIRED_TAGS[tag]}")
 
-    return errors, internet_reachable_warnings(technical_assets) + security_design_warnings(model, focus_areas())
+    areas, elements = design_library()
+    return errors, internet_reachable_warnings(technical_assets) + security_design_warnings(model, areas, elements)
 
 
 def main():

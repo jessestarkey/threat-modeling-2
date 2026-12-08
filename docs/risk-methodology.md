@@ -657,14 +657,18 @@ built, along with the tags that record evidence of a control, topology, or a pol
 The security design records how the application meets the requirements it keeps, in the
 `security_design` section of `02-abuse-and-reqs.yml`, grouped by focus area. Each design element
 has a name, a one-sentence description of its objective, a status (implemented, inherited, partial,
-or planned), an implementation statement, and the requirement section IDs it meets. The relation runs both ways, since one element can meet
-several sections and one section can be met by several elements, so each implementation is written
-once rather than repeated per requirement. `01-metadata-lib.yml` suggests 28 starting elements,
-each with the IDs it usually meets and the checklist selections that make it relevant, and authors
-rename, split, or add rows to fit the application. Coverage is checked through the IDs rather than
-through the elements: under each focus area, the report lists the applicable requirement sections
-that no element cites, and `validate_model.py` warns about an unknown status or focus area, an ID
-that matches no section, and a citation of a section marked not applicable.
+or planned), an implementation statement, and the requirement section IDs it meets. The relation
+runs both ways, since one element can meet several sections and one section can be met by several
+elements, so each implementation is written once rather than repeated per requirement.
+`01-metadata-lib.yml` holds 30 design elements as the shared vocabulary, each with the IDs it
+usually meets and the checklist selections that make it relevant. A row copies its element's name
+and description as they are, so every application reads the same, and everything specific to the
+application, such as its tools, settings, and evidence, goes in the implementation. An author adds
+a row of their own only for an element the library lacks, again with a generic name and
+description. Coverage is checked through the IDs rather than through the elements: under each focus
+area, the report lists the applicable requirement sections that no element cites, and
+`validate_model.py` warns about an unknown status or focus area, an ID that matches no section, and
+a citation of a section marked not applicable.
 
 This structure keeps the intent of the program's SABER framework (focus areas, and a stated
 implementation for each outcome) without its outcome IDs. SABER describes what a whole system
