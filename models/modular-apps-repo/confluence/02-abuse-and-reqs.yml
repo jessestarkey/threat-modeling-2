@@ -84,12 +84,6 @@ abuse_cases:
     authentication assertions, intercept authorization codes, or impersonate any
     user, including an administrator.
 
-  "ASVS V10.7: OAuth Illicit Consent Grant via Malicious Application": >
-    As an attacker, I want to register an OAuth application that requests broad
-    delegated scopes and then phish a target into granting consent, so that I gain
-    persistent, self-refreshing access to the target's data that survives a password
-    reset.
-
   # ----------------------------------------------------------------------------
   # DEVICE AND INFRASTRUCTURE
   # ----------------------------------------------------------------------------
@@ -188,6 +182,17 @@ abuse_cases:
     features (such as Export to CSV, reporting tools, or unpaginated APIs), so that
     I can scrape large amounts of sensitive data without triggering network-level
     DLP alarms.
+
+  "ASVS V3.2: Stored XSS via Unsanitized Rich-Text or Markdown Content": >
+    As an attacker with access to any user-generated content field (such as a comment, a
+    Markdown wiki page, or an uploaded rich-text document), I want to embed script that survives
+    the application's output encoding, so that it runs in another user's browser and lets me
+    steal their session or act as them.
+
+  "ASVS V15.2: Known-Vulnerable Dependency Exploited for RCE": >
+    As an attacker, I want to fingerprint an outdated library version the application depends on
+    and use a public exploit for its CVE, so that I achieve code execution through a component
+    the team never wrote and may not know is present transitively.
 
   "ASVS V4.1: Asymmetric Application Denial of Service": >
     As an attacker, I want to repeatedly trigger expensive features (such as nested
@@ -335,14 +340,10 @@ security_requirements:
     6.5.8 | Verify that TOTPs are checked based on a time source from a trusted service and not from an untrusted or client provided time. | 3
 
   "ASVS V6.6: Out-of-Band authentication mechanisms": |
-    6.6.1 | Verify that PSTN-delivered OTPs are offered only when the phone number has previously been validated, alternate stronger methods are also offered, and L3 applications exclude phone/SMS entirely. | 2
-    6.6.2 | Verify that out-of-band authentication requests, codes, or tokens are bound to the original authentication request for which they were generated. | 2
-    6.6.3 | Verify that a code based out-of-band authentication mechanism is protected against brute force attacks by using rate limiting. | 2
-    6.6.4 | Verify that, where push notifications are used for multi-factor authentication, rate limiting is used to prevent push bombing attacks. | 3
+    Not applicable: no out-of-band codes are used, since logins federate to Entra ID (see the authentication checklist item).
 
   "ASVS V6.7: Cryptographic authentication mechanism": |
-    6.7.1 | Verify that the certificates used to verify cryptographic authentication assertions are stored in a way that protects them from modification. | 3
-    6.7.2 | Verify that the challenge nonce is at least 64 bits in length, and statistically unique or unique over the lifetime of the cryptographic device. | 3
+    Not applicable: no certificates or hardware keys authenticate users directly (see the authentication checklist item).
 
   "ASVS V6.8: Authentication with an Identity Provider": |
     6.8.1 | Verify that, if the application supports multiple identity providers (IdPs), the user's identity cannot be spoofed via another supported identity provider. | 2
@@ -418,29 +419,13 @@ security_requirements:
     10.1.2 | Verify that the client only accepts authorization-server values that result from a flow initiated by the same user agent session and transaction. | 2
 
   "ASVS V10.2: OAuth Client": |
-    10.2.1 | Verify that, if the code flow is used, the OAuth client has CSRF protection via PKCE or the 'state' parameter. | 2
-    10.2.2 | Verify that, if the OAuth client can interact with more than one authorization server, it has a defense against mix-up attacks. | 2
-    10.2.3 | Verify that the OAuth client only requests the required scopes in requests to the authorization server. | 3
+    Not applicable: Confluence is an OIDC client, not a plain OAuth client, so V10.5 applies instead (see the OAuth, OIDC, and SAML roles checklist item).
 
   "ASVS V10.3: OAuth Resource Server": |
-    10.3.1 | Verify that the resource server only accepts access tokens that are intended for use with that service (audience). | 2
-    10.3.2 | Verify that the resource server enforces authorization decisions based on claims from the access token that define delegated authorization. | 2
-    10.3.3 | Verify that if an access control decision requires identifying a unique user from an access token, the resource server identifies the user from claims that cannot be reassigned to other users. | 2
-    10.3.4 | Verify that, if the resource server requires specific authentication strength, methods, or recentness, it verifies that the presented access token satisfies these constraints. | 2
-    10.3.5 | Verify that the resource server prevents the use of stolen/replayed access tokens by requiring sender-constrained access tokens (mTLS or DPoP). | 3
+    Not applicable: Confluence does not accept OAuth access tokens as a resource server (see the OAuth, OIDC, and SAML roles checklist item).
 
   "ASVS V10.4: OAuth Authorization Server": |
-    10.4.1 | Verify that the authorization server validates redirect URIs based on a client-specific allowlist of pre-registered URIs using exact string comparison. | 1
-    10.4.2 | Verify that an authorization code can be used only once for a token request; reuse revokes all issued tokens related to it. | 1
-    10.4.3 | Verify that the authorization code is short-lived (up to 10 minutes for L1/L2, up to 1 minute for L3). | 1
-    10.4.4 | Verify that for a given client, the authorization server only allows the grants that client needs. | 1
-    10.4.5 | Verify that the authorization server mitigates refresh token replay attacks for public clients, preferably via sender-constrained refresh tokens. | 1
-    10.4.6 | Verify that, if the code grant is used, the authorization server requires PKCE. | 2
-    10.4.7 | Verify that, if unauthenticated dynamic client registration is supported, client metadata is validated and the user warned before processing. | 2
-    10.4.8 | Verify that refresh tokens have an absolute expiration, including if sliding refresh token expiration is applied. | 2
-    10.4.9 | Verify that refresh tokens and reference access tokens can be revoked by an authorized user via the authorization server UI. | 2
-    10.4.10 | Verify that confidential clients are authenticated for backchannel requests such as token requests and revocation requests. | 2
-    10.4.11 | Verify that the authorization server configuration only assigns the required scopes to the OAuth client. | 2
+    Not applicable: Confluence issues no OAuth tokens, since Entra ID is the authorization server (see the OAuth, OIDC, and SAML roles checklist item).
 
   "ASVS V10.5: OIDC Client": |
     10.5.1 | Verify that the client mitigates ID Token replay attacks (e.g. nonce validation). | 2
@@ -450,13 +435,10 @@ security_requirements:
     10.5.5 | Verify that, when using OIDC back-channel logout, the client mitigates forced-logout DoS and cross-JWT confusion. | 2
 
   "ASVS V10.6: OpenID Provider": |
-    10.6.1 | Verify that the OpenID Provider only allows values 'code', 'ciba', 'id_token', or 'id_token code' for response mode. | 2
-    10.6.2 | Verify that the OpenID Provider mitigates denial of service through forced logout. | 2
+    Not applicable: Confluence is a relying party, and Entra ID is the OpenID provider (see the OAuth, OIDC, and SAML roles checklist item).
 
   "ASVS V10.7: Consent Management": |
-    10.7.1 | Verify that the authorization server ensures that the user consents to each authorization request. | 2
-    10.7.2 | Verify that when the authorization server prompts for user consent, it presents sufficient and clear information about what is being consented to. | 2
-    10.7.3 | Verify that the user can review, modify, and revoke consents which the user has granted through the authorization server. | 2
+    Not applicable: Confluence manages no OAuth consent, since its OIDC scopes are fixed (see the OAuth, OIDC, and SAML roles checklist item).
 
   # ----------------------------------------------------------------------------
   # DEVICE AND INFRASTRUCTURE
@@ -545,6 +527,51 @@ security_requirements:
     2.4.1 | Verify that anti-automation controls are in place to protect against excessive calls to application functions that could lead to data exfiltration, garbage-data creation, quota exhaustion, rate-limit breaches, denial-of-service, or overuse of costly resources. | 2
     2.4.2 | Verify that business logic flows require realistic human timing, preventing excessively rapid transaction submissions. | 3
 
+  "ASVS V3.1: Web Frontend Security Documentation": |
+    3.1.1 | Verify that application documentation states the expected security features that browsers using the application must support (such as HTTPS, HTTP Strict Transport Security (HSTS), Content Security Policy (CSP), and other relevant HTTP security mechanisms). It must also define how the application must behave when some of these features are not available (such as warning the user or blocking access). | 3
+
+  "ASVS V3.2: Unintended Content Interpretation": |
+    3.2.1 | Verify that security controls are in place to prevent browsers from rendering content or functionality in HTTP responses in an incorrect context (e.g., when an API, a user-uploaded file or other resource is requested directly). Possible controls could include: not serving the content unless HTTP request header fields (such as Sec-Fetch-*) indicate it is the correct context, using the sandbox directive of the Content-Security-Policy header field or using the attachment disposition type in the Content-Disposition header field. | 1
+    3.2.2 | Verify that content intended to be displayed as text, rather than rendered as HTML, is handled using safe rendering functions (such as createTextNode or textContent) to prevent unintended execution of content such as HTML or JavaScript. | 1
+    3.2.3 | Verify that the application avoids DOM clobbering when using client-side JavaScript by employing explicit variable declarations, performing strict type checking, avoiding storing global variables on the document object, and implementing namespace isolation. | 3
+
+  "ASVS V3.3: Cookie Setup": |
+    3.3.1 | Verify that cookies have the ‘Secure'attribute set, and if the '__Host-'prefix is not used for the cookie name, the '__Secure-'prefix must be used for the cookie name. | 1
+    3.3.2 | Verify that each cookie's ‘SameSite'attribute value is set according to the purpose of the cookie, to limit exposure to user interface redress attacks and browser-based request forgery attacks, commonly known as cross-site request forgery (CSRF). | 2
+    3.3.3 | Verify that cookies have the '__Host-'prefix for the cookie name unless they are explicitly designed to be shared with other hosts. | 2
+    3.3.4 | Verify that if the value of a cookie is not meant to be accessible to client-side scripts (such as a session token), the cookie must have the ‘HttpOnly' attribute set and the same value (e. g. session token) must only be transferred to the client via the ‘Set-Cookie'header field. | 2
+    3.3.5 | Verify that when the application writes a cookie, the cookie name and value length combined are not over 4096 bytes. Overly large cookies will not be stored by the browser and therefore not sent with requests, preventing the user from using application functionality which relies on that cookie. | 3
+
+  "ASVS V3.4: Browser Security Mechanism Headers": |
+    3.4.1 | Verify that a Strict-Transport-Security header field is included on all responses to enforce an HTTP Strict Transport Security (HSTS) policy. A maximum age of at least 1 year must be defined, and for L2 and up, the policy must apply to all subdomains as well. | 1
+    3.4.2 | Verify that the Cross-Origin Resource Sharing (CORS) Access-Control-Allow-Origin header field is a fixed value by the application, or if the Origin HTTP request header field value is used, it is validated against an allowlist of trusted origins. When 'Access-Control-Allow-Origin: *'needs to be used, verify that the response does not include any sensitive information. | 1
+    3.4.3 | Verify that HTTP responses include a Content-Security-Policy response header field which defines directives to ensure the browser only loads and executes trusted content or resources, in order to limit execution of malicious JavaScript. As a minimum, a global policy must be used which includes the directives object-src ‘none'and base-uri ‘none'and defines either an allowlist or uses nonces or hashes. For an L3 application, a per-response policy with nonces or hashes must be defined. | 2
+    3.4.4 | Verify that all HTTP responses contain an ‘X-Content-Type-Options: nosniff' header field. This instructs browsers not to use content sniffing and MIME type guessing for the given response, and to require the response's Content-Type header field value to match the destination resource. For example, the response to a request for a style is only accepted if the response's Content-Type is ‘text/css'. This also enables the use of the Cross-Origin Read Blocking (CORB) functionality by the browser. | 2
+    3.4.5 | Verify that the application sets a referrer policy to prevent leakage of technically sensitive data to third-party services via the ‘Referer'HTTP request header field. This can be done using the Referrer-Policy HTTP response header field or via HTML element attributes. Sensitive data could include path and query data in the URL, and for internal non-public applications also the hostname. | 2
+    3.4.6 | Verify that the web application uses the frame-ancestors directive of the Content-Security-Policy header field for every HTTP response to ensure that it cannot be embedded by default and that embedding of specific resources is allowed only when necessary. Note that the X-Frame-Options header field, although supported by browsers, is obsolete and may not be relied upon. | 2
+    3.4.7 | Verify that the Content-Security-Policy header field specifies a location to report violations. | 3
+    3.4.8 | Verify that all HTTP responses that initiate a document rendering (such as responses with Content-Type text/html), include the Cross-Origin-Opener-Policy header field with the same-origin directive or the same-origin-allow-popups directive as required. This prevents attacks that abuse shared access to Window objects, such as tabnabbing and frame counting. | 3
+
+  "ASVS V3.5: Browser Origin Separation": |
+    3.5.1 | Verify that, if the application does not rely on the CORS preflight mechanism to prevent disallowed cross-origin requests to use sensitive functionality, these requests are validated to ensure they originate from the application itself. This may be done by using and validating anti-forgery tokens or requiring extra HTTP header fields that are not CORS-safelisted request-header fields. This is to defend against browser-based request forgery attacks, commonly known as cross-site request forgery (CSRF). | 1
+    3.5.2 | Verify that, if the application relies on the CORS preflight mechanism to prevent disallowed cross-origin use of sensitive functionality, it is not possible to call the functionality with a request which does not trigger a CORS-preflight request. This may require checking the values of the ‘Origin' and ‘Content-Type'request header fields or using an extra header field that is not a CORS-safelisted header-field. | 1
+    3.5.3 | Verify that HTTP requests to sensitive functionality use appropriate HTTP methods such as POST, PUT, PATCH, or DELETE, and not methods defined by the HTTP specification as "safe" such as HEAD, OPTIONS, or GET. Alternatively, strict validation of the Sec-Fetch-* request header fields can be used to ensure that the request did not originate from an inappropriate cross-origin call, a navigation request, or a resource load (such as an image source) where this is not expected. | 1
+    3.5.4 | Verify that separate applications are hosted on different hostnames to leverage the restrictions provided by same-origin policy, including how documents or scripts loaded by one origin can interact with resources from another origin and hostname-based restrictions on cookies. | 2
+    3.5.5 | Verify that messages received by the postMessage interface are discarded if the origin of the message is not trusted, or if the syntax of the message is invalid. | 2
+    3.5.6 | Verify that JSONP functionality is not enabled anywhere across the application to avoid Cross-Site Script Inclusion (XSSI) attacks. | 3
+    3.5.7 | Verify that data requiring authorization is not included in script resource responses, like JavaScript files, to prevent Cross-Site Script Inclusion (XSSI) attacks. | 3
+    3.5.8 | Verify that authenticated resources (such as images, videos, scripts, and other documents) can be loaded or embedded on behalf of the user only when intended. This can be accomplished by strict validation of the Sec-Fetch-* HTTP request header fields to ensure that the request did not originate from an inappropriate cross-origin call, or by setting a restrictive Cross-Origin-Resource-Policy HTTP response header field to instruct the browser to block returned content. | 3
+
+  "ASVS V3.6: External Resource Integrity": |
+    Not applicable: Confluence loads no external resources (see the browser and VDI access checklist item).
+
+  "ASVS V3.7: Other Browser Security Considerations": |
+    3.7.1 | Verify that the application only uses client-side technologies which are still supported and considered secure. Examples of technologies which do not meet this requirement include NSAPI plugins, Flash, Shockwave, ActiveX, Silverlight, NACL, or client-side Java applets. | 2
+    3.7.2 | Verify that the application will only automatically redirect the user to a different hostname or domain (which is not controlled by the application) where the destination appears on an allowlist. | 2
+    3.7.3 | Verify that the application shows a notification when the user is being redirected to a URL outside of the application's control, with an option to cancel the navigation. | 3
+    3.7.4 | Verify that the application's top-level domain (e.g., site.tld) is added to the public preload list for HTTP Strict Transport Security (HSTS). This ensures that the use of TLS for the application is built directly into the main browsers, rather than relying only on the Strict-Transport-Security response header field. | 3
+    3.7.5 | Verify that the application behaves as documented (such as warning the user or blocking access) if the browser used to access the application does not support the expected security features. | 3
+
   "ASVS V4.1: Generic Web Service Security": |
     4.1.1 | Verify that every HTTP response with a message body contains a Content-Type header field that matches the actual content of the response. | 1
     4.1.2 | Verify that only user-facing endpoints automatically redirect from HTTP to HTTPS, while other services or endpoints do not implement transparent redirects. | 2
@@ -574,6 +601,35 @@ security_requirements:
     13.3.2 | Verify that access to secret assets adheres to the principle of least privilege. | 2
     13.3.3 | Verify that all cryptographic operations are performed using an isolated security module (such as a vault or hardware security module) to securely manage and protect key material from exposure outside of the security module. | 3
     13.3.4 | Verify that secrets are configured to expire and be rotated based on the application's documentation. | 3
+
+  "ASVS V15.1: Secure Coding and Architecture Documentation": |
+    15.1.1 | Verify that application documentation defines risk based remediation time frames for 3rd party component versions with vulnerabilities and for updating libraries in general, to minimize the risk from these components. | 1
+    15.1.2 | Verify that an inventory catalog, such as software bill of materials (SBOM), is maintained of all third-party libraries in use, including verifying that components come from pre-defined, trusted, and continually maintained repositories. | 2
+    15.1.3 | Verify that the application documentation identifies functionality which is time-consuming or resource-demanding. This must include how to prevent a loss of availability due to overusing this functionality and how to avoid a situation where building a response takes longer than the consumer's timeout. Potential defenses may include asynchronous processing, using queues, and limiting parallel processes per user and per application. | 2
+    15.1.4 | Verify that application documentation highlights third-party libraries which are considered to be "risky components". | 3
+    15.1.5 | Verify that application documentation highlights parts of the application where "dangerous functionality" is being used. | 3
+
+  "ASVS V15.2: Security Architecture and Dependencies": |
+    15.2.1 | Verify that the application only contains components which have not breached the documented update and remediation time frames. | 1
+    15.2.2 | Verify that the application has implemented defenses against loss of availability due to functionality which is time-consuming or resource-demanding, based on the documented security decisions and strategies for this. | 2
+    15.2.3 | Verify that the production environment only includes functionality that is required for the application to function, and does not expose extraneous functionality such as test code, sample snippets, and development functionality. | 2
+    15.2.4 | Verify that third-party components and all of their transitive dependencies are included from the expected repository, whether internally owned or an external source, and that there is no risk of a dependency confusion attack. | 3
+    15.2.5 | Verify that the application implements additional protections around parts of the application which are documented as containing "dangerous functionality" or using third-party libraries considered to be "risky components". This could include techniques such as sandboxing, encapsulation, containerization or network level isolation to delay and deter attackers who compromise one part of an application from pivoting elsewhere in the application. | 3
+
+  "ASVS V15.3: Defensive Coding": |
+    15.3.1 | Verify that the application only returns the required subset of fields from a data object. For example, it should not return an entire data object, as some individual fields should not be accessible to users. | 1
+    15.3.2 | Verify that where the application backend makes calls to external URLs, it is configured to not follow redirects unless it is intended functionality. | 2
+    15.3.3 | Verify that the application has countermeasures to protect against mass assignment attacks by limiting allowed fields per controller and action, e.g., it is not possible to insert or update a field value when it was not intended to be part of that action. | 2
+    15.3.4 | Verify that all proxying and middleware components transfer the user's original IP address correctly using trusted data fields that cannot be manipulated by the end user, and the application and web server use this correct value for logging and security decisions such as rate limiting, taking into account that even the original IP address may not be reliable due to dynamic IPs, VPNs, or corporate firewalls. | 2
+    15.3.5 | Verify that the application explicitly ensures that variables are of the correct type and performs strict equality and comparator operations. This is to avoid type juggling or type confusion vulnerabilities caused by the application code making an assumption about a variable type. | 2
+    15.3.6 | Verify that JavaScript code is written in a way that prevents prototype pollution, for example, by using Set() or Map() instead of object literals. | 2
+    15.3.7 | Verify that the application has defenses against HTTP parameter pollution attacks, particularly if the application framework makes no distinction about the source of request parameters (query string, body parameters, cookies, or header fields). | 2
+
+  "ASVS V15.4: Safe Concurrency": |
+    15.4.1 | Verify that shared objects in multi-threaded code (such as caches, files, or in-memory objects accessed by multiple threads) are accessed safely by using thread-safe types and synchronization mechanisms like locks or semaphores to avoid race conditions and data corruption. | 3
+    15.4.2 | Verify that checks on a resource's state, such as its existence or permissions, and the actions that depend on them are performed as a single atomic operation to prevent time-of-check to time-of-use (TOCTOU) race conditions. For example, checking if a file exists before opening it, or verifying a user's access before granting it. | 3
+    15.4.3 | Verify that locks are used consistently to avoid threads getting stuck, whether by waiting on each other or retrying endlessly, and that locking logic stays within the code responsible for managing the resource to ensure locks cannot be inadvertently or maliciously modified by external classes or code. | 3
+    15.4.4 | Verify that resource allocation policies prevent thread starvation by ensuring fair access to resources, such as by leveraging thread pools, allowing lower-priority threads to proceed within a reasonable timeframe. | 3
 
   # ----------------------------------------------------------------------------
   # DATA
@@ -834,7 +890,7 @@ security_design:
         Cookies, security headers, CSRF protection, and origin separation keep browser sessions from
         being hijacked or misused.
       status: implemented
-      requirements: []
+      requirements: ["ASVS V3.3", "ASVS V3.4", "ASVS V3.5"]
       implementation: >
         Confluence sets its session cookies with the Secure, HttpOnly, and SameSite=Lax attributes,
         sends Content-Security-Policy, frame-ancestors, and HSTS headers, prevents CSRF with
@@ -857,7 +913,7 @@ security_design:
         Third-party components are inventoried and tracked for vulnerabilities, and secure coding
         practices are enforced in the build.
       status: implemented
-      requirements: []
+      requirements: ["ASVS V15.2"]
       implementation: >
         The platform team tracks Confluence's vendor security advisories and applies patches within
         the directive's timelines. Third-party plugins come only from an approved list, and each
