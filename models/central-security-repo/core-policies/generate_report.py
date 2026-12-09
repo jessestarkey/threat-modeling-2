@@ -85,15 +85,19 @@ THREAGILE_BUILTIN_DOMAIN_MAP = {
     "missing-identity-provider-isolation": "Identity",
     "missing-identity-store": "Identity",
     # Device and Infrastructure
+    "container-platform-escape": "Device and Infrastructure",
     "missing-cloud-hardening": "Device and Infrastructure",
     "missing-hardening": "Device and Infrastructure",
     "mixed-targets-on-shared-runtime": "Device and Infrastructure",
+    "service-registry-poisoning": "Device and Infrastructure",
     # Network and Environment
     "dos-risky-access-across-trust-boundary": "Network and Environment",
     "missing-network-segmentation": "Network and Environment",
     "missing-waf": "Network and Environment",
     "unguarded-access-from-internet": "Network and Environment",
     "unguarded-direct-datastore-access": "Network and Environment",
+    # Transport encryption (ASVS V12) sits with its design element in Network and Environment.
+    "unencrypted-communication": "Network and Environment",
     # Application (incl. supply chain/CI-CD, 4.5)
     "code-backdooring": "Application",
     "cross-site-request-forgery": "Application",
@@ -114,7 +118,6 @@ THREAGILE_BUILTIN_DOMAIN_MAP = {
     "missing-vault": "Data",
     "missing-vault-isolation": "Data",
     "unencrypted-asset": "Data",
-    "unencrypted-communication": "Data",
     # unnecessary-data-transfer is a model-failure category (see MODEL_FAILURE_CATEGORY_IDS), so it
     # never reaches this map, and something-strange fits no single focus area.
     # "something-strange": ...,
@@ -129,6 +132,7 @@ THREAGILE_FORK_SCRIPT_DOMAIN_MAP = {
     "broken-function-level-authorization": "Identity",
     "broken-object-level-authorization": "Identity",
     "broken-object-property-level-authorization": "Identity",
+    "multi-tenant-data-isolation": "Identity",
     "certificate-validation-soft-fail": "Identity",
     "insecure-session-management": "Identity",
     # Device and Infrastructure
@@ -188,7 +192,6 @@ THREAGILE_FORK_SCRIPT_DOMAIN_MAP = {
     "key-storage-ownership-hardening-gap": "Data",
     "media-sanitization-procedure-gap": "Data",
     "missing-data-retention-schedule": "Data",
-    "multi-tenant-data-isolation": "Data",
     "unscanned-data-store": "Data",
     # Detection
     "data-store-audit-detection-gap": "Detection",

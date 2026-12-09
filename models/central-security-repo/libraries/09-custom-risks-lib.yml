@@ -41,7 +41,7 @@
 #   Application, and secrets and cryptography under Data (DA-2, DA-3).
 #     1  Identity ........................... 1.1-1.2
 #     2  Device and Infrastructure ........... 2.1-2.2
-#     3  Network and Environment ............. 3.1-3.2 (3.1 self-managed segmentation, 3.2 CDS)
+#     3  Network and Environment ............. 3.1-3.3 (3.1 self-managed segmentation, 3.2 CDS, 3.3 transport)
 #     4  Application .......................... 4.1-4.5 (4.5 software supply chain and CI/CD)
 #     5  Artificial Intelligence .............. 5.1-5.3
 #     6  Data ................................ 6.1-6.2 (6.1 governance and lifecycle, 6.2 secrets and crypto)
@@ -1066,6 +1066,39 @@ custom_risk_definitions:
     stride: information-disclosure
     cwe: 514
     detection_logic: 'Monitor transfer inter-arrival times for non-random patterns with statistical tests (for example, chi-squared or entropy analysis) that may indicate use of a timing channel. Additionally, audit the approved metadata fields for unnecessary precision or variability that could carry a storage-channel payload.'
+    risks_identified: {}
+
+  # --- 3.3 TRANSPORT SECURITY ---
+  Deprecated TLS Versions and Weak Cipher Suites:
+    id: deprecated-tls-weak-ciphers
+    baseline_likelihood: unlikely
+    baseline_impact: low
+    finding_class: control-not-evidenced
+    description: 'This TLS termination asset supports deprecated protocol versions or weak cipher suites that known attacks, such as POODLE or SWEET32, can exploit.'
+    impact: 'If this risk remains unmitigated, a network-positioned adversary can decrypt protected traffic or perform a protocol downgrade attack.'
+    asvs: V9 - Communications
+    cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/TLS_Cipher_String_Cheat_Sheet.html
+    action: 'Restrict the TLS configuration to a minimum of TLS 1.2 (with TLS 1.3 preferred) and to an approved, FIPS-compatible cipher suite list.'
+    mitigation: >-
+      Configure TLS to support only TLS 1.2 and TLS 1.3, and explicitly disable TLS 1.0, TLS 1.1,
+      and SSL 3.0.
+
+      Restrict cipher suites to those that provide forward secrecy (ECDHE key exchange) and strong
+      symmetric ciphers (AES-128-GCM, AES-256-GCM, and CHACHA20-POLY1305).
+
+      Disable the RC4, 3DES, NULL, EXPORT, and anonymous DH cipher suites.
+
+      For Azure Application Gateway and Front Door, apply the predefined TLS policy
+      AppGwSslPolicy20220101S or an equivalent.
+
+      Verify the configuration with automated TLS scanning on every deployment.
+    references: DISA Application Security and Development STIG V5R3 (APSC-DV-002010, APSC-DV-002030); NIST SP 800-52r2 (Guidelines for TLS); NSA/CISA TLS Best Practices
+    risk_assessment: 'Likelihood starts at Unlikely, and impact starts at Low. Impact then steps on the asset''s confidentiality rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Medium, which corresponds to a CAT II STIG finding. However, it rises to High if the asset is internet-facing and TLS 1.0 or 1.1 is enabled for compatibility with legacy clients.'
+    false_positives: 'The TLS configuration has been audited and confirmed to support only TLS 1.2 or later with an approved cipher suite list. Additionally, this is documented in the SSP, with the scan output as evidence.'
+    function: architecture
+    stride: information-disclosure
+    cwe: 327
+    detection_logic: 'Run testssl.sh or sslyze against every TLS endpoint in the CI/CD pipeline, and fail the build when it detects deprecated protocols or weak ciphers. Additionally, integrate the Azure Security Center TLS recommendations into the compliance dashboard. Finally, schedule quarterly TLS configuration scans through ACAS or Nessus.'
     risks_identified: {}
 
   # #############################################################################
@@ -2201,38 +2234,6 @@ custom_risk_definitions:
     stride: information-disclosure
     cwe: 1240
     detection_logic: 'Run DISA STIG compliance scans (ACAS or Nessus) that target the cryptographic configuration checks. For AKS, verify the node pool''s FIPS status with `az aks nodepool show --query fipsEnabled`. Finally, for application cryptography, use SAST rules to flag imports of crypto libraries that are not FIPS-validated variants.'
-    risks_identified: {}
-
-  Deprecated TLS Versions and Weak Cipher Suites:
-    id: deprecated-tls-weak-ciphers
-    baseline_likelihood: unlikely
-    baseline_impact: low
-    finding_class: control-not-evidenced
-    description: 'This TLS termination asset supports deprecated protocol versions or weak cipher suites that known attacks, such as POODLE or SWEET32, can exploit.'
-    impact: 'If this risk remains unmitigated, a network-positioned adversary can decrypt protected traffic or perform a protocol downgrade attack.'
-    asvs: V9 - Communications
-    cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/TLS_Cipher_String_Cheat_Sheet.html
-    action: 'Restrict the TLS configuration to a minimum of TLS 1.2 (with TLS 1.3 preferred) and to an approved, FIPS-compatible cipher suite list.'
-    mitigation: >-
-      Configure TLS to support only TLS 1.2 and TLS 1.3, and explicitly disable TLS 1.0, TLS 1.1,
-      and SSL 3.0.
-
-      Restrict cipher suites to those that provide forward secrecy (ECDHE key exchange) and strong
-      symmetric ciphers (AES-128-GCM, AES-256-GCM, and CHACHA20-POLY1305).
-
-      Disable the RC4, 3DES, NULL, EXPORT, and anonymous DH cipher suites.
-
-      For Azure Application Gateway and Front Door, apply the predefined TLS policy
-      AppGwSslPolicy20220101S or an equivalent.
-
-      Verify the configuration with automated TLS scanning on every deployment.
-    references: DISA Application Security and Development STIG V5R3 (APSC-DV-002010, APSC-DV-002030); NIST SP 800-52r2 (Guidelines for TLS); NSA/CISA TLS Best Practices
-    risk_assessment: 'Likelihood starts at Unlikely, and impact starts at Low. Impact then steps on the asset''s confidentiality rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Medium, which corresponds to a CAT II STIG finding. However, it rises to High if the asset is internet-facing and TLS 1.0 or 1.1 is enabled for compatibility with legacy clients.'
-    false_positives: 'The TLS configuration has been audited and confirmed to support only TLS 1.2 or later with an approved cipher suite list. Additionally, this is documented in the SSP, with the scan output as evidence.'
-    function: architecture
-    stride: information-disclosure
-    cwe: 327
-    detection_logic: 'Run testssl.sh or sslyze against every TLS endpoint in the CI/CD pipeline, and fail the build when it detects deprecated protocols or weak ciphers. Additionally, integrate the Azure Security Center TLS recommendations into the compliance dashboard. Finally, schedule quarterly TLS configuration scans through ACAS or Nessus.'
     risks_identified: {}
 
   # #############################################################################
