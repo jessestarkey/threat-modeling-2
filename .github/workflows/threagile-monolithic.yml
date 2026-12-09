@@ -6,8 +6,10 @@ on:
   # uncommenting below.
   # push:
   #   paths:
-  #     - 'models/monolithic-apps-repo/*'
-  #     - 'models/central-security-repo/core-policies/*'
+  #     - 'models/monolithic-apps-repo/**'
+  #     - 'models/central-security-repo/core-policies/**'
+  #     - 'models/central-security-repo/libraries/**'
+  #     - '.github/workflows/threagile-monolithic.yml'
   workflow_dispatch:
 
 jobs:

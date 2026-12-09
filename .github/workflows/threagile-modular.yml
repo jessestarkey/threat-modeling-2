@@ -4,7 +4,11 @@ on:
   push:
     paths:
       - 'models/modular-apps-repo/**' # Triggers on ANY app update
-      - 'models/central-security-repo/core-policies/*' # Triggers on policy updates
+      # The engine, templates, and libraries all shape the report, so a change to any of them,
+      # or to this workflow, runs the analysis.
+      - 'models/central-security-repo/core-policies/**'
+      - 'models/central-security-repo/libraries/**'
+      - '.github/workflows/threagile-modular.yml'
   workflow_dispatch:
 
 jobs:
