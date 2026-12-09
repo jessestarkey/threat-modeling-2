@@ -519,6 +519,11 @@ the custom categories and the fork led to these fixes:
   - Threagile's built-in `sql-nosql-injection` counts an HTTP or binary link (meant for REST-based
     NoSQL databases) only into a technology with a query language, such as `database`. Upstream
     fired on any HTTPS link into any datastore, including vaults, file stores, and log sinks.
+- **Upstream defect corrected.**
+  - Threagile's built-in `unencrypted-asset` fires when the stored data is rated Confidential or
+    higher for confidentiality, or Critical or higher for integrity, as its detection logic states.
+    An upstream refactor (Threagile commit 565b035) inverted that condition incorrectly, so the
+    rule fired only when both ratings reached their thresholds.
 - **Raised once rather than per asset.**
   - `cluster-control-plane-audit-gap` is a built-in, so it attaches to the shared runtime (the
     cluster) once instead of to every container, which a script rule cannot do. It takes the

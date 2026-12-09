@@ -48,13 +48,9 @@ so this catalogue gives only the starting ratings.
 
 ## Open issues
 
-Building this catalogue surfaced two issues, and neither is changed by this document:
-
-- The built-in unencrypted-asset rule requires both confidentiality and integrity to be rated high
-  before it fires, even though its own description says either one is enough. As a result, a
-  component that holds highly sensitive data but has only moderate integrity is not flagged.
-- Several extension-layer threats have sound starting ratings but no written explanation of why
-  that rating was chosen, and the appendix notes where this is the case.
+Building this catalogue surfaced one issue that this document does not change: several
+extension-layer threats have sound starting ratings but no written explanation of why that rating
+was chosen, and the appendix notes where this is the case.
 
 
 ---
