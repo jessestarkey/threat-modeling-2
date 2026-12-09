@@ -63,7 +63,7 @@ is noise," "This falls flat for an in-scope gateway"), then give the reason.
   introduce a definition or a list.
 - No first person in documentation. Refer to "this framework," "this rule," or "this
   document." First person is acceptable only in commit messages and review notes.
-- No filler intensifiers ("crucial," "robust," "seamless," "leverage," "delve") and no
+- No filler intensifiers ("crucial," "robust," "seamless," "delve") and no
   bold-label lead-ins on every paragraph. Bold is for terms being defined.
 
 ## Code comments
