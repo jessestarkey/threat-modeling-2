@@ -17,6 +17,7 @@
     el.style.display = hidden ? "none" : "";
   }
   function severityOf(row) {
+    if (row.dataset && row.dataset.sev) return RANK[row.dataset.sev] || 0;
     var cell = row.cells[0];
     var match = cell && /\bseverity-(\w+)/.exec(cell.className);
     return match ? RANK[match[1]] || 0 : 0;
@@ -29,6 +30,37 @@
     return rows.some(function (tr) { return !tr.classList.contains("sev-hidden"); });
   }
 
+  // A decision in the accepted and closed tables spans cells across its rows: a severity cell over
+  // the assets at that severity, and the decision cells over the whole group. A spanned cell lives
+  // in the first row of its range, so after rows are hidden each one moves to the first row still
+  // shown, and its span shrinks to the rows still shown.
+  function respan(tbody) {
+    var rows = Array.prototype.slice.call(tbody.rows);
+    if (!tbody._spans) {
+      tbody._spans = { group: Array.prototype.slice.call(tbody.querySelectorAll("td.span-group")),
+                       sev: [] };
+      rows.forEach(function (tr) {
+        var cell = tr.querySelector("td.span-sev");
+        if (cell) tbody._spans.sev.push({ cell: cell, rows: [] });
+        var block = tbody._spans.sev[tbody._spans.sev.length - 1];
+        if (block) block.rows.push(tr);
+      });
+    }
+    var shown = rows.filter(function (tr) { return !tr.classList.contains("sev-hidden"); });
+    hide(tbody, shown.length === 0);
+    if (!shown.length) return;
+    tbody._spans.sev.forEach(function (block) {
+      var visible = block.rows.filter(function (tr) { return !tr.classList.contains("sev-hidden"); });
+      if (!visible.length) return;
+      visible[0].insertBefore(block.cell, visible[0].firstChild);
+      block.cell.rowSpan = visible.length;
+    });
+    tbody._spans.group.forEach(function (cell) {
+      shown[0].appendChild(cell);
+      cell.rowSpan = shown.length;
+    });
+  }
+
   var total = 0;
   var detail = document.getElementById("risks-by-category");
   if (detail) total = findingRows(detail).length;
@@ -38,6 +70,7 @@
       var section = document.getElementById(id);
       if (!section) return;
       findingRows(section).forEach(function (tr) { hide(tr, severityOf(tr) < min); });
+      section.querySelectorAll("tbody.decision").forEach(respan);
 
       // Accepted and closed risks: a category is a heading and its table.
       if (id !== "risks-by-category") {

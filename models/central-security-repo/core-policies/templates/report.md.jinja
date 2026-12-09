@@ -411,13 +411,13 @@ Findings from rules that carry no finding class.
 
 {{ severity_summary(remaining_unclassified_domain_groups) }}
 {% endif %}
-{# One tracking decision can cover several findings (see decision_rows()), so its cell lists each
-   asset on its own line under a count. #}
+{# One tracking decision can cover several findings (see decision_groups()). Markdown tables cannot
+   span rows, so a decision prints one row per severity, which lists each asset on its own line. #}
 {% macro reviewed_cell(f) -%}
 {{ f.closed_date or '—' }}{% if f.checked_by %}<br>{{ f.checked_by | cell }}{% endif %}
 {%- endmacro %}
 {% macro asset_cell(assets) -%}
-{% if assets | length > 1 %}*{{ assets | length }} assets*<br>{{ assets | map('cell') | join('<br>') }}{% else %}{{ assets[0] | cell }}{% endif %}
+{{ assets | map('cell') | join('<br>') }}
 {%- endmacro %}
 <a id="accepted-risks"></a>
 ## Severity Analysis of {{ accepted_finding_count }} Accepted Risks in {{ accepted_categories | length }} Categories
@@ -436,9 +436,9 @@ covers share a row, which lists each asset.
 
 | Severity | Asset | Justification | Ticket | Reviewed |
 |---|---|---|---|---|
-{% for f in cat.rows %}
-| {{ f.severity | sev }} | {{ asset_cell(f.assets) }} | {{ (f.justification or '—') | cell }} | {{ (f.ticket or '—') | cell }} | {{ reviewed_cell(f) }} |
-{% endfor %}
+{% for g in cat.groups %}{% for b in g.blocks %}
+| {{ b.severity | sev }} | {{ asset_cell(b.assets) }} | {{ (g.justification or '—') | cell }} | {{ (g.ticket or '—') | cell }} | {{ reviewed_cell(g) }} |
+{% endfor %}{% endfor %}
 
 {% endfor %}
 {% endfor %}
@@ -463,9 +463,9 @@ share a row, which lists each asset.
 
 | Severity | Asset | Status | Justification | Ticket | Reviewed |
 |---|---|---|---|---|---|
-{% for f in cat.rows %}
-| {{ f.severity | sev }} | {{ asset_cell(f.assets) }} | {{ f.risk_status | replace('-', ' ') | capitalize }} | {{ (f.justification or '—') | cell }} | {{ (f.ticket or '—') | cell }} | {{ reviewed_cell(f) }} |
-{% endfor %}
+{% for g in cat.groups %}{% for b in g.blocks %}
+| {{ b.severity | sev }} | {{ asset_cell(b.assets) }} | {{ g.risk_status | replace('-', ' ') | capitalize }} | {{ (g.justification or '—') | cell }} | {{ (g.ticket or '—') | cell }} | {{ reviewed_cell(g) }} |
+{% endfor %}{% endfor %}
 
 {% endfor %}
 {% endfor %}

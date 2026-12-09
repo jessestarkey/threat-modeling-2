@@ -113,8 +113,6 @@ code {
 /* An application's logo (logo/logo.svg in its folder) replaces the rule under the subtitle. */
 .title-logo { margin: 4px 0 32px 0; }
 .title-logo img { height: 1.2in; width: auto; display: inline-block; }
-/* The count above the asset list of a row that one tracking decision covers. */
-.asset-count { font-weight: bold; }
 .title-rule { border: none; border-top: 2px solid #1a3a5c; width: 100%; margin: 0 0 32px 0; }
 .title-meta { width: auto; }
 .title-meta, .title-meta th, .title-meta td { border: none; }
@@ -229,6 +227,12 @@ ul.design-gap { margin: 0 0 10px 0; padding-left: 18px; }
 .focus-break { break-before: page; }
 .finding { margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid #e0e0e0; }
 .finding-meta, .compact-risk-table tr, .finding li { break-inside: avoid; }
+/* A tracking decision prints as one block, set off from the next by a heavier rule. */
+.decision-table tbody.decision { break-inside: avoid; }
+.decision-table tbody.decision + tbody.decision tr:first-child td { border-top-width: 2px; }
+.decision-table td.span-group, .decision-table td.span-sev { vertical-align: top; }
+.decision-table td.nowrap { white-space: nowrap; }
+.decision-table td.asset { min-width: 1.5in; }
 .finding p { orphans: 3; widows: 3; }
 ul.mitigation-steps { margin: 0 0 8px 0; padding-left: 18px; }
 ul.mitigation-steps li { margin-bottom: 3px; }
