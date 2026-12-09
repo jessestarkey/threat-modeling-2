@@ -46,13 +46,6 @@ the internet, and its own confidentiality, integrity, or availability rating, wh
 endangers. The companion Risk Methodology document (risk-methodology.md) defines each adjustment,
 so this catalogue gives only the starting ratings.
 
-## Open issues
-
-Building this catalogue surfaced one issue that this document does not change: several
-extension-layer threats have sound starting ratings but no written explanation of why that rating
-was chosen, and the appendix notes where this is the case.
-
-
 ---
 
 
