@@ -411,12 +411,21 @@ Findings from rules that carry no finding class.
 
 {{ severity_summary(remaining_unclassified_domain_groups) }}
 {% endif %}
+{# One tracking decision can cover several findings (see decision_rows()), so its cell lists each
+   asset on its own line under a count. #}
+{% macro reviewed_cell(f) -%}
+{{ f.closed_date or '—' }}{% if f.checked_by %}<br>{{ f.checked_by | cell }}{% endif %}
+{%- endmacro %}
+{% macro asset_cell(assets) -%}
+{% if assets | length > 1 %}*{{ assets | length }} assets*<br>{{ assets | map('cell') | join('<br>') }}{% else %}{{ assets[0] | cell }}{% endif %}
+{%- endmacro %}
 <a id="accepted-risks"></a>
 ## Severity Analysis of {{ accepted_finding_count }} Accepted Risks in {{ accepted_categories | length }} Categories
 
 This section covers accepted risks, which are findings whose vulnerability is still present in the
 architecture, but which a documented decision tolerates rather than remediates. Each acceptance
-records a justification, a ticket reference, a reviewer, and a date.
+records a justification, a ticket reference, a reviewer, and a date. Findings that one ticket
+covers share a row, which lists each asset.
 
 {% if accepted_categories %}
 {% for group in accepted_domain_groups %}
@@ -425,10 +434,10 @@ records a justification, a ticket reference, a reviewer, and a date.
 {% for cat in group.categories %}
 #### [{{ cat.title }}](#cat-{{ cat.slug }})
 
-| Severity | Asset | Justification | Ticket | Checked By | Date |
-|---|---|---|---|---|---|
-{% for f in cat.findings %}
-| {{ f.severity | sev }} | {{ (f.most_relevant_technical_asset or '—') | cell }} | {{ (f.justification or '—') | cell }} | {{ (f.ticket or '—') | cell }} | {{ (f.checked_by or '—') | cell }} | {{ f.closed_date or '—' }} |
+| Severity | Asset | Justification | Ticket | Reviewed |
+|---|---|---|---|---|
+{% for f in cat.rows %}
+| {{ f.severity | sev }} | {{ asset_cell(f.assets) }} | {{ (f.justification or '—') | cell }} | {{ (f.ticket or '—') | cell }} | {{ reviewed_cell(f) }} |
 {% endfor %}
 
 {% endfor %}
@@ -442,7 +451,8 @@ No accepted risks in this run.
 
 This section covers closed risks, which are the mitigated and false-positive findings. In these, the
 vulnerability is either fixed or was never a real exposure. Each one has a justification, a
-reviewer, and a date from its `risk_tracking` entry.
+ticket, a reviewer, and a date from its `risk_tracking` entry. Findings that one ticket covers
+share a row, which lists each asset.
 
 {% if closed_categories %}
 {% for group in closed_domain_groups %}
@@ -451,10 +461,10 @@ reviewer, and a date from its `risk_tracking` entry.
 {% for cat in group.categories %}
 #### [{{ cat.title }}](#cat-{{ cat.slug }})
 
-| Severity | Asset | Status | Justification | Checked By | Date |
+| Severity | Asset | Status | Justification | Ticket | Reviewed |
 |---|---|---|---|---|---|
-{% for f in cat.findings %}
-| {{ f.severity | sev }} | {{ (f.most_relevant_technical_asset or '—') | cell }} | {{ f.risk_status | replace('-', ' ') | capitalize }} | {{ (f.justification or '—') | cell }} | {{ (f.checked_by or '—') | cell }} | {{ f.closed_date or '—' }} |
+{% for f in cat.rows %}
+| {{ f.severity | sev }} | {{ asset_cell(f.assets) }} | {{ f.risk_status | replace('-', ' ') | capitalize }} | {{ (f.justification or '—') | cell }} | {{ (f.ticket or '—') | cell }} | {{ reviewed_cell(f) }} |
 {% endfor %}
 
 {% endfor %}

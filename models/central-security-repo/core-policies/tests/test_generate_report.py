@@ -317,6 +317,20 @@ class FindingClasses(unittest.TestCase):
         self.assertIn(f'src="data:image/svg+xml;base64,{encoded}"', html)
         self.assertIn('alt="Data-Flow Diagram"', html)
 
+    def test_decision_rows_merge_findings_that_share_a_ticket(self):
+        base = {"severity": "elevated", "risk_status": "mitigated", "justification": "Policy.",
+                "checked_by": "ISSO", "closed_date": "2026-12-09"}
+        findings = [
+            {**base, "ticket": "CHG-1", "most_relevant_technical_asset": "VNet A"},
+            {**base, "ticket": "CHG-1", "most_relevant_technical_asset": "VNet B"},
+            {**base, "ticket": "CHG-1", "severity": "high", "most_relevant_technical_asset": "VNet C"},
+            {**base, "ticket": "TBD", "most_relevant_technical_asset": "VNet D"},
+            {**base, "ticket": "TBD", "most_relevant_technical_asset": "VNet E"},
+        ]
+        rows = report.decision_rows(findings)
+        self.assertEqual([r["assets"] for r in rows],
+                         [["VNet A", "VNet B"], ["VNet C"], ["VNet D"], ["VNet E"]])
+
     def test_logo_is_copied_when_present_and_skipped_when_missing(self):
         import tempfile
         with tempfile.TemporaryDirectory() as out:

@@ -817,6 +817,33 @@ def group_by_category(findings: list, custom_defs: dict, custom_domains: dict) -
     return categories
 
 
+def decision_rows(findings: list) -> list:
+    """Merges the findings that one tracking decision covers into a single row for the accepted and
+    closed tables. Findings share a row when they share a real ticket and the same severity,
+    status, justification, reviewer, and date, so the justification is printed once and the row
+    lists every asset it covers. A finding with no ticket, or a TBD one, keeps its own row, since
+    no record ties it to the others."""
+    rows, by_key = [], {}
+    for f in findings:
+        ticket = (f.get("ticket") or "").strip()
+        asset = f.get("most_relevant_technical_asset") or "—"
+        key = None
+        if ticket and ticket.upper() != "TBD":
+            key = (f["severity"], f["risk_status"], f.get("justification") or "", ticket,
+                   f.get("checked_by") or "", f.get("closed_date") or "")
+        if key in by_key:
+            by_key[key]["assets"].append(asset)
+            continue
+        row = {"severity": f["severity"], "risk_status": f["risk_status"],
+               "justification": f.get("justification"), "ticket": ticket,
+               "checked_by": f.get("checked_by"), "closed_date": f.get("closed_date"),
+               "assets": [asset]}
+        rows.append(row)
+        if key is not None:
+            by_key[key] = row
+    return rows
+
+
 def group_by_domain(categories: list) -> list:
     """Groups a flat group_by_category() list by focus area, in DOMAIN_ORDER. Callers keep the
     flat list for the table of contents and counts, and pass this only where the template renders
@@ -1199,6 +1226,9 @@ def build_context(model: dict, output_dir: str) -> dict:
     accepted_categories = group_by_category(accepted_findings, custom_defs, custom_domains)
     closed_categories = group_by_category(closed_findings, custom_defs, custom_domains)
     model_failure_categories = group_by_category(model_failure_findings, custom_defs, custom_domains)
+
+    for cat in accepted_categories + closed_categories:
+        cat["rows"] = decision_rows(cat["findings"])
 
     category_meta = load_risk_categories(output_dir)
     for group in (all_categories, remaining_categories, accepted_categories, closed_categories):

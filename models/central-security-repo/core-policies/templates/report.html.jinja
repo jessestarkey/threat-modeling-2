@@ -377,26 +377,36 @@
   {% endif %}
 </section>
 
+{# One tracking decision can cover several findings (see decision_rows()), so its row lists each
+   asset on its own line under a count. #}
+{# The date of a tracking decision, with the reviewer who signed it off beneath. #}
+{% macro reviewed(f) -%}
+{{ f.closed_date or '—' }}{% if f.checked_by %}<br>{{ f.checked_by }}{% endif %}
+{%- endmacro %}
+{% macro asset_list(assets) -%}
+{% if assets | length > 1 %}<span class="asset-count">{{ assets | length }} assets</span>{% for a in assets %}<br>{{ a }}{% endfor %}{% else %}{{ assets[0] }}{% endif %}
+{%- endmacro %}
+
 <section id="accepted-risks" style="page: content;">
   <h2 class="section-heading">Severity Analysis of {{ accepted_finding_count }} Accepted Risks in {{ accepted_categories | length }} Categories</h2>
   <p>This section covers accepted risks, which are findings whose vulnerability is still present in
   the architecture, but which a documented decision tolerates rather than remediates. Each acceptance
-  records a justification, a ticket reference, a reviewer, and a date.</p>
+  records a justification, a ticket reference, a reviewer, and a date. Findings that one ticket
+  covers share a row, which lists each asset.</p>
   {% if accepted_categories %}
   {% for group in accepted_domain_groups %}
   <h2 class="domain-heading">{{ group.domain }}</h2>
   {% for cat in group.categories %}
   <h3 class="category-heading"><a href="#cat-{{ cat.slug }}">{{ cat.title }}</a></h3>
   <table class="compact-risk-table">
-    <tr><th>Severity</th><th>Asset</th><th>Justification</th><th>Ticket</th><th>Checked By</th><th>Date</th></tr>
-    {% for f in cat.findings %}
+    <tr><th>Severity</th><th>Asset</th><th>Justification</th><th>Ticket</th><th>Reviewed</th></tr>
+    {% for f in cat.rows %}
     <tr>
       <td class="severity-{{ f.severity }}">{{ f.severity | capitalize }}</td>
-      <td>{{ f.most_relevant_technical_asset or '—' }}</td>
+      <td>{{ asset_list(f.assets) }}</td>
       <td>{{ f.justification or '—' }}</td>
       <td>{{ f.ticket or '—' }}</td>
-      <td>{{ f.checked_by or '—' }}</td>
-      <td>{{ f.closed_date or '—' }}</td>
+      <td>{{ reviewed(f) }}</td>
     </tr>
     {% endfor %}
   </table>
@@ -411,22 +421,23 @@
   <h2 class="section-heading">Severity Analysis of {{ closed_finding_count }} Closed Risks in {{ closed_categories | length }} Categories</h2>
   <p>This section covers closed risks, which are the mitigated and false-positive findings. In these,
   the vulnerability is either fixed or was never a real exposure. Each one has a justification, a
-  reviewer, and a date from its <code>risk_tracking</code> entry.</p>
+  ticket, a reviewer, and a date from its <code>risk_tracking</code> entry. Findings that one ticket
+  covers share a row, which lists each asset.</p>
   {% if closed_categories %}
   {% for group in closed_domain_groups %}
   <h2 class="domain-heading">{{ group.domain }}</h2>
   {% for cat in group.categories %}
   <h3 class="category-heading"><a href="#cat-{{ cat.slug }}">{{ cat.title }}</a></h3>
   <table class="compact-risk-table">
-    <tr><th>Severity</th><th>Asset</th><th>Status</th><th>Justification</th><th>Checked By</th><th>Date</th></tr>
-    {% for f in cat.findings %}
+    <tr><th>Severity</th><th>Asset</th><th>Status</th><th>Justification</th><th>Ticket</th><th>Reviewed</th></tr>
+    {% for f in cat.rows %}
     <tr>
       <td class="severity-{{ f.severity }}">{{ f.severity | capitalize }}</td>
-      <td>{{ f.most_relevant_technical_asset or '—' }}</td>
+      <td>{{ asset_list(f.assets) }}</td>
       <td>{{ f.risk_status | replace('-', ' ') | capitalize }}</td>
       <td>{{ f.justification or '—' }}</td>
-      <td>{{ f.checked_by or '—' }}</td>
-      <td>{{ f.closed_date or '—' }}</td>
+      <td>{{ f.ticket or '—' }}</td>
+      <td>{{ reviewed(f) }}</td>
     </tr>
     {% endfor %}
   </table>

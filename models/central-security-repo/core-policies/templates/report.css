@@ -113,6 +113,8 @@ code {
 /* An application's logo (logo/logo.svg in its folder) replaces the rule under the subtitle. */
 .title-logo { margin: 4px 0 32px 0; }
 .title-logo img { height: 1.2in; width: auto; display: inline-block; }
+/* The count above the asset list of a row that one tracking decision covers. */
+.asset-count { font-weight: bold; }
 .title-rule { border: none; border-top: 2px solid #1a3a5c; width: 100%; margin: 0 0 32px 0; }
 .title-meta { width: auto; }
 .title-meta, .title-meta th, .title-meta td { border: none; }
