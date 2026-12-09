@@ -40,21 +40,11 @@ the appendix says so plainly rather than inventing one.
 
 ## Methodology
 
-A starting rating is not the final score reported for a finding, since every finding takes two
-further adjustments:
-
-- **Likelihood** moves up or down with how attractive a target the component is, which depends on
-  the sensitivity of the data it handles and what it can reach. It also rises one level when the
-  component is reachable from the internet, in the built-in and organization-specific layers.
-- **Impact** moves up or down one level with the component's own confidentiality, integrity, or
-  availability rating, whichever the threat endangers. Injection and code execution threats use
-  the higher of confidentiality and integrity. The same adjustment applies in all three layers.
-
-The system's overall mission criticality does not raise any rating. Every component carries its
-own justified confidentiality, integrity, and availability rating, so a system-wide increase
-would mostly inflate minor components that happen to share a system with important ones. Thus, a
-component that matters more than its rating suggests should have that rating corrected instead.
-The companion Risk Methodology document gives the full reasoning.
+A starting rating is not the final score reported for a finding. Every finding is then adjusted
+for the component it lands on: its attractiveness to an attacker, whether it can be reached from
+the internet, and its own confidentiality, integrity, or availability rating, whichever the threat
+endangers. The companion Risk Methodology document (risk-methodology.md) defines each adjustment,
+so this catalogue gives only the starting ratings.
 
 ## Open issues
 
