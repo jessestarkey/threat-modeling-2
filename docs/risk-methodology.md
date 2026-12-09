@@ -265,10 +265,12 @@ groups of rules depart from the usual steps:
 - **Whole-model checks.** `missing-build-infrastructure`, `missing-identity-store`, and
   `missing-vault` each raise one finding against the system rather than an example asset, so the
   finding names no asset and its `risk_tracking` key is the bare category id. All three keep a flat
-  Unlikely Likelihood. The first two also keep a flat Low Impact, while `missing-vault` takes the
-  CIA step for the most confidential data in the model. Additionally, the shared-runtime and
-  trust-boundary findings of `missing-cloud-hardening` and `mixed-targets-on-shared-runtime` score
-  the runtime or boundary itself, so they keep a flat Likelihood.
+  Likelihood: Unlikely for the first two, and Possible for `missing-vault`, one level below the
+  hardcoded secrets it would enable. The first two also keep a flat Low Impact, while
+  `missing-vault` takes the CIA step for the most confidential data in the model. Additionally, the
+  shared-runtime and trust-boundary findings of `missing-cloud-hardening` and
+  `mixed-targets-on-shared-runtime` score the runtime or boundary itself, so they keep a flat
+  Likelihood.
 
 **Script rules.** Each script states its baseline once and calls the shared scoring functions,
 adding its own steps from model facts. Because the language has no cross-file sharing, those
@@ -323,11 +325,13 @@ adjustment.
 | **H, high** | strictly-confidential / mission-critical / mission-critical | 40 or more | internet-reachable | must not reach Critical on most rules |
 | **L, low** | internal / operational / operational | below 15 | not internet-reachable | should drop to Low or Medium severity |
 
-### Impact anchors (final rating)
+### Impact anchors (final rating, profile T)
 
-The rating is the typical consequence of a successful exploit on the asset, not the worst
-incident on record. The worst case belongs in the rule's `risk_assessment` ("Critical when ..."),
-not in its baseline.
+The anchors describe the final Impact on profile T, the typical IL5 asset where most findings sit.
+Because profile T takes one CIA step up, a baseline set on profile R is usually one level below the
+anchor that a rule's consequence matches. The rating is the typical consequence of a successful
+exploit on the asset, not the worst incident on record. The worst case belongs in the rule's
+`risk_assessment` ("Critical when ..."), not in its baseline.
 
 | Impact | Anchor | Examples |
 |---|---|---|
@@ -362,10 +366,13 @@ ratings meet three checks:
 1. Critical does not appear on profile T, and appears on profile H only where both axes are at
    their maximum. The rules that reach it are injection and code execution, deserialization,
    tier-0 identity, exposed admin panels, ICS and OT, and agent code execution.
-2. Most G-class findings land at Medium or Elevated, not High. A rule that fires because an
-   interface exists (a database, web application, API, or pipeline), including the injection
-   rules, is G-class. A database existing does not show a SQL injection, so the rule still fires
-   on every database, but it rates the surface rather than a confirmed flaw.
+2. Most G-class findings land at Medium or Elevated, not High. A G-class finding reaches High on
+   profile T only for a stated reason: its impact there is Very High, or it sits at the Likely cap
+   because the weakness it would enable rates Very Likely or the control is commonly absent in
+   practice. A rule that fires because an interface exists (a database, web application, API, or
+   pipeline), including the injection rules, is G-class. A database existing does not show a SQL
+   injection, so the rule still fires on every database, but it rates the surface rather than a
+   confirmed flaw.
 3. Built-in and script rules that cover comparable weaknesses land within one severity level of
    each other, for example `missing-authentication` and `ai-agent-identity-privilege-abuse`.
 
@@ -654,14 +661,14 @@ catalogue's appendix, with the rule's other justifications.
 | Built-in | `missing-identity-provider-isolation` | W | Possible / Medium | Possible / High → Elevated |
 | Built-in | `missing-identity-store` | G | Unlikely / Low | Unlikely / Low → Low |
 | Built-in | `missing-network-segmentation` | W | Unlikely / Low | Possible / Medium → Elevated |
-| Built-in | `missing-vault` | G | Unlikely / Low | Unlikely / Medium → Medium |
-| Built-in | `missing-vault-isolation` | W | Unlikely / Medium | Unlikely / High → Medium |
+| Built-in | `missing-vault` | G | Possible / Low | Possible / Medium → Elevated |
+| Built-in | `missing-vault-isolation` | W | Possible / Medium | Possible / High → Elevated |
 | Built-in | `missing-waf` | G | Possible / Low | Possible / Medium → Elevated |
 | Built-in | `mixed-targets-on-shared-runtime` | W | Unlikely / Low | Unlikely / Medium → Medium |
 | Built-in | `path-traversal` | G | Likely / Medium | Likely / High → High |
 | Built-in | `push-instead-of-pull-deployment` | W | Unlikely / Low | Unlikely / Medium → Medium |
 | Built-in | `search-query-injection` | G | Possible / Medium | Possible / High → Elevated |
-| Built-in | `server-side-request-forgery` | G | Possible / Low | Possible / Medium → Elevated |
+| Built-in | `server-side-request-forgery` | G | Possible / Medium | Possible / High → Elevated |
 | Built-in | `service-registry-poisoning` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Built-in | `sql-nosql-injection` | G | Likely / High | Likely / Very High → High |
 | Built-in | `unchecked-deployment` | G | Likely / Low | Likely / Medium → Elevated |
@@ -677,7 +684,7 @@ catalogue's appendix, with the rule's other justifications.
 | Extension (script) | `ai-content-provenance-tampering` | G | Likely / Medium | Likely / High → High |
 | Extension (script) | `ai-cross-context-bleed` | W | Possible / Medium | Possible / High → Elevated |
 | Extension (script) | `ai-excessive-agency-tool-misuse` | W | Likely / Medium | Likely / High → High |
-| Extension (script) | `ai-hidden-context-exposure` | W | Very Likely / Low | Very Likely / Medium → High |
+| Extension (script) | `ai-hidden-context-exposure` | W | Likely / Low | Likely / Medium → Elevated |
 | Extension (script) | `ai-improper-output-handling` | W | Likely / Medium | Likely / High → High |
 | Extension (script) | `ai-inference-data-reconstruction` | W | Very Likely / Low | Very Likely / Medium → High |
 | Extension (script) | `ai-insecure-inter-agent-communication` | W | Possible / Medium | Possible / High → Elevated |
@@ -705,8 +712,8 @@ catalogue's appendix, with the rule's other justifications.
 | Extension (script) | `cicd-pipeline-tampering-outside-repo` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Extension (script) | `cui-telemetry-spillage` | G | Likely / Low | Likely / Medium → Elevated |
 | Extension (script) | `dangerous-container-capabilities` | G | Possible / Medium | Possible / High → Elevated |
-| Extension (script) | `data-store-audit-detection-gap` | G | Likely / Low | Likely / Medium → Elevated |
-| Extension (script) | `dependency-confusion-internal-namespace` | G | Likely / High | Likely / Very High → High |
+| Extension (script) | `data-store-audit-detection-gap` | G | Possible / Low | Possible / Medium → Elevated |
+| Extension (script) | `dependency-confusion-internal-namespace` | G | Possible / High | Possible / Very High → High |
 | Extension (script) | `endpoint-security-manager-fleet-compromise` | G | Unlikely / High | Unlikely / Very High → Elevated |
 | Extension (script) | `hardcoded-credentials-secrets-sprawl` | W | Likely / Medium | Likely / High → High |
 | Extension (script) | `ics-controller-unauthenticated-protocol` | G | Likely / High | Likely / Very High → High |
@@ -758,7 +765,7 @@ catalogue's appendix, with the rule's other justifications.
 | Organization-specific | `cds-high-side-broker-tampering` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Organization-specific | `cds-low-to-high-influence` | G | Possible / Medium | Possible / High → Elevated |
 | Organization-specific | `cds-malicious-insider-release-abuse` | G | Unlikely / High | Unlikely / Very High → Elevated |
-| Organization-specific | `cds-marking-validation-bypass` | G | Likely / Medium | Likely / High → High |
+| Organization-specific | `cds-marking-validation-bypass` | G | Possible / Medium | Possible / High → Elevated |
 | Organization-specific | `cds-misclassification-audit-gap` | G | Possible / Low | Possible / Medium → Elevated |
 | Organization-specific | `cds-release-authority-bypass` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Organization-specific | `cds-transfer-interface-covert-channel` | G | Unlikely / Low | Unlikely / Medium → Medium |
@@ -807,7 +814,7 @@ catalogue's appendix, with the rule's other justifications.
 | Organization-specific | `self-managed-network-no-segmentation` | G | Possible / Low | Possible / Medium → Elevated |
 | Organization-specific | `self-managed-rogue-ap-credential-harvesting` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Organization-specific | `standing-privileged-access-no-tiering` | G | Likely / High | Likely / Very High → High |
-| Organization-specific | `unauthorized-marketplace-plugin` | G | Likely / Medium | Likely / High → High |
+| Organization-specific | `unauthorized-marketplace-plugin` | G | Possible / Medium | Possible / High → Elevated |
 | Organization-specific | `undocumented-containment-disposition` | G | Unlikely / Medium | Unlikely / Medium → Medium |
 | Organization-specific | `undocumented-credential-blast-radius` | G | Unlikely / Low | Unlikely / Medium → Medium |
 | Organization-specific | `ungoverned-third-party-model-api` | G | Likely / Low | Likely / Medium → Elevated |

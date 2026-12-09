@@ -728,7 +728,7 @@ custom_risk_definitions:
   # ── TAG: cds:low-side-submitter ───────────────────────────────────────
   'CDS: Classification Marking Validation Bypass':
     id: cds-marking-validation-bypass
-    baseline_likelihood: likely
+    baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
     description: 'Before submitting content to the CDS for low-to-high transfer, the application validates that classification markings exist. However, it cannot verify that those markings are correct.'
@@ -748,7 +748,7 @@ custom_risk_definitions:
 
       Include the validation result and the marking value in the transfer audit log.
     references: DoD CUI Registry; NIST SP 800-53 SI-10 (Information Input Validation); ICD 710 (Classification Management)
-    risk_assessment: 'Likelihood starts at Likely, and impact starts at Medium. Impact then steps on the asset''s confidentiality rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any low-to-high transfer path, since the application is the last validation point before content reaches the CDS.'
+    risk_assessment: 'Likelihood starts at Possible, and impact starts at Medium. Impact then steps on the asset''s confidentiality rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any low-to-high transfer path, since the application is the last validation point before content reaches the CDS.'
     false_positives: 'Three conditions hold: (1) marking validation is enforced at the server-side API layer on every ingestion path, (2) values are validated against a hardcoded, approved vocabulary allowlist, and (3) no direct queue write access exists that bypasses the application.'
     function: architecture
     stride: information-disclosure
@@ -1452,7 +1452,7 @@ custom_risk_definitions:
 
   Unauthorized Marketplace Plugin:
     id: unauthorized-marketplace-plugin
-    baseline_likelihood: likely
+    baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
     description: 'The application allows the installation of third-party marketplace plugins that execute code directly within the application''s core process.'
@@ -1475,7 +1475,7 @@ custom_risk_definitions:
       Audit the installed plugins against the allow-list periodically, and alert on unauthorized
       additions.
     references: DoD DevSecOps Reference Architecture; NIST SP 800-53 CM-7 (Least Functionality); NIST SP 800-53 SA-12 (Supply Chain Protection); NIST SP 800-218 (SSDF 1.1) PW.4
-    risk_assessment: 'Likelihood starts at Likely, and impact starts at Medium. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical if end users or administrators can install plugins without vetting. However, it is High if installation requires elevated privilege but no code review gate exists.'
+    risk_assessment: 'Likelihood starts at Possible, and impact starts at Medium. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical if end users or administrators can install plugins without vetting. However, it is High if installation requires elevated privilege but no code review gate exists.'
     false_positives: 'All installed plugins are developed internally, cryptographically signed by an internal PKI, and have passed a mandatory security review. In other words, no third-party marketplace plugins are present.'
     function: architecture
     stride: elevation-of-privilege

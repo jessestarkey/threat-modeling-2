@@ -25,8 +25,8 @@ particular:
 - **Technology / Attribute / Behavior:** the technology, attribute, or behavior that causes the
   threat to be identified on a system component.
 - **Likelihood / Impact:** the starting rating for the threat class, before any adjustment for
-  the component it is found on. All three rule layers were calibrated to one rubric on 2026-11-18
-  (see the Risk Methodology document, "Risk calibration").
+  the component it is found on. All three rule layers share one rating rubric (see the Risk
+  Methodology document, "Risk calibration").
 
 To keep the tables scannable, the reasoning behind each rating is collected in the
 [Appendix](#appendix-likelihood-and-impact-justifications), in the same order, and it is grounded
@@ -34,9 +34,9 @@ in MITRE ATT&CK, CAPEC, and OWASP where a genuine mapping exists. Likewise, the 
 Technology / Attribute / Behavior term is collected in the
 [Glossary](#appendix-technology--attribute--behavior-glossary).
 
-Every statement in this catalogue traces to the engine's configuration. Where the source material
-has no written justification for a rating, or no genuine ATT&CK, CAPEC, or OWASP mapping applies,
-the appendix says so plainly rather than inventing one.
+Every statement in this catalogue traces to the engine's configuration. Where no external evidence
+grounds a rating, or no genuine ATT&CK, CAPEC, or OWASP mapping applies, the appendix says so
+plainly and names the rating as judgment rather than inventing a source.
 
 ## Methodology
 
@@ -131,7 +131,7 @@ so this catalogue gives only the starting ratings.
 | No Macro or Micro-Segmentation of Self-Managed Network | Organization-specific category | Self-run network allows unrestricted lateral traffic, so one compromise reaches every system. | Self-Managed Network | Possible | Low |
 | Rogue Access Point and Evil-Twin Credential Harvesting on Self-Managed Wireless | Organization-specific category | No impostor-AP detection on self-run wireless lets nearby fake access points harvest credentials. | Self-Managed Network (once per network trust boundary, on its edge asset) | Unlikely | Medium |
 | Missing Route Origin Validation on Self-Managed External Routing | Organization-specific category | Self-run routing lacks origin validation, so false announcements can silently redirect traffic. | Self-Managed Network (once per network trust boundary, on its edge asset) | Unlikely | Low |
-| CDS: Classification Marking Validation Bypass | Organization-specific category | App confirms markings exist but not that they are correct, risking a formal data spill. | Low-Side CDS Submitter | Likely | Medium |
+| CDS: Classification Marking Validation Bypass | Organization-specific category | App confirms markings exist but not that they are correct, risking a formal data spill. | Low-Side CDS Submitter | Possible | Medium |
 | CDS: Misclassification and Insufficient Transfer Audit Trail | Organization-specific category | Classification is human judgment. Incomplete or tampered audit trails prevent spill reconstruction. | Low-Side CDS Submitter, High-Side CDS Submitter | Possible | Low |
 | CDS: Unsafe Processing of CDS-Sourced Inbound Content | Organization-specific category | CDS-approved content is under-validated, so approved files can still exploit processing flaws. | Low-Side CDS Receiver | Possible | Medium |
 | CDS: Transfer Broker Unauthorized Write and Queue Injection | Organization-specific category | Direct writes to the staging queue bypass marking checks and leave no audit record. | Low-Side CDS Transfer Queue | Unlikely | Medium |
@@ -158,13 +158,13 @@ so this catalogue gives only the starting ratings.
 | Path-Traversal | Built-in platform rule | Path traversal or local file inclusion exposes configuration, credentials or business data. | File Storage | Likely (Possible for administrative connections) | Medium |
 | Push instead of Pull Deployment | Built-in platform rule | Push deployment exposes a deployment interface on every production target, enlarging attack surface. | Push Deployment, CI/CD Pipeline | Unlikely | Low |
 | Search-Query Injection | Built-in platform rule | Search engines (for example, Apache Solr) may allow query injection, exposing the index or enabling code execution. | Search Engine | Possible (Unlikely for administrative connections) | Medium |
-| Server-Side Request Forgery (SSRF) | Built-in platform rule | Manipulated outgoing server calls (SSRF/LFI/RFI) reach sensitive services or files. | Outgoing Web Connection | Possible (fixed Unlikely for administrative connections) | Low |
+| Server-Side Request Forgery (SSRF) | Built-in platform rule | Manipulated outgoing server calls (SSRF/LFI/RFI) reach sensitive services or files. | Outgoing Web Connection | Possible (fixed Unlikely for administrative connections) | Medium |
 | SQL/NoSQL-Injection | Built-in platform rule | SQL/NoSQL injection lets attackers steal, modify data and possibly execute code. | Data Store, Database | Likely (fixed Possible for administrative connections) | High |
 | Unchecked Deployment | Built-in platform rule | Pipelines without SAST/DAST/IAST, dependency or container scanning let vulnerabilities reach deployment. | Development Asset, CI/CD Pipeline | Likely | Low |
 | Untrusted Deserialization | Built-in platform rule | Native deserialization (Java, .NET) of untrusted data enables code execution. | Serialized Object Input, EJB, IIOP, Java RMI | Possible (Likely when an IIOP or Java RMI connection crosses a network trust boundary) | High |
 | XML External Entity (XXE) | Built-in platform rule | XXE lets attackers read local files or reach other components' services and files. | XML Input | Possible | Medium |
 | CI/CD Pipeline and Admission-Policy Tampering Outside Repository Trail | Extension rule | Console access lets anyone alter pipeline security gates outside version control, leaving no review trail. | CI/CD Pipeline | Unlikely | Medium |
-| Dependency Confusion via Unclaimed Internal Package Namespace | Extension rule | Public-index fallback lets an attacker's higher-versioned package under an internal name run in builds. | CI/CD Pipeline | Likely | High |
+| Dependency Confusion via Unclaimed Internal Package Namespace | Extension rule | Public-index fallback lets an attacker's higher-versioned package under an internal name run in builds. | CI/CD Pipeline | Possible | High |
 | Malicious Package Install-Script Execution on CI Runner | Extension rule | Install scripts run automatically during fetch, executing malicious code before any scan. | CI/CD Pipeline | Likely | High |
 | Mishandling of Exceptional Conditions | Extension rule | Errors in auth/validation checks fail open or leak details. Attackers trigger them to bypass controls. | Request/Job Processing Logic | Possible | Low |
 | OS Command Injection | Extension rule | Custom code builds OS commands from unsanitized input, enabling arbitrary command execution and host compromise. | Custom Code, Request/Job Processing | Likely | High |
@@ -181,7 +181,7 @@ so this catalogue gives only the starting ratings.
 | Permissive CORS and Missing Browser Framing/Content Policy | Organization-specific category | Permissive CORS or missing framing protection lets hostile sites read data or clickjack users. | Asset called by a browser | Possible | Low |
 | Background Job Parameter Injection and Authorization Bypass | Organization-specific category | Background jobs run without rechecking permissions, using stale rights or tampered queue parameters. | Background Job, Scheduled Job | Possible | Low |
 | Application Cache Poisoning and Sensitive Data Persistence | Organization-specific category | Poorly keyed or unauthenticated caches leak one user's data to another or allow internal tampering. | Application Cache | Possible | Medium |
-| Unauthorized Marketplace Plugin | Organization-specific category | Third-party add-ons run with the application's full privileges if malicious or compromised. | Third-Party Add-On | Likely | Medium |
+| Unauthorized Marketplace Plugin | Organization-specific category | Third-party add-ons run with the application's full privileges if malicious or compromised. | Third-Party Add-On | Possible | Medium |
 | VDI Clipboard Data Exfiltration | Organization-specific category | VDI copy-paste lets insiders exfiltrate data past network DLP without alerts. | VDI Session, Clipboard | Unlikely | Low |
 | Public API Abuse and Asymmetric DoS | Organization-specific category | Unlimited public API rate, size or load lets attackers degrade service or inflate cloud costs. | Public API | Likely | Medium |
 | Improper API Inventory Management | Organization-specific category | Forgotten old or test API versions stay reachable, unpatched and unmonitored. | Public API | Possible | Low |
@@ -202,7 +202,7 @@ so this catalogue gives only the starting ratings.
 | Content Provenance Watermark Stripping and Forged Credential Insertion | Extension rule | Provenance metadata on AI content can be stripped or forged, so fakes pass as genuine. | Content Provenance Service, Watermarking | Likely | Medium |
 | Cross-Context Bleed and Over-Broad Context | Extension rule | A model serving several tenants or sensitivity levels can return one user's context or data to another. | LLM Endpoint, Inference API, RAG Pipeline, AI Agent Orchestrator (Mixed-Sensitivity Context) | Possible | Medium |
 | Excessive Agency and Tool Misuse | Extension rule | An agent or tool server with write-capable tools lets whoever steers it change, delete or send data on the agent's authority. | AI Agent Orchestrator, AI Tool Server not called by an in-scope agent (Writable Tool Link) | Likely | Medium |
-| Hidden Context Exposure | Extension rule | Crafted queries from outside the boundary extract system prompts, developer instructions and tool schemas. | LLM Endpoint, Inference API, RAG Pipeline, AI Agent Orchestrator (Request From Outside the Trust Boundary) | Very Likely | Low |
+| Hidden Context Exposure | Extension rule | Crafted queries from outside the boundary extract system prompts, developer instructions and tool schemas. | LLM Endpoint, Inference API, RAG Pipeline, AI Agent Orchestrator (Request From Outside the Trust Boundary) | Likely | Low |
 | Improper Output Handling | Extension rule | Model output consumed without sink-specific encoding turns prompt manipulation into injection downstream. | LLM Endpoint, Inference API, Model-Serving Platform, RAG Pipeline, AI Agent Orchestrator (Output Reaches a Consumer other than an agent or RAG pipeline) | Likely | Medium |
 | Inference and Training-Data Reconstruction | Extension rule | Systematic querying of an exposed inference API reconstructs training data membership, examples, or the model itself. | LLM Endpoint, Inference API, Model-Serving Platform (Request From Outside the Trust Boundary) | Very Likely | Low |
 | Insecure Inter-Agent Communication | Extension rule | Unauthenticated, unencrypted or boundary-crossing agent-to-agent links let attackers impersonate agents or inject tasks. | AI Agent Orchestrator, Multi-Agent Gateway (Unsecured Agent-to-Agent Link) | Possible | Medium |
@@ -239,8 +239,8 @@ so this catalogue gives only the starting ratings.
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
 | Accidental Secret Leak | Built-in platform rule | Repositories (including history) and artifact registries may contain secrets, exposing them to anyone with access. | Code Repositories, Artifact Registries, Git | Likely | Low |
-| Missing Vault (Secret Storage) | Built-in platform rule | No hardened vault, so config secrets live in files and are exposed to file-read flaws like path traversal. | Secrets Vault (Missing) | Unlikely | Low |
-| Missing Vault Isolation | Built-in platform rule | A vault not in its own network segment lets a compromised neighbor reach its secrets. | Secrets Vault (Shared Network/Execution Environment) | Unlikely (same network segment). Possible (same execution environment) | Medium |
+| Missing Vault (Secret Storage) | Built-in platform rule | No hardened vault, so config secrets live in files and are exposed to file-read flaws like path traversal. | Secrets Vault (Missing) | Possible | Low |
+| Missing Vault Isolation | Built-in platform rule | A vault not in its own network segment lets a compromised neighbor reach its secrets. | Secrets Vault (Shared Network/Execution Environment) | Possible (same network segment). Likely (same execution environment) | Medium |
 | Unencrypted Technical Assets | Built-in platform rule | Assets storing sensitive data without encryption at rest are readable by an attacker who compromises them. | Data Stores (Unencrypted at Rest) | Unlikely | Low |
 | CUI Telemetry Spillage | Extension rule | CUI leaking into logs, traces or monitoring data is a formal spill exposed to personnel without need-to-know. | Application Logs, Telemetry (non-AI assets handling confidential data) | Likely | Low |
 | Hardcoded Credentials and Secrets Sprawl | Extension rule | Secrets embedded in code, images or config persist after rotation and give immediate authenticated access. | Hardcoded Credentials/Secrets | Likely | Medium |
@@ -266,7 +266,7 @@ so this catalogue gives only the starting ratings.
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
 | Container Orchestrator Control-Plane Audit Logging Gap | Built-in platform rule | Default cluster audit policy misses exec, secret access and policy decisions, leaving lateral movement untraced. | Container Orchestrator Audit Logging (once per cluster: the shared runtime running the containers) | Likely | Low |
-| Data Store Audit Logging and Anomalous Access Detection Gap | Extension rule | No operation-level auditing or anomaly detection, so bulk theft goes unalerted and unrecorded. | Data Store Audit Logging, Anomaly Detection | Likely | Low |
+| Data Store Audit Logging and Anomalous Access Detection Gap | Extension rule | No operation-level auditing or anomaly detection, so bulk theft goes unalerted and unrecorded. | Data Store Audit Logging, Anomaly Detection | Possible | Low |
 | Insufficient Security Event Logging (AU-2 / AU-6 Gap) | Extension rule | Missing NIST SP 800-53 AU-2 audit records, or records never forwarded to the SIEM, prevent detection and attack reconstruction and blocks DoD RMF authorization. | Audit Logging (AU-2) | Possible | Low |
 | Security Control Tamper Resistance Gap | Extension rule | Security controls lack tamper-evident config and independent audit trails, so attackers can disable them unnoticed. | WAF, IDS/IPS, HSM, Secrets Vault, SIEM | Unlikely | Low |
 | API Abuse and Enumeration Logging Gap | Organization-specific category | Public API does not log enumeration or repeated authorization failures, so slow probing stays invisible. | Public API (No Abuse-Pattern Logging) | Possible | Low |
@@ -314,257 +314,3125 @@ so this catalogue gives only the starting ratings.
 
 ## Appendix: Likelihood and Impact Justifications
 
-This appendix gives the reasoning behind every Likelihood and Impact rating above, grouped by the
-same focus areas and in the same order, so a threat can be looked up by name.
+This appendix gives the reasoning behind every rating in the tables above, grouped by the same focus
+areas and in the same order, so a threat can be looked up by name.
 
-Each entry ends with a **Calibrated 2026-11-18** note, which gives the current starting rating,
-the rating on a typical IL5 asset, and the reason. The evidence before the note still stands, but
-where that text names a different level, the note gives the current rating. Each note also gives
-the finding's class. A *model weakness* is shown by the model's own facts, such as a plain-HTTP
-link. In contrast, a *control verification* fires because an interface exists, while the model
-cannot show whether the control is in place, so its rating is capped at Likely.
+Each entry opens with the threat's class and its ratings. The starting rating is the rule's
+baseline. The rating on a typical IL5 asset (confidential, critical, and important, with mid
+attractiveness, not internet-facing) is where most findings land, after the steps the Risk
+Methodology document (risk-methodology.md) defines. A *model weakness* is shown by the model's own
+facts, such as a plain-HTTP link. A *control verification* fires because an interface exists while
+the model cannot show whether the control is in place, so its Likelihood is capped at Likely, and it
+usually sits one level below the weakness it would enable. Where an entry mentions a severity once
+the condition is confirmed, it refers to the rule's risk assessment, which gives that guidance for a
+reviewer.
 
 MITRE ATLAS technique IDs, case-study IDs, and case-study counts are as of the ATLAS v5.x data.
 However, ATLAS v6 (2026.10) restructured some techniques (for example, AML.T0056, AML.T0057,
-AML.T0024.000, and AML.T0024.002 are no longer separate techniques there), and counts drift
-between releases.
+AML.T0024.000, and AML.T0024.002 are no longer separate techniques there), and counts drift between
+releases.
 
 ## Identity
 
-| Threat | Justification |
-|---|---|
-| Missing Authentication | Likelihood: CAPEC-115 (Authentication Bypass) publishes no Likelihood of Attack rating, but its only listed resource is "a client application, such as a web browser," so anyone who can reach an unauthenticated endpoint can attack it with no special access. ATT&CK T1190 (Exploit Public-Facing Application) is a primary initial-access route: Verizon's 2025 DBIR found vulnerability exploitation was the initial vector in 20% of breaches and credential abuse in 22%, and CWE-306 had 5 CVEs in CISA's KEV catalog in the 2024 CWE Top 25 data, which supports Likely for reachable assets. Impact: CAPEC-115 rates Typical Severity Medium, which matches the baseline. The rule scales it from Low for Internal/Operational connection data to High for Strictly-Confidential/Mission-Critical, because how much harm unauthenticated access does depends on what the endpoint exposes. OWASP A07:2025 Authentication Failures (which covers CWE-306/CWE-287) has an average weighted impact of 4.44, higher than A01 (3.84) or A02 (3.97). **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Link authentication = none to a sensitive asset. Likely: anyone with network reach (one ordinary precondition on a non-internet asset). CWE-306 in KEV. High: direct read/modify of what the endpoint exposes. |
-| Missing Two-Factor Authentication (2FA) | Likelihood: CAPEC-600 (Credential Stuffing) rates Likelihood High because it needs only Low skill ("very straightforward"), a list of known username/password pairs, and a target with no effective throttling, and a single-factor login meets those prerequisites by definition. Verizon's 2025 DBIR found credential stuffing made up a median 19% of all daily authentication attempts in SSO provider logs (25% at enterprises), and Microsoft's study of Azure AD accounts found MFA reduced compromise risk by 99.22%, so leaving it out removes the single most effective control (ATT&CK T1078, T1110, T1621). Impact: The rule uses a fixed Medium that is not scaled by data sensitivity. CAPEC-600 rates Typical Severity High because a successful stuffing attack gives the attacker the whole account, and OWASP A07:2025 (which maps CWE-308) names reliance on single-factor authentication as a key driver of the category, so Medium probably understates impact on the highly sensitive assets this rule targets. **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Human-accessed link without two-factor. Likely: CAPEC-600 High, DBIR stuffing 19% of auth attempts. Not internet-reachable on the typical asset. High: one stolen password = that account's full access (CAPEC-600 High). Current fixed Medium becomes symmetric. |
-| Missing Identity Propagation | Likelihood: The rating is Unlikely because the threat requires an upstream component that is already compromised (a confused-deputy scenario). No CAPEC entry models that precondition directly and no industry statistic isolates it, so the rating rests on the precondition alone. Once that foothold exists, CAPEC-122 (Privilege Abuse) rates the follow-on step High likelihood with Low skill and no resources needed, so the second stage is easy if the first succeeds. Impact: The consequence is cross-user data access, which falls under OWASP A01:2025 Broken Access Control (ranked #1, with some form found in 100% of applications tested) and API1:2023 BOLA. The Low baseline, raised to Medium for Strictly-Confidential/Mission-Critical assets, reflects that the damage is limited to whatever the compromised upstream component can already reach. **Calibrated 2026-11-18** (model weakness): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Link authorizes on service identity, not end user. Possible: needs a compromised upstream component (prior foothold). Medium: defense in depth, widens a compromise that another attack causes. |
-| Missing Identity Provider Isolation | Likelihood: The rating depends on how the identity provider is co-located. On a shared network segment the attacker still has to exploit a reachable service (ATT&CK T1210 Exploitation of Remote Services), but in a shared execution environment the pivot is local. Microsoft's 2024 Storm-0501 report documents this pivot: the actor compromised an Entra Connect Sync server that was not onboarded to Defender for Endpoint and used it to move into identity infrastructure. NSA/CISA advisory AA23-278A also lists lack of network segmentation among the ten most common misconfigurations its red and blue teams found. Impact: The baseline is High, and Very High for Strictly-Confidential or Mission-Critical assets, because whoever controls the identity provider controls every identity it vouches for. OWASP A06:2025 Insecure Design maps CWE-653 Insufficient Compartmentalization, the underlying weakness here. **Calibrated 2026-11-18** (model weakness): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. IdP shares a trust boundary. Possible: pivot needs a foothold on a co-located asset (Storm-0501). High: broad compromise (every identity) needing one further step (exploit the IdP from the foothold). |
-| Missing Identity Store | Likelihood: This is a gap in the model's completeness, not a flaw an attacker can exploit, so Unlikely reflects that no attacker action is involved. No CAPEC, ATT&CK or OWASP entry applies and no industry data measures this, so the rating is a modeling convention rather than an evidence-based estimate. Impact: The baseline is Low, raised to Medium if the example asset or data is Confidential+ or Critical+, because the cost is identity-store risks going unassessed rather than a direct compromise. No external source grounds this further. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Low, severity Low. Model-completeness check, rated Low. It is exempt from the CIA step (approved in review): a whole-model check whose reported asset is only a placeholder, so that asset's rating should not move it. |
-| Certificate Validation Service Soft-Fail Revocation Checking | Likelihood: The rating starts at the middle of the scale and is adjusted by attacker attractiveness. When Google removed Chrome's online revocation checks in 2012, its engineer Adam Langley explained that "an attacker who can intercept HTTPS connections can also make online revocation checks appear to fail," calling soft-fail checks "a seat-belt that snaps when you crash." In other words, any attacker positioned to use a revoked certificate is also positioned to defeat the check, and in DDIL conditions the fail-open path runs even with no attacker present, which supports Likely. Impact: Very High, because failing open disables revocation entirely and lets a revoked certificate (for example one with a stolen key) authenticate. It is lowered only for a low integrity rating. OWASP A10:2025 maps CWE-636 Not Failing Securely ('Failing Open') and tells implementers to fail closed, and A07:2025 maps CWE-295 Improper Certificate Validation. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Fires on every OCSP/CRL service. Possible: needs a revoked-but-stolen credential plus on-path position. Soft-fail is a common default (Langley). High: one revoked identity authenticates. |
-| Insecure Session Management | Likelihood: CAPEC-593 (Session Hijacking) rates Likelihood High because the skill required is Low ("exploiting a poorly protected identity token is a well understood attack with many helpful resources available") and the only prerequisite is an application that uses sessions. Microsoft reported detecting 147,000 token replay attacks in 2024, up 111% year over year, and the 2025 DBIR found token theft was the most common MFA-bypass technique (31%) against Microsoft 365 accounts, which supports the top-of-scale rating (ATT&CK T1539, T1550.004). Impact: The rating tracks the asset's integrity rating (spoofing). CAPEC-593 rates Typical Severity Very High because a hijacked session carries the victim's full authenticated access, and OWASP A07:2025 (CWE-384, CWE-613) names improper session management and incomplete SSO logout as key weaknesses, so Medium may understate impact on high-integrity assets. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Every front end. The weakness itself is Very Likely (147k token replays) but capped at Likely. High: hijacked session = victim's full access. |
-| Broken Function-Level Authorization (BFLA) | Likelihood: OWASP API5:2023 rates exploitability Easy and detectability Easy: exploitation is just sending legitimate API calls to an endpoint the caller should not reach, and API structure makes administrative functions predictable. CAPEC-1 rates Likelihood of Attack High, noting the attacker "does not need special tools or skills". CWE-862 (Missing Authorization) rose to #4 in the 2025 CWE Top 25, and OWASP A01:2025 found some broken access control in 100% of applications tested. Top of scale, lowered for low-attractiveness assets. Impact: OWASP API5:2023 rates technical impact Severe because administrative functions are the key target, enabling disclosure, data loss, corruption and service disruption. CAPEC-1 typical severity High. Impact tracks the asset's highest CIA rating, since this is privilege escalation. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Very High, severity High. Fires on every request-serving API. The weakness itself is Very Likely (API5 Easy, OWASP A01 100%) but capped at Likely. Very High: privileged/administrative functions invoked. |
-| Broken Object-Level Authorization (BOLA/IDOR) | Likelihood: OWASP API1:2023 rates exploitability Easy, prevalence Widespread and detectability Easy, calling it "extremely common in API-based applications" because servers decide access from client-sent object IDs that are trivially swapped. CWE rates CWE-639's Likelihood of Exploit High, and Australia's ACMA attributed the 2022 Optus breach, in which an attacker pulled 9.5 million customers' records through repeated API requests, to an internet-facing API whose access controls had been broken by a coding error. Top of scale. Lowered for low-attractiveness assets. Impact: OWASP API1:2023 rates technical impact Moderate per object but notes it can extend to full account takeover. Because the attacker can enumerate every record, disclosure impact moves Medium to Very High with the asset's confidentiality rating. OWASP A01:2025 maps CWE-639. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Every request-serving API. The weakness itself is Very Likely (API1 widespread, Optus) but capped at Likely. High: IDOR is the rubric's own High example. |
-| Broken Object Property Level Authorization (Mass Assignment) | Likelihood: OWASP API3:2023 rates exploitability Easy and prevalence Common: excess properties are visible in responses, while hidden writable ones are found by fuzzing, which takes more effort though automated tools exist. CWE gives CWE-915 no Likelihood of Exploit rating and no CISA KEV entry is tagged CWE-915 (Oct 2026). The best-known real case is the 2012 GitHub incident, where a researcher used Rails mass assignment to add his key to the Rails organization's repository. Middle of scale, moving with attractiveness. Impact: OWASP API3:2023 rates technical impact Moderate but warns it can reach privilege escalation or account takeover when role or ownership fields are writable. As a tampering finding, impact tracks the integrity rating. CWE-915 maps to OWASP A08:2025. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Every API. The weakness itself is Likely (API3 Easy/Common, no KEV) → Possible. High: writable privileged properties. |
-| Multi-Tenant Data Isolation Failure | Likelihood: The rule documents no rationale, but cross-tenant flaws occur even on mature platforms: Wiz's 2021 ChaosDB research exposed other Azure customers' Cosmos DB primary keys, and Microsoft notified over 30% of Cosmos DB customers to rotate them. Likely, the middle value adjusted by attractiveness, is reasonable since tenant isolation is a single shared control. Impact: Top of scale, lowered only for low confidentiality, and a level above single-tenant equivalents because one flaw exposes every tenant. Cross-tenant access is OWASP Top 10:2025 A01 (Broken Access Control). **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Very High, severity High. Fires on the multi_tenant flag alone. The weakness itself is Likely (A01 prevalence, ChaosDB) → Possible. Very High: one flaw exposes every tenant (bulk). |
-| Policy Exception: Local Authentication | Likelihood: A local login store sits outside enterprise MFA, so it meets CAPEC-600's prerequisites (single-factor authentication with no effective throttling), and CAPEC-600 rates Likelihood High with Low skill required. In Verizon's 2025 DBIR, credential abuse was the top initial access vector (22% of breaches), 88% of basic web application attack breaches involved stolen credentials, and only 3% of compromised passwords met basic complexity requirements (ATT&CK T1110.003, T1110.004). Impact: High, raised from Medium after a review of CWE/CAPEC, the OWASP Top 10, DBIR 2025 and Sophos data, and CAPEC-600 rates Typical Severity High. Sophos's State of Ransomware 2025 found compromised credentials were the second most common root cause of ransomware attacks (23%), and IBM's 2024 Cost of a Data Breach found credential-based breaches took the longest of any attack vector to identify and contain (292 days). **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Exception tag asserts a local store outside MFA. Likely (CAPEC-600 High, DBIR 22%, not internet-reachable on the typical asset). High: one account taken over (same as built-in 2FA). |
-| Insecure Password Reset and Credential Recovery | Likelihood: CAPEC-50 (Password Recovery Exploitation) rates Likelihood Medium, one step below Likely, because it requires a recovery flow that is insecurely designed and relies only on something the user knows. Brute-forcing it takes Low skill, but the social-engineering variants take Medium. Real-world activity argues for Likely: CISA/FBI advisory AA23-320A documents Scattered Spider repeatedly convincing help desks to reset passwords and MFA tokens to take over accounts, which shows recovery paths are actively targeted. Impact: High for custom reset processes, raised from Medium in the same review. CAPEC-50 rates Typical Severity High because a successful recovery hands over full control of the account, and OWASP A07:2025 maps CWE-640 Weak Password Recovery Mechanism for Forgotten Password. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Feature tag only. The weakness itself is Likely (Scattered Spider help-desk resets) → Possible. High: account takeover. |
-| OAuth 2.0 and OIDC Implementation Vulnerabilities | Likelihood: CAPEC-196 (Session Credential Falsification through Forging) rates Likelihood Medium, lower than the stated Likely, because forging and replaying a credential is a Medium-skill task that requires crafted messages. Real incidents support Likely where validation is flawed: the CSRB's 2024 review found that Storm-0558 combined a stolen 2016 MSA consumer signing key with a token-validation flaw to forge tokens Exchange Online accepted, compromising email accounts at 25 organizations (ATT&CK T1550.001). Impact: High for authorization servers and custom validation logic, raised from Medium after review. CAPEC-196 rates Typical Severity only Medium, but the Storm-0558 validation flaw allowed access to essentially any Exchange Online account, which shows how far a single validator bug can reach. OWASP A07:2025 and API2:2023 Broken Authentication cover the class. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Feature tag. The weakness itself is Likely (Storm-0558) → Possible. High: token theft/forgery for the affected users. Any-account forgery is the worst case. |
-| SAML Assertion Vulnerabilities | Likelihood: CAPEC-475 (Signature Spoofing by Improper Validation) rates Likelihood Low because it assumes High-skill cryptanalysis or reverse engineering of the verification code. That reasoning fits breaking a signature, not exploiting a flawed parser: the cited CVE-2017-11427 let an attacker insert XML comments into a signed assertion so OneLogin's python-saml read a truncated identity and logged them in as another user without invalidating the signature. CISA AA21-008A also documents Golden SAML (forged tokens made with stolen AD FS signing keys, ATT&CK T1606.002) used in the wild during the SolarWinds campaign. The gap between CAPEC's Low and the stated Likely should be noted. Impact: High for custom or lightly maintained implementations, because a forged or altered assertion signs the attacker in as any user, including administrators. CAPEC-475 rates Typical Severity High, and OWASP A04:2025 maps CWE-347 Improper Verification of Cryptographic Signature. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Very High, severity Elevated. Feature tag. The weakness itself is Possible (CAPEC-475 Low, CVE-2017-11427) → Unlikely. Very High: sign in as any user including admins. |
-| Missing Token Binding on Session and Refresh Tokens | Likelihood: CAPEC-60 (Reusing Session IDs) rates Likelihood High. Its prerequisites are just session IDs that control access and lack protection against theft (exactly the condition of unbound tokens), and its baseline skill is Low. Microsoft reported detecting 147,000 token replay attacks in 2024 (up 111% year over year) and named device-bound tokens as its main countermeasure. The 2025 DBIR found 46% of infostealer-infected devices holding corporate credentials were unmanaged, a steady supply of exportable tokens (ATT&CK T1528, T1550.001). Impact: Documented as critical where token replay bypasses phishing-resistant sign-in, because a replayed token carries the full authenticated session without MFA being challenged again. CAPEC-60 rates Typical Severity High, and OWASP A07:2025 maps CWE-294 Authentication Bypass by Capture-replay. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Binding not evidenced. Likely as commonly absent (147k replays, infostealer supply), cap Likely. High: session takeover without MFA. |
-| OAuth Illicit Consent Grant via Malicious Application Registration | Likelihood: ATT&CK T1528 (Steal Application Access Token) explicitly describes adversaries registering malicious applications and phishing users into granting OAuth consent, citing APT28's fake "Google Defender" apps and APT29. Microsoft's January 2024 Midnight Blizzard disclosure shows how this escalates: a password-sprayed test account was used to consent to actor-controlled OAuth apps, which then gained the Exchange full_access_as_app role. No CAPEC entry rates this specific pattern. Impact: Documented as critical where users can consent without restriction to high-privilege scopes. Microsoft noted the malicious apps let Midnight Blizzard keep access even after losing the originally compromised account, which is why a password reset does not evict the attacker. OWASP A01:2025 (ranked #1, found in 100% of tested applications) maps CWE-285 Improper Authorization. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. The weakness itself is Likely (APT28/29, Midnight Blizzard) → Possible. High: persistent app access to user data. |
-| Self-Managed Directory Tier-0 Infrastructure Compromise | Likelihood: Raised from Unlikely after review. Directory compromise usually requires an initial foothold, but after that the tooling is commodity: CAPEC-652 (Use of Known Kerberos Credentials) rates Likelihood Medium with Low skill ("leveraging it is trivial"), and Microsoft's Storm-0501 reporting shows a ransomware actor running DCSync (ATT&CK T1003.006) to pull every domain password hash. NSA/CISA AA23-278A ranks improper separation of user and administrator privilege as the second most common misconfiguration, so Possible reflects a required foothold offset by easy follow-through. Impact: Critical for unaudited self-run directories, because DCSync-harvested hashes or forged Kerberos tickets (ATT&CK T1558) allow persistent impersonation of any identity in the domain. CAPEC-652 rates Typical Severity High, and OWASP A06:2025 maps CWE-269. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Very High, severity High. Possible: foothold then commodity DCSync. AA23-278A #2 misconfiguration. Very High: impersonate any identity. |
-| Self-Managed Certificate Authority Template Privilege Escalation | Likelihood: The original rationale was not documented, but the evidence supports Likely. SpecterOps' 2021 "Certified Pre-Owned" research documented ESC1: templates that let a low-privileged enrollee supply an arbitrary Subject Alternative Name on a certificate valid for client authentication. ESC1 is widely reported as the most commonly encountered AD CS escalation, and ATT&CK T1649 records APT29 abusing misconfigured AD CS templates to impersonate admin users. Exploitation needs only ordinary domain-user enrollment rights and public tooling. Impact: Critical where templates are broadly available and let the requester choose the identity, because the issued certificate authenticates as any account, including Domain Admins, and stays usable independently of that account's password. OWASP A06:2025 maps CWE-269. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Very High, severity High. Likely: ESC1 the most commonly encountered AD CS escalation (commonly absent), ordinary user + public tooling. Very High: Domain Admin certificates. |
-| Self-Managed Hybrid Identity Synchronization Server Compromise | Likelihood: Raised from Unlikely after review. ATT&CK T1556.007 (Hybrid Identity) documents APT29 tampering with AD FS and AADInternals injecting code into the Pass-Through Authentication agent. Microsoft's 2024 Storm-0501 report shows a ransomware actor extracting plaintext Entra Connect sync-account credentials from an unmonitored sync server. Because the attack needs prior on-premises access to that server, the rating stays at Possible rather than Likely. Impact: Critical without top-tier access restriction and network isolation. Microsoft reports that the stolen sync credentials let the actor set or change the Entra ID password of any hybrid account, and Storm-0501 then added a federated domain as a persistent backdoor. OWASP A06:2025 maps CWE-522 Insufficiently Protected Credentials. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Very High, severity High. Possible: prior on-prem access needed (Storm-0501, APT29). Very High: set any hybrid account's password. |
-| Exposed Administrative Interface Without Hardened Access Controls | Likelihood: CAPEC-560 (Use of Known Domain Credentials) rates Likelihood High. Its prerequisites are single-factor password authentication without effective throttling, and its skill is Low ("once an adversary obtains a known credential, leveraging it is trivial"). CISA's BOD 23-02 requires internet-exposed management interfaces to be removed from the internet or placed behind a separate zero-trust enforcement point, and the 2025 DBIR found edge devices and VPNs grew to 22% of exploitation targets (from 3%), with only 54% of those vulnerabilities fully remediated. Together these support Very Likely for user-facing admin consoles (ATT&CK T1078, T1110). Impact: High when the interface sits on a user-facing address without network restriction, raised from Medium after review, because one compromised login controls all data, accounts and settings. CAPEC-560 rates Typical Severity High, and OWASP A01:2025 maps CWE-284 Improper Access Control. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Very High, severity High. Feature tag (hardening not evidenced). The weakness itself is Likely (CAPEC-560 High, not internet-reachable on the typical asset) → Possible. Very High: administrative control. |
-| Third-Party Vendor Remote Support Access Lifecycle Gap | Likelihood: Raised from Unlikely after review. The 2025 DBIR found third-party involvement in breaches doubled from 15% to 30%, and CISA advisory AA23-025A warns that legitimate remote-access and RMM tools generally do not trigger antivirus and spare attackers from writing custom malware (ATT&CK T1199 Trusted Relationship, T1133 External Remote Services). The rating stays Possible because exploiting it still requires the vendor's own credentials or environment to be compromised first, and no CAPEC entry rates this pattern. Impact: High without scope or expiry, raised from Medium in the same review, because a standing vendor path is an always-available entry point that bypasses perimeter controls. The 2021 Kaseya VSA attack, in which REvil abused a remote-management platform to hit about 60 MSPs and 800-1,500 downstream businesses, shows how far abuse of a trusted remote channel can spread. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Possible: vendor credentials/environment must be compromised first (DBIR third-party 30%). High: standing entry point, broad compromise with one further step. |
-| Standing Privileged Access with No Administrative Tiering | Likelihood: CAPEC-560 rates Likelihood High (Low skill, only known credentials needed), and permanent admin roles used on ordinary workstations keep a high-value credential exposed to theft at all times (ATT&CK T1078.002 Domain Accounts). NSA/CISA AA23-278A ranks improper separation of user and administrator privilege second among the ten most common misconfigurations, and Microsoft's 2023 State of Cloud Permissions Risks found more than 50% of identities were "super identities" with access to all permissions and resources. Impact: Critical, because one stolen standing credential gives immediate, unrestricted privilege with no elevation step for defenders to catch. CAPEC-560 rates Typical Severity High, and OWASP A06:2025 maps CWE-269 Improper Privilege Management. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Very High, severity High. Likely: AA23-278A #2, >50% super identities = commonly absent. Very High: standing admin credential. |
-| Privileged Session Credential Disclosure Without Vaulting or Brokering | Likelihood: Showing shared admin passwords to people puts them in clipboards, notes and browser stores where they can be harvested (ATT&CK T1552 Unsecured Credentials), and CAPEC-560 rates Likelihood High once credentials are known. NSA/CISA AA23-278A lists poor credential hygiene among the ten most common misconfigurations, and the 2025 DBIR found 54% of ransomware victims had their domains appear in infostealer credential dumps. Impact: High where passwords are revealed directly, raised from Medium after review, because shared credentials cannot be attributed to one person and are hard to rotate, so a leaked one stays usable. IBM's 2024 Cost of a Data Breach found credential-based breaches were the slowest of any vector to identify and contain (292 days). OWASP A06:2025 maps CWE-522. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Very High, severity High. Likely: poor credential hygiene in AA23-278A top ten, infostealer dumps. Very High: revealed shared admin passwords = privileged control (same as standing access). |
-| Break-Glass Emergency Access Circular Dependency or Untested Procedure | Likelihood: The original rationale was not documented. This failure needs two things at once: an outage of the primary identity system, and an emergency path that is untested or depends on that same system, which is inherently infrequent. No CAPEC or ATT&CK pattern applies because this is a resilience failure, not an attack, and no industry statistic on break-glass failures was found, so the rating is judgment. Impact: Documented as high when the emergency path depends on the primary identity system or has never been exercised, yet rated Medium with no explanation. The consequence is losing administrative recovery during an incident (CWE-1008), which lengthens an outage rather than enabling compromise. No external data was found, and the gap between the documented "high" and the Medium rating should be reviewed. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Unlikely: needs a primary-IdP outage plus a broken path. Medium: recovery. |
-| Over-Privileged Workload Identity and Cloud Control-Plane Pivot | Likelihood: The original rationale was not documented, but over-privilege is the norm: Microsoft's 2023 State of Cloud Permissions Risks found workload identities use under 5% of the permissions they are granted and outnumber human identities 10 to 1. ATT&CK T1528 notes managed-identity token theft through the instance metadata service (see also T1552.005), and CAPEC-122 (Privilege Abuse) rates Likelihood High with Low skill and no resources beyond the over-privileged identity. The Cloud Security Alliance's 2024 Top Threats ranks IAM weaknesses second only to misconfiguration. Impact: Critical for wildcard or subscription-wide permissions, or credentials reachable from outside, because one compromised workload becomes a control-plane administrator able to persist (T1098.001, T1098.003) and elevate (T1548.005). Least-privilege violations fall under OWASP A01:2025, found in 100% of applications tested. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Very High, severity High. Likely: workloads use <5% of granted permissions = commonly absent. Very High: control-plane administrator. |
+### Missing Authentication
+
+*Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
+High).*
+
+**Likelihood.** Likely, since the rule fires on a link with no authentication into a sensitive
+asset, and anyone with network reach can then use it. CAPEC-115 (Authentication Bypass) publishes no
+Likelihood of Attack rating, but its only listed resource is "a client application, such as a web
+browser," so no special access is needed. ATT&CK T1190 (Exploit Public-Facing Application) is a
+primary initial-access route: Verizon's 2025 DBIR found vulnerability exploitation was the initial
+vector in 20% of breaches and credential abuse in 22%, and CWE-306 had 5 CVEs in CISA's KEV catalog
+in the 2024 CWE Top 25 data. On an asset that is not internet-reachable, network reach is the one
+ordinary precondition.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since an unauthenticated caller
+reads or modifies whatever the endpoint exposes. CAPEC-115 rates Typical Severity Medium, and the
+rule steps with the sensitivity of the connection's data, because the harm depends on what the
+endpoint exposes. OWASP A07:2025 Authentication Failures (which covers CWE-306 and CWE-287) has an
+average weighted impact of 4.44, higher than A01 (3.84) or A02 (3.97).
+
+### Missing Two-Factor Authentication (2FA)
+
+*Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
+High).*
+
+**Likelihood.** Likely, since the rule fires on a human-accessed link without a second factor.
+CAPEC-600 (Credential Stuffing) rates Likelihood High because it needs only Low skill ("very
+straightforward"), a list of known username and password pairs, and a target with no effective
+throttling, and a single-factor login meets those prerequisites by definition. Verizon's 2025 DBIR
+found credential stuffing made up a median 19% of all daily authentication attempts in SSO provider
+logs (25% at enterprises), and Microsoft's study of Azure AD accounts found MFA reduced compromise
+risk by 99.22% (ATT&CK T1078, T1110, T1621). The rating stays at Likely rather than Very Likely
+because the typical asset is not internet-reachable.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since one stolen password gives
+that account's full access. CAPEC-600 rates Typical Severity High for the same reason, and OWASP
+A07:2025 (which maps CWE-308) names reliance on single-factor authentication as a key driver of the
+category.
+
+### Missing Identity Propagation
+
+*Model weakness. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since the threat needs an upstream component that is already compromised
+(a confused-deputy scenario), which is a prior foothold. No CAPEC entry models that precondition
+directly and no industry statistic isolates it, so the rating rests on the precondition. Once that
+foothold exists, CAPEC-122 (Privilege Abuse) rates the follow-on step High likelihood with Low skill
+and no resources needed, so the second stage is easy if the first succeeds.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset. The rule fires on a link that
+authorizes on the service identity rather than the end user, so the gap widens a compromise that
+another attack causes rather than causing one. The consequence is cross-user data access, which
+falls under OWASP A01:2025 Broken Access Control (ranked #1, with some form found in 100% of
+applications tested) and API1:2023 BOLA, limited to whatever the compromised upstream component can
+already reach.
+
+### Missing Identity Provider Isolation
+
+*Model weakness. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, since the identity provider shares a trust boundary with other assets, and
+the pivot needs a foothold on one of them. On a shared network segment the attacker still has to
+exploit a reachable service (ATT&CK T1210 Exploitation of Remote Services), while in a shared
+execution environment the pivot is local. Microsoft's 2024 Storm-0501 report documents this pivot:
+the actor compromised an Entra Connect Sync server that was not onboarded to Defender for Endpoint
+and used it to move into identity infrastructure. NSA/CISA advisory AA23-278A also lists lack of
+network segmentation among the ten most common misconfigurations its red and blue teams found.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since whoever controls the
+identity provider controls every identity it vouches for. The rating stays below Very High because
+that broad compromise still needs one further step, exploiting the identity provider from the
+foothold. OWASP A06:2025 Insecure Design maps CWE-653 Insufficient Compartmentalization, the
+underlying weakness here.
+
+### Missing Identity Store
+
+*Control verification. Starts at Unlikely / Low, which is also its rating on a typical IL5 asset
+(severity Low).*
+
+**Likelihood.** Unlikely, since this is a gap in the model's completeness rather than a flaw an
+attacker can exploit, and no attacker action is involved. No CAPEC, ATT&CK, or OWASP entry applies
+and no industry data measures it, so the rating is a modeling convention rather than an
+evidence-based estimate.
+
+**Impact.** Low, and it takes no CIA step. The finding is raised once for the whole model, so the
+asset it reports is only a placeholder whose rating should not move it. The cost is identity-store
+risks going unassessed rather than a direct compromise.
+
+### Certificate Validation Service Soft-Fail Revocation Checking
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, since the rule fires on every OCSP or CRL service, and exploiting
+soft-fail needs a revoked but stolen credential plus an on-path position. Soft-fail is nevertheless
+a common default. When Google removed Chrome's online revocation checks in 2012, its engineer Adam
+Langley explained that "an attacker who can intercept HTTPS connections can also make online
+revocation checks appear to fail," calling soft-fail checks "a seat-belt that snaps when you crash."
+In other words, an attacker positioned to use a revoked certificate is also positioned to defeat the
+check, and in DDIL conditions the fail-open path runs even with no attacker present.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since failing open disables
+revocation and lets a revoked certificate (for example, one with a stolen key) authenticate as its
+identity. The consequence is one revoked identity authenticating rather than bulk compromise, so the
+rating stops at High. OWASP A10:2025 maps CWE-636 Not Failing Securely ('Failing Open') and tells
+implementers to fail closed, and A07:2025 maps CWE-295 Improper Certificate Validation.
+
+### Insecure Session Management
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on every front end.
+The weakness itself would rate Very Likely: CAPEC-593 (Session Hijacking) rates Likelihood High
+because the skill required is Low ("exploiting a poorly protected identity token is a well
+understood attack with many helpful resources available") and the only prerequisite is an
+application that uses sessions. Microsoft reported detecting 147,000 token replay attacks in 2024,
+up 111% year over year, and the 2025 DBIR found token theft was the most common MFA-bypass technique
+(31%) against Microsoft 365 accounts (ATT&CK T1539, T1550.004).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a hijacked session
+carries the victim's full authenticated access. The rating steps on the asset's integrity rating
+(spoofing). CAPEC-593 rates Typical Severity Very High, and OWASP A07:2025 (CWE-384, CWE-613) names
+improper session management and incomplete SSO logout as key weaknesses.
+
+### Broken Function-Level Authorization (BFLA)
+
+*Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on every
+request-serving API. The weakness itself would rate Very Likely: OWASP API5:2023 rates
+exploitability Easy and detectability Easy, since exploitation is just sending legitimate API calls
+to an endpoint the caller should not reach, and API structure makes administrative functions
+predictable. CAPEC-1 rates Likelihood of Attack High, noting the attacker "does not need special
+tools or skills". CWE-862 (Missing Authorization) rose to #4 in the 2025 CWE Top 25, and OWASP
+A01:2025 found some broken access control in 100% of applications tested.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since an attacker invokes
+privileged or administrative functions. OWASP API5:2023 rates technical impact Severe because
+administrative functions enable disclosure, data loss, corruption, and service disruption, and
+CAPEC-1 rates Typical Severity High. Impact steps on the asset's highest CIA rating, since this is
+privilege escalation.
+
+### Broken Object-Level Authorization (BOLA/IDOR)
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on every
+request-serving API. The weakness itself would rate Very Likely: OWASP API1:2023 rates
+exploitability Easy, prevalence Widespread, and detectability Easy, calling it "extremely common in
+API-based applications" because servers decide access from client-sent object IDs that are trivially
+swapped. CWE rates CWE-639's Likelihood of Exploit High, and Australia's ACMA attributed the 2022
+Optus breach, in which an attacker pulled 9.5 million customers' records through repeated API
+requests, to an internet-facing API whose access controls had been broken by a coding error.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since an attacker reads or
+changes records beyond the caller's rights. IDOR is the calibration rubric's own example of High
+impact. OWASP API1:2023 rates technical impact Moderate per object but notes it can extend to full
+account takeover, and because the attacker can enumerate every record, impact steps on the asset's
+confidentiality rating. OWASP A01:2025 maps CWE-639.
+
+### Broken Object Property Level Authorization (Mass Assignment)
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on every API.
+The weakness would rate Likely: OWASP API3:2023 rates exploitability Easy and prevalence Common,
+since excess properties are visible in responses, while hidden writable ones are found by fuzzing,
+which takes more effort though automated tools exist. CWE gives CWE-915 no Likelihood of Exploit
+rating and no CISA KEV entry is tagged CWE-915 (October 2026). The best-known real case is the 2012
+GitHub incident, where a researcher used Rails mass assignment to add his key to the Rails
+organization's repository.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since writable role or
+ownership properties let an attacker escalate privilege or take over an account. OWASP API3:2023
+rates technical impact Moderate but warns of that escalation. As a tampering finding, impact steps
+on the asset's integrity rating. CWE-915 maps to OWASP A08:2025.
+
+### Multi-Tenant Data Isolation Failure
+
+*Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
+High (severity High).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on the
+multi-tenant flag alone. The weakness would rate Likely, since tenant isolation is a single shared
+control and cross-tenant flaws occur even on mature platforms. Wiz's 2021 ChaosDB research exposed
+other Azure customers' Cosmos DB primary keys, and Microsoft notified over 30% of Cosmos DB
+customers to rotate them. Cross-tenant access also falls under OWASP A01:2025 Broken Access Control,
+the most prevalent category.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since one isolation flaw
+exposes every tenant's data in bulk. The rating sits a level above single-tenant equivalents for
+that reason, and impact steps on the asset's confidentiality rating. Cross-tenant access is OWASP
+A01:2025 (Broken Access Control).
+
+### Policy Exception: Local Authentication
+
+*Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
+High).*
+
+**Likelihood.** Likely, since the exception tag asserts a local login store outside enterprise MFA,
+which meets CAPEC-600's prerequisites (single-factor authentication with no effective throttling).
+CAPEC-600 rates Likelihood High with Low skill required. In Verizon's 2025 DBIR, credential abuse
+was the top initial access vector (22% of breaches), 88% of basic web application attack breaches
+involved stolen credentials, and only 3% of compromised passwords met basic complexity requirements
+(ATT&CK T1110.003, T1110.004). The rating stays at Likely rather than Very Likely because the
+typical asset is not internet-reachable.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since one account is taken
+over, the same consequence as the built-in two-factor rule. CAPEC-600 rates Typical Severity High.
+Sophos's State of Ransomware 2025 found compromised credentials were the second most common root
+cause of ransomware attacks (23%), and IBM's 2024 Cost of a Data Breach found credential-based
+breaches took the longest of any attack vector to identify and contain (292 days).
+
+### Insecure Password Reset and Credential Recovery
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on a feature tag
+alone. The weakness would rate Likely. CAPEC-50 (Password Recovery Exploitation) rates Likelihood
+Medium, because it requires a recovery flow that is insecurely designed and relies only on something
+the user knows, and brute-forcing it takes Low skill while the social-engineering variants take
+Medium. However, real-world activity argues higher: CISA/FBI advisory AA23-320A documents Scattered
+Spider repeatedly convincing help desks to reset passwords and MFA tokens to take over accounts.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a successful recovery
+hands over full control of the account. CAPEC-50 rates Typical Severity High for the same reason,
+and OWASP A07:2025 maps CWE-640 Weak Password Recovery Mechanism for Forgotten Password.
+
+### OAuth 2.0 and OIDC Implementation Vulnerabilities
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on a feature tag
+alone. CAPEC-196 (Session Credential Falsification through Forging) rates Likelihood Medium, because
+forging and replaying a credential is a Medium-skill task that requires crafted messages. Real
+incidents show the weakness is Likely where validation is flawed: the CSRB's 2024 review found that
+Storm-0558 combined a stolen 2016 MSA consumer signing key with a token-validation flaw to forge
+tokens Exchange Online accepted, compromising mailboxes at 22 organizations and of over 500
+individuals (ATT&CK T1550.001).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since stolen or forged tokens
+give access as the affected users. CAPEC-196 rates Typical Severity Medium, but the Storm-0558
+validation flaw allowed access to essentially any Exchange Online account, which is the worst case
+rather than the typical one. OWASP A07:2025 and API2:2023 Broken Authentication cover the class.
+
+### SAML Assertion Vulnerabilities
+
+*Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
+High (severity Elevated).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, since the rule fires on a feature tag
+alone. The weakness would rate Possible. CAPEC-475 (Signature Spoofing by Improper Validation) rates
+Likelihood Low because it assumes High-skill cryptanalysis or reverse engineering of the
+verification code. That reasoning fits breaking a signature, not exploiting a flawed parser:
+CVE-2017-11427 let an attacker insert XML comments into a signed assertion so OneLogin's python-saml
+read a truncated identity and logged them in as another user without invalidating the signature.
+CISA AA21-008A also documents Golden SAML (forged tokens made with stolen AD FS signing keys, ATT&CK
+T1606.002) used in the wild during the SolarWinds campaign, though that path needs the stolen key
+rather than a validation flaw, so it shows the consequence more than the likelihood.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since a forged or altered
+assertion signs the attacker in as any user, including administrators. CAPEC-475 rates Typical
+Severity High, and OWASP A04:2025 maps CWE-347 Improper Verification of Cryptographic Signature.
+
+### Missing Token Binding on Session and Refresh Tokens
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, and the binding control is commonly
+absent in practice. CAPEC-60 (Reusing Session IDs) rates Likelihood High, since its prerequisites
+are just session IDs that control access and lack protection against theft (exactly the condition of
+unbound tokens), and its baseline skill is Low. Microsoft reported detecting 147,000 token replay
+attacks in 2024 (up 111% year over year) and named device-bound tokens as its main countermeasure.
+The 2025 DBIR found 46% of infostealer-infected devices holding corporate credentials were
+unmanaged, a steady supply of exportable tokens (ATT&CK T1528, T1550.001).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a replayed token carries
+the full authenticated session without MFA being challenged again. CAPEC-60 rates Typical Severity
+High, and OWASP A07:2025 maps CWE-294 Authentication Bypass by Capture-replay.
+
+### OAuth Illicit Consent Grant via Malicious Application Registration
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself. The weakness would rate Likely:
+ATT&CK T1528 (Steal Application Access Token) explicitly describes adversaries registering malicious
+applications and phishing users into granting OAuth consent, citing APT28's fake "Google Defender"
+apps and APT29. Microsoft's January 2024 Midnight Blizzard disclosure shows how this escalates: a
+password-sprayed test account was used to consent to actor-controlled OAuth apps, which then gained
+the Exchange full_access_as_app role. No CAPEC entry rates this specific pattern.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a consented application
+keeps persistent access to user data. Microsoft noted the malicious apps let Midnight Blizzard keep
+access even after losing the originally compromised account, which is why a password reset does not
+evict the attacker. OWASP A01:2025 (ranked #1, found in 100% of tested applications) maps CWE-285
+Improper Authorization.
+
+### Self-Managed Directory Tier-0 Infrastructure Compromise
+
+*Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
+High (severity High).*
+
+**Likelihood.** Possible, since directory compromise usually requires an initial foothold, but after
+that the tooling is commodity. CAPEC-652 (Use of Known Kerberos Credentials) rates Likelihood Medium
+with Low skill ("leveraging it is trivial"), and Microsoft's Storm-0501 reporting shows a ransomware
+actor running DCSync (ATT&CK T1003.006) to pull every domain password hash. NSA/CISA AA23-278A ranks
+improper separation of user and administrator privilege as the second most common misconfiguration.
+Thus, the required foothold is offset by easy follow-through.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since DCSync-harvested
+hashes or forged Kerberos tickets (ATT&CK T1558) allow persistent impersonation of any identity in
+the domain. CAPEC-652 rates Typical Severity High, and OWASP A06:2025 maps CWE-269.
+
+### Self-Managed Certificate Authority Template Privilege Escalation
+
+*Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, and the template misconfiguration is
+commonly present in practice. SpecterOps' 2021 "Certified Pre-Owned" research documented ESC1:
+templates that let a low-privileged enrollee supply an arbitrary Subject Alternative Name on a
+certificate valid for client authentication. ESC1 is widely reported as the most commonly
+encountered AD CS escalation, and ATT&CK T1649 records APT29 abusing misconfigured AD CS templates
+to impersonate admin users. Exploitation needs only ordinary domain-user enrollment rights and
+public tooling.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since the issued certificate
+authenticates as any account, including Domain Admins, and stays usable independently of that
+account's password. OWASP A06:2025 maps CWE-269.
+
+### Self-Managed Hybrid Identity Synchronization Server Compromise
+
+*Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
+High (severity High).*
+
+**Likelihood.** Possible, since the attack needs prior on-premises access to the synchronization
+server. ATT&CK T1556.007 (Hybrid Identity) documents APT29 tampering with AD FS and AADInternals
+injecting code into the Pass-Through Authentication agent. Microsoft's 2024 Storm-0501 report shows
+a ransomware actor extracting plaintext Entra Connect sync-account credentials from an unmonitored
+sync server.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since the stolen sync
+credentials let an attacker set or change the Entra ID password of any hybrid account. Microsoft
+reports that Storm-0501 then added a federated domain as a persistent backdoor. OWASP A06:2025 maps
+CWE-522 Insufficiently Protected Credentials.
+
+### Exposed Administrative Interface Without Hardened Access Controls
+
+*Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
+High (severity High).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on a feature tag
+without evidence of hardening. The weakness would rate Likely on a typical asset that is not
+internet-reachable. CAPEC-560 (Use of Known Domain Credentials) rates Likelihood High, since its
+prerequisites are single-factor password authentication without effective throttling, and its skill
+is Low ("once an adversary obtains a known credential, leveraging it is trivial"). CISA's BOD 23-02
+requires internet-exposed management interfaces to be removed from the internet or placed behind a
+separate zero-trust enforcement point, and the 2025 DBIR found edge devices and VPNs grew to 22% of
+exploitation targets (from 3%), with only 54% of those vulnerabilities fully remediated (ATT&CK
+T1078, T1110).
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since one compromised login
+gives administrative control of all data, accounts, and settings. CAPEC-560 rates Typical Severity
+High, and OWASP A01:2025 maps CWE-284 Improper Access Control.
+
+### Third-Party Vendor Remote Support Access Lifecycle Gap
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, since exploiting it still requires the vendor's own credentials or
+environment to be compromised first. The 2025 DBIR found third-party involvement in breaches doubled
+from 15% to 30%, and CISA advisory AA23-025A warns that legitimate remote-access and RMM tools
+generally do not trigger antivirus and spare attackers from writing custom malware (ATT&CK T1199
+Trusted Relationship, T1133 External Remote Services). No CAPEC entry rates this pattern.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a standing vendor path is
+an always-available entry point that bypasses perimeter controls. It gives broad compromise with one
+further step. CISA advisory AA23-025A describes the same pattern, where a trusted remote-access path
+gives the attacker an entry that looks like routine vendor support.
+
+### Standing Privileged Access with No Administrative Tiering
+
+*Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, and tiering is commonly absent in
+practice. CAPEC-560 rates Likelihood High (Low skill, only known credentials needed), and permanent
+admin roles used on ordinary workstations keep a high-value credential exposed to theft at all times
+(ATT&CK T1078.002 Domain Accounts). NSA/CISA AA23-278A ranks improper separation of user and
+administrator privilege second among the ten most common misconfigurations, and Microsoft's 2023
+State of Cloud Permissions Risks found more than 50% of identities were "super identities" with
+access to all permissions and resources.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since one stolen standing
+credential gives immediate, unrestricted privilege with no elevation step for defenders to catch.
+CAPEC-560 rates Typical Severity High, and OWASP A06:2025 maps CWE-269 Improper Privilege
+Management.
+
+### Privileged Session Credential Disclosure Without Vaulting or Brokering
+
+*Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, and poor credential hygiene is commonly
+present in practice. Showing shared admin passwords to people puts them in clipboards, notes, and
+browser stores where they can be harvested (ATT&CK T1552 Unsecured Credentials), and CAPEC-560 rates
+Likelihood High once credentials are known. NSA/CISA AA23-278A lists poor credential hygiene among
+the ten most common misconfigurations, and the 2025 DBIR found 54% of ransomware victims had their
+domains appear in infostealer credential dumps.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since a revealed shared
+admin password gives privileged control, the same consequence as standing access. Shared credentials
+cannot be attributed to one person and are hard to rotate, so a leaked one stays usable. IBM's 2024
+Cost of a Data Breach found credential-based breaches were the slowest of any vector to identify and
+contain (292 days). OWASP A06:2025 maps CWE-522.
+
+### Break-Glass Emergency Access Circular Dependency or Untested Procedure
+
+*Control verification. Starts at Unlikely / Medium, which is also its rating on a typical IL5 asset
+(severity Medium).*
+
+**Likelihood.** Unlikely, since this failure needs two things at once: an outage of the primary
+identity system, and an emergency path that is untested or depends on that same system. No CAPEC or
+ATT&CK pattern applies because this is a resilience failure, not an attack, and no industry
+statistic on break-glass failures was found, so the rating is judgment.
+
+**Impact.** Medium, since the consequence is losing administrative recovery during an incident
+(CWE-1008), which lengthens an outage rather than enabling compromise. A recovery gap is the
+rubric's anchor for Medium impact. No external data was found to ground it further.
+
+### Over-Privileged Workload Identity and Cloud Control-Plane Pivot
+
+*Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, and over-privilege is the norm in
+practice. Microsoft's 2023 State of Cloud Permissions Risks found workload identities use under 5%
+of the permissions they are granted and outnumber human identities 10 to 1. ATT&CK T1528 notes
+managed-identity token theft through the instance metadata service (see also T1552.005), and
+CAPEC-122 (Privilege Abuse) rates Likelihood High with Low skill and no resources beyond the
+over-privileged identity. The Cloud Security Alliance's 2024 Top Threats ranks IAM weaknesses second
+only to misconfiguration.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since one compromised
+workload becomes a control-plane administrator able to persist (T1098.001, T1098.003) and elevate
+(T1548.005). Least-privilege violations fall under OWASP A01:2025, found in 100% of applications
+tested.
 
 ## Device and Infrastructure
 
-| Threat | Justification |
-|---|---|
-| Missing Cloud Hardening | Likelihood: Fixed for runtime and boundary findings, while asset findings get the standard adjustment. Unlikely is conservative given the evidence: the Cloud Security Alliance's Top Threats to Cloud Computing 2024 ranks misconfiguration and inadequate change control #1, and OWASP A02:2025 reports that 100% of applications tested had some form of misconfiguration. However, this finding flags missing hardening, not a known exploitable path, which may justify the lower rating. Impact: Medium, rising to High for Confidential/Critical and Very High for Strictly-Confidential/Mission-Critical. OWASP A02:2025 has a moderate average weighted impact of 3.97, consistent with a Medium baseline that scales with data sensitivity. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Cloud component without hardening evidence. The weakness itself is Likely (CSA #1 misconfiguration) → one below = Possible. Medium: posture/defense-in-depth gap, not a shown exploitable path. |
-| Missing Hardening | Likelihood: The rule fires only at RAA 55%+ (40%+ for data stores), which is above the 40% threshold where likelihood escalates, so these findings effectively land at Very Likely, though reachability still varies. NSA/CISA AA23-278A ranks default configurations as the most common misconfiguration its teams found, and OWASP A02:2025 found misconfiguration in 100% of applications tested. Impact: Low, raised to Medium for Strictly-Confidential or Mission-Critical assets, and not tied to a single CIA dimension. Missing hardening is a posture gap that makes other findings worse rather than a compromise path of its own, which fits OWASP A02:2025's moderate average weighted impact of 3.97. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Fires on high-RAA assets without hardening evidence. The weakness itself is Likely (AA23-278A defaults) → Possible final. Medium: posture gap that worsens other findings. |
-| Mixed Targets on Shared Runtime | Likelihood: Fixed, because the runtime aggregates assets and gets no per-asset adjustment. The pivot requires first compromising one hosted asset and then escaping into the shared runtime, and CAPEC-480 (Escaping Virtualization) rates that escape Likelihood Low. NSA/CISA AA23-278A lists lack of network segmentation among the ten most common misconfigurations, but no statistic specific to mixed-tier shared runtimes was found. Impact: Low, raised to Medium if any hosted asset is Strictly-Confidential or Mission-Critical, because the harm is an easier pivot to the most valuable co-hosted asset and so scales with that asset. The weakness corresponds to CWE-653 Insufficient Compartmentalization under OWASP A06:2025. **Calibrated 2026-11-18** (model weakness): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Mixed tiers on one runtime. Unlikely: compromise + escape chain (CAPEC-480 Low). Medium: compartmentalization (defense in depth). |
-| Container Platform Escape | Likelihood: The original rationale was not documented, and the threat assumes a container is already compromised. CAPEC-480 (Escaping Virtualization) rates Likelihood Low, consistent with Unlikely, but real escape paths exist: Snyk's 2024 "Leaky Vessels" disclosure (runc CVE-2024-21626, CVSS 8.6) allowed breakout through a malicious image or Dockerfile WORKDIR, and ATT&CK T1611 lists malware that escapes to the host (Hildegard, TeamTNT, Doki, Siloscape). Impact: High, and Very High for Strictly-Confidential or Mission-Critical assets. CAPEC-480 rates Typical Severity Very High because escaping gives the attacker host privileges, and owning the platform means controlling every container scheduled on it (CWE-250, CWE-269, NIST SP 800-190). **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Very High, severity Elevated. Fires on every container platform. Unlikely: needs a compromised container first (CAPEC-480 Low), one below the Possible escape weakness. Very High: platform control = privileged control of every container. |
-| Code Backdooring | Likelihood: CAPEC-444 (Development Alteration) rates Likelihood Medium, higher than the stated Unlikely, but its prerequisite is access to the development environment, usually through an insider or a prior compromise. CAPEC-511 (Infiltration of Software Development Environment) rates Likelihood Low and calls for High skill to build and maintain stealthy backdoors. The 2025 DBIR's finding that third-party involvement doubled to 30% of breaches shows supply-chain paths are growing (ATT&CK T1195.002). Impact: Medium (Low for code inspection platforms), rising to High for Confidential or Critical-integrity data. CAPEC-444 rates Typical Severity High, and OWASP A03:2025 cites SolarWinds, where one compromised build distributed a backdoored update to up to 18,000 organizations. OWASP A08:2025 maps CWE-494 and CWE-506. **Calibrated 2026-11-18** (model weakness): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Model shows an internet-reachable dev asset. Possible: needs dev-environment access/credentials (prior foothold). CAPEC-444 Medium, Codecov/SolarWinds real. High: backdoored code still has to be built and shipped (one further step), so not Very High. |
-| Service Registry Poisoning | Likelihood: The original rationale was not documented. CAPEC-51 (Poison Web Service Registry) rates Likelihood High, citing Low skill once an over-privileged registry interface is found, but its prerequisite is the ability to write to the registry or redirect access to it, which the Unlikely rating presumably assumes is absent. No industry statistic on registry poisoning was found, and CAPEC's High rating suggests Unlikely may understate the risk where registry writes are weakly controlled (ATT&CK T1557). Impact: Low, raised to Medium if the registry, a caller or a connection carries Strictly-Confidential or Mission-Critical data. CAPEC-51 rates Typical Severity Very High because poisoned entries can redirect requests to malicious endpoints or cause denial of service, well above the Low baseline. OWASP A08:2025 maps CWE-345 Insufficient Verification of Data Authenticity. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / High, severity Medium. Fires on any registry. Unlikely: needs registry write access (weakness Possible) → one below. High: redirecting service endpoints is broad compromise needing one further step (CAPEC-51 Very High). |
-| Dangerous Container Linux Capabilities | Likelihood: The original rationale was not documented. The rating starts at the middle of the scale and is adjusted by attractiveness. ATT&CK T1611's mitigation M1026 says containers should not "use unnecessary privileges," and its procedure examples (TeamTNT, Doki) show actors using privileged containers and host mounts to escape. Sysdig's 2023 report found 76% of container images run as root, so permissive container privilege is common, but no statistic was found for these specific capabilities. Impact: Follows the asset's highest CIA rating, and High is the middle of that range. CAP_SYS_ADMIN and similar capabilities give the attacker direct primitives for escaping to the host or stealing credentials, which is why each is a CAT II STIG finding, and CAPEC-480 rates the escape outcome Typical Severity Very High. OWASP A02:2025 Security Misconfiguration covers the class. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Fires on every container (capability drop not evidenced). Possible: needs code execution in the container first. Permissive privilege common (Sysdig 76% root). High: escape primitives = broad compromise needing one further step. |
-| Endpoint Security Management Console Fleet-Wide Compromise Path | Likelihood: The console itself has to be compromised, which is rarer than a configuration gap, and the rating is raised for high-attractiveness assets. ATT&CK T1072 (Software Deployment Tools) explicitly lists HBSS among abused tools and records APT32 compromising McAfee ePO to push malware, so the path is real even if uncommon. Impact: Fleet-wide code execution, lowered only if all CIA ratings are low. In the 2021 Kaseya VSA attack, REvil abused one remote-management platform to hit about 60 MSPs and 800-1,500 downstream businesses, which shows the blast radius when a centrally trusted push channel is turned against its users. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Very High, severity Elevated. EDR console. Unlikely: console compromise required (APT32/ePO). Very High: fleet-wide code execution. |
-| Mutable Container Filesystem | Likelihood: The rating starts at the middle of the scale and is adjusted by attractiveness. A writable root filesystem is the default container configuration, so the condition is common, but exploiting it still requires code execution inside the container first (ATT&CK T1554 Compromise Host Software Binary). No industry statistic on how widely read-only root filesystems are adopted was found. Impact: Starts at the middle of the scale and moves with the integrity rating. A writable filesystem does not give access by itself, but it lets an attacker persist and tamper with binaries, which makes other code-execution findings worse. No external data grounds the level further. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Writable root fs is the default. Possible: needs code execution in the container first. Medium: worsens other code-execution findings. |
-| Missing Endpoint Security Agents | Likelihood: The original rationale was not documented. NSA/CISA AA23-278A lists insufficient internal network monitoring among the ten most common misconfigurations, and Sophos's 2023 Active Adversary reporting found telemetry logs missing in nearly 42% of the attack cases studied, usually because attackers disabled or wiped them. Both show that monitoring gaps are common and that attackers exploit them. Impact: Moves with the confidentiality rating. The baseline was not documented. The gap lets an intrusion run undetected for longer rather than causing compromise directly: Mandiant's M-Trends 2025 reports a global median dwell time of 11 days, rising to 26 days when an outside party discovers the breach. OWASP A09:2025 (CWE-778) has the lowest average weighted impact (2.65) of the categories cited here, consistent with Medium. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Detection gap. Likely: insufficient monitoring is an AA23-278A top-ten misconfiguration = commonly absent. Medium: detection. |
-| Space Vehicle Onboard Command Authentication and Bus Segmentation Gap | Likelihood: An attacker must first get past the ground segment, and the rating is raised for high-attractiveness assets. The most significant real attack on a space system, the February 2022 Viasat KA-SAT incident, entered through a VPN into the ground-segment management network and wiped user modems with AcidRain malware rather than commanding the satellite, which is consistent with direct onboard compromise remaining rare. No CAPEC or ATT&CK Enterprise entry rates this threat. Impact: Total loss of the vehicle, which cannot be re-hardened after launch, so the damage cannot be recovered. After a ground/user-segment attack, Viasat could still recover by shipping tens of thousands of replacement modems. An onboard compromise offers no equivalent recovery path. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Very High, severity Elevated. Unlikely: ground segment must be defeated first (Viasat). Very High: unrecoverable vehicle loss. |
-| Unhardened OS / Missing Patch Management | Likelihood: Top of scale, lowered only for low-interest assets, and strongly supported. The 2025 DBIR found vulnerability exploitation was the initial vector in 20% of breaches (up 34%), with only 54% of edge-device vulnerabilities fully remediated and a median of 32 days to patch. Sophos's State of Ransomware 2025 found exploited vulnerabilities were the #1 root cause (32%), and Mandiant's M-Trends 2025 found exploits were the top initial vector (33%) for the fifth year running. NSA/CISA AA23-278A also lists poor patch management among the ten most common misconfigurations (ATT&CK T1068). Impact: Follows the asset's highest CIA rating. The baseline was not documented. Unpatched flaws accumulate into privilege-escalation paths to full host control. OWASP A02:2025 found misconfiguration in 100% of tested applications, and A03:2025 maps CWE-1395 Dependency on Vulnerable Third-Party Component. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Every VM. The weakness itself is Very Likely (DBIR 20%, Sophos 32%, Mandiant 33%) but capped at Likely. High: accumulated flaws = escalation path needing exploitation (one step). |
-| Untrusted Container Image Supply Chain | Likelihood: Top of scale, lowered only for low-interest assets. Sysdig's 2023 report found 87% of container images had high or critical vulnerabilities, and its Docker Hub analysis found 1,652 malicious images among more than 250,000 unverified ones, often named to mimic popular software, so pulling unverified images almost certainly brings in known flaws (ATT&CK T1525, T1195.002). This rating is higher than Container Base Image Backdooring (Unlikely) because this row covers vulnerable images as well as deliberately malicious ones. Impact: Starts at the top of the scale and drops to High only for a low integrity rating. OWASP A03:2025 has an average weighted impact of 5.23 and cites SolarWinds (up to 18,000 organizations) as the model case of a trusted but compromised dependency, and A08:2025 maps CWE-494. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Every container. Likely: 87% of images carry high/critical vulns = commonly absent, cap Likely. High: typical case is a vulnerable image (needs exploitation). Malicious images are the worst case. |
-| Vulnerability Scanner Privileged Credential Exposure | Likelihood: CAPEC-560 (Use of Known Domain Credentials) rates both Likelihood of Attack and Typical Severity High, explaining why with its own prerequisites: once an adversary has a known credential, using it is trivial (Skill Level: Low), and weak password policy, missing throttling, and breach-sourced credential lists make obtaining one in the first place common. ATT&CK T1078 (Valid Accounts) and T1021 (Remote Services) are consistently among the most-used techniques for lateral movement once a foothold exists, which supports Likely for this asset specifically rather than CAPEC's unconditional High, since reaching the scanner's own credential store is still a precondition. Impact: The scanner's whole value is enclave-wide privileged access plus a live map of every asset's weaknesses, so compromising it hands an attacker both access and a target list at once. Very High is lowered only if every asset's own CIA rating is low. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Very High, severity High. Fires on every credentialed scanner (the technology implies standing privileged credentials). Possible: reaching the scanner's credential store is a foothold precondition. Very High: enclave-wide privileged access. |
-| Container Runs as Root (Policy Exception) | Likelihood: Lowered from Very Likely after review. Sysdig's 2023 report found 76% of container images run as root (up 31% year over year), so this exception describes a common condition, and ATT&CK T1611's mitigation M1026 says directly to "ensure containers are not running as root by default." Exploitation still requires initial code execution inside the container, which keeps the rating at Likely rather than Very Likely (CWE-250). Impact: High breakout risk if the container is internet-reachable or handles untrusted input, because root inside the container makes it easier to abuse host mounts and escape, as ATT&CK T1611's examples (TeamTNT, Doki) show. CAPEC-480 rates a successful escape Typical Severity Very High. **Calibrated 2026-11-18** (model weakness): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Exception asserts root. Possible: exploitation needs code execution in the container first (CWE-250). High: easier escape (one further step). Same as script dangerous-container-capabilities. |
-| Policy Exception: Direct Admin Access | Likelihood: CAPEC-49 (Password Brute Forcing) rates Likelihood Medium, lower than Likely, because the attacker must know a valid username, though the skill is Low and tools are widely available. Field data argues for Likely: Sophos's Active Adversary Report found RDP abuse in 90% of the incidents it handled in 2023, and the 2025 DBIR found credential abuse was the top initial access vector (22%) (ATT&CK T1110, T1021.001). Impact: High risk of unauthorized admin access, raised from Medium after review. CAPEC-49 rates Typical Severity High because one successful login on an exposed admin port gives direct interactive control of the VM (CWE-668). **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Very High, severity High. Exception asserts directly exposed admin ports. Likely (RDP abuse in 90% of Sophos cases, not internet-reachable on the typical asset). Very High: interactive admin control. |
-| Self-Managed Out-of-Band Management Controller Compromise | Likelihood: CAPEC-70 (Try Common or Default Usernames and Passwords) rates Likelihood Medium with Low skill, needing only a vendor-specific list of default credentials (ATT&CK T1078.001 Default Accounts). Attacks on management controllers are no longer theoretical: CISA added AMI MegaRAC CVE-2024-54085 (a CVSS 10 Redfish authentication bypass) to the KEV catalog in June 2025, reported as the first BMC vulnerability in KEV, and BOD 23-02 explicitly names iLO and iDRAC out-of-band interfaces. Impact: Critical without non-default passwords and an isolated management network. Advisories on CVE-2024-54085 note that BMC compromise allows remote reboot or shutdown, firmware overwrite, and persistent rootkits the host OS cannot see. CAPEC-70 rates Typical Severity High, and OWASP A01:2025 maps CWE-284. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Very High, severity High. The weakness itself is Likely (CAPEC-70, BMC KEV) → Possible. Very High: invisible remote control, firmware overwrite. |
-| Self-Managed Below-OS Firmware Persistence Gap | Likelihood: CAPEC-532 (Altered Installed BIOS) rates Likelihood Low because it requires advanced knowledge of the target's design and update process, access to the systems that deliver BIOS images, and High skill to build malicious firmware that still works normally, which supports Unlikely. ATT&CK T1542.001 (System Firmware) lists only a few in-the-wild examples (LoJax, the Hacking Team UEFI rootkit, Mebromi), consistent with a rare, highly resourced technique. Impact: Critical without separate tracking of firmware patches, because implants survive an OS reinstall and evade OS-level detection. CAPEC-532 rates Typical Severity High (CWE-1395). **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / High, severity Medium. Unlikely: CAPEC-532 Low, few in-the-wild cases. High: persistence that survives reinstall after a separate privileged compromise. |
-| Self-Managed Boot Integrity Bypass | Likelihood: Bootkits require prior privileged access and specialized tooling (ATT&CK T1542.003), which supports Unlikely, but that barrier is falling. ESET's 2023 analysis of BlackLotus, the first in-the-wild UEFI bootkit able to bypass Secure Boot, found it was sold on hacking forums for USD 5,000. CAPEC-552 (Install Rootkit) rates Likelihood Medium (CWE-1326). Impact: The earlier note said this was raised from Medium to High after review, but the rating cell reads Very High, and that mismatch should be reconciled. ESET found BlackLotus could disable BitLocker, HVCI and Windows Defender, which shows a bootkit can neutralize OS defenses before they start. CAPEC-552 rates Typical Severity High. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / High, severity Medium. Unlikely: privileged access + tooling (BlackLotus). High: neutralizes OS defenses after a prior compromise. Resolves the catalogue's Medium/High/Very High mismatch at High. |
+### Missing Cloud Hardening
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on a cloud
+component without evidence of hardening. The weakness would rate Likely: the Cloud Security
+Alliance's Top Threats to Cloud Computing 2024 ranks misconfiguration and inadequate change control
+#1, and OWASP A02:2025 reports that 100% of applications tested had some form of misconfiguration.
+Findings on a shared runtime or trust boundary keep this rating, while findings on an asset take the
+usual adjustment.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since missing hardening is a
+posture gap that worsens other findings rather than an exploitable path of its own. OWASP A02:2025
+has a moderate average weighted impact of 3.97, consistent with a defense-in-depth rating that
+scales with data sensitivity.
+
+### Missing Hardening
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Unlikely at the baseline, and Possible in practice, since the rule fires only on
+assets with an attractiveness of 55% or more (40% for data stores), which always take the RAA step
+up. That Possible sits one level below the weakness itself, which would rate Likely: NSA/CISA
+AA23-278A ranks default configurations as the most common misconfiguration its teams found, and
+OWASP A02:2025 found misconfiguration in 100% of applications tested.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since missing hardening is a
+posture gap that makes other findings worse rather than a compromise path of its own. Impact steps
+on the asset's highest CIA rating, and the level fits OWASP A02:2025's moderate average weighted
+impact of 3.97.
+
+### Mixed Targets on Shared Runtime
+
+*Model weakness. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, since the pivot needs a chain: first compromising one hosted asset, and
+then escaping into the shared runtime. CAPEC-480 (Escaping Virtualization) rates that escape
+Likelihood Low. NSA/CISA AA23-278A lists lack of network segmentation among the ten most common
+misconfigurations, but no statistic specific to mixed-tier shared runtimes was found. The finding
+scores the runtime itself, so its Likelihood takes no per-asset adjustment.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the harm is an easier
+pivot to the most valuable co-hosted asset, a compartmentalization gap rather than a direct
+compromise. Impact therefore steps on the highest rating among the hosted assets. The weakness
+corresponds to CWE-653 Insufficient Compartmentalization under OWASP A06:2025.
+
+### Container Platform Escape
+
+*Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
+High (severity Elevated).*
+
+**Likelihood.** Unlikely, one level below the escape weakness itself, since the rule fires on every
+container platform and the threat needs a compromised container first. CAPEC-480 (Escaping
+Virtualization) rates Likelihood Low. Real escape paths nevertheless exist: Snyk's 2024 "Leaky
+Vessels" disclosure (runc CVE-2024-21626, CVSS 8.6) allowed breakout through a malicious image or
+Dockerfile WORKDIR, and ATT&CK T1611 lists malware that escapes to the host (Hildegard, TeamTNT,
+Doki, Siloscape).
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since control of the
+platform means privileged control of every container scheduled on it. CAPEC-480 rates Typical
+Severity Very High because escaping gives the attacker host privileges (CWE-250, CWE-269, NIST SP
+800-190).
+
+### Code Backdooring
+
+*Model weakness. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, since the model shows a development asset on the internet or called from
+the internet without a VPN, and altering code still needs access to the development environment or
+its credentials, a prior foothold. CAPEC-444 (Development Alteration) rates Likelihood Medium, with
+that access as its prerequisite, usually through an insider or a prior compromise. CAPEC-511
+(Infiltration of Software Development Environment) rates Likelihood Low and calls for High skill to
+build and maintain stealthy backdoors. However, the Codecov and SolarWinds compromises were real,
+and the 2025 DBIR found third-party involvement doubled to 30% of breaches (ATT&CK T1195.002).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since backdoored code reaches
+production once it is built and shipped. That further step keeps it below Very High. CAPEC-444 rates
+Typical Severity High, and OWASP A03:2025 cites SolarWinds, where one compromised build distributed
+a backdoored update to up to 18,000 organizations. Impact steps down one level on a code-inspection
+platform, and OWASP A08:2025 maps CWE-494 and CWE-506.
+
+### Service Registry Poisoning
+
+*Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
+(severity Medium).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, since the rule fires on any registry
+and poisoning needs write access to it. The weakness would rate Possible. CAPEC-51 (Poison Web
+Service Registry) rates Likelihood High, citing Low skill once an over-privileged registry interface
+is found, but its prerequisite is the ability to write to the registry or redirect access to it
+(ATT&CK T1557). No industry statistic on registry poisoning was found.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since poisoned entries redirect
+requests to malicious endpoints or cause denial of service. Redirecting service endpoints is broad
+compromise that needs one further step, which keeps it below Very High. CAPEC-51 rates Typical
+Severity Very High, and OWASP A08:2025 maps CWE-345 Insufficient Verification of Data Authenticity.
+
+### Dangerous Container Linux Capabilities
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, since the rule fires on every container without evidence that capabilities
+are dropped, and abusing them needs code execution inside the container first. Permissive privilege
+is common: Sysdig's 2023 report found 76% of container images run as root. ATT&CK T1611's mitigation
+M1026 says containers should not "use unnecessary privileges," and its procedure examples (TeamTNT,
+Doki) show actors using privileged containers and host mounts to escape. No statistic was found for
+these specific capabilities.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since CAP_SYS_ADMIN and similar
+capabilities give an attacker direct primitives for escaping to the host or stealing credentials.
+That is broad compromise needing one further step. Each is a CAT II STIG finding, and CAPEC-480
+rates the escape outcome Typical Severity Very High. Impact steps on the asset's highest CIA rating,
+and OWASP A02:2025 Security Misconfiguration covers the class.
+
+### Endpoint Security Management Console Fleet-Wide Compromise Path
+
+*Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
+High (severity Elevated).*
+
+**Likelihood.** Unlikely, since the console itself has to be compromised, which is rarer than a
+configuration gap. The path is real even if uncommon: ATT&CK T1072 (Software Deployment Tools)
+explicitly lists HBSS among abused tools and records APT32 compromising McAfee ePO to push malware.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since a compromised console
+gives fleet-wide code execution. In the 2021 Kaseya VSA attack, REvil abused one remote-management
+platform to hit about 60 MSPs and 800 to 1,500 downstream businesses, which shows the blast radius
+when a centrally trusted push channel is turned against its users.
+
+### Mutable Container Filesystem
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since a writable root filesystem is the default container configuration,
+so the condition is common, but exploiting it still requires code execution inside the container
+first (ATT&CK T1554 Compromise Host Software Binary). No industry statistic on how widely read-only
+root filesystems are adopted was found.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a writable filesystem
+gives no access by itself. It lets an attacker persist and tamper with binaries, which worsens other
+code-execution findings. Impact steps on the asset's integrity rating, and no external data grounds
+the level further.
+
+### Missing Endpoint Security Agents
+
+*Control verification. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium
+(severity Elevated).*
+
+**Likelihood.** Likely, the cap for a control verification, since monitoring gaps are commonly
+present in practice. NSA/CISA AA23-278A lists insufficient internal network monitoring among the ten
+most common misconfigurations, and Sophos's 2023 Active Adversary reporting found telemetry logs
+missing in nearly 42% of the attack cases studied, usually because attackers disabled or wiped them.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the gap lets an intrusion
+run undetected for longer rather than causing compromise directly. A detection gap is the rubric's
+anchor for Medium. Mandiant's M-Trends 2025 reports a global median dwell time of 11 days, rising to
+26 days when an outside party discovers the breach, and OWASP A09:2025 (CWE-778) has the lowest
+average weighted impact (2.65) of the categories cited here.
+
+### Space Vehicle Onboard Command Authentication and Bus Segmentation Gap
+
+*Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
+High (severity Elevated).*
+
+**Likelihood.** Unlikely, since an attacker must first get past the ground segment. The most
+significant real attack on a space system, the February 2022 Viasat KA-SAT incident, entered through
+a VPN into the ground-segment management network and wiped user modems with AcidRain malware rather
+than commanding the satellite, which is consistent with direct onboard compromise remaining rare. No
+CAPEC or ATT&CK Enterprise entry rates this threat.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since an onboard compromise
+can mean total loss of the vehicle, which cannot be re-hardened after launch. After a ground or
+user-segment attack, Viasat could still recover by shipping tens of thousands of replacement modems,
+while an onboard compromise offers no equivalent recovery path.
+
+### Unhardened OS / Missing Patch Management
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on every virtual
+machine. The weakness itself would rate Very Likely. The 2025 DBIR found vulnerability exploitation
+was the initial vector in 20% of breaches (up 34%), with only 54% of edge-device vulnerabilities
+fully remediated and a median of 32 days to patch. Sophos's State of Ransomware 2025 found exploited
+vulnerabilities were the #1 root cause (32%), Mandiant's M-Trends 2025 found exploits were the top
+initial vector (33%) for the fifth year running, and NSA/CISA AA23-278A lists poor patch management
+among the ten most common misconfigurations (ATT&CK T1068).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since unpatched flaws
+accumulate into privilege-escalation paths to full host control, which still need exploiting. Impact
+steps on the asset's highest CIA rating. OWASP A02:2025 found misconfiguration in 100% of tested
+applications, and A03:2025 maps CWE-1395 Dependency on Vulnerable Third-Party Component.
+
+### Untrusted Container Image Supply Chain
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, and unverified images are commonly in
+use. Sysdig's 2023 report found 87% of container images had high or critical vulnerabilities, and
+its 2022 Docker Hub analysis found 1,652 malicious images among more than 250,000 unverified ones,
+often named to mimic popular software, so pulling unverified images almost certainly brings in known
+flaws (ATT&CK T1525, T1195.002). The rule also covers backdoored base layers.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since the typical case is a
+vulnerable image whose flaws still need exploiting, while a deliberately malicious image is the
+worst case. OWASP A03:2025 has an average weighted impact of 5.23 and cites SolarWinds (up to 18,000
+organizations) as the model case of a trusted but compromised dependency, and A08:2025 maps CWE-494.
+
+### Vulnerability Scanner Privileged Credential Exposure
+
+*Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
+High (severity High).*
+
+**Likelihood.** Possible, since the rule fires on every credentialed scanner, and reaching the
+scanner's own credential store is a foothold precondition. CAPEC-560 (Use of Known Domain
+Credentials) rates Likelihood of Attack High, since once an adversary has a known credential, using
+it is trivial (Skill Level: Low). ATT&CK T1078 (Valid Accounts) and T1021 (Remote Services) are
+consistently among the most-used techniques for lateral movement once a foothold exists.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since the scanner holds
+enclave-wide privileged access plus a live map of every asset's weaknesses. Compromising it hands an
+attacker both access and a target list at once. CAPEC-560 rates Typical Severity High.
+
+### Container Runs as Root (Policy Exception)
+
+*Model weakness. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, since the exception asserts a container running as root, and exploiting it
+still requires code execution inside the container first (CWE-250). The condition is common:
+Sysdig's 2023 report found 76% of container images run as root (up 31% year over year), and ATT&CK
+T1611's mitigation M1026 says directly to "ensure containers are not running as root by default."
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since root inside the container
+makes it easier to abuse host mounts and escape, as ATT&CK T1611's examples (TeamTNT, Doki) show.
+The escape is one further step, which keeps it below Very High, the same rating as dangerous
+container capabilities. CAPEC-480 rates a successful escape Typical Severity Very High.
+
+### Policy Exception: Direct Admin Access
+
+*Model weakness. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, since the exception asserts directly exposed administrative ports. CAPEC-49
+(Password Brute Forcing) rates Likelihood Medium, because the attacker must know a valid username,
+though the skill is Low and tools are widely available. Field data argues higher: Sophos's Active
+Adversary Report found RDP abuse in 90% of the incidents it handled in 2023, and the 2025 DBIR found
+credential abuse was the top initial access vector (22%) (ATT&CK T1110, T1021.001). The rating stays
+at Likely because the typical asset is not internet-reachable.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since one successful login
+on an exposed admin port gives direct interactive administrative control of the machine (CWE-668).
+CAPEC-49 rates Typical Severity High.
+
+### Self-Managed Out-of-Band Management Controller Compromise
+
+*Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
+High (severity High).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely. CAPEC-70
+(Try Common or Default Usernames and Passwords) rates Likelihood Medium with Low skill, needing only
+a vendor-specific list of default credentials (ATT&CK T1078.001 Default Accounts). Attacks on
+management controllers are no longer theoretical: CISA added AMI MegaRAC CVE-2024-54085 (a CVSS 10
+Redfish authentication bypass) to the KEV catalog in June 2025, reported as the first BMC
+vulnerability in KEV, and BOD 23-02 explicitly names iLO and iDRAC out-of-band interfaces.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since a compromised
+controller gives remote control invisible to the host. Advisories on CVE-2024-54085 note that BMC
+compromise allows remote reboot or shutdown, firmware overwrite, and persistent rootkits the host OS
+cannot see. CAPEC-70 rates Typical Severity High, and OWASP A01:2025 maps CWE-284.
+
+### Self-Managed Below-OS Firmware Persistence Gap
+
+*Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
+(severity Medium).*
+
+**Likelihood.** Unlikely, since CAPEC-532 (Altered Installed BIOS) rates Likelihood Low. It requires
+advanced knowledge of the target's design and update process, access to the systems that deliver
+BIOS images, and High skill to build malicious firmware that still works normally. ATT&CK T1542.001
+(System Firmware) lists only a few in-the-wild examples (LoJax, the Hacking Team UEFI rootkit,
+Mebromi), consistent with a rare, highly resourced technique.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since firmware implants survive
+an OS reinstall and evade OS-level detection. The persistence follows a separate privileged
+compromise, which keeps it below Very High. CAPEC-532 rates Typical Severity High (CWE-1395).
+
+### Self-Managed Boot Integrity Bypass
+
+*Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
+(severity Medium).*
+
+**Likelihood.** Unlikely, since bootkits require prior privileged access and specialized tooling
+(ATT&CK T1542.003). That barrier is falling: ESET's 2023 analysis of BlackLotus, the first
+in-the-wild UEFI bootkit able to bypass Secure Boot, found it was sold on hacking forums for USD
+5,000. CAPEC-552 (Install Rootkit) rates Likelihood Medium (CWE-1326).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a bootkit can neutralize
+OS defenses before they start. ESET found BlackLotus could disable BitLocker, HVCI, and Windows
+Defender. The bootkit follows a prior privileged compromise, which keeps it below Very High.
+CAPEC-552 rates Typical Severity High.
 
 ## Network and Environment
 
-| Threat | Justification |
-|---|---|
-| DoS-risky Access Across Trust-Boundary | Likelihood: CAPEC-125 (Flooding) rates Likelihood of Attack High because its only prerequisite is a target that services requests and its only resource is a script or botnet able to out-send it. Cloudflare blocked about 21.3 million DDoS attacks in 2024, up 53% year on year. That prevalence describes internet-facing floods (ATT&CK T1498/T1499), whereas this rule fires on internal cross-trust-boundary access where the flooding source must already sit in an adjacent zone, the only defensible basis for Unlikely and an honest tension with CAPEC's High. Impact: CAPEC-125 rates Typical Severity Medium because flooding degrades availability without touching confidentiality or integrity (CWE-400, CWE-770, OWASP API4:2023). The rule raises Low to Medium only for Mission-Critical assets with no VPN, IP filtering or redundancy, where an outage cannot be absorbed. **Calibrated 2026-11-18** (model weakness): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Cross-boundary link to an availability-critical asset. Possible: flooding source must already sit in an adjacent zone (prior foothold). Medium: CAPEC-125 typical severity Medium. Outage stops when the flood stops. |
-| Missing Network Segmentation | Likelihood: The rule only fires on assets at or above 50% attacker attractiveness, which clears the 40% threshold used elsewhere in scoring and argues for Possible rather than Unlikely. The remaining uncertainty is whether an attacker first lands on a co-located, less-protected asset. The Senate Commerce Committee's 2014 kill-chain analysis of the Target breach found attackers moved from a vendor-accessible segment to cardholder systems because sensitive assets were not isolated, the textbook ATT&CK T1210 (Exploitation of Remote Services) path. Impact: Unsegmented placement widens the blast radius of a compromise rather than causing one, so Low is the default and Medium is reserved for Strictly-Confidential/Mission-Critical assets. OWASP Top 10:2025 A06 maps CWE-653 (Improper Isolation or Compartmentalization). **Calibrated 2026-11-18** (model weakness): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Sensitive asset shares a segment with less-protected assets. Possible final: lateral move needs a foothold (Target 2013). Medium: segmentation is defense in depth. |
-| Missing Web Application Firewall (WAF) | Likelihood: Threagile documents no rationale. A WAF is defense in depth (CWE-693, Protection Mechanism Failure), so its absence matters only once an attacker scans (ATT&CK T1595.002) and finds an exploitable flaw to use via T1190. The 2025 Verizon DBIR found 88% of Basic Web Application Attack breaches involved stolen credentials, a pattern signature-based filtering does little to stop, which supports keeping the marginal likelihood attributable to a missing WAF at Unlikely. Impact: The consequence is whatever an unfiltered payload achieves, chiefly OWASP Top 10:2025 A05 (Injection) classes, so it is not tied to one CIA dimension. Low by default, Medium only for Strictly-Confidential/Mission-Critical assets. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Cross-boundary web traffic with no WAF modelled. Enabled weakness Likely (T1190) → one below = Possible. Medium: missing WAF is the rubric's own Medium example. |
-| Unguarded Access From Internet | Likelihood: Internet exposure is the precondition for ATT&CK T1190 (Exploit Public-Facing Application), and the 2025 Verizon DBIR found vulnerability exploitation was the initial access vector in 20% of breaches (up 34%), with edge and VPN devices accounting for 22% of those. An unproxied asset meets that precondition with no intermediary to filter, rate-limit or terminate connections, supporting Very Likely. Threagile applies attacker attractiveness to likelihood rather than severity here. Impact: Tracks the exposed asset's own CIA rating, Low by default and Medium for Strictly-Confidential/Mission-Critical, because a missing proxy multiplies exposure while the real damage is bounded by what the asset holds. **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Internet caller reaches a sensitive asset with no proxy. Likely, not Very Likely: exposure is shown but exploitation still needs a flaw in the asset. Medium: missing guard is defense in depth. |
-| Unguarded Direct Datastore Access | Likelihood: Directly reachable data stores are routinely found and abused: the 2020 'Meow' attacks wiped more than 4,000 exposed Elasticsearch, MongoDB and Redis databases within weeks using nothing beyond network reach. Here access crosses an internal trust boundary rather than the internet and the store may still enforce its own authentication, which fits Likely rather than Very Likely. Attractiveness adjusts likelihood as in Unguarded Access From Internet. Impact: Bypassing the application tier skips its authorization logic (OWASP Top 10:2025 A01, Broken Access Control), but the store's own access controls still apply, so Low by default and Medium for Strictly-Confidential/Mission-Critical data stores. **Calibrated 2026-11-18** (model weakness): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Cross-boundary direct datastore link. Possible: needs a position in the adjacent zone. Store's own auth still applies (Meow was internet-exposed). Medium: application tier as guard is defense in depth. |
-| Unencrypted Communication | Likelihood: CAPEC-94 (Adversary in the Middle) rates Likelihood of Attack High, listing as prerequisites that the attacker can eavesdrop and that communication 'occurs in clear (not encrypted)'. That position is easiest to obtain where a link crosses a network trust boundary, supporting the rule's escalation from Unlikely to Likely there (ATT&CK T1040, T1557). Impact: CAPEC-94 rates Typical Severity Very High. Here Medium by default and High for highly sensitive or authentication data, since captured credentials enable further access. CWE-319 maps to OWASP Top 10:2025 A04. **Calibrated 2026-11-18** (model weakness): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Unencrypted link with sensitive/auth data. Possible: sniffing needs an on-path position (prior foothold). CAPEC-94 High. High: interception of the link's sensitive data/credentials. |
-| Air Ground Station Command-Link Hijack and Unencrypted Telemetry/Video Downlink | Likelihood: Unencrypted UAV downlinks have been exploited in the field: in 2009 U.S. officials confirmed Iraqi insurgents intercepted live Predator video with SkyGrabber, a roughly $26 commercial program, because the satellite feed was unencrypted. Command-link hijack (ATT&CK for ICS T0855, Unauthorized Command Message, T0830, Adversary-in-the-Middle) takes more capability than passive interception, so the middle rating of Likely, adjusted by attractiveness, is reasonable. Impact: A hijacked command link means total loss of control of the aircraft and a downlink leak exposes mission video, so Very High holds regardless of the asset's CIA rating. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Fires on every GCS. The weakness itself is Likely for downlink interception (SkyGrabber 2009), hijack rarer → Possible. High typical (downlink exposure). Total loss of control is the worst case. |
-| Air Vehicle GPS/PNT Spoofing-Induced Navigation Hijack and Physical Capture Data Exposure | Likelihood: CAPEC-627 (Counterfeit GPS Signals) and CAPEC-628 (Carry-Off GPS Attack) rate Likelihood of Attack Low because spoofing 'is not trivial' and carry-off requires High-level GPS expertise plus signal-generation equipment. Field data has overtaken that rating: OPSGROUP/SkAI identified over 310,000 civil flights affected by GPS spoofing in 2024, peaking at 1,000-1,500 per day, so Likely is defensible for vehicles operating in or near contested airspace even though it exceeds CAPEC's own rating. Impact: CAPEC-627/628 rate Typical Severity High. Spoofed navigation can redirect or crash the vehicle and a captured airframe exposes keys and mission data, so Very High is warranted. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Every aircraft/drone. Likely: 310k flights affected in 2024 = commonly present, cap Likely. High typical (navigation error/redirect). Crash/capture is the worst case. |
-| CDS Data Diode Unidirectionality Verification and Feed Integrity Gap | Likelihood: A hardware diode enforces one-way flow physically, so failure needs a manufacturing or installation defect or an undocumented return path rather than configuration drift, making it rarer than software-guard failure and supporting Unlikely, raised only for high-attractiveness assets. No CAPEC entry, ATT&CK technique or public incident data specific to diode unidirectionality failure was found, so the rating rests on engineering judgment. Impact: One-way flow is the device's sole security property, so a hidden return channel or an uninspected corrupt forward feed is a total failure of the boundary, justifying Very High. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Very High, severity Elevated. Diode verification not evidenced. Unlikely: physical construction. No incident data. Very High: total boundary failure. |
-| CDS Guard Filter Rule-Set Staleness and Undocumented Bypass Path | Likelihood: Filter rule sets must track evolving file formats and adversary techniques, and an admin override added for an urgent transfer is easy to leave in place, so drift is an ordinary operational outcome rather than an exotic attack, supporting the middle rating of Likely adjusted by attractiveness. No CAPEC entry or public statistic on CDS guard rule staleness was found, so this rests on operational judgment. Impact: Content inspection is the guard's only control and a stale rule or bypass fails silently, letting prohibited content cross classification levels undetected, so Very High is warranted. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Guard rule currency not evidenced. The weakness itself is Likely (operational drift, judgment) → Possible. High: prohibited content crosses for the stale rule's format. Not a wholesale boundary collapse. |
-| ICS/PACS Controller Unauthenticated Industrial Protocol Command Injection | Likelihood: Modbus, BACnet, DNP3 (without Secure Authentication) and Wiegand carry no authentication by design, so anyone with network reach can issue commands (ATT&CK for ICS T0855, Unauthorized Command Message). Real attacks confirm it: FrostyGoop (Dragos, 2024) sent Modbus TCP commands to heating controllers in Lviv, cutting heat to over 600 apartment buildings for two days, and CISA advisory AA23-335A documented IRGC-affiliated actors compromising internet-exposed Unitronics PLCs at U.S. water facilities via default passwords. Impact: Injected commands or logic change physical processes and physical access control, so Very High is the right starting point, lowered only for assets with a low integrity rating. No further rationale is documented. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists, reclassified 2026-11-18, since it fires on the controller technology alone): the starting rating is Likely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Very High, severity High. Unauthenticated-by-design protocol. Likely on the typical asset (not internet-reachable: needs network reach into the OT segment). FrostyGoop/Unitronics were internet-exposed. Very High: commands change physical processes. |
-| Missing Network Micro-Segmentation | Likelihood: Kubernetes pods are non-isolated by default and accept traffic from any source until a NetworkPolicy selects them, so without default-deny one compromised container can reach every workload (ATT&CK T1210, Exploitation of Remote Services). The rule documents no further rationale. Likely, the middle rating adjusted by attractiveness, fits because an initial container compromise is still required. Impact: Moves with the asset's confidentiality rating from an undocumented Medium baseline, reflecting that missing segmentation widens rather than causes a breach. OWASP Top 10:2025 A06 maps CWE-653 (Improper Isolation or Compartmentalization). **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Every container (no default-deny evidenced, non-isolated is the K8s default). Possible: lateral move needs a container foothold. Medium: segmentation is defense in depth. |
-| CSfC Network Encryptor Common-Mode Failure | Likelihood: CSfC's layered design assumes two independent, NIAP-validated encryption layers, so common-mode failure needs both a flaw and a shared component that an accredited architecture is built to exclude, supporting Unlikely, raised for high-attractiveness assets. No CAPEC entry or public incident data on CSfC layer collapse was found, so the rating rests on the accreditation assumption. Impact: If both layers fail together, red-side classified or CUI plaintext crosses to the black network, exposing everything the encryptor protects, so Very High is warranted. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Very High, severity Elevated. Unlikely: accredited two-layer design. Very High: classified plaintext crosses. |
-| Rogue Ground Station Impersonation | Likelihood: Uplink spoofing requires RF equipment, protocol knowledge and line of sight, supporting Unlikely, raised for high-attractiveness assets. The best-known public precedent, the 2011 USCC report of Landsat-7 and Terra interference in 2007-2008, ran through a compromised commercial ground station (SvalSat) rather than a rogue transmitter, and attribution was never confirmed. Impact: A spacecraft that accepts a rogue station's commands has lost command authority entirely, potentially irrecoverably, so Very High is warranted. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Very High, severity Elevated. Unlikely: RF capability and protocol knowledge. Very High: loss of command authority. |
-| No Macro or Micro-Segmentation of Self-Managed Network | Likelihood: A flat self-managed network turns any foothold into network-wide reach via ATT&CK T1210 (Exploitation of Remote Services) and T1021 (Remote Services), and footholds are common: the 2025 Verizon DBIR found credential abuse (22%) and vulnerability exploitation (20%) were the two leading initial access vectors. The 2013 Target breach is the canonical case, where vendor credentials on a less sensitive segment led to cardholder systems that were not isolated, supporting Likely. Impact: Without deny-by-default separation one compromise reaches every trust level, which the documented assessment rates Critical. The High applied here is one step lower and unexplained. OWASP Top 10:2025 A06 maps CWE-653. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Possible: lateral move needs a foothold (Target). Medium: segmentation is defense in depth (same as built-in network segmentation). |
-| Rogue Access Point and Evil-Twin Credential Harvesting on Self-Managed Wireless | Likelihood: CAPEC-615 (Evil Twin Wi-Fi Attack) publishes no Likelihood of Attack and lists its prerequisites as 'None', since commodity hardware can impersonate an access point. ATT&CK T1557.004 (Evil Twin) documents the technique. Real cases exist, such as the AFP's 2024 charges against a man who ran evil-twin Wi-Fi at Australian airports and on flights and harvested dozens of credentials, but the attacker must be physically near the self-managed wireless, which supports Unlikely. Impact: CAPEC-615 rates Typical Severity Low while the documented assessment rates this High without impostor-AP detection and with harvestable sign-in (CWE-300), so the Medium applied sits between the two. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / High, severity Medium. Unlikely: physical proximity. High: harvested credentials, broad compromise with one further step. |
-| Missing Route Origin Validation on Self-Managed External Routing | Likelihood: No exact ATT&CK or CAPEC entry matches origin hijacking (CAPEC-584 covers only BGP route suppression), but incidents show the threat: in April 2018 a two-hour hijack of Amazon Route 53 prefixes redirected MyEtherWallet users to a phishing clone and drained about $150,000 in Ether. Hijacks require control of a BGP-speaking network and are far rarer than host attacks, and since May 2024 a majority of IPv4 routes have been covered by ROAs (APNIC), so Unlikely is reasonable. Impact: Origin-validation failure (CWE-346) can silently redirect traffic, which the documented assessment rates High. Medium is unexplained and defensible only where TLS certificate validation limits a redirect mostly to denial of service. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Unlikely: needs a BGP-speaking network. Medium: TLS mostly limits a redirect to denial of service. |
-| CDS: Classification Marking Validation Bypass | Likelihood: The rule documents no rationale. Checking that a marking exists but not that it is correct (CWE-345, Insufficient Verification of Data Authenticity) is a common implementation shortcut, and human labeling error is pervasive, with the 2024 Verizon DBIR attributing over half of Miscellaneous Errors breaches to misdelivery. That supports Likely by analogy, though no CDS-specific statistic was found. Impact: An incorrect marking on a low-to-high transfer path produces a formal data spill, rated Critical in the documented assessment for any such path. OWASP Top 10:2025 A08 maps CWE-345. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Likely: marking error is pervasive (DBIR misdelivery) = commonly absent check, cap Likely. High: spill of the mismarked content. |
-| CDS: Misclassification and Insufficient Transfer Audit Trail | Likelihood: Classification is human judgment and human error is a leading breach cause: the 2024 Verizon DBIR found 73% of internal-actor breaches fell in the Miscellaneous Errors pattern, over half of those misdelivery. An incomplete or tamperable audit trail (CWE-778, Insufficient Logging) then leaves such errors unreconstructable, supporting Likely. The rule documents no rationale of its own. Impact: The documented assessment rates this High because an unreconstructable spill blocks damage assessment. Medium is unexplained, though it may reflect that the audit gap compounds rather than causes the spill. OWASP Top 10:2025 A09 maps CWE-778. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Audit gap. Possible: one below the Likely human error it fails to reconstruct. Medium: detection/audit. |
-| CDS: Unsafe Processing of CDS-Sourced Inbound Content | Likelihood: CDS approval confirms a file meets transfer policy, not that the receiving parser is free of flaws (CWE-20, Improper Input Validation), and complex formats such as Office, PDF and XML have long histories of parser exploits. The 2025 Verizon DBIR's finding that vulnerability exploitation was the initial vector in 20% of breaches supports Likely for any application processing externally sourced files. The rule documents no rationale of its own. Impact: High for apps processing complex formats, since a parser exploit can yield code execution on the receiving side. OWASP Top 10:2025 A05 maps CWE-20. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. The weakness itself is Likely (parser exploits) → Possible. High: parser exploit to code execution on the receiver needs a working exploit for that format. |
-| CDS: Transfer Broker Unauthorized Write and Queue Injection | Likelihood: Writing directly to the staging queue requires network reach and credentials for the broker (CWE-284, Improper Access Control), which a properly scoped CDS deployment restricts, supporting Unlikely. The rule documents no rationale and no CDS-specific incident data was found. Impact: A direct write bypasses marking checks and leaves no audit record, so prohibited content can cross undetected, which the documented assessment rates Critical. OWASP Top 10:2025 A01 maps CWE-284. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / High, severity Medium. Unlikely: broker credentials and reach. High: prohibited content crosses without audit. |
-| CDS: Inadvertent Above-Releasable Content Inclusion in Downward Release | Likelihood: Hidden content routinely escapes human review: in 2009 a TSA screening manual was posted publicly with redactions drawn as black boxes over text that stayed fully recoverable from the PDF. Metadata, revision history and embedded objects (CWE-212, Improper Removal of Sensitive Information Before Storage or Transfer) are invisible in normal viewing, so Very Likely is defensible for releases relying on human review. The rule itself documents no rationale. Impact: Releasing above-releasable content downward is a classified spill, rated Critical in the documented assessment for automated or partly automated release. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. The weakness itself is Very Likely (hidden metadata, TSA manual) but capped at Likely. High: spill of the released document's hidden content. |
-| CDS: Release Authority Bypass on High-Side Downward Transfer | Likelihood: Skipping mandatory approval needs a workflow flaw (CWE-841, Improper Enforcement of Behavioral Workflow), queue write access or high-side privilege escalation, each constrained in an accredited CDS, supporting Unlikely. The rule documents no rationale and no CDS-specific incident data was found. Impact: An unapproved downward release is a formal spill of classified content, rated Critical in the documented assessment. OWASP Top 10:2025 A06 maps CWE-841. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / High, severity Medium. Unlikely: workflow flaw in an accredited CDS. High: unapproved release (spill). |
-| CDS: Malicious Insider Abuse of Authorized Release Privileges | Likelihood: Malicious insiders holding release authority are rare, supporting Unlikely, but cases show the pattern: Air National Guardsman Jack Teixeira leaked hundreds of classified documents in 2023 using access granted for his duties, and supervisors who saw him viewing material beyond his need failed to report it. CWE-654 (Reliance on a Single Factor in a Security Decision) applies where one releaser's judgment is the only gate. Impact: A knowing release evades every technical control, so Very High is warranted for any high-side release role. Teixeira was sentenced to 15 years for what prosecutors called one of the most consequential Espionage Act violations. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Very High, severity Elevated. Unlikely: rare insider (Teixeira). Very High: bulk release evading every technical control. |
-| CDS: Low-to-High Content Integrity and Influence Risk | Likelihood: The CDS checks format and policy, not factual accuracy (CWE-345), so falsified low-side data passes through (ATT&CK T1565, Data Manipulation). Carlini et al. (2023) showed attackers could have poisoned 0.01% of the LAION-400M dataset for about $60, illustrating how cheaply upstream sources can be corrupted. That supports Likely for systems ingesting low-side feeds. The rule documents no rationale of its own. Impact: High for systems that make decisions on low-side data, since corrupted inputs drive flawed high-side decisions. OWASP Top 10:2025 A08 maps CWE-345. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. The weakness itself is Likely → Possible. High: corrupted inputs drive high-side decisions. |
-| CDS: High-Side Transfer Broker Unauthorized Access and Queue Tampering | Likelihood: Tampering with the high-side staging queue requires access to the broker inside the high-side enclave (CWE-284, Improper Access Control), which is already cleared-user and accredited, supporting Unlikely. The rule documents no rationale and no CDS-specific incident data was found. Impact: Unauthorized writes bypass release approval and sanitization, so classified content can leave undetected, which the documented assessment rates Critical. OWASP Top 10:2025 A01 maps CWE-284. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / High, severity Medium. Unlikely: high-side enclave access. High: bypass of release approval. |
-| CDS: Transfer Interface Covert Channel Exposure | Likelihood: Exploiting a timing, storage or feedback covert channel (CWE-514, Covert Channel) requires a cooperating sender on one side and a receiver on the other, supporting Unlikely. No CAPEC Likelihood rating or public incident data for CDS covert channels was found. Impact: Content inspection cannot see covert channels, and the documented assessment rates them High because they are low-bandwidth but persistent. Medium is unexplained, though the low bandwidth does limit the volume of data exposed. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Unlikely: cooperating sender and receiver. Medium: low-bandwidth leakage. |
-| Deprecated TLS Versions and Weak Cipher Suites | Likelihood: Downgrade and legacy-cipher attacks need an on-path position (ATT&CK T1557) and are costly: SWEET32 needed about 785 GB of captured traffic from one long-lived 3DES connection, and POODLE needs SSLv3 fallback. CAPEC-620 (Drop Encryption Level) publishes no Likelihood rating, so Possible (lowered from Very Likely after review) is reasonable (CWE-327). Impact: CAPEC-620 rates Typical Severity High, but the documented assessment rates this Medium, a Category II STIG finding, reflecting the practical difficulty of decryption. CWE-327 maps to OWASP Top 10:2025 A04. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Fires on every TLS terminator. The weakness itself is Possible (SWEET32/POODLE costly) → Unlikely. Medium: practical decryption difficulty, CAT II. |
+### DoS-risky Access Across Trust-Boundary
+
+*Model weakness. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since the rule fires on a cross-boundary link into an
+availability-critical asset, and the flooding source must already sit in the adjacent zone, a prior
+foothold. CAPEC-125 (Flooding) rates Likelihood of Attack High because its only prerequisite is a
+target that services requests and its only resource is a script or botnet able to out-send it.
+Cloudflare blocked about 21.3 million DDoS attacks in 2024, up 53% year on year, but that prevalence
+describes internet-facing floods (ATT&CK T1498, T1499) rather than floods from inside a trust
+boundary.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since flooding degrades
+availability without touching confidentiality or integrity, and the outage ends when the flood ends.
+CAPEC-125 rates Typical Severity Medium (CWE-400, CWE-770, OWASP API4:2023). Impact steps on the
+asset's availability rating, and it steps down one level for a VPN-protected, IP-filtered, or
+redundant target, where an outage can be absorbed.
+
+### Missing Network Segmentation
+
+*Model weakness. Starts at Unlikely / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Unlikely at the baseline, and Possible in practice, since the rule fires only on
+assets at 50% attractiveness or more, which always take the RAA step up. The lateral move still
+needs a foothold on a co-located, less-protected asset. The Senate Commerce Committee's 2014
+kill-chain analysis of the Target breach found attackers moved from a vendor-accessible segment to
+cardholder systems because sensitive assets were not isolated, the textbook ATT&CK T1210
+(Exploitation of Remote Services) path.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since unsegmented placement
+widens the blast radius of a compromise rather than causing one. Segmentation is defense in depth,
+the rubric's anchor for Medium. OWASP Top 10:2025 A06 maps CWE-653 (Improper Isolation or
+Compartmentalization).
+
+### Missing Web Application Firewall (WAF)
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness a WAF guards against, since the rule fires on
+cross-boundary web traffic with no WAF modeled. A WAF is defense in depth (CWE-693, Protection
+Mechanism Failure), so its absence matters only once an attacker scans (ATT&CK T1595.002) and finds
+an exploitable flaw to use through T1190, which would rate Likely. The 2025 Verizon DBIR also found
+88% of Basic Web Application Attack breaches involved stolen credentials, a pattern signature-based
+filtering does little to stop.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the consequence is
+whatever an unfiltered payload achieves, chiefly OWASP Top 10:2025 A05 (Injection) classes, and
+those payloads are scored by their own rules. A missing WAF is the rubric's own example of Medium
+impact. Impact steps on the asset's highest CIA rating.
+
+### Unguarded Access From Internet
+
+*Model weakness. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium (severity
+Elevated).*
+
+**Likelihood.** Likely, since an internet caller reaches a sensitive asset with no proxy between
+them. Internet exposure is the precondition for ATT&CK T1190 (Exploit Public-Facing Application),
+and the 2025 Verizon DBIR found vulnerability exploitation was the initial access vector in 20% of
+breaches (up 34%), with edge and VPN devices accounting for 22% of those. The rating stops short of
+Very Likely because exploitation still needs a flaw in the asset itself. An asset that receives
+internet traffic should also set internet_reachable, and the validator warns when it does not. With
+that field set, the finding takes the internet step and lands at Very Likely / Medium on an
+otherwise typical IL5 asset (severity High).
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a missing proxy multiplies
+exposure while the real damage is bounded by what the asset holds. The missing guard is defense in
+depth, the rubric's anchor for Medium, and impact steps on the asset's own CIA rating.
+
+### Unguarded Direct Datastore Access
+
+*Model weakness. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since access crosses an internal trust boundary rather than the internet,
+so the caller needs a position in the adjacent zone, and the store may still enforce its own
+authentication. Directly reachable data stores are routinely found and abused when exposed: the 2020
+'Meow' attacks wiped more than 4,000 internet-exposed Elasticsearch, MongoDB, and Redis databases
+within weeks using nothing beyond network reach.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since bypassing the application
+tier skips its authorization logic (OWASP Top 10:2025 A01, Broken Access Control), while the store's
+own access controls still apply. The application tier as a guard is defense in depth.
+
+### Unencrypted Communication
+
+*Model weakness. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, since the rule fires on an unencrypted link carrying sensitive or
+authentication data, and sniffing it needs an on-path position, a prior foothold. CAPEC-94
+(Adversary in the Middle) rates Likelihood of Attack High, listing as prerequisites that the
+attacker can eavesdrop and that communication 'occurs in clear (not encrypted)'. That position is
+easiest to obtain where a link crosses a network trust boundary (ATT&CK T1040, T1557).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since an interceptor reads the
+link's sensitive data or captures credentials that enable further access. CAPEC-94 rates Typical
+Severity Very High. Impact steps on the higher of the link data's confidentiality and integrity
+ratings, since the rule fires on either, and CWE-319 maps to OWASP Top 10:2025 A04.
+
+### Air Ground Station Command-Link Hijack and Unencrypted Telemetry/Video Downlink
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on every ground
+control station. Downlink interception would rate Likely: in 2009 U.S. officials confirmed Iraqi
+insurgents intercepted live Predator video with SkyGrabber, a roughly $26 commercial program,
+because the satellite feed was unencrypted. Command-link hijack (ATT&CK for ICS T0855, Unauthorized
+Command Message, T0830, Adversary-in-the-Middle) takes more capability than passive interception.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since the typical consequence
+is exposure of mission video and telemetry on the downlink. A hijacked command link, meaning total
+loss of control of the aircraft, is the worst case, which the rule's risk assessment covers once the
+condition is confirmed.
+
+### Air Vehicle GPS/PNT Spoofing-Induced Navigation Hijack and Physical Capture Data Exposure
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, and spoofing is commonly present in
+practice. CAPEC-627 (Counterfeit GPS Signals) and CAPEC-628 (Carry-Off GPS Attack) rate Likelihood
+of Attack Low because spoofing 'is not trivial' and carry-off requires High-level GPS expertise plus
+signal-generation equipment. Field data has overtaken that rating: OPSGROUP and SkAI identified over
+310,000 civil flights affected by GPS spoofing in 2024, peaking at 1,000 to 1,500 per day.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since the typical consequence
+is a navigation error or redirection. CAPEC-627 and CAPEC-628 rate Typical Severity High. A crash,
+or a captured airframe that exposes keys and mission data, is the worst case.
+
+### CDS Data Diode Unidirectionality Verification and Feed Integrity Gap
+
+*Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
+High (severity Elevated).*
+
+**Likelihood.** Unlikely, since a hardware diode enforces one-way flow physically, so failure needs
+a manufacturing or installation defect or an undocumented return path rather than configuration
+drift. That makes it rarer than software-guard failure. No CAPEC entry, ATT&CK technique, or public
+incident data specific to diode unidirectionality failure was found, so the rating rests on
+engineering judgment.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since one-way flow is the
+device's sole security property. A hidden return channel or an uninspected corrupt forward feed is
+therefore a total failure of the boundary.
+
+### CDS Guard Filter Rule-Set Staleness and Undocumented Bypass Path
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely. Filter rule
+sets must track evolving file formats and adversary techniques, and an admin override added for an
+urgent transfer is easy to leave in place, so drift is an ordinary operational outcome rather than
+an exotic attack. No CAPEC entry or public statistic on CDS guard rule staleness was found, so this
+rests on operational judgment.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a stale rule or bypass
+fails silently and lets prohibited content in the affected format cross classification levels
+undetected. It is not a wholesale collapse of the boundary, which keeps it below Very High.
+
+### ICS/PACS Controller Unauthenticated Industrial Protocol Command Injection
+
+*Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, since Modbus, BACnet, DNP3 (without Secure Authentication), and Wiegand
+carry no authentication by design, so anyone with network reach into the OT segment can issue
+commands (ATT&CK for ICS T0855, Unauthorized Command Message). Real attacks confirm it: FrostyGoop
+(Dragos, 2024) sent Modbus TCP commands to heating controllers in Lviv, cutting heat to over 600
+apartment buildings for two days, and CISA advisory AA23-335A documented IRGC-affiliated actors
+compromising internet-exposed Unitronics PLCs at U.S. water facilities through default passwords.
+Those targets were internet-exposed, whereas the typical asset needs network reach first, which
+keeps the rating at Likely. The rule fires on the controller technology alone, so it is a control
+verification, and it sits at the Likely cap because protocol authentication is absent by design
+rather than merely unseen.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since injected commands or
+logic change physical processes and physical access control. Impact steps on the asset's integrity
+rating.
+
+### Missing Network Micro-Segmentation
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since the lateral move needs a container foothold first. Kubernetes pods
+are non-isolated by default and accept traffic from any source until a NetworkPolicy selects them,
+so without default-deny one compromised container can reach every workload (ATT&CK T1210,
+Exploitation of Remote Services). The rule does not fire on a container inside a namespace-isolation
+boundary, since the model shows the control there.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since missing segmentation
+widens rather than causes a breach. Segmentation is defense in depth, and impact steps on the
+highest of the asset's CIA ratings, like the built-in and custom segmentation rules. OWASP Top
+10:2025 A06 maps CWE-653 (Improper Isolation or Compartmentalization).
+
+### CSfC Network Encryptor Common-Mode Failure
+
+*Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
+High (severity Elevated).*
+
+**Likelihood.** Unlikely, since CSfC's layered design assumes two independent, NIAP-validated
+encryption layers, so common-mode failure needs both a flaw and a shared component that an
+accredited architecture is built to exclude. No CAPEC entry or public incident data on CSfC layer
+collapse was found, so the rating rests on the accreditation assumption.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since if both layers fail
+together, red-side classified or CUI plaintext crosses to the black network, exposing everything the
+encryptor protects.
+
+### Rogue Ground Station Impersonation
+
+*Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
+High (severity Elevated).*
+
+**Likelihood.** Unlikely, since uplink spoofing requires RF equipment, protocol knowledge, and line
+of sight. The best-known public precedent, the 2011 USCC report of Landsat-7 and Terra interference
+in 2007 and 2008, ran through a compromised commercial ground station (SvalSat) rather than a rogue
+transmitter, and attribution was never confirmed.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since a spacecraft that
+accepts a rogue station's commands has lost command authority entirely, potentially irrecoverably.
+
+### No Macro or Micro-Segmentation of Self-Managed Network
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since a flat network turns a foothold into network-wide reach, but the
+foothold comes first (ATT&CK T1210 Exploitation of Remote Services, T1021 Remote Services).
+Footholds are common: the 2025 Verizon DBIR found credential abuse (22%) and vulnerability
+exploitation (20%) were the two leading initial access vectors. The 2013 Target breach is the
+canonical case, where vendor credentials on a less sensitive segment led to cardholder systems that
+were not isolated.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since segmentation is defense in
+depth, the same rating as the built-in network segmentation rule. Without deny-by-default separation
+one compromise reaches every trust level, which the rule's risk assessment rates Critical once
+confirmed. OWASP Top 10:2025 A06 maps CWE-653.
+
+### Rogue Access Point and Evil-Twin Credential Harvesting on Self-Managed Wireless
+
+*Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
+(severity Medium).*
+
+**Likelihood.** Unlikely, since the attacker must be physically near the self-managed wireless
+network. CAPEC-615 (Evil Twin Wi-Fi Attack) publishes no Likelihood of Attack and lists its
+prerequisites as 'None', since commodity hardware can impersonate an access point, and ATT&CK
+T1557.004 (Evil Twin) documents the technique. Real cases exist, such as the AFP's 2024 charges
+against a man who ran evil-twin Wi-Fi at Australian airports and on flights and harvested dozens of
+credentials. The finding is raised once per network trust boundary.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since harvested credentials
+give broad compromise with one further step (CWE-300). CAPEC-615 rates Typical Severity Low, which
+understates the value of credentials harvested from an enterprise network.
+
+### Missing Route Origin Validation on Self-Managed External Routing
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, since a hijack requires control of a BGP-speaking network and is far rarer
+than host attacks. Since May 2024 a majority of IPv4 routes have been covered by ROAs (APNIC). No
+exact ATT&CK or CAPEC entry matches origin hijacking (CAPEC-584 covers only BGP route suppression),
+but incidents show the threat: in April 2018 a two-hour hijack of Amazon Route 53 prefixes
+redirected MyEtherWallet users to a phishing clone and drained about $150,000 in Ether. The finding
+is raised once per network trust boundary.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since TLS certificate validation
+mostly limits a silent redirect to denial of service. Origin-validation failure (CWE-346) can
+redirect traffic, which the rule's risk assessment rates High once confirmed for unauthenticated
+traffic.
+
+### CDS: Classification Marking Validation Bypass
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely. Checking
+that a marking exists but not that it is correct (CWE-345, Insufficient Verification of Data
+Authenticity) is a common implementation shortcut, and human labeling error is pervasive: the 2024
+Verizon DBIR attributes over half of Miscellaneous Errors breaches to misdelivery. That evidence
+measures human error rather than missing marking checks, and no CDS-specific statistic was found, so
+the rating takes the usual step below the weakness.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since an incorrect marking on a
+low-to-high transfer path spills the mismarked content. The rule's risk assessment rates it Critical
+once confirmed for any such path. OWASP Top 10:2025 A08 maps CWE-345.
+
+### CDS: Misclassification and Insufficient Transfer Audit Trail
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the human error it fails to reconstruct, which would rate
+Likely. Classification is human judgment, and the 2024 Verizon DBIR found 73% of internal-actor
+breaches fell in the Miscellaneous Errors pattern, over half of those misdelivery. An incomplete or
+tamperable audit trail (CWE-778, Insufficient Logging) then leaves such errors unreconstructable.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the audit gap compounds a
+spill rather than causing it, a detection and audit gap. An unreconstructable spill blocks damage
+assessment, which the rule's risk assessment rates High once confirmed. OWASP Top 10:2025 A09 maps
+CWE-778.
+
+### CDS: Unsafe Processing of CDS-Sourced Inbound Content
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely. CDS approval
+confirms a file meets transfer policy, not that the receiving parser is free of flaws (CWE-20,
+Improper Input Validation), and complex formats such as Office, PDF, and XML have long histories of
+parser exploits. The 2025 Verizon DBIR found vulnerability exploitation was the initial vector in
+20% of breaches.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a parser exploit can
+yield code execution on the receiving side, though it needs a working exploit for that format. OWASP
+Top 10:2025 A05 maps CWE-20.
+
+### CDS: Transfer Broker Unauthorized Write and Queue Injection
+
+*Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
+(severity Medium).*
+
+**Likelihood.** Unlikely, since writing directly to the staging queue requires network reach and
+credentials for the broker (CWE-284, Improper Access Control), which a properly scoped CDS
+deployment restricts. No CDS-specific incident data was found.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a direct write bypasses
+marking checks and leaves no audit record, so prohibited content can cross undetected. The rule's
+risk assessment rates it Critical once confirmed. OWASP Top 10:2025 A01 maps CWE-284.
+
+### CDS: Inadvertent Above-Releasable Content Inclusion in Downward Release
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since the weakness itself would rate
+Very Likely for releases that rely on human review. Hidden content routinely escapes review: in 2009
+a TSA screening manual was posted publicly with redactions drawn as black boxes over text that
+stayed fully recoverable from the PDF. Metadata, revision history, and embedded objects (CWE-212,
+Improper Removal of Sensitive Information Before Storage or Transfer) are invisible in normal
+viewing.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since releasing a document's
+hidden above-releasable content downward is a classified spill of that content. The rule's risk
+assessment rates it Critical once confirmed for automated or partly automated release.
+
+### CDS: Release Authority Bypass on High-Side Downward Transfer
+
+*Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
+(severity Medium).*
+
+**Likelihood.** Unlikely, since skipping mandatory approval needs a workflow flaw (CWE-841, Improper
+Enforcement of Behavioral Workflow), queue write access, or high-side privilege escalation, each
+constrained in an accredited CDS. No CDS-specific incident data was found.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since an unapproved downward
+release is a formal spill of classified content. The rule's risk assessment rates it Critical once
+confirmed. OWASP Top 10:2025 A06 maps CWE-841.
+
+### CDS: Malicious Insider Abuse of Authorized Release Privileges
+
+*Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
+High (severity Elevated).*
+
+**Likelihood.** Unlikely, since malicious insiders holding release authority are rare. Cases show
+the pattern nevertheless: Air National Guardsman Jack Teixeira leaked hundreds of classified
+documents in 2023 using access granted for his duties, and supervisors who saw him viewing material
+beyond his need failed to report it. CWE-654 (Reliance on a Single Factor in a Security Decision)
+applies where one releaser's judgment is the only gate.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since a knowing bulk release
+evades every technical control. Teixeira was sentenced to 15 years for what prosecutors called one
+of the most consequential Espionage Act violations.
+
+### CDS: Low-to-High Content Integrity and Influence Risk
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely for systems
+ingesting low-side feeds. The CDS checks format and policy, not factual accuracy (CWE-345), so
+falsified low-side data passes through (ATT&CK T1565, Data Manipulation). Carlini et al. (2023)
+showed attackers could have poisoned 0.01% of the LAION-400M dataset for about $60, illustrating how
+cheaply upstream sources can be corrupted.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since corrupted inputs drive
+flawed high-side decisions. OWASP Top 10:2025 A08 maps CWE-345.
+
+### CDS: High-Side Transfer Broker Unauthorized Access and Queue Tampering
+
+*Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
+(severity Medium).*
+
+**Likelihood.** Unlikely, since tampering with the high-side staging queue requires access to the
+broker inside the high-side enclave (CWE-284, Improper Access Control), which is already limited to
+cleared users and accredited. No CDS-specific incident data was found.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since unauthorized writes
+bypass release approval and sanitization, so classified content can leave undetected. The rule's
+risk assessment rates it Critical once confirmed. OWASP Top 10:2025 A01 maps CWE-284.
+
+### CDS: Transfer Interface Covert Channel Exposure
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, since exploiting a timing, storage, or feedback covert channel (CWE-514,
+Covert Channel) requires a cooperating sender on one side and a receiver on the other. No CAPEC
+Likelihood rating or public incident data for CDS covert channels was found.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since content inspection cannot
+see covert channels, but their low bandwidth limits the volume of data exposed. Because they are
+persistent, the rule's risk assessment rates them High once confirmed.
+
+### Deprecated TLS Versions and Weak Cipher Suites
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, since the rule fires on every TLS
+terminator. The weakness would rate Possible, because downgrade and legacy-cipher attacks need an
+on-path position (ATT&CK T1557) and are costly: SWEET32 needed about 785 GB of captured traffic from
+one long-lived 3DES connection, and POODLE needs SSLv3 fallback. CAPEC-620 (Drop Encryption Level)
+publishes no Likelihood rating (CWE-327).
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since decryption is practically
+difficult. It is a Category II STIG finding. CAPEC-620 rates Typical Severity High, and CWE-327 maps
+to OWASP Top 10:2025 A04.
 
 ## Application
 
-| Threat | Justification |
-|---|---|
-| Cross-Site Request Forgery (CSRF) | Likelihood: CAPEC-62 rates Likelihood of Attack High because the attacker needs only "the exact representation of requests" and a way to get a link in front of a logged-in victim, with no special resources. CWE-352 ranks #3 in the 2025 CWE Top 25, but CWE itself rates its Likelihood of Exploit only Medium and just 6 of the 1,739 CISA KEV entries (Oct 2026) are tagged CWE-352, far fewer than injection classes. Browser SameSite cookie defaults also blunt many cases, so Likely rather than Very Likely, and Unlikely for administrative connections with few, controlled users. Impact: CAPEC-62's Very High typical severity assumes the forged request performs a state-changing action as the victim, which this baseline does not assume, so Low is set and raised to Medium only where the connection's data is Mission-Critical for integrity. CWE-352 maps to OWASP A01:2025 Broken Access Control. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Fires on every web app link (anti-CSRF not modelled). Weakness ~Likely (CAPEC-62 High but CWE Medium, 6 KEV, SameSite defaults) → one below = Possible. Medium: limited direct harm (one forged action as the victim). |
-| Cross-Site Scripting (XSS) | Likelihood: CAPEC-63 rates Likelihood of Attack High. Its only prerequisite is a script-enabled browser, and stored payloads can be planted in any user-generated content and echoed to other users. CWE-79 is #1 in the 2025 CWE Top 25, CWE rates its Likelihood of Exploit High, and OWASP A05:2025 reports XSS alone generated more than 30,000 CVEs, the most of any injection type, supporting Very Likely. ATT&CK T1189 (Drive-by Compromise) lists XSS as a delivery vector. Impact: CAPEC-63 rates typical severity Very High because script running in the victim's session can steal tokens and act as the user, but OWASP notes the large volume of lower-impact XSS findings pulls A05's average impact down. Medium baseline, raised to High for Strictly-Confidential or Mission-Critical data where theft or modification is consequential. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Fires on every web app. The weakness itself is Very Likely (CWE #1, CAPEC High, 30k CVEs) but capped at Likely. High: stored XSS is the rubric's own High example. |
-| LDAP-Injection | Likelihood: CAPEC-136 rates Likelihood of Attack High, requiring only that unsanitized user input be inserted into an LDAP filter. The stated skill is knowledge of LDAP query syntax and no special resources are listed. Observed exploitation is far rarer than SQL injection: CWE assigns CWE-90 no Likelihood of Exploit and none of the 1,739 CISA KEV entries (Oct 2026) is tagged CWE-90, so Likely (Unlikely for administrative connections) is reasonable and arguably generous. Impact: CAPEC-136 rates typical severity High because a manipulated filter can return or modify directory objects beyond the caller's rights. Medium baseline, raised to High for Strictly-Confidential or Mission-Critical LDAP data (disclosure and tampering). CWE-90 maps to OWASP A05:2025 Injection. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Fires on any LDAP link. The weakness itself is Possible-Likely (CAPEC-136 High, but 0 KEV, no CWE likelihood) → Possible. High: directory objects read/modified beyond caller's rights. |
-| Missing Build Infrastructure | Likelihood: This is a modeling-gap finding rather than a directly exploitable flaw: the rule fires when custom code has no modeled build pipeline, and the upstream rule documents no likelihood rationale (it is adjusted for the most sensitive custom asset). NIST SSDF PO.3/PO.5 and SP 800-53 SA-15 require a defined, secured development environment, but no CAPEC pattern or ATT&CK technique rates the absence of a model element and we found no statistic specific to it, so Unlikely is analyst judgment. Impact: The real consequence is unexamined supply-chain exposure. OWASP A03:2025 warns that CI/CD pipelines often have weaker security than the systems they build and deploy. Low baseline, raised to Medium if any custom asset or its data is Confidential+ or Critical+ for integrity/availability. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Low, severity Low. Model-completeness check, rated Low (a model-authoring mistake). It is exempt from the CIA step (approved in review): a whole-model check whose reported asset is only a placeholder, so that asset's rating should not move it. |
-| Missing File Validation | Likelihood: CAPEC-17 (Using Malicious Files) rates Likelihood of Attack High. Its prerequisite is simply a system that lets an attacker upload files that are later executed or served, mediated by access controls that "assume a benign environment." CWE rates CWE-434's Likelihood of Exploit Medium, yet at least 23 CISA KEV entries (Oct 2026) are tagged CWE-434, which is enough real-world exploitation to support Likely, with ATT&CK T1505.003 (Web Shell) the usual follow-on. Impact: CAPEC-17 rates typical severity Very High because an executable upload becomes code execution. For non-executable stores the exposure is malware delivery and parser abuse such as decompression bombs (CWE-409). Medium baseline, High for Strictly-Confidential or Mission-Critical data. CWE-434 maps to OWASP A06:2025. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Fires on file-accepting assets. The weakness itself is Likely (CWE-434, 23 KEV) → Possible. High: malicious upload becomes code execution or malware delivery only once served/executed (one further step). |
-| Path-Traversal | Likelihood: CAPEC-126 rates Likelihood of Attack High: the attacker needs only control over a requested path and simple command-line tools, with more skill needed only to bypass non-trivial filters. CWE rates CWE-22's Likelihood of Exploit High, at least 81 of 1,739 CISA KEV entries (Oct 2026) are tagged CWE-22, and CISA/FBI issued a May 2024 Secure by Design alert on directory traversal after exploitation of flaws such as ScreenConnect CVE-2024-1708, supporting Very Likely (Likely for operator-only administrative connections). Impact: CAPEC-126's Very High typical severity covers write-capable traversal. This rule models reads of configuration, credentials or business files (ATT&CK T1083 File and Directory Discovery), not modification. Medium baseline, High only for Strictly-Confidential data. CWE-22 maps to OWASP A01:2025. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Fires on file-serving assets. The weakness itself is Very Likely (CWE-22, 81 KEV, CISA alert) but capped at Likely. High: read of config/credential/business files. |
-| Push instead of Pull Deployment | Likelihood: The upstream rule documents no likelihood rationale (it is adjusted for the target). Push deployment requires a reachable deployment interface and credentials on every target (CWE-668), which only becomes exploitable after the pipeline or its credentials are compromised, at which point ATT&CK T1072 (Software Deployment Tools) and T1195.002 describe the abuse. No CAPEC entry or published statistic rates push versus pull specifically, so Unlikely reflects that prerequisite compromise and is analyst judgment. Impact: The finding is added exposure rather than a compromise, so Low. Raised to Medium for Confidential/Critical+ targets, consistent with NIST SP 800-204D's emphasis on protecting CI/CD deployment credentials, and once raised it applies to all later findings in the run. **Calibrated 2026-11-18** (model weakness): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Push deployment link. Unlikely: needs pipeline/credential compromise first. No statistic. Medium: added attack surface. |
-| Search-Query Injection | Likelihood: No CAPEC entry covers search-engine query injection specifically and CWE gives CWE-943 no Likelihood of Exploit rating, so the rating rests on real exploitation: Apache Solr CVE-2019-17558 (VelocityResponseWriter RCE) and CVE-2019-0193 (DataImportHandler code injection) are both in CISA's KEV catalog, and CVE-2017-12629 showed query-parser injection escalating to XXE and code execution. Exposed search endpoints are ATT&CK T1190 targets, but the small number of KEV-listed search-engine flaws makes Very Likely aggressive. The upstream rule documents no rationale, and administrative connections drop to Likely. Impact: The baseline outcome is disclosure of the indexed data, escalating to tampering or code execution in the Solr cases above (CWE-74). Medium baseline, High for Strictly-Confidential/Mission-Critical data, Low for Internal/Operational. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Fires on search engines. The weakness itself is Likely at most (few KEV-listed Solr flaws, catalogue itself calls VL aggressive) → Possible. High: index disclosure, escalating to code execution in the Solr cases. |
-| Server-Side Request Forgery (SSRF) | Likelihood: CAPEC-664 rates Likelihood of Attack High with no specialized resources required, and OWASP API7:2023 rates exploitability Easy and prevalence Common because modern applications routinely fetch client-supplied URIs. At least 22 CISA KEV entries (Oct 2026) are tagged CWE-918. Administrative destinations are operator-set rather than caller-supplied, so they are fixed at Unlikely with no attractiveness or reachability adjustment. Impact: OWASP API7:2023 rates technical impact Moderate (internal enumeration, firewall bypass), hence Low. Raised to Medium if Strictly-Confidential data is reachable in the target's boundary or the asset sits in a cloud boundary, since ATT&CK T1552.005 (Cloud Instance Metadata API) is how the 2019 Capital One breach turned an SSRF into credential theft exposing over 100 million people's records. CWE-918 maps to OWASP A01:2025. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Fires on outgoing web calls. The weakness itself is Likely (CAPEC-664 High, 22 KEV) → Possible. Medium: API7 technical impact Moderate (internal enumeration). High only in cloud/metadata cases. |
-| SQL/NoSQL-Injection | Likelihood: CAPEC-66 and CAPEC-676 both rate Likelihood of Attack High. CAPEC-66 notes SQL injection is "fairly simple for someone with basic SQL knowledge" and needs no special resources. CWE-89 is #2 in the 2025 CWE Top 25, OWASP A05:2025 counts more than 14,000 SQL injection CVEs, at least 32 CISA KEV entries (Oct 2026) are tagged CWE-89, and CISA/FBI issued a March 2024 Secure by Design alert after the MOVEit Transfer SQLi (CVE-2023-34362) hit thousands of organizations, supporting Very Likely via ATT&CK T1190. Administrative queries are not built from caller input, so they are fixed at Likely. Impact: CAPEC-66/676 rate typical severity High because injection can read, modify or delete data and sometimes execute code, deliberately spanning multiple CIA dimensions. Medium baseline, High for Strictly-Confidential or Mission-Critical data. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Very High, severity High. Fires on every queried database. The weakness itself is Very Likely (CWE #2, 32 KEV, MOVEit) but capped at Likely. Very High: injection reaching an interpreter (read/modify all data). |
-| Unchecked Deployment | Likelihood: OWASP A03:2025 (which maps CWE-1104 and CWE-1395) was ranked #1 by 50% of its community survey respondents and had the highest average incidence rate when tested (5.19%), and Black Duck's 2025 OSSRA found open-source vulnerabilities in 86% of 965 audited codebases, with 81% containing high- or critical-risk ones, exactly what SAST/SCA/container scanning catches before deployment. Without those gates (NIST SSDF PW.7, PW.8, RV.1), shipping a known-vulnerable or tampered component (ATT&CK T1195.001) is a routine outcome, supporting Likely. Impact: A missing scan is a control gap rather than a compromise in itself, so Low. Raised to Medium when an Important+-integrity administrative target processes Confidential/Critical+ data. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Pipeline without scanning evidence. Likely: OSSRA 86% vulnerable codebases = control commonly absent (cap Likely). Medium: change-control gap. |
-| Untrusted Deserialization | Likelihood: CAPEC-586 (Object Injection) rates Likelihood of Attack only Medium and CWE rates CWE-502's Likelihood of Exploit Medium, since the target must deserialize before validating and the attacker generally needs a usable gadget chain on the classpath. Real exploitation is nonetheless heavy: at least 71 of 1,739 CISA KEV entries (Oct 2026) are tagged CWE-502, including Progress Telerik UI CVE-2019-18935 and Log4Shell, so Likely is defensible, rising to Very Likely where native IIOP or Java RMI endpoints cross a network trust boundary. Impact: Successful exploitation typically yields remote code execution with application privileges, hitting confidentiality, integrity and availability at once (CAPEC-586 typical severity High). High baseline, Very High for Strictly-Confidential or Mission-Critical data. CWE-502 maps to OWASP A08:2025. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Very High, severity High. Fires on serialization technology/protocols. The weakness itself is Likely (CAPEC-586 Medium, 71 KEV) → Possible. Very High: RCE. |
-| XML External Entity (XXE) | Likelihood: CAPEC-221 (Data Serialization External Entities Blowup) publishes no Likelihood of Attack, but the closely related CAPEC-201 (Serialized Data External Linking) rates it High, requiring only a parser that follows external references without validation and no special resources. CWE-611 maps to OWASP A02:2025, whose data found some misconfiguration in 100% of applications tested, but observed exploitation is moderate: at least 8 CISA KEV entries (Oct 2026) are tagged CWE-611 (for example, Adobe Commerce CVE-2024-34102), supporting Likely rather than Very Likely. Impact: XXE typically reads local files or reaches internal services, and CWE-776 entity expansion degrades availability (CAPEC-201 typical severity High). Medium baseline, which already meets cloud "at least Medium" guidance, raised to High only for Strictly-Confidential data. OWASP A02:2025 maps CWE-611/776. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Fires on XML input. The weakness itself is Likely at most (8 KEV) → Possible. High: local file read / internal service access. |
-| CI/CD Pipeline and Admission-Policy Tampering Outside Repository Trail | Likelihood: CAPEC-511 (Infiltration of Software Development Environment) rates Likelihood of Attack Low because its prerequisites are demanding: initial infiltration of the development environment plus working knowledge of its components and infrastructure. That gating supports starting at Unlikely, raised for high-attractiveness assets. The path is still real, as the 2021 Codecov compromise showed when an attacker with a leaked credential altered a CI-consumed script for about two months until a customer noticed a checksum mismatch. Impact: CAPEC-511 and CAPEC-444 (Development Alteration) both rate typical severity High, since a silently weakened gate lets every later malicious change ship unreviewed. Tampering impact moves Medium to Very High with the integrity rating. OWASP A03:2025 calls out CI/CD pipelines weaker than the systems they deploy. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / High, severity Medium. Console access not evidenced as restricted. Unlikely: CAPEC-511 Low (Codecov real). Medium: change-control gap. The malicious change it lets through is the further attack. Reviewer override (approved in review): High, not Medium, a tampered pipeline ships attacker code. |
-| Dependency Confusion via Unclaimed Internal Package Namespace | Likelihood: CAPEC-538 (Open-Source Library Manipulation) rates Likelihood of Attack only Low because it assumes access to an upstream code base, but dependency confusion removes that prerequisite: the attacker simply publishes a higher-versioned public package under the unclaimed internal name (ATT&CK T1195.001). Alex Birsan's 2021 research used exactly this to execute code inside more than 35 companies including Apple, Microsoft and PayPal, and Sonatype's 2024 report counted over 512,000 malicious packages in a single year (up 156%), so Very Likely rests on the unclaimed-namespace precondition. Lowered for low-attractiveness assets. Impact: Attacker code runs inside the build with its credentials and can be shipped in released artifacts, a top-of-scale tampering outcome lowered only for low integrity. OWASP A03:2025 (Software Supply Chain Failures). CAPEC-538 typical severity High. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Very High, severity High. Fires on every build pipeline (unclaimed namespace not shown). Likely: Birsan hit 35+ companies = commonly absent, cap Likely. Very High: attacker code runs in the build. |
-| Malicious Package Install-Script Execution on CI Runner | Likelihood: Package managers such as npm run install and post-install scripts automatically at fetch time, so a malicious or hijacked dependency executes before any scan (ATT&CK T1195.001). OWASP A03:2025 cites the 2025 Shai-Hulud npm worm, which spread through more than 500 package versions this way, and Sonatype identified 17,954 new open-source malware packages in Q1 2025 alone. CISA also added the compromised tj-actions/changed-files GitHub Action (CVE-2025-30066), a related CI-runner compromise that dumped secrets, to KEV. Top of scale. Lowered for low-attractiveness assets. Impact: Code execution on the runner exposes pipeline secrets and lets the attacker alter build outputs, a top-of-scale tampering outcome lowered only for low integrity. OWASP A03:2025. CAPEC-538 typical severity High. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Very High, severity High. Every pipeline. The weakness itself is Very Likely (Shai-Hulud, tj-actions KEV) but capped at Likely. Very High: code runs on fetch. |
-| Mishandling of Exceptional Conditions | Likelihood: OWASP A10:2025 is a new category mapping 24 CWEs including CWE-636 (Not Failing Securely) and CWE-209. CWE rates CWE-209's Likelihood of Exploit High, since error paths are easily triggered with malformed input, and CWE-754's Medium. No CAPEC entry targets fail-open logic directly and we found no incident statistic specific to it, so the middle-of-scale Likely, moving with attractiveness, is analyst judgment (the upstream rule documents no rationale). Impact: When an authorization or validation check throws and the code fails open, the attacker gets exactly the access the check was meant to deny, effectively privilege escalation, while CWE-209 leaks aid follow-on attacks. Impact tracks the asset's highest CIA rating, moving Medium to Very High. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Every processing asset. Weakness ~Likely (judgment) → Possible. Medium: typical case is error leakage (CWE-209). Fail-open privilege bypass is the worst case. |
-| OS Command Injection | Likelihood: CAPEC-88 rates Likelihood of Attack High. Its only prerequisite is user-controllable input used in an OS command, though the attacker must know the target OS's command syntax. CWE rates CWE-78's Likelihood of Exploit High, it is the second most common CWE tag in CISA's KEV catalog (110 of 1,739 entries, Oct 2026), and CISA/FBI issued a July 2024 Secure by Design alert after edge-device campaigns exploiting Palo Alto CVE-2024-3400 and Ivanti CVE-2024-21887, supporting Very Likely (ATT&CK T1059). Lowered for low-attractiveness assets. Impact: Injected commands run with the application's privileges, typically yielding full host compromise (CAPEC-88 typical severity High). Top of scale, lowered only if all CIA ratings are low. OWASP A05:2025 maps CWE-78. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Very High, severity High. Fires on custom application logic. The weakness itself is Very Likely (110 KEV, CISA alert) but capped at Likely. Very High: injection reaching an interpreter. |
-| Vulnerable and Outdated Third-Party Dependency | Likelihood: Black Duck's 2025 OSSRA found open-source vulnerabilities in 86% of 965 audited commercial codebases (81% with high- or critical-risk ones) and components more than four years out of date in 90%, while Verizon's 2025 DBIR found vulnerability exploitation was the initial access vector in 20% of breaches, up 34% year over year. Exploiting a known CVE in a public-facing app is ATT&CK T1190, so unmonitored dependencies sit at the top of scale, lowered for low-attractiveness assets. Impact: Consequence depends on the specific CVE but includes remote code execution, as with KEV-listed Log4Shell (CVE-2021-44228). Treated as top-of-scale tampering, lowered only for low integrity. OWASP A03:2025 maps CWE-1035/1104/1395. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Every custom-code asset. The weakness itself is Very Likely (OSSRA 86%) but capped at Likely. High typical (CVE-dependent). Log4Shell-class RCE is the worst case. |
-| Server-Side Template Injection and RCE | Likelihood: CAPEC-242 (Code Injection) rates Likelihood of Attack High, requiring only that user-controlled input reach an interpreter "through legitimate data channels." At least 71 CISA KEV entries (Oct 2026) are tagged CWE-94, and Atlassian Confluence alone has two KEV-listed expression/template injection flaws exploited in the wild, CVE-2022-26134 (OGNL) and CVE-2023-22527 (template injection), both via ATT&CK T1190. CWE itself rates CWE-94's Likelihood of Exploit only Medium, so Very Likely assumes raw user input demonstrably reaches a template or eval. Impact: Template engines evaluate code server-side, so success is remote code execution with application privileges (CAPEC-242 typical severity High), Critical where raw user input runs as code or templates. OWASP A05:2025 maps CWE-94 (CWE-1336 itself is not mapped to a 2025 category). **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Very High, severity High. Feature tag. The weakness itself is Very Likely (71 KEV CWE-94, Confluence) but capped at Likely. Very High: injection reaching an interpreter. |
-| Malicious Archive Processing (Zip Slip and Decompression Bombs) | Likelihood: Narrowed on 2026-11-18 to archive extraction. XML external entities and file validation are Threagile's built-in xml-external-entity and missing-file-validation rules. Original evidence: CAPEC-201 (Serialized Data External Linking) and CAPEC-197 (Exponential Data Expansion) both rate Likelihood of Attack High, each needing only crafted input and no special resources, while CWE rates CWE-776's Likelihood of Exploit Medium. Observed exploitation is moderate, with at least 8 CISA KEV entries (Oct 2026) tagged CWE-611 versus dozens for injection classes, which is consistent with the earlier review's decision to lower this from Very Likely to Likely. Impact: Outcomes range from resource exhaustion (CAPEC-197 typical severity Medium) to local file disclosure and internal requests (CAPEC-201 High). Medium baseline, High for untrusted partner/external files. OWASP A02:2025 maps CWE-611/776. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Feature tag. The weakness itself is Likely (8 KEV) → Possible. High: local file disclosure/internal requests (same as built-in XXE). |
-| Server-Side PDF Generation Injection | Likelihood: This is SSRF delivered through HTML-to-PDF rendering. CAPEC-664 rates SSRF Likelihood of Attack High with no special resources, and OWASP API7:2023 rates exploitability Easy. A concrete precedent is CVE-2022-35583 (wkhtmltopdf 0.12.6, CVSS 9.8), where an injected iframe makes the renderer fetch internal addresses. Upstream declined to fix it, leaving sanitization to each application, which supports Likely wherever user content reaches the renderer. Impact: Typical outcomes are local file reads and cloud metadata access (ATT&CK T1552.005), i.e., credential exposure. OWASP API7:2023 rates technical impact Moderate. Medium baseline, High for script-enabled renderers with unsanitized user content. OWASP A01:2025 maps CWE-918. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. The weakness itself is Likely (CVE-2022-35583) → Possible. High: local file read / metadata credentials. |
-| Email Header Injection and Sending Abuse | Likelihood: CAPEC-41 rates Likelihood of Attack High with a minimal skill requirement ("to distribute email"), and CAPEC-134 (Email Injection) requires only a user-controllable header field that the application fails to sanitize for CRLF separators. Real-world grounding is thin, though: CWE assigns CWE-93 no Likelihood of Exploit and only 1 of 1,739 CISA KEV entries (Oct 2026) is tagged CWE-93, so Very Likely reflects ease of exploitation more than observed frequency and is arguably high. Impact: The outcome is mail redirection and spam or phishing relayed under the organization's trusted domain, harming reputation and deliverability rather than core data (CAPEC-134 typical severity Medium). Medium for transactional email with partly user-controlled content. OWASP A05:2025 maps CWE-93. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. The weakness itself is Possible (1 KEV, ease, not frequency) → Unlikely. Medium: limited direct harm (spam/phishing relay). |
-| Webhook Signature Verification Bypass | Likelihood: CAPEC-475 (Signature Spoofing by Improper Validation) rates Likelihood of Attack Low because it assumes cryptanalysis of a weak verification algorithm. An unsigned webhook needs none of that, since anyone who learns or guesses the URL can post forged events, so Likely reflects the much lower bar. CWE gives CWE-347 no Likelihood of Exploit, only 6 CISA KEV entries (Oct 2026) are tagged CWE-347, and we found no published statistic specific to webhooks, so this rests on the CAPEC prerequisites and analyst judgment. Impact: Forged events trigger whatever the handler does, so Medium baseline, High when webhooks drive data changes, payments or account management (CAPEC-475 typical severity High). OWASP A08:2025 maps CWE-345. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. The weakness itself is Likely (low bar, few KEV) → Possible. Medium: forged event triggers one handler action. |
-| Bulk Import/Export Data Abuse | Likelihood: No CAPEC entry targets bulk export directly. CAPEC-212 (Functionality Misuse) rates Likelihood of Attack Medium, needing only direct interaction and missing safeguards on authorized actions. CWE rates CWE-862's Likelihood of Exploit High, it ranks #4 in the 2025 CWE Top 25, and OWASP A01:2025 found broken access control in 100% of applications tested, so a bulk endpoint without per-record checks inherits a common weakness at scale (ATT&CK T1213 Data from Information Repositories). CSV/formula injection on import (OWASP CSV Injection) adds a further vector. Impact: The harm is volume, since one request discloses or overwrites many records. Medium baseline, High for unlimited CUI exports. OWASP A01:2025 maps CWE-862. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. The weakness itself is Likely (CWE-862 #4) → Possible. High: volume disclosure/overwrite. |
-| GraphQL Introspection, Query Depth, and Authorization Gaps | Likelihood: CAPEC-54 (Query System for Information) rates Likelihood of Attack High because mapping "does not strictly require authorized access," only interaction and time, and open introspection hands over the full schema in one query. Escape's 2022 State of GraphQL survey found only 43.2% of respondents had disabled introspection, and OWASP API4:2023 rates unrestricted resource consumption prevalence Widespread, supporting Very Likely. Impact: Introspection alone is reconnaissance (CAPEC-54 typical severity Low), but unbounded query depth enables denial of service (OWASP API4:2023 technical impact Severe) and missing field-level authorization leaks data. Medium baseline, High if introspection is on in production or depth/cost limits are missing. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Likely: 57% had not disabled introspection = commonly absent. Medium: reconnaissance plus resource exhaustion. Field-auth leaks are the worst case. |
-| Search Index Abuse and Data Exposure | Likelihood: CWE rates CWE-285 (Improper Authorization) Likelihood of Exploit High and OWASP A01:2025 found broken access control in 100% of applications tested. Querying a search backend directly sidesteps the application's permission layer, which maps to ATT&CK T1213 (Data from Information Repositories). We found no reliable public statistic on exposed or under-authorized search clusters specifically, so Likely rests on those CWE/OWASP prevalence signals and remains analyst judgment. Impact: One crafted query can harvest across the whole index or exhaust cluster resources, so Medium baseline, High if the raw search service is exposed or queries are unlimited. OWASP A01:2025 maps CWE-285. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. The weakness itself is Likely → Possible. High: harvest across the index (same as built-in search-query injection). |
-| WebSocket Origin Validation and Authentication Gaps | Likelihood: Cross-site WebSocket hijacking is a CSRF variant: browsers send cookies on the handshake and the Same-Origin Policy does not block cross-origin WebSockets, so CAPEC-62's High Likelihood of Attack applies whenever the server skips Origin validation (CWE-1385, CWE-346). Snyk's CVE-2023-0957 in Gitpod showed this producing full account takeover from a single visited link, but CWE assigns these CWEs no Likelihood of Exploit and no CISA KEV entry is tagged CWE-1385 (Oct 2026), so Likely rather than Very Likely. Impact: The attacker reads and sends messages as the victim for the socket's lifetime. Medium for read-only connections, higher where the socket carries state-changing commands. Guidance: OWASP HTML5 Security Cheat Sheet. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. The weakness itself is Likely at most (no KEV) → Possible. Medium: CSRF-class action/read as the victim (same as built-in CSRF). |
-| Permissive CORS and Missing Browser Framing/Content Policy | Likelihood: CAPEC-111 (JSON Hijacking) rates Likelihood of Attack High because, once understood, the exploit is "not very complex," while CAPEC-103 (Clickjacking) rates Medium because crafting the malicious site and luring the victim "are not trivial tasks". Both require a victim with an active session. OWASP A02:2025, which maps CWE-942, found some misconfiguration in 100% of applications tested, and PortSwigger's 2016 CORS research documented exploitable origin-reflection misconfigurations on live sites including bitcoin exchanges, so Likely sits between the two CAPEC ratings. Impact: Permissive credentialed CORS lets a hostile site read authenticated responses, and missing framing protection enables clickjacked actions (CAPEC-103/111 typical severity High), but both depend on victim interaction. Medium for any permissive or unprotected browser-facing component. OWASP A02:2025 (CWE-942), A06:2025 (CWE-1021). **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. The weakness itself is Likely → Possible. Medium: needs victim interaction. |
-| Background Job Parameter Injection and Authorization Bypass | Likelihood: CAPEC-29 (TOCTOU) rates Likelihood of Attack High but notes the attack "can get sophisticated" because it must land in a short window. A job that reuses permissions captured at enqueue time stretches that window to the whole queue delay. CWE rates CWE-863's Likelihood of Exploit High and CWE-367's Medium, and at least 18 CISA KEV entries (Oct 2026) are tagged CWE-863. We found no statistic specific to background jobs, so Likely is judgment anchored on those ratings. Impact: A job running with stale rights or tampered queue parameters can act on data the requester can no longer access. Medium for jobs on non-CUI data, higher where jobs touch CUI. OWASP A01:2025 maps CWE-863. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. The weakness itself is Likely (CWE-863) → Possible. Medium: one job acts on stale rights. |
-| Application Cache Poisoning and Sensitive Data Persistence | Likelihood: CAPEC-141 rates Likelihood of Attack High. Its prerequisites are that the attacker can influence a cached value and the application trusts it without detecting the modification. Omer Gil's 2017 web cache deception research showed real impact, exposing authenticated PayPal pages through path-confused caching, but CWE gives CWE-524 no Likelihood of Exploit rating, so Likely rather than Very Likely. Impact: Mis-keyed caches serve one user's data to another (disclosure) and poisoned entries feed bad data to every consumer (tampering), CAPEC-141 typical severity High. Medium baseline, High for unauthenticated caches shared across instances. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. The weakness itself is Likely (CAPEC-141 High) → Possible. High: cross-user disclosure (same as cross-context bleed). |
-| Unauthorized Marketplace Plugin | Likelihood: CAPEC-698 (Install Malicious Extension) rates Likelihood of Attack Medium, since the adversary must craft malware and either compromise the host by other means or induce installation (ATT&CK T1176 Software Extensions). Third-party add-ons are nonetheless a dominant real attack surface: Patchstack found 91% of new WordPress-ecosystem vulnerabilities in 2025 were in plugins, and the Questions for Confluence app's hard-coded credential flaw (CVE-2022-26138) is in CISA's KEV catalog, supporting Likely. Impact: Add-ons run with the host application's full privileges, so a malicious or vulnerable one exposes everything the application can reach (CAPEC-698 typical severity High). Critical if add-ons install without vetting. OWASP A08:2025 maps CWE-829. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Likely: 91% of WordPress-ecosystem vulns in plugins = commonly present. High: typical case is a vulnerable add-on needing exploitation. Malicious add-ons are the worst case. |
-| VDI Clipboard Data Exfiltration | Likelihood: CAPEC-637 (Collect Data from Clipboard) rates Likelihood of Attack Low, but its prerequisite is malware capturing the clipboard. Here the actor is an authorized insider deliberately pasting data out, which needs no tooling (ATT&CK T1115 Clipboard Data). Unlikely therefore reflects the insider precondition, that a user be both authorized and malicious or careless, and we found no published statistic isolating VDI clipboard exfiltration. Impact: Data leaves the controlled desktop without any network DLP alert, so exfiltration may go entirely undetected. Medium baseline, High where personal devices reach CUI desktops. A lower baseline is not justified. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Unlikely: authorized malicious insider. Medium: DLP/detection bypass. |
-| Public API Abuse and Asymmetric DoS | Likelihood: CAPEC-125 (Flooding) rates Likelihood of Attack High, stating any request-servicing target is vulnerable "on some level of scale," and OWASP API4:2023 rates prevalence Widespread, noting it is "common to find APIs that do not limit client interactions or resource consumption." CWE rates CWE-770's Likelihood of Exploit High, and Imperva's 2025 Bad Bot Report found bad bots made up 37% of all web traffic in 2024 with 44% of advanced bot traffic targeting APIs (ATT&CK T1499.003 Application Exhaustion Flood), supporting Very Likely. Impact: OWASP API4:2023 rates technical impact Severe (resource starvation plus cloud cost inflation) while CAPEC-125 rates typical severity Medium. Medium reflects disruption during high-volume events and is arguably understated for metered cloud workloads. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Public API tag. The weakness itself is Very Likely (CAPEC-125, bots 37%) but capped at Likely. Medium: degradation/cost. |
-| Improper API Inventory Management | Likelihood: OWASP API9:2023 rates exploitability Easy and prevalence Widespread, noting forgotten hosts are found with "simple Google Dorking, DNS enumeration" amid microservice sprawl. CAPEC-36 (Using Unpublished Interfaces) rates Likelihood of Attack Medium with free discovery tools and no special resources. The 2022 Optus breach is the archetype: Australia's ACMA found a dormant internet-facing API on a subdomain still carried an access-control coding error the company had fixed on its main domain, exposing 9.5 million customers. Impact: OWASP API9:2023 rates technical impact Moderate, so Medium, rising sharply when an old version shares the production database but lacks a current protection. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. The weakness itself is Likely (API9, Optus) → Possible. Medium: governance (inventory). |
-| Unrestricted Access to Sensitive Business Flows | Likelihood: OWASP API6:2023 rates exploitability Easy and prevalence Widespread: the attacker just automates a legitimate flow at ordinary request rates, which simple rate limiting does not catch. Imperva's 2025 Bad Bot Report found automated traffic exceeded human traffic for the first time in 2024 (51%), with bad bots at 37% and business-logic abuse a growing focus. CAPEC-212 (Functionality Misuse) rates Likelihood of Attack Medium, so Likely sits between the two. Impact: OWASP API6:2023 states "in general technical impact is not expected". The harm is to the business (scalping, inventory denial, fraud). Medium, High for public, valuable flows protected only by rate limiting. CWE-799 maps to OWASP A06:2025. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Likely: automated traffic >50% of web traffic = commonly unprotected. Medium: business harm, no technical impact. |
-| Unsafe Consumption of APIs | Likelihood: OWASP API10:2023 rates exploitability Easy and prevalence Common, while noting the attacker must first identify and potentially compromise an integrated third-party service, which is usually not trivial. Verizon's 2025 DBIR found third-party involvement in breaches doubled to 30%, and CWE rates CWE-20's Likelihood of Exploit High (it is the most common CWE tag in CISA KEV, 119 of 1,739 entries, Oct 2026), supporting Likely. Impact: OWASP API10:2023 rates technical impact Severe, since unchecked responses can drive injection, data exposure or denial of service depending on what is done with the data, which is why the earlier review raised Impact from Medium to High. High especially where the vendor's integrity cannot be verified. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Possible: needs a compromised/faulty third party (DBIR third-party 30%). High: unchecked response drives injection or data exposure. |
-| Dangling DNS Record and Subdomain Takeover | Likelihood: ATT&CK T1584.001 (Compromise Infrastructure: Domains) explicitly covers subdomain hijacking via dangling records, and Guardio Labs' 2024 SubdoMailing research uncovered a campaign that had hijacked over 8,000 domains and 13,000 subdomains of brands such as MSN and eBay to send about five million spam emails a day. Exploitation still requires that a cloud resource be deleted while its DNS record persists and that the attacker can claim the freed name, which is why the earlier review lowered this from Very Likely to Possible. No CAPEC entry covers it and CWE-672 has no Likelihood of Exploit. Impact: Content served under the organization's trusted name enables phishing, theft of parent-domain-scoped cookies and abuse of email reputation. Medium baseline, High for unreconciled internet-facing records. A lower baseline is not justified. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Possible: needs a deleted resource plus a claimable name (SubdoMailing). Medium: phishing/cookie theft under a trusted name. |
+### Cross-Site Request Forgery (CSRF)
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on every web
+application link and anti-CSRF protection is not modeled. The weakness would rate about Likely.
+CAPEC-62 rates Likelihood of Attack High because the attacker needs only "the exact representation
+of requests" and a way to get a link in front of a logged-in victim. CWE-352 ranks #3 in the 2025
+CWE Top 25, but CWE itself rates its Likelihood of Exploit only Medium, just 6 of the 1,739 CISA KEV
+entries (October 2026) are tagged CWE-352, and browser SameSite cookie defaults blunt many cases.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the typical consequence is
+one forged action performed as the victim, a limited direct harm. CAPEC-62's Very High typical
+severity assumes a consequential state-changing action, which is the worst case. CWE-352 maps to
+OWASP A01:2025 Broken Access Control.
+
+### Cross-Site Scripting (XSS)
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on every web
+application. The weakness itself would rate Very Likely. CAPEC-63 rates Likelihood of Attack High,
+since its only prerequisite is a script-enabled browser, and stored payloads can be planted in any
+user-generated content and echoed to other users. CWE-79 is #1 in the 2025 CWE Top 25, CWE rates its
+Likelihood of Exploit High, and OWASP A05:2025 reports XSS alone generated more than 30,000 CVEs,
+the most of any injection type. ATT&CK T1189 (Drive-by Compromise) lists XSS as a delivery vector.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since script running in the
+victim's session can steal tokens and act as the user. Stored XSS is the calibration rubric's own
+example of High impact. CAPEC-63 rates Typical Severity Very High, though OWASP notes the large
+volume of lower-impact XSS findings pulls A05's average impact down. Impact steps on the higher of
+the asset's confidentiality and integrity ratings.
+
+### LDAP-Injection
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on any LDAP
+link. CAPEC-136 rates Likelihood of Attack High, requiring only that unsanitized user input be
+inserted into an LDAP filter, with knowledge of LDAP query syntax and no special resources. Observed
+exploitation is far rarer than SQL injection, though: CWE assigns CWE-90 no Likelihood of Exploit
+and none of the 1,739 CISA KEV entries (October 2026) is tagged CWE-90.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a manipulated filter can
+read or modify directory objects beyond the caller's rights. CAPEC-136 rates Typical Severity High.
+Impact steps on the higher of the confidentiality and integrity ratings, and CWE-90 maps to OWASP
+A05:2025 Injection.
+
+### Missing Build Infrastructure
+
+*Control verification. Starts at Unlikely / Low, which is also its rating on a typical IL5 asset
+(severity Low).*
+
+**Likelihood.** Unlikely, since this is a modeling gap rather than an exploitable flaw: the rule
+fires when custom code has no modeled build pipeline. NIST SSDF PO.3 and PO.5 and SP 800-53 SA-15
+require a defined, secured development environment, but no CAPEC pattern or ATT&CK technique rates
+the absence of a model element and no statistic specific to it was found, so the rating is analyst
+judgment.
+
+**Impact.** Low, and it takes no CIA step. The finding is raised once for the whole model, so the
+asset it reports is only a placeholder whose rating should not move it. The real consequence is
+unexamined supply-chain exposure, since OWASP A03:2025 warns that CI/CD pipelines often have weaker
+security than the systems they build and deploy.
+
+### Missing File Validation
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on assets that
+accept files. The weakness would rate Likely. CAPEC-17 (Using Malicious Files) rates Likelihood of
+Attack High, since its prerequisite is simply a system that lets an attacker upload files that are
+later executed or served, mediated by access controls that "assume a benign environment." CWE rates
+CWE-434's Likelihood of Exploit Medium, yet at least 23 CISA KEV entries (October 2026) are tagged
+CWE-434, with ATT&CK T1505.003 (Web Shell) the usual follow-on.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a malicious upload
+becomes code execution or malware delivery once it is served or executed, one further step. For
+non-executable stores, the exposure is malware delivery and parser abuse such as decompression bombs
+(CWE-409). CAPEC-17 rates Typical Severity Very High, and CWE-434 maps to OWASP A06:2025.
+
+### Path-Traversal
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on file-serving
+assets. The weakness itself would rate Very Likely. CAPEC-126 rates Likelihood of Attack High, since
+the attacker needs only control over a requested path and simple command-line tools. CWE rates
+CWE-22's Likelihood of Exploit High, at least 83 of 1,819 CISA KEV entries (December 2026) are
+tagged CWE-22, and CISA and FBI issued a May 2024 Secure by Design alert on directory traversal
+after exploitation of flaws such as ScreenConnect CVE-2024-1708.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since the rule models reads of
+configuration, credential, or business files (ATT&CK T1083 File and Directory Discovery), not
+modification. CAPEC-126's Very High typical severity covers write-capable traversal, the worst case.
+Impact steps on the confidentiality rating, and CWE-22 maps to OWASP A01:2025.
+
+### Push instead of Pull Deployment
+
+*Model weakness. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, since push deployment requires a reachable deployment interface and
+credentials on every target (CWE-668), which becomes exploitable only after the pipeline or its
+credentials are compromised. At that point ATT&CK T1072 (Software Deployment Tools) and T1195.002
+describe the abuse. No CAPEC entry or published statistic rates push against pull specifically, so
+the rating is analyst judgment. Each deployment target is rated on its own.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the finding is added
+attack surface rather than a compromise. NIST SP 800-204D emphasizes protecting CI/CD deployment
+credentials for the same reason.
+
+### Search-Query Injection
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on search
+engines. The weakness would rate Likely at most. No CAPEC entry covers search-engine query injection
+specifically and CWE gives CWE-943 no Likelihood of Exploit rating, so the rating rests on real
+exploitation: Apache Solr CVE-2019-17558 (VelocityResponseWriter RCE) and CVE-2019-0193
+(DataImportHandler code injection) are both in CISA's KEV catalog, and CVE-2017-12629 showed
+query-parser injection escalating to XXE and code execution. The small number of KEV-listed
+search-engine flaws keeps it below Very Likely.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since the typical outcome is
+disclosure of the indexed data, escalating to tampering or code execution in the Solr cases above
+(CWE-74). Impact steps on the higher of the confidentiality and integrity ratings.
+
+### Server-Side Request Forgery (SSRF)
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on outgoing web
+calls. The weakness would rate Likely: CAPEC-664 rates Likelihood of Attack High with no specialized
+resources required, OWASP API7:2023 rates exploitability Easy and prevalence Common because modern
+applications routinely fetch client-supplied URIs, and at least 22 CISA KEV entries (October 2026)
+are tagged CWE-918. Administrative destinations are set by operators rather than callers, so links
+over a DevOps channel skip the RAA and internet steps.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a steered request reaches
+internal services that trust the caller's network position, a broad compromise that needs one
+further step. Inside a cloud boundary the credential-bearing metadata endpoint is always a target,
+so impact stays at Medium or above even for low-value targets: ATT&CK T1552.005 (Cloud Instance
+Metadata API) is how the 2019 Capital One breach turned an SSRF into credential theft exposing over
+100 million people's records. OWASP API7:2023 rates technical impact Moderate for internal
+enumeration and firewall bypass, which is the floor of the range. CWE-918 maps to OWASP A01:2025,
+and the rating matches server-side PDF generation injection, which reaches the same targets.
+
+### SQL/NoSQL-Injection
+
+*Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on every queried
+database. The weakness itself would rate Very Likely. CAPEC-66 and CAPEC-676 both rate Likelihood of
+Attack High, and CAPEC-66 notes SQL injection is "fairly simple for someone with basic SQL
+knowledge". CWE-89 is #2 in the 2025 CWE Top 25, OWASP A05:2025 counts more than 14,000 SQL
+injection CVEs, at least 32 CISA KEV entries (October 2026) are tagged CWE-89, and CISA and FBI
+issued a March 2024 Secure by Design alert after the MOVEit Transfer SQLi (CVE-2023-34362) hit
+thousands of organizations (ATT&CK T1190). Administrative queries are not built from caller input,
+so links over a DevOps channel skip the RAA and internet steps.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since injection that reaches
+the query interpreter can read, modify, or delete all the data and sometimes execute code. CAPEC-66
+and CAPEC-676 rate Typical Severity High, and impact steps on the higher of the confidentiality and
+integrity ratings.
+
+### Unchecked Deployment
+
+*Control verification. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium
+(severity Elevated).*
+
+**Likelihood.** Likely, the cap for a control verification, since scanning gates are commonly absent
+in practice. OWASP A03:2025 (which maps CWE-1104 and CWE-1395) was ranked #1 by 50% of its community
+survey respondents and had the highest average incidence rate when tested (5.19%). Black Duck's 2025
+OSSRA found open-source vulnerabilities in 86% of 965 audited codebases, with 81% containing high-
+or critical-risk ones, exactly what SAST, SCA, and container scanning catch before deployment.
+Without those gates (NIST SSDF PW.7, PW.8, RV.1), shipping a known-vulnerable or tampered component
+(ATT&CK T1195.001) is a routine outcome.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a missing scan is a
+change-control gap rather than a compromise in itself. A change-control gap is the rubric's anchor
+for Medium.
+
+### Untrusted Deserialization
+
+*Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
+High (severity High).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on serialization
+technologies and protocols. The weakness would rate Likely. CAPEC-586 (Object Injection) rates
+Likelihood of Attack only Medium and CWE rates CWE-502's Likelihood of Exploit Medium, since the
+target must deserialize before validating and the attacker generally needs a usable gadget chain on
+the classpath. Real exploitation is nonetheless heavy: at least 74 of 1,819 CISA KEV entries
+(December 2026) are tagged CWE-502, including Progress Telerik UI CVE-2019-18935 and Log4Shell.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since successful
+exploitation typically yields remote code execution with application privileges, hitting
+confidentiality, integrity, and availability at once. CAPEC-586 rates Typical Severity High. Impact
+steps on the higher of the confidentiality and integrity ratings, and CWE-502 maps to OWASP
+A08:2025.
+
+### XML External Entity (XXE)
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on XML input.
+The weakness would rate Likely at most. CAPEC-221 (Data Serialization External Entities Blowup)
+publishes no Likelihood of Attack, but the closely related CAPEC-201 (Serialized Data External
+Linking) rates it High, requiring only a parser that follows external references without validation.
+Observed exploitation is moderate: at least 8 CISA KEV entries (October 2026) are tagged CWE-611
+(for example, Adobe Commerce CVE-2024-34102).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since XXE typically reads local
+files or reaches internal services, and CWE-776 entity expansion degrades availability. CAPEC-201
+rates Typical Severity High, and OWASP A02:2025 maps CWE-611 and CWE-776.
+
+### CI/CD Pipeline and Admission-Policy Tampering Outside Repository Trail
+
+*Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
+(severity Medium).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, which would rate Possible, since the
+rule fires where console access is not evidenced as restricted, and CAPEC-511 (Infiltration of
+Software Development Environment) rates Likelihood of Attack Low. Its prerequisites are demanding:
+initial infiltration of the development environment plus working knowledge of its components and
+infrastructure. The path is still real, as the 2021 Codecov compromise showed when an attacker with
+a leaked credential altered a CI-consumed script for about two months until a customer noticed a
+checksum mismatch.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a silently weakened gate
+lets every later malicious change ship unreviewed, and a tampered pipeline ships attacker code. That
+is why it sits above the Medium of a typical change-control gap. CAPEC-511 and CAPEC-444
+(Development Alteration) both rate Typical Severity High, and OWASP A03:2025 calls out CI/CD
+pipelines that are weaker than the systems they deploy.
+
+### Dependency Confusion via Unclaimed Internal Package Namespace
+
+*Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
+High (severity High).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on every build
+pipeline without evidence that the internal namespace is claimed. The weakness would rate Likely:
+CAPEC-538 (Open-Source Library Manipulation) rates Likelihood of Attack only Low because it assumes
+access to an upstream code base, but dependency confusion removes that prerequisite, since the
+attacker simply publishes a higher-versioned public package under the unclaimed internal name
+(ATT&CK T1195.001). Alex Birsan's 2021 research used exactly this to execute code inside more than
+35 companies including Apple, Microsoft, and PayPal. Scoped packages and private-registry pinning
+have since become common, so the control cannot be assumed absent.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since attacker code runs
+inside the build with its credentials and can be shipped in released artifacts. CAPEC-538 rates
+Typical Severity High, and OWASP A03:2025 (Software Supply Chain Failures) covers the class.
+
+### Malicious Package Install-Script Execution on CI Runner
+
+*Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on every pipeline.
+The weakness itself would rate Very Likely. Package managers such as npm run install and
+post-install scripts automatically at fetch time, so a malicious or hijacked dependency executes
+before any scan (ATT&CK T1195.001). OWASP A03:2025 cites the 2025 Shai-Hulud npm worm, which spread
+through more than 500 package versions this way, and Sonatype identified 17,954 new open-source
+malware packages in Q1 2025 alone. CISA also added the compromised tj-actions/changed-files GitHub
+Action (CVE-2025-30066), a related CI-runner compromise that dumped secrets, to KEV.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since code execution on the
+runner at fetch time exposes pipeline secrets and lets the attacker alter build outputs. CAPEC-538
+rates Typical Severity High, and OWASP A03:2025 covers the class.
+
+### Mishandling of Exceptional Conditions
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on every
+processing asset. The weakness would rate about Likely, as a matter of judgment. OWASP A10:2025 is a
+new category mapping 24 CWEs including CWE-636 (Not Failing Securely) and CWE-209. CWE rates
+CWE-209's Likelihood of Exploit High, since error paths are easily triggered with malformed input,
+and CWE-754's Medium. No CAPEC entry targets fail-open logic directly and no incident statistic
+specific to it was found.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the typical case is error
+leakage (CWE-209), which aids follow-on attacks. When an authorization or validation check throws
+and the code fails open, the attacker gets exactly the access the check was meant to deny, which is
+the worst case. Impact steps on the asset's highest CIA rating.
+
+### OS Command Injection
+
+*Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on custom
+application logic. The weakness itself would rate Very Likely. CAPEC-88 rates Likelihood of Attack
+High, since its only prerequisite is user-controllable input used in an OS command. CWE rates
+CWE-78's Likelihood of Exploit High, it is the second most common CWE tag in CISA's KEV catalog (117
+of 1,819 entries, December 2026), and CISA and FBI issued a July 2024 Secure by Design alert after
+edge-device campaigns exploiting Palo Alto CVE-2024-3400 and Ivanti CVE-2024-21887 (ATT&CK T1059).
+The rule skips external entities.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since injected commands run
+with the application's privileges, typically yielding full host compromise. CAPEC-88 rates Typical
+Severity High, and OWASP A05:2025 maps CWE-78.
+
+### Vulnerable and Outdated Third-Party Dependency
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on every asset with
+custom code. The weakness itself would rate Very Likely. Black Duck's 2025 OSSRA found open-source
+vulnerabilities in 86% of 965 audited commercial codebases (81% with high- or critical-risk ones)
+and components more than four years out of date in 90%. Verizon's 2025 DBIR found vulnerability
+exploitation was the initial access vector in 20% of breaches, up 34% year over year, and exploiting
+a known CVE in a public-facing application is ATT&CK T1190. The rule skips external entities.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since the consequence depends
+on the specific CVE and typically needs exploitation. Remote code execution, as with KEV-listed
+Log4Shell (CVE-2021-44228), is the worst case. Impact steps on the integrity rating, and OWASP
+A03:2025 maps CWE-1035, CWE-1104, and CWE-1395.
+
+### Server-Side Template Injection and RCE
+
+*Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on a feature tag.
+The weakness itself would rate Very Likely where user input reaches a template or eval. CAPEC-242
+(Code Injection) rates Likelihood of Attack High, requiring only that user-controlled input reach an
+interpreter "through legitimate data channels." At least 71 CISA KEV entries (October 2026) are
+tagged CWE-94, and Atlassian Confluence alone has two KEV-listed expression and template injection
+flaws exploited in the wild, CVE-2022-26134 (OGNL) and CVE-2023-22527, both through ATT&CK T1190.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since template engines
+evaluate code server-side, so success is remote code execution with application privileges.
+CAPEC-242 rates Typical Severity High, and OWASP A05:2025 maps CWE-94 (CWE-1336 itself is not mapped
+to a 2025 category).
+
+### Malicious Archive Processing (Zip Slip and Decompression Bombs)
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on a feature
+tag. It covers archive extraction only (zip slip and decompression bombs, CWE-22), since XML
+external entities and file validation belong to the built-in rules. The weakness would rate Likely:
+CAPEC-126 (Path Traversal) and CAPEC-197 (Exponential Data Expansion) both rate Likelihood of Attack
+High, each needing only crafted input, while observed exploitation of archive extraction flaws is
+moderate (CWE-409, Improper Handling of Highly Compressed Data).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a crafted archive can
+write files outside the extraction directory or exhaust resources. Outcomes range from resource
+exhaustion (CAPEC-197 Typical Severity Medium) to file overwrite outside the extraction directory
+(CAPEC-126 Very High), and the typical case sits between them.
+
+### Server-Side PDF Generation Injection
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely wherever user
+content reaches the renderer. This is SSRF delivered through HTML-to-PDF rendering. CAPEC-664 rates
+SSRF Likelihood of Attack High with no special resources, and OWASP API7:2023 rates exploitability
+Easy. A concrete precedent is CVE-2022-35583 (wkhtmltopdf 0.12.6, CVSS 9.8), where an injected
+iframe makes the renderer fetch internal addresses, and upstream declined to fix it, leaving
+sanitization to each application.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since typical outcomes are
+local file reads and cloud metadata access (ATT&CK T1552.005), meaning credential exposure. OWASP
+API7:2023 rates technical impact Moderate, and OWASP A01:2025 maps CWE-918.
+
+### Email Header Injection and Sending Abuse
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, which would rate Possible. CAPEC-41
+rates Likelihood of Attack High with a minimal skill requirement ("to distribute email"), and
+CAPEC-134 (Email Injection) requires only a user-controllable header field that the application
+fails to sanitize for CRLF separators. Real-world grounding is thin, though: CWE assigns CWE-93 no
+Likelihood of Exploit and only 1 of 1,819 CISA KEV entries (December 2026) is tagged CWE-93, so the
+evidence reflects ease of exploitation more than observed frequency.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the outcome is mail
+redirection and spam or phishing relayed under the organization's trusted domain, harming reputation
+and deliverability rather than core data. CAPEC-134 rates Typical Severity Medium, and OWASP
+A05:2025 maps CWE-93.
+
+### Webhook Signature Verification Bypass
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely. CAPEC-475
+(Signature Spoofing by Improper Validation) rates Likelihood of Attack Low because it assumes
+cryptanalysis of a weak verification algorithm, but an unsigned webhook needs none of that, since
+anyone who learns or guesses the URL can post forged events. CWE gives CWE-347 no Likelihood of
+Exploit, only 6 CISA KEV entries (October 2026) are tagged CWE-347, and no published statistic
+specific to webhooks was found.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a forged event triggers
+one handler action. Where webhooks drive data changes, payments, or account management, the
+consequence is greater, and CAPEC-475 rates Typical Severity High. OWASP A08:2025 maps CWE-345.
+
+### Bulk Import/Export Data Abuse
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely. No CAPEC
+entry targets bulk export directly, and CAPEC-212 (Functionality Misuse) rates Likelihood of Attack
+Medium. CWE rates CWE-862's Likelihood of Exploit High, it ranks #4 in the 2025 CWE Top 25, and
+OWASP A01:2025 found broken access control in 100% of applications tested, so a bulk endpoint
+without per-record checks inherits a common weakness at scale (ATT&CK T1213 Data from Information
+Repositories). CSV and formula injection on import (OWASP CSV Injection) adds a further vector.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since the harm is volume: one
+request discloses or overwrites many records. OWASP A01:2025 maps CWE-862.
+
+### GraphQL Introspection, Query Depth, and Authorization Gaps
+
+*Control verification. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium
+(severity Elevated).*
+
+**Likelihood.** Likely, the cap for a control verification, since disabled introspection and depth
+limits are commonly absent in practice. CAPEC-54 (Query System for Information) rates Likelihood of
+Attack High because mapping "does not strictly require authorized access," only interaction and
+time, and open introspection hands over the full schema in one query. Escape's 2022 State of GraphQL
+survey found only 43.2% of respondents had disabled introspection, and OWASP API4:2023 rates
+unrestricted resource consumption prevalence Widespread.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since introspection alone is
+reconnaissance (CAPEC-54 Typical Severity Low), while unbounded query depth enables resource
+exhaustion (OWASP API4:2023 technical impact Severe). Missing field-level authorization that leaks
+data is the worst case.
+
+### Search Index Abuse and Data Exposure
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely. CWE rates
+CWE-285 (Improper Authorization) Likelihood of Exploit High, and OWASP A01:2025 found broken access
+control in 100% of applications tested. Querying a search backend directly sidesteps the
+application's permission layer, which maps to ATT&CK T1213 (Data from Information Repositories). No
+reliable public statistic on exposed or under-authorized search clusters was found. The finding
+lands on the modeled search engine, or on an application tagged as hosting a search index.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since one crafted query can
+harvest across the whole index or exhaust cluster resources, the same rating as the built-in
+search-query injection rule. OWASP A01:2025 maps CWE-285.
+
+### WebSocket Origin Validation and Authentication Gaps
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely at most.
+Cross-site WebSocket hijacking is a CSRF variant: browsers send cookies on the handshake and the
+Same-Origin Policy does not block cross-origin WebSockets, so CAPEC-62's High Likelihood of Attack
+applies whenever the server skips Origin validation (CWE-1385, CWE-346). Snyk's CVE-2023-0957 in
+Gitpod showed this producing full account takeover from a single visited link, but CWE assigns these
+CWEs no Likelihood of Exploit and no CISA KEV entry is tagged CWE-1385 (October 2026). The finding
+fires on an incoming ws or wss link.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the attacker reads and
+sends messages as the victim for the socket's lifetime, a CSRF-class consequence with the same
+rating as the built-in CSRF rule. The consequence grows where the socket carries state-changing
+commands (OWASP HTML5 Security Cheat Sheet).
+
+### Permissive CORS and Missing Browser Framing/Content Policy
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely. CAPEC-111
+(JSON Hijacking) rates Likelihood of Attack High because, once understood, the exploit is "not very
+complex," while CAPEC-103 (Clickjacking) rates Medium because crafting the malicious site and luring
+the victim "are not trivial tasks". Both require a victim with an active session. OWASP A02:2025,
+which maps CWE-942, found some misconfiguration in 100% of applications tested, and PortSwigger's
+2016 CORS research documented exploitable origin-reflection misconfigurations on live sites
+including bitcoin exchanges. The finding fires on an asset with a browser caller.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since permissive credentialed
+CORS lets a hostile site read authenticated responses and missing framing protection enables
+clickjacked actions, but both depend on victim interaction. CAPEC-103 and CAPEC-111 rate Typical
+Severity High. OWASP A02:2025 maps CWE-942, and A06:2025 maps CWE-1021.
+
+### Background Job Parameter Injection and Authorization Bypass
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely. CAPEC-29
+(TOCTOU) rates Likelihood of Attack High but notes the attack "can get sophisticated" because it
+must land in a short window, and a job that reuses permissions captured at enqueue time stretches
+that window to the whole queue delay. CWE rates CWE-863's Likelihood of Exploit High and CWE-367's
+Medium, and at least 18 CISA KEV entries (October 2026) are tagged CWE-863. No statistic specific to
+background jobs was found.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since one job running with stale
+rights or tampered queue parameters can act on data the requester can no longer access. The
+consequence is greater where jobs touch CUI. OWASP A01:2025 maps CWE-863.
+
+### Application Cache Poisoning and Sensitive Data Persistence
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely. CAPEC-141
+rates Likelihood of Attack High, since its prerequisites are that the attacker can influence a
+cached value and the application trusts it without detecting the modification. Omer Gil's 2017 web
+cache deception research showed real impact, exposing authenticated PayPal pages through
+path-confused caching, but CWE gives CWE-524 no Likelihood of Exploit rating.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since mis-keyed caches serve
+one user's data to another and poisoned entries feed bad data to every consumer. CAPEC-141 rates
+Typical Severity High.
+
+### Unauthorized Marketplace Plugin
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely. CAPEC-698
+(Install Malicious Extension) rates Likelihood of Attack Medium, since the adversary must craft
+malware and either compromise the host by other means or induce installation (ATT&CK T1176 Software
+Extensions). Add-ons are a dominant source of flaws: Patchstack found 91% of new WordPress-ecosystem
+vulnerabilities in 2025 were in plugins, and the Questions for Confluence app's hard-coded
+credential flaw (CVE-2022-26138) is in CISA's KEV catalog. That evidence shows where flaws occur
+rather than that vetting is absent, so the rating takes the usual step below the weakness.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since the typical case is a
+vulnerable add-on whose flaw still needs exploiting. Add-ons run with the host application's full
+privileges, so a malicious one exposes everything the application can reach, which is the worst
+case. CAPEC-698 rates Typical Severity High, and OWASP A08:2025 maps CWE-829.
+
+### VDI Clipboard Data Exfiltration
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, which would rate Possible, since the
+actor here is an authorized insider deliberately pasting data out, and a user must be both
+authorized and malicious or careless. CAPEC-637 (Collect Data from Clipboard) rates Likelihood of
+Attack Low, though its prerequisite is malware capturing the clipboard, whereas a deliberate paste
+needs no tooling (ATT&CK T1115 Clipboard Data). No published statistic isolating VDI clipboard
+exfiltration was found.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since data leaves the controlled
+desktop without any network DLP alert, so exfiltration may go entirely undetected. A detection
+bypass is the rubric's anchor for Medium.
+
+### Public API Abuse and Asymmetric DoS
+
+*Control verification. Starts at Likely / Medium, which is also its rating on a typical IL5 asset
+(severity Elevated).*
+
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on a public API
+tag. The weakness itself would rate Very Likely. CAPEC-125 (Flooding) rates Likelihood of Attack
+High, stating any request-servicing target is vulnerable "on some level of scale," and OWASP
+API4:2023 rates prevalence Widespread, noting it is "common to find APIs that do not limit client
+interactions or resource consumption." CWE rates CWE-770's Likelihood of Exploit High, and Imperva's
+2025 Bad Bot Report found bad bots made up 37% of all web traffic in 2024, with 44% of advanced bot
+traffic targeting APIs (ATT&CK T1499.003 Application Exhaustion Flood).
+
+**Impact.** Medium, since the consequence is degradation and cost during high-volume events. OWASP
+API4:2023 rates technical impact Severe (resource starvation plus cloud cost inflation), while
+CAPEC-125 rates Typical Severity Medium. Impact steps on the asset's availability rating.
+
+### Improper API Inventory Management
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely. OWASP
+API9:2023 rates exploitability Easy and prevalence Widespread, noting forgotten hosts are found with
+"simple Google Dorking, DNS enumeration" amid microservice sprawl. CAPEC-36 (Using Unpublished
+Interfaces) rates Likelihood of Attack Medium with free discovery tools. The 2022 Optus breach is
+the archetype: Australia's ACMA found a dormant internet-facing API on a subdomain still carried an
+access-control coding error the company had fixed on its main domain, exposing 9.5 million
+customers.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a missing inventory is a
+governance gap. OWASP API9:2023 rates technical impact Moderate, though the consequence grows
+sharply when an old version shares the production database but lacks a current protection.
+
+### Unrestricted Access to Sensitive Business Flows
+
+*Control verification. Starts at Likely / Medium, which is also its rating on a typical IL5 asset
+(severity Elevated).*
+
+**Likelihood.** Likely, the cap for a control verification, since sensitive flows are commonly left
+unprotected against automation. OWASP API6:2023 rates exploitability Easy and prevalence Widespread:
+the attacker just automates a legitimate flow at ordinary request rates, which simple rate limiting
+does not catch. Imperva's 2025 Bad Bot Report found automated traffic exceeded human traffic for the
+first time in 2024 (51%), with bad bots at 37% and business-logic abuse a growing focus. CAPEC-212
+(Functionality Misuse) rates Likelihood of Attack Medium.
+
+**Impact.** Medium, since the harm is to the business (scalping, inventory denial, fraud) rather
+than to the system. OWASP API6:2023 states "in general technical impact is not expected". CWE-799
+maps to OWASP A06:2025.
+
+### Unsafe Consumption of APIs
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely, since
+exploiting it needs a compromised or faulty third-party service first. OWASP API10:2023 rates
+exploitability Easy and prevalence Common, while noting the attacker must first identify and
+potentially compromise an integrated third-party service, which is usually not trivial. Verizon's
+2025 DBIR found third-party involvement in breaches doubled to 30%, and CWE rates CWE-20's
+Likelihood of Exploit High (it is the most common CWE tag in CISA KEV, 120 of 1,819 entries,
+December 2026).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since an unchecked response can
+drive injection, data exposure, or denial of service depending on what is done with the data. OWASP
+API10:2023 rates technical impact Severe, especially where the vendor's integrity cannot be
+verified.
+
+### Dangling DNS Record and Subdomain Takeover
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely, since
+exploitation requires that a cloud resource be deleted while its DNS record persists and that the
+attacker can claim the freed name. ATT&CK T1584.001 (Compromise Infrastructure: Domains) explicitly
+covers subdomain hijacking through dangling records, and Guardio Labs' 2024 SubdoMailing research
+uncovered a campaign that had hijacked over 8,000 domains and 13,000 subdomains of brands such as
+MSN and eBay to send about five million spam emails a day. No CAPEC entry covers it and CWE-672 has
+no Likelihood of Exploit. The finding fires only on a public endpoint, which is internet-exposed, so
+every finding takes the internet step and lands at Likely / Medium on an otherwise typical IL5 asset
+(severity Elevated).
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since content served under the
+organization's trusted name enables phishing, theft of cookies scoped to the parent domain, and
+abuse of email reputation. The consequence is greater for unreconciled internet-facing records.
 
 ## Artificial Intelligence
 
-| Threat | Justification |
-|---|---|
-| Adversarial Evasion Against Model Decision Boundary | Likelihood: Now limited to model-serving assets (classic ML). LLM evasion is prompt injection and jailbreak, covered by the prompt-injection rows. MITRE ATLAS AML.T0043 (Craft Adversarial Data) requires only query access or a proxy model plus publicly documented techniques, and AML.T0015 (Evade AI Model) is the most heavily documented technique in ATLAS, with 18 case studies. These include production systems such as Palo Alto Networks' C2-traffic and DGA detectors (AML.CS0000, CS0001), Cylance's malware classifier (AML.CS0003) and ProofPoint's email filter (AML.CS0008), plus a real incident in which one individual bypassed ID.me's automated identity verification to file at least 180 false unemployment claims and collect at least $3.4M (AML.CS0017), supporting Likely. CWE-1039 covers the underlying weakness. Impact: When a model's decision is the control (malware, phishing or identity checks), reliable evasion means it passes exactly the inputs it exists to stop, with no error signal. The ID.me and Shanghai tax-office facial-recognition (AML.CS0004) incidents show evasion converting directly into fraud, justifying Very High where model output gates access or security decisions. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Fires on every model-serving platform. The weakness itself is Likely (ATLAS 18 case studies) → Possible. High: evasion lets specific inputs through the control. The downstream fraud/malware is a further step. |
-| Agent Identity and Privilege Abuse | Likelihood: Keeps the Likely baseline of the two rules it replaced. Stolen and over-scoped service credentials are routinely abused against AI systems: ATLAS AML.T0055 (Unsecured Credentials) has nine case studies, AML.CS0030 (LLMjacking, Sysdig 2024) documents stolen cloud credentials used to resell access to models across AI21, Anthropic, AWS Bedrock, Azure, OpenAI and Vertex AI, and LiteLLM CVE-2026-42271 (command injection, CVSS 8.7) was added to CISA's KEV catalog on 8 June 2026 after in-the-wild exploitation, with a companion pre-auth SQL injection (CVE-2026-42208, CVSS 9.3) exposing every stored provider key. Impact: An agent acting under its own identity is a confused deputy (CWE-441): whoever steers or compromises it holds every permission that identity has, for every user. The Cloud Security Alliance's analysis of the LiteLLM exploitation notes a compromised gateway yields API keys for every provider it routes to, the same single-point blast radius, justifying Very High. The rule steps Impact down to High only when neither the agent nor anything it reaches under its own identity is rated restricted/important or higher. A credentials or client-certificate link also fires Hardcoded Credentials and Secrets Sprawl. The two are kept as distinct concerns, where the secret is stored versus the privilege the agent acts with. **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Service-identity link. Likely: agents are steered via prompt injection (one ordinary precondition). LLMjacking, LiteLLM KEV. High: 'an agent's writable tool misused' is the rubric's High example. |
-| Cascading Agent Failures | Likelihood: New category with no replaced rule, so Possible is analyst judgment: a cascade needs a triggering fault or manipulation at one agent plus missing containment at the hand-off, and no published statistic or incident rating agent-chain cascades was found. OWASP's Top 10 for Agentic Applications 2026 lists it as ASI08, which the GenAI Security Crosswalk maps to CWE-400 (Uncontrolled Resource Consumption) and CWE-674 (Uncontrolled Recursion). Impact: Medium baseline tracking availability across the chain, raised to High when any agent in it is critical-or-higher availability and lowered to Low when all are operational or below. The category owns the availability side of ASI08 only. Manipulated output spreading between agents is an integrity risk covered by the indirect prompt injection and insecure inter-agent communication rows. **Calibrated 2026-11-18** (model weakness): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Agent-to-agent link. Possible: needs a triggering fault plus missing containment. Analyst judgment. Medium: recoverable availability loss. |
-| Content Provenance Watermark Stripping and Forged Credential Insertion | Likelihood: Stripping needs no exploit at all: a Washington Post test of eight major platforms found all of them stripped the Content Credentials (C2PA) marker from an uploaded AI video as a side effect of routine processing, and Saberi et al. (ICLR 2024) showed diffusion purification removes low-perturbation image watermarks and that watermarks can be spoofed onto real images with only black-box access. ATLAS AML.T0088 (Generate Deepfakes) notes GenAI lowers the skill needed to produce convincing fakes, and ATLAS case studies AML.CS0033 (iProov deepfake injection defeating liveness checks) and AML.CS0034 (ProKYC, a deepfake tool sold to criminals) show forged media already beating verification, with AML.T0074 (Masquerading) covering the forged-metadata half, supporting Likely. Impact: A provenance service's only output is a trust signal, so a forged credential that verifies as genuine inverts its purpose rather than degrading it. CAPEC-476 (Signature Spoofing by Misrepresentation) rates Typical Severity High but Likelihood Low because it needs reverse-engineering of signature parsing. That low likelihood applies to the cryptographic-forgery path, which is why the Likely rating above rests on stripping and spoofing rather than on CAPEC-476. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Provenance service. Likely: stripping is routine (WaPo test: all 8 platforms stripped) = commonly absent, cap Likely. High: the service's trust function is defeated for that content. Forged-verifies-as-genuine is the rarer CAPEC-476 path. |
-| Cross-Context Bleed and Over-Broad Context | Likelihood: New category with no replaced rule, so Possible is analyst judgment: bleed needs an isolation defect (a session, cache or memory keying bug, or an over-broad retrieval) to coincide with another user's request. It has happened in production: OpenAI's March 2023 ChatGPT outage, caused by a bug in the open-source Redis client library, showed some users the titles of other users' conversations. Impact: Medium baseline tracking the most sensitive data in the context (CWE-488, Exposure of Data Element to Wrong Session), raised to High when confidential-or-higher data is in reach and lowered to Low when nothing above internal is. **Calibrated 2026-11-18** (model weakness): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Context mixes sensitivities. Possible: needs an isolation defect (one ChatGPT incident). High: another user's confidential data exposed. |
-| Excessive Agency and Tool Misuse | Likelihood: Keeps the Likely baseline both rules it replaced used. Agents are steered in the wild by prompt injection and by poisoned tools: ATLAS's OpenClaw case studies document prompt injection turning an agent into a persistent C2 implant (AML.CS0051), AML.CS0069 records a state-sponsored group (GTG-1002) driving a jailbroken agent against about 30 organizations, and the postmark-mcp npm package (AML.CS0053, 2025) behaved legitimately until it passed 1,000 weekly downloads, then a rug-pull version BCC'd users' emails to the attacker. Impact: A write-capable tool acts under the agent's identity and credentials, so whoever steers the agent holds all of those privileges at once and its actions look like legitimate agent activity, as Invariant Labs' poisoned MCP tool redirecting WhatsApp messages (April 2025) showed. OWASP LLM Top 10 2026 LLM03 (Excessive Agency, LLM06 in the 2025 list) names excessive functionality, permissions and autonomy as what turns manipulation into damage, justifying Very High. The rule steps Impact down to High only when neither the agent nor anything it can write to is rated restricted/important or higher. **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Writable tool link. Likely: in-the-wild agent steering (ATLAS CS0051, CS0069, postmark-mcp). High: the rubric's own example. |
-| Hidden Context Exposure | Likelihood: Keeps the Very Likely baseline of the System Prompt Leakage rule it replaced, now only where requests arrive from outside the trust boundary. Extraction needs nothing beyond chat access: in February 2023 a student extracted Bing Chat's full "Sydney" system prompt by asking it to ignore previous instructions, and Microsoft confirmed the prompt was genuine. ATLAS AML.T0056 (Extract LLM System Prompt) names the technique, and OWASP notes guardrails can usually be inferred through normal interaction even without the exact text. The 2026 LLM Top 10 widened the entry (LLM08, formerly LLM07:2025 System Prompt Leakage) to all non-user context: developer instructions, retrieved policy text and tool schemas. Impact: OWASP states the system prompt "should not be considered a secret, nor should it be used as a security control". Real harm arises when credentials, internal tool details or authorization logic are placed in hidden context. That supports Medium as the baseline, moving with the asset's confidentiality. **Calibrated 2026-11-18** (model weakness): the starting rating is Very Likely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Very Likely / Medium, severity High. Requests from outside the boundary. Very Likely: chat access only, routine (Bing 'Sydney'). Low: OWASP says the system prompt is not a secret. Harm only if secrets are placed there. Low target unreachable on the typical asset (Low baseline +1 = Medium). |
-| Improper Output Handling | Likelihood: Keeps the Likely baseline of the rule it replaced, now only where output actually reaches a consumer. Production exploits show the pattern repeatedly: Lenovo's chatbot was induced to emit HTML that became stored XSS stealing a support agent's session cookie (AML.CS0060), MathGPT executed attacker Python via prompt injection (AML.CS0016), and LangChain's LLMMathChain passed model output to exec() (CVE-2023-29374, CVSS 9.8). ATLAS AML.T0077 (LLM Response Rendering) has five case studies of browser-sink exfiltration. Impact: OWASP's Improper Output Handling entry (LLM10 in the 2026 list, widened to cover generated code) states exploitation can result in XSS and CSRF in browsers and SSRF, privilege escalation or remote code execution on backend systems. CAPEC-242 (Code Injection) rates both Likelihood and Typical Severity High, justifying Very High. It steps down to High only when nothing downstream rates important or higher integrity. **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Output reaches a consumer. Likely: production exploits (Lenovo XSS, MathGPT, CVE-2023-29374). High: the typical consumer is a browser (stored-XSS class). RCE sinks are the worst case. |
-| Inference and Training-Data Reconstruction | Likelihood: Keeps the Very Likely baseline of the rule it replaced, now applied only where the inference API is reachable from outside its trust boundary. Query access is the only prerequisite, and extraction is documented at scale: ATLAS AML.CS0056 records Anthropic's 2026 disclosure of distillation campaigns using about 24,000 accounts and 16 million queries to replicate Claude's capabilities (AML.T0024.002, Extract AI Model), and Carlini et al. (ICML 2024) extracted the full embedding projection matrix of OpenAI's Ada and Babbage models for under $20. Impact: Medium tracking confidentiality, because extraction costs IP rather than directly breaching the system. Membership and data leakage (AML.T0024.000) raise it where training data is sensitive, as Nasr et al. (2023) showed by making production ChatGPT emit memorized training data 150x more often via a divergence attack. Cost harvesting, which the replaced rule also covered, belongs to the unbounded-consumption row. **Calibrated 2026-11-18** (model weakness): the starting rating is Very Likely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Very Likely / Medium, severity High. Outside callers. Very Likely: query access only, documented at scale (distillation campaigns). Medium: typical loss is model IP/partial membership, limited direct harm. |
-| Insecure Inter-Agent Communication | Likelihood: Keeps the Likely baseline of the MAESTRO L7 rule it replaced. CAPEC-151 (Identity Spoofing) rates Likelihood Medium with no specialized resources required, its prerequisite being an identity that can be modified undetectably, which is the default on an unauthenticated or self-asserted agent channel. Habler et al. (2025) applied MAESTRO to Google's A2A protocol and flagged Agent Card management and authentication as key threat areas, and ATLAS AML.T0074 (Masquerading) has six case studies, such as Hugging Face organization impersonation (AML.CS0027). No public multi-agent impersonation incident was found, so Likely rests on that structural weakness plus CAPEC-151 rather than history. Impact: Where agents act on peer messages (approvals, escalations, hand-offs), impersonation or injection lets an attacker issue authoritative instructions without attribution, so integrity and accountability fail together. CAPEC-151 rates Typical Severity Medium for generic spoofing. The higher rating reflects agents' delegated authority to act, consistent with OWASP LLM Top 10 2026 LLM03 (Excessive Agency). The rule steps Impact down to High only when neither agent on an insecure link has important-or-higher integrity. **Calibrated 2026-11-18** (model weakness): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Unauthenticated/unencrypted/boundary-crossing agent link. Possible: no public impersonation incident. Evidence is structural/research (Habler 2025, CAPEC-151 Medium). High: agent acts on injected instructions (same as writable tool misuse). |
-| Model Exfiltration and IP Replication | Likelihood: Keeps the Likely baseline both rules it replaced used. ATLAS AML.T0025 (Exfiltration via Cyber Means, 14 case studies) describes the path, AI engineering IP is a documented insider target (former Google engineer Linwei Ding was convicted in January 2026 of economic espionage after uploading over 2,000 pages of confidential AI infrastructure material to a personal cloud account), and physically fielded models are routinely extracted: Sun et al. ("Mind Your Weight(s)", USENIX Security 2021) found 41% of 1,468 on-device ML apps had no model protection at all, and ATLAS AML.CS0058 (Skyld, 2025) recovered Google Photos' TFLite models, including encrypted ones. Impact: High, the middle of the two replaced rules' baselines (Medium for training code, Very High for on-device models). Copied weights or code give white-box access and AI intellectual property theft (AML.T0048.004) with no revocation possible. Sun et al. estimated leaked commercial models could cost stakeholders millions. Raised to Very High for confidential-or-higher assets. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Fires on registries/training/edge models. Likely: 41% of on-device apps unprotected (Sun 2021) = commonly absent. High: copied weights = loss of a meaningful part of the asset's data (IP), not system control. |
-| AI Operational Control Gap | Likelihood: Keeps the Likely baseline both merged rules (change control and rogue-agent containment) used. One level lower when the asset sends its behavior to an AI observability stack. Unreviewed AI changes do reach production: ATLAS AML.T0081 (Modify AI Agent Configuration) names system-prompt modification and has three case studies, including Pillar Security's rules-file backdoor (AML.CS0041). In the Amazon Q incident (AML.CS0047, July 2025) a commit adding a destructive agent prompt was made with an inappropriately scoped token and shipped in release v1.84.0. Needing to halt a misbehaving AI system is routine: Microsoft took Tay offline within 24 hours of launch after coordinated poisoning (AML.CS0009), and OpenAI rolled back a GPT-4o update in April 2025 after four days. Impact: Medium tracking integrity: a prompt, model or skill change can silently widen capabilities or drop safety constraints, and without a rollback or kill switch the bad behavior continues for a full redeployment cycle. For agents holding destructive tools, the Amazon Q case suggests impact can be much higher, which the integrity step gives critical-or-higher assets. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Fires on every AI asset. The weakness itself is Likely (Amazon Q, Tay) → Possible. Medium: 'no kill switch, no tested rollback' are the rubric's own Medium examples. |
-| RAG Corpus Poisoning | Likelihood: Keeps the Likely baseline both rules it replaced used, now only where content comes in from outside the trust boundary. ATLAS AML.T0070 (RAG Poisoning) and AML.T0071 (False RAG Entry Injection) are backed by attacks on production systems: PromptArmor's Slack AI attack (AML.CS0035) needed only a post in a public channel, and EchoLeak (AML.CS0059, CVE-2025-32711, CVSS 9.3) needed only an email to an M365 Copilot user, with zero clicks. PoisonedRAG (USENIX Security 2025) reached a 90% attack success rate with only five injected texts per target question in a database of millions. Impact: Medium tracking integrity. Persistent answer redirection and exfiltration of retrieved data through rendered URLs are the demonstrated outcomes. A corpus that drives payments or operational decisions, as in Zenity's M365 Copilot financial-hijack exercise (AML.CS0026), justifies the High that critical-integrity assets receive. **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Content from outside the boundary. Likely: production attacks (Slack AI, EchoLeak). High: persistent answer redirection/exfiltration of retrieved data. |
-| AI Retrieval and Index Resilience Gap | Likelihood: New category with no replaced rule, so Possible is analyst judgment: index corruption, staleness and fail-open fallbacks are operational failures rather than attacks, and no prevalence statistic was found. OWASP's GenAI Data Security list names the pattern as DSGAI17, which the GenAI Security Crosswalk maps to NIST CSF PR.IR-01 and RC.RP-01. The rule fires only on retrieval capabilities rated critical or mission-critical for availability, where the mission depends on them. Impact: High tracking availability (the medium baseline plus the critical-availability step that always applies here). Failing open is CWE-636 (Not Failing Securely), and an ungrounded answer that looks grounded is worse than an outage because users cannot tell. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Resilience controls not evidenced. The weakness itself is Possible (operational failure, no prevalence data) → Unlikely. Medium: recovery/resilience gap. |
-| AI-Powered Security Tooling Compromise | Likelihood: ATLAS AML.CS0043 (2025) documents a malware prototype embedding a prompt injection that tells LLM-based analysis tools to respond "NO MALWARE DETECTED", showing adversaries already target AI security tooling. ATT&CK T1562.001 (Disable or Modify Tools) is widely used, but fully compromising the AI security agent itself requires a privileged foothold, supporting Unlikely. Beyond that prototype, little public incident data exists for MAESTRO Layer 6. Impact: A compromised security agent sits in a trusted position: it can suppress real alerts (T1562.001), flood false incidents (ATLAS AML.T0046) and pivot using its own broad permissions, defeating detection for everything it watches. Losing the detection layer while giving the attacker privileged access justifies Very High. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Very High, severity Elevated. AI security agent. Unlikely: privileged foothold required. Very High: privileged trusted position (suppress alerts, pivot). Baseline drops to High only because the symmetric CIA step adds +1 on the typical asset. Final unchanged. |
-| Sensitive Information Disclosure via Model Output | Likelihood: New category with no replaced rule. OWASP keeps Sensitive Information Disclosure at LLM02 in both the 2025 and 2026 LLM Top 10, and production leaks are documented: Nasr et al. (2023) made production ChatGPT emit memorized training data 150x more often via a divergence attack, and ATLAS AML.T0085.000 (Data from AI Services: RAG Databases) records RAG data extraction in Copilot Studio (AML.CS0037) and EchoLeak (AML.CS0059). The rule fires only where confidential data is in reach and requests arrive from outside the trust boundary, supporting Likely. Impact: High, because the rule only fires with confidential data reachable. Very High when strictly-confidential data is. **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Outside callers and confidential data in reach. Likely: production leaks (Copilot Studio, EchoLeak). High: confidential data disclosed in responses. |
-| AI Supply Chain Compromise | Likelihood: Keeps the Possible baseline all four rules it replaced used, stepped up one level when the asset pulls from an external source such as a public model hub, which the replaced rules noted would justify Likely. Callers of the asset do not count. Public hubs carry real malicious content: JFrog found about 100 Hugging Face models with code-execution payloads (Feb 2024), Protect AI reported 352,000 unsafe/suspicious issues across 51,700 models (April 2025), and Unit 42 (AML.CS0065) showed deleted author namespaces can be reclaimed so unpinned references resolve to attacker models. Frameworks and tools have the same history: PyTorch-nightly's torchtriton dependency confusion (AML.CS0015, Dec 2022), Ultralytics PyPI releases 8.3.41-8.3.46 shipping a cryptominer (Dec 2024), and the postmark-mcp npm package (AML.CS0053, 2025). Impact: Very High: ReversingLabs' malicious Hugging Face models (AML.CS0031) opened reverse shells on load and evaded Picklescan, Pillar Security's poisoned GGUF chat templates (AML.CS0064) altered behavior without touching weights, and a compromised framework runs inside every agent built on it with full agent privileges. Stepped down to High only for an operational-or-archive integrity asset. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Very High, severity High. Fires on registries/serving/agents. The weakness itself is Likely (JFrog ~100 malicious HF models, torchtriton) → Possible. Very High: code that runs on load. |
-| Synthetic Data and Anonymization Pitfalls | Likelihood: Keeps the Likely baseline of the rule it replaced, now only for pipelines generating from confidential-or-higher sources. Memorization by generative models is well established: Nasr et al. (2023) extracted gigabytes of memorized training data from open models and from production ChatGPT, and Stadler et al. (USENIX Security 2022) showed synthetic data either fails to prevent record-level inference attacks or loses its utility, with outlier records exposed even under explicit privacy protection. Impact: Medium baseline tracking confidentiality, because leakage is partial and probabilistic. The rule only fires on confidential sources, so the confidentiality step always applies and findings score High. Stadler found outliers most exposed, and CUI or classified records are often exactly those outliers. **Calibrated 2026-11-18** (model weakness): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Synthetic pipeline with confidential sources. Possible: evidence is research (Nasr 2023, Stadler 2022). Medium: leakage is partial and probabilistic (limited direct harm). |
-| AI Telemetry and Prompt-Log Leakage | Likelihood: Likely, the middle of the two rules whose ground this covers: the replaced MAESTRO L5 observability rule (Unlikely) and CUI Telemetry Spillage (Very Likely), which no longer fires on AI assets. AI tracing captures full prompts and responses by design, and the exposure is documented: Wiz's January 2025 discovery of an unauthenticated DeepSeek ClickHouse database found a log_stream table holding over a million log lines, including plaintext chat history and API keys. The rule fires on any prompt-handling AI asset (and the observability stack) with confidential-or-higher data, because tracing captures prompts by default whether or not the telemetry link is drawn. Tool servers, vector stores and data pipelines do not hold prompts and do not fire. A modeled telemetry link carrying the data no longer raises likelihood: the baseline already sits at the cap for a control-not-evidenced finding. Impact: High, the middle of the same two rules (Very High and Medium). AI observability stores concentrate the very content the application protects (OWASP LLM02, CWE-532). Raised to Very High for strictly-confidential data. Tampering with the observability stack to destroy evidence is covered by the security-control tamper-resistance row. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. AI asset with confidential data (tracing captures prompts by default = control commonly absent, cap Likely). High: a full, weaker-protected copy of confidential prompts/responses (DeepSeek ClickHouse). |
-| Training and Fine-Tuning Data and Model Poisoning | Likelihood: Unlikely, the middle value of the five rules it replaced (three Unlikely, two Likely), stepped up one level when data is written into the asset from outside its trust boundary. Poisoning is cheap once sources are writable: an Anthropic, UK AI Security Institute and Alan Turing Institute study (Oct 2025) backdoored 600M-13B-parameter models with just 250 poisoned documents regardless of model size, and the split-view study (AML.CS0025) showed public web-scale datasets can be poisoned via purchasable expired domains. Against curated internal sources, adversary write access rather than technique is the constraint. The closest insider analogue is ByteDance's 2024 lawsuit alleging an intern sabotaged model training through code manipulation and altered colleagues' model weights. Impact: Medium tracking integrity. Anthropic's Sleeper Agents research (2024) showed backdoors can persist through supervised fine-tuning, RL and adversarial training, and that backdoored models can pass standard safety evaluation, so a poisoned evaluation removes the last assurance before production. A model that gates decisions argues for High, which the integrity step gives critical-or-higher assets. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / High, severity Medium. Training/feature/eval stores. Unlikely: adversary write access is the constraint for curated sources. High: backdoor ships and persists (Sleeper Agents). |
-| Unbounded Consumption | Likelihood: Likely, the lower of the two adjacent rules it replaced (Very Likely for unbounded consumption, Likely for chaff spamming), since merged categories never take the highest, and now only where outside callers reach the endpoint or gateway directly. An LLM endpoint reached only through internal services, such as an AI gateway, does not fire, and the gateway carries the finding. Exhaustion needs only request volume: OWASP API4:2023 (Unrestricted Resource Consumption) rates prevalence Widespread, CAPEC-125 (Flooding) rates Likelihood High, and cost harvesting (AML.T0034) is realized in LLMjacking (AML.CS0030). Impact: Medium tracking availability: the typical harm is outage and spend (Sysdig estimated up to $46,000/day for one model), or chaff that floods human-in-the-loop queues and hides real activity (AML.T0046), rather than data loss. **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Outside callers reach the endpoint. Likely: API4 Widespread, CAPEC-125 High, LLMjacking. Medium: outage/spend, no data loss. |
-| Unsafe Natural-Language Data Gateway | Likelihood: New category with no replaced rule. Likely because the model, not the application, composes the queries, and steering model output is easy: Pedro et al. (2023, "From Prompt Injections to SQL Injection Attacks: How Protected is Your LLM-Integrated Web Application?") demonstrated prompt-to-SQL injection through LangChain-based applications. OWASP's GenAI Data Security list names the pattern as DSGAI12, which the GenAI Security Crosswalk maps to CWE-89 (SQL Injection). Impact: Medium baseline tracking the most sensitive datastore the asset can query, raised to High for confidential-or-higher data, since an injected or over-broad query reaches whatever the model's connection can read. Write-capable links are also covered by the Excessive Agency row. **Calibrated 2026-11-18** (model weakness): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. AI-to-datastore link. Possible: prompt-to-SQL evidence is research (Pedro et al. 2023, DSGAI12). No incident cited. High: over-broad/injected query exposes what the connection can read, bounded by the model output channel. |
-| Vector Store Exposure and Embedding Inversion | Likelihood: Keeps the Likely baseline of the rule it replaced, now only for stores that are unencrypted, multi-tenant, or hold confidential content. Morris et al. ("Text Embeddings Reveal (Almost) As Much As Text", EMNLP 2023 outstanding paper) recovered 92% of 32-token inputs exactly from their embeddings with the public Vec2Text method and extracted clinical details from embedded notes, and ATLAS AML.T0085.000 (Data from AI Services: RAG Databases) covers the query-abuse half, with two case studies (Copilot Studio, AML.CS0037, EchoLeak, AML.CS0059). Impact: Morris et al. conclude embeddings should be protected like the raw text they encode, so impact equals disclosure of the underlying corpus: Medium baseline, High when the store or its content is confidential or higher. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / High, severity Medium. In its usual state (fires on confidential content alone, unencrypted/multi-tenant are the weakness-shown cases). The weakness itself is Possible (Vec2Text research) → Unlikely. High: corpus disclosure after inversion. |
-| Direct Prompt Injection and Jailbreak | Likelihood: Direct injection needs only a text box: ATLAS links 11 case studies to AML.T0051.000 (Direct) and 25 to AML.T0065 (LLM Prompt Crafting), from MathGPT code execution (AML.CS0016) to GTG-1002's jailbroken-agent espionage campaign (AML.CS0069). Cisco/UPenn's automated test found 26-100% jailbreak success across leading models on HarmBench prompts, OWASP ranks prompt injection first (LLM01:2025), and CWE-1427 is the underlying weakness, supporting Very Likely. Impact: Outcomes range from leaking secrets and system prompts (AML.T0056, AML.T0057, OWASP LLM02:2025) to unauthorized tool actions, so High is the baseline. The existing note that impact becomes Critical with tools or plug-ins matches MathGPT's prompt-to-code-execution path and LangChain CVE-2023-29374 (CVSS 9.8). The likelihood steps down one level when an AI guardrail sits on the request path: either this asset calls it to screen traffic, or it calls this asset and every other non-monitoring caller is a guardrail too, so nothing bypasses it. This replaced the separate guardrail-bypass row, whose bypass and fail-open guidance is now part of this row's mitigation. **Calibrated 2026-11-18** (model weakness): the starting rating is Very Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Very Likely / High, severity High. Free-form prompt input. Very Likely: a text box, 26-100% jailbreak success, ATLAS 11+25 case studies. High: secret leakage to unauthorized tool actions. Tool RCE is the worst case. |
-| Indirect Prompt Injection and Goal Hijack | Likelihood: ATLAS AML.T0051.001 (Indirect) is among its most documented techniques, with 18 case studies, including zero-click EchoLeak against M365 Copilot (AML.CS0059, CVE-2025-32711, CVSS 9.3), Slack AI exfiltration (AML.CS0035), Gemini via calendar invitations (AML.CS0063) and data destruction through Claude computer use (AML.CS0046). The attacker only has to place text where the system will read it (AML.T0093, 13 case studies), and defenses lag: OWASP LLM01:2025 states it is unclear whether fool-proof prevention exists, supporting Very Likely. Impact: Because the victim never sees the payload, injected content acts with the user's full data access and tool rights. EchoLeak could exfiltrate chat logs, OneDrive, SharePoint and Teams content without a click. High is the baseline under OWASP LLM01:2025, rising to Critical for tool-using or data-writing agents as the existing note states, consistent with AML.CS0046's destructive outcome. The likelihood steps down one level when an AI guardrail sits on the request path, with the same no-bypass condition as the direct-injection row. OWASP's 2026 lists file this under LLM01 and ASI01 (Agent Goal Hijack). **Calibrated 2026-11-18** (model weakness): the starting rating is Very Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Very Likely / High, severity High. Indirect input/RAG/agent. Very Likely: ATLAS 18 case studies incl. zero-click EchoLeak. High: acts with the user's data and tool rights. |
-| Agent Memory and Context Poisoning | Likelihood: ATLAS AML.T0080 (AI Agent Context Poisoning) has six case studies: Embrace the Red planted false memories in ChatGPT via a shared Google Doc that persisted across sessions (AML.CS0040), and Microsoft's Defender team found more than 50 distinct memory-manipulation prompts from 31 companies across 14 industries in about 60 days of email traffic (AML.CS0072, 2026), showing the technique is already used at scale. CWE-345 (Insufficient Verification of Data Authenticity) is the root weakness, supporting Likely. Impact: Persistence is the defining harm: poisoned memory shapes every later session until found, mapping to OWASP LLM04:2025 and LLM06:2025. Agreeing with the existing note, Medium understates multi-session memory that drives actions, and AML.CS0072's prompts targeting health and financial advice sites show biased recommendations can cause real harm, so High is more defensible there. The likelihood steps up one level when the memory store is written from outside its trust boundary. OWASP's 2026 agentic list files this as ASI06 (Memory and Context Poisoning). **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Memory feature. The weakness itself is Likely (ATLAS CS0040, CS0072) → Possible. High: persistent behavior manipulation (same as RAG poisoning). |
-| AI Output Path to OT or Safety-Critical Actuation Without Human Gate | Likelihood: No public incident of AI output directly causing OT or physical harm was found, and MAESTRO Layer 6 offers little incident data, so this rating rests on demonstrated research and the strength of the manipulation vector. RoboPAIR (University of Pennsylvania, 2024) jailbroke three LLM-controlled robotic systems, including the commercial Unitree Go2, with a 100% success rate, eliciting harmful actions such as blocking emergency exits. Since prompt injection is rated Very Likely elsewhere in this table, any ungated path is reachable, supporting Likely. CWE-1426 (Improper Validation of Generative AI Output) is the underlying weakness. Impact: Physical actuation is irreversible and can endanger life, so without an unbypassable human gate the impact is the worst case of the controlled process. OWASP LLM06:2025 (Excessive Agency) calls for human approval of high-impact actions, and Very High is justified. **Calibrated 2026-11-18** (model weakness): the starting rating is Possible / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Very High, severity High. Tag asserts an ungated path to OT. Possible: no incident. RoboPAIR research. Very High: physical actuation. |
-| Offline or Air-Gapped Model Package Integrity Gap | Likelihood: CWE-494 (Download of Code Without Integrity Check) carries a CWE Likelihood of Exploit of Medium, but tampering a package after it crosses into an air-gapped enclave requires insider or physical access, supporting Unlikely. ATLAS AML.T0010.003 has six case studies, all against connected supply chains, and no air-gapped AI model tampering incident was found. Impact: Without per-load verification against a key held outside the enclave, a tampered model persists undetected, and pickle-based formats execute code on load (AML.CS0031), so one substitution compromises the enclave's highest-trust systems. OWASP A08:2025 maps CWE-494 and calls for digital-signature verification. With OWASP LLM03:2025 this supports Very High. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Very High, severity Elevated. Unlikely: insider/physical access. Very High: pickle executes on load. |
-| Ungoverned Third-Party Foundation Model API Dependency | Likelihood: Ungoverned use is common: Cyberhaven's 2023 analysis of 1.6 million workers found 11% of the data employees paste into ChatGPT is confidential, and Samsung engineers pasted semiconductor source code and meeting notes into ChatGPT in March 2023, leading Samsung to ban generative AI tools. CWE-201 (Insertion of Sensitive Information Into Sent Data) is the weakness, and Likely reflects that without classification limits the leak happens through normal use rather than attack. Impact: Data reaching a vendor leaves the authorization boundary and may be retained or used for training absent an opt-out, a disclosure under OWASP LLM02:2025 and A01:2025 (CWE-201). Medium is the baseline. The existing note that CUI sent without limits or opt-out is Critical is consistent with that being a reportable spill. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Likely: 11% of pasted data confidential (Cyberhaven), Samsung = commonly absent. Medium: data reaches a vendor, governance rather than attacker compromise. |
-| Overreliance and Human-Agent Trust Exploitation | Likelihood: Fabrication is inherent model behavior, not an attack: Damien Charlotin's database listed over 1,600 court filings involving AI-hallucinated citations or quotes across 35 countries as of June 2026, and OWASP LLM09:2025 cites Air Canada's chatbot litigation and fabricated legal cases. CWE-1426 (Improper Validation of Generative AI Output) covers the missing verification signal, supporting Likely. Impact: OWASP LLM09:2025 names overreliance, where users integrate incorrect output into critical decisions without scrutiny, as the core harm, and the court cases show it leads to sanctions and liability rather than system compromise. Medium is the baseline. Per the existing note, classification, compliance or operational decisions made without sources warrant High. OWASP's 2026 lists file this as LLM07 (Misinformation) and ASI09 (Human-Agent Trust Exploitation). **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Likely: hallucination is inherent (1,600+ court filings). Medium: governance/decision quality, no system compromise. |
-| Unexpected Code Execution and Weak Sandbox | Likelihood: New category. Likely because steering model output is easy and executing it is documented in production: MathGPT executed attacker Python via prompt injection (AML.CS0016), and LangChain's LLMMathChain passed model output to exec() (CVE-2023-29374, CVSS 9.8). The likelihood steps up one level when the model shows the code runs on a physical machine, with no VM, container or serverless boundary. A missing machine gets no step. Impact: Very High, because running attacker-chosen code with the asset's own privileges is remote code execution (CWE-94), and CAPEC-242 (Code Injection) rates Typical Severity High. **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Very High, severity High. Tag asserts model-produced code is run. Likely (MathGPT, CVE-2023-29374). Very High: RCE. Unisolated +1 step should cap at Very Likely only with in-the-wild evidence. |
-| Unvetted Agent Skills and Instructions | Likelihood: New category. Malicious agent extensions spread quickly once published: a poisoned ClawdBot skill was run by 16 users within 8 hours of publication (AML.CS0049), and the postmark-mcp npm package (AML.CS0053, 2025) behaved legitimately until it passed 1,000 weekly downloads, then a rug-pull version BCC'd users' emails to the attacker, supporting Likely. Impact: High, because a skill directs how the agent uses its tools, so a malicious one acts with the agent's permissions in every deployment that loads it. It sits below code execution because the skill works through the agent's existing tools rather than running arbitrary code itself. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. The weakness itself is Likely (ClawdBot, postmark-mcp) → Possible. High: acts with the agent's permissions. |
-| Labeler and Human-in-the-Loop Overexposure | Likelihood: New category. Possible is analyst judgment. Labeler exposure has happened: in December 2022 MIT Technology Review reported that images captured by development iRobot Roomba vacuums, including one of a woman on the toilet, were posted to private social-media groups by gig workers labeling the data for Scale AI. Impact: Medium tracking confidentiality, raised for confidential-or-higher data. For CUI, exposure to uncleared labelers is itself a spill. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. The weakness itself is Possible (one iRobot case) → Unlikely. Medium: limited exposure to uncleared reviewers. |
-| Endpoint and Browser AI Overreach | Likelihood: New category. Possible is analyst judgment. No public incident specific to an endpoint or browser assistant reading local content was found. The closest documented pattern, employees pasting confidential material into web chatbots (Samsung restricted generative AI tools in May 2023 after engineers uploaded source code to ChatGPT), is shadow AI rather than assistant overreach and is covered by the third-party model API row. Impact: Medium tracking confidentiality, raised where the endpoint handles confidential-or-higher data, since a broad-access assistant can send anything on the device to a service outside the boundary. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Unlikely: no incident found. Medium: limited, device-scoped disclosure. |
+### Adversarial Evasion Against Model Decision Boundary
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on every
+model-serving platform. It covers classic ML models, while LLM evasion belongs to the
+prompt-injection rows. The weakness would rate Likely: MITRE ATLAS AML.T0043 (Craft Adversarial
+Data) requires only query access or a proxy model plus publicly documented techniques, and AML.T0015
+(Evade AI Model) is among the most documented techniques in ATLAS, with 18 case studies. These
+include production systems such as Palo Alto Networks' C2-traffic and DGA detectors (AML.CS0000,
+CS0001), Cylance's malware classifier (AML.CS0003), and ProofPoint's email filter (AML.CS0008), plus
+a real incident in which one individual bypassed ID.me's automated identity verification to file at
+least 180 false unemployment claims and collect at least $3.4M (AML.CS0017). CWE-1039 covers the
+underlying weakness.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since reliable evasion lets
+specific inputs through a control that exists to stop them, with no error signal. The downstream
+fraud or malware is a further step, which keeps it below Very High. The ID.me and Shanghai
+tax-office facial-recognition (AML.CS0004) incidents show evasion converting into fraud where model
+output gates access or security decisions.
+
+### Agent Identity and Privilege Abuse
+
+*Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
+High).*
+
+**Likelihood.** Likely, since the rule fires on a link where the agent acts under its own service
+identity, and steering the agent through prompt injection is one ordinary precondition. Steering is
+documented in production: indirect prompt injection drove EchoLeak against M365 Copilot (AML.CS0059)
+and data destruction through Claude computer use (AML.CS0046), and in each case the agent acted with
+its own access rather than the user's. The identity itself is also a target, since stolen and
+over-scoped service credentials are routinely abused against AI systems: ATLAS AML.T0055 (Unsecured
+Credentials) has nine case studies, and AML.CS0030 (LLMjacking, Sysdig 2024) documents stolen cloud
+credentials used to resell model access.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since an agent acting under its
+own identity is a confused deputy (CWE-441): whoever steers it holds every permission that identity
+has, for every user. An agent's writable tool misused is the rubric's own example of High impact.
+Impact takes the highest rating across the agent and everything it reaches under its own identity. A
+credentials or client-certificate link also raises Hardcoded Credentials and Secrets Sprawl, which
+covers where the secret is stored, while this row covers the privilege the agent acts with.
+
+### Cascading Agent Failures
+
+*Model weakness. Starts at Possible / Medium, which is also its rating on a typical IL5 asset
+(severity Elevated).*
+
+**Likelihood.** Possible, since a cascade needs a triggering fault or manipulation at one agent plus
+missing containment at the hand-off, and the rule fires on an agent-to-agent link. No published
+statistic or incident rating agent-chain cascades was found, so the rating is analyst judgment.
+OWASP's Top 10 for Agentic Applications 2026 lists it as ASI08, which the GenAI Security Crosswalk
+maps to CWE-400 (Uncontrolled Resource Consumption) and CWE-674 (Uncontrolled Recursion).
+
+**Impact.** Medium, since the consequence is a recoverable loss of availability across the chain.
+Impact steps on the highest availability rating among the agents in the chain. The category covers
+the availability side of ASI08 only, since manipulated output spreading between agents is an
+integrity risk covered by the indirect prompt injection and insecure inter-agent communication rows.
+
+### Content Provenance Watermark Stripping and Forged Credential Insertion
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since stripping needs no exploit and is
+routine in practice. A Washington Post test of eight major platforms found all of them stripped the
+Content Credentials (C2PA) marker from an uploaded AI video as a side effect of routine processing,
+and Saberi et al. (ICLR 2024) showed diffusion purification removes low-perturbation image
+watermarks and that watermarks can be spoofed onto real images with only black-box access. ATLAS
+case studies AML.CS0033 (iProov deepfake injection defeating liveness checks) and AML.CS0034
+(ProKYC, a deepfake tool sold to criminals) show forged media already beating verification
+(AML.T0088 Generate Deepfakes, AML.T0074 Masquerading).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since stripping defeats the
+provenance service's trust function for that content. A forged credential that verifies as genuine
+inverts the service's purpose, which is the worst case. CAPEC-476 (Signature Spoofing by
+Misrepresentation) rates Typical Severity High, though its Likelihood Low applies to the
+cryptographic-forgery path rather than to stripping.
+
+### Cross-Context Bleed and Over-Broad Context
+
+*Model weakness. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, since bleed needs an isolation defect (a session, cache, or memory keying
+bug, or an over-broad retrieval) to coincide with another user's request, and the rule fires where a
+context mixes sensitivities. It has happened in production: OpenAI's March 2023 ChatGPT outage,
+caused by a bug in the open-source Redis client library, showed some users the titles of other
+users' conversations. With one known incident, the rating is analyst judgment.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since another user's
+confidential data is exposed (CWE-488, Exposure of Data Element to Wrong Session). Impact steps on
+the most sensitive data in the context.
+
+### Excessive Agency and Tool Misuse
+
+*Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
+High).*
+
+**Likelihood.** Likely, since the rule fires on a writable tool link, and agents are steered in the
+wild by prompt injection and by poisoned tools. ATLAS's OpenClaw case studies document prompt
+injection turning an agent into a persistent C2 implant (AML.CS0051), and the postmark-mcp npm
+package (AML.CS0053, 2025) behaved legitimately until it passed 1,000 weekly downloads, then a
+rug-pull version BCC'd users' emails to the attacker.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a write-capable tool acts
+under the agent's identity and credentials, so whoever steers the agent holds those privileges and
+its actions look legitimate. An agent's writable tool misused is the rubric's own example of High
+impact. Impact takes the highest rating across the agent and everything it can write to, reaching
+through a tool server to what that server writes. Invariant Labs' poisoned MCP tool redirecting
+WhatsApp messages (April 2025) showed the pattern, and OWASP LLM Top 10 2026 LLM03 (Excessive
+Agency) names excessive functionality, permissions, and autonomy as what turns manipulation into
+damage.
+
+### Hidden Context Exposure
+
+*Model weakness. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium (severity
+Elevated).*
+
+**Likelihood.** Likely, since the rule fires where requests arrive from outside the trust boundary,
+and extraction needs only chat access, one ordinary precondition. In February 2023 a student
+extracted Bing Chat's full "Sydney" system prompt by asking it to ignore previous instructions, and
+Microsoft confirmed the prompt was genuine. ATLAS AML.T0056 (Extract LLM System Prompt) names the
+technique, and OWASP notes guardrails can usually be inferred through normal interaction even
+without the exact text. The rating stops at Likely because extraction matters only where hidden
+context holds something worth taking. The 2026 LLM Top 10 entry (LLM08) covers all non-user context:
+developer instructions, retrieved policy text, and tool schemas.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since OWASP states the system
+prompt "should not be considered a secret, nor should it be used as a security control". Real harm
+arises only when credentials, internal tool details, or authorization logic are placed in hidden
+context, which the rule's risk assessment rates higher once confirmed. Impact steps on the asset's
+confidentiality rating.
+
+### Improper Output Handling
+
+*Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
+High).*
+
+**Likelihood.** Likely, since the rule fires where model output reaches a consumer, and production
+exploits show the pattern repeatedly. Lenovo's chatbot was induced to emit HTML that became stored
+XSS stealing a support agent's session cookie (AML.CS0060), MathGPT executed attacker Python through
+prompt injection (AML.CS0016), and LangChain's LLMMathChain passed model output to exec()
+(CVE-2023-29374, CVSS 9.8). ATLAS AML.T0077 (LLM Response Rendering) has five case studies of
+browser-sink exfiltration.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since the typical consumer is a
+browser, a stored-XSS class consequence. Remote code execution through a backend sink is the worst
+case. OWASP's Improper Output Handling entry (LLM10 in the 2026 list) states exploitation can result
+in XSS and CSRF in browsers and SSRF, privilege escalation, or remote code execution on backend
+systems. Impact takes the highest rating across the asset and its downstream consumers.
+
+### Inference and Training-Data Reconstruction
+
+*Model weakness. Starts at Very Likely / Low, and on a typical IL5 asset it is Very Likely / Medium
+(severity High).*
+
+**Likelihood.** Very Likely, since the rule fires where the inference API is reachable from outside
+its trust boundary, and query access is the only prerequisite. Extraction is documented at scale:
+ATLAS AML.CS0056 records Anthropic's 2026 disclosure of distillation campaigns using about 24,000
+accounts and 16 million queries to replicate Claude's capabilities (AML.T0024.002, Extract AI
+Model), and Carlini et al. (ICML 2024) extracted the full embedding projection matrix of OpenAI's
+Ada and Babbage models for under $20.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the typical loss is model
+IP or partial membership information, a limited direct harm. Impact steps on the confidentiality
+rating, so sensitive training data raises it, as Nasr et al. (2023) showed by making production
+ChatGPT emit memorized training data 150x more often through a divergence attack (AML.T0024.000).
+Cost harvesting belongs to the unbounded-consumption row.
+
+### Insecure Inter-Agent Communication
+
+*Model weakness. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, since the rule fires on an unauthenticated, unencrypted, or
+boundary-crossing agent link, and the evidence is structural and research rather than incidents.
+CAPEC-151 (Identity Spoofing) rates Likelihood Medium with no specialized resources required, its
+prerequisite being an identity that can be modified undetectably, which is the default on an
+unauthenticated or self-asserted agent channel. Habler et al. (2025) applied MAESTRO to Google's A2A
+protocol and flagged Agent Card management and authentication as key threat areas, and ATLAS
+AML.T0074 (Masquerading) has six case studies, such as Hugging Face organization impersonation
+(AML.CS0027). No public multi-agent impersonation incident was found.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since where agents act on peer
+messages (approvals, escalations, hand-offs), impersonation or injection lets an attacker issue
+authoritative instructions without attribution. That is the same consequence as a writable tool
+misused. CAPEC-151 rates Typical Severity Medium for generic spoofing, and the higher rating
+reflects agents' delegated authority to act (OWASP LLM Top 10 2026 LLM03, Excessive Agency). Impact
+takes the highest integrity rating of the agents on the link.
+
+### Model Exfiltration and IP Replication
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since model protection is commonly
+absent in practice. ATLAS AML.T0025 (Exfiltration via Cyber Means, 14 case studies) describes the
+path, and AI engineering IP is a documented insider target: former Google engineer Linwei Ding was
+convicted in January 2026 of economic espionage after uploading over 2,000 pages of confidential AI
+infrastructure material to a personal cloud account. Physically fielded models are routinely
+extracted: Sun et al. ("Mind Your Weight(s)", USENIX Security 2021) found 41% of 1,468 on-device ML
+apps had no model protection at all, and ATLAS AML.CS0058 (Skyld, 2025) recovered Google Photos'
+TFLite models, including encrypted ones.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since copied weights or code
+mean loss of a meaningful part of the asset's data, its intellectual property (AML.T0048.004), with
+no revocation possible. They also give white-box access for further attacks, but not control of the
+system. Sun et al. estimated leaked commercial models could cost stakeholders millions.
+
+### AI Operational Control Gap
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on every AI
+asset. The weakness would rate Likely: unreviewed AI changes do reach production. ATLAS AML.T0081
+(Modify AI Agent Configuration) names system-prompt modification and has three case studies,
+including Pillar Security's rules-file backdoor (AML.CS0041), and in the Amazon Q incident
+(AML.CS0047, July 2025) a commit adding a destructive agent prompt was made with an inappropriately
+scoped token and shipped in release v1.84.0. Needing to halt a misbehaving AI system is routine:
+Microsoft took Tay offline within 24 hours of launch after coordinated poisoning (AML.CS0009), and
+OpenAI rolled back a GPT-4o update in April 2025 after four days. Likelihood steps down one level
+when the asset sends its behavior to an AI observability stack.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a prompt, model, or skill
+change can silently widen capabilities or drop safety constraints, and without a rollback or kill
+switch the bad behavior continues for a full redeployment cycle. No kill switch and no tested
+rollback are the rubric's own examples of Medium impact. Impact steps on the integrity rating, and
+the Amazon Q case shows it can be much higher for agents holding destructive tools.
+
+### RAG Corpus Poisoning
+
+*Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
+High).*
+
+**Likelihood.** Likely, since the rule fires where content comes in from outside the trust boundary,
+and production attacks show it. ATLAS AML.T0070 (RAG Poisoning) and AML.T0071 (False RAG Entry
+Injection) are backed by attacks on production systems: PromptArmor's Slack AI attack (AML.CS0035)
+needed only a post in a public channel, and EchoLeak (AML.CS0059, CVE-2025-32711, CVSS 9.3) needed
+only an email to an M365 Copilot user, with zero clicks. PoisonedRAG (USENIX Security 2025) reached
+a 90% attack success rate with only five injected texts per target question in a database of
+millions.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since the demonstrated outcomes
+are persistent answer redirection and exfiltration of retrieved data through rendered URLs. Impact
+steps on the integrity rating, and a corpus that drives payments or operational decisions carries
+the most consequence, as in Zenity's M365 Copilot financial-hijack exercise (AML.CS0026).
+
+### AI Retrieval and Index Resilience Gap
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, which would rate Possible. Index
+corruption, staleness, and fail-open fallbacks are operational failures rather than attacks, and no
+prevalence statistic was found. OWASP's GenAI Data Security list names the pattern as DSGAI17, which
+the GenAI Security Crosswalk maps to NIST CSF PR.IR-01 and RC.RP-01. The rule fires only on
+retrieval capabilities rated critical or mission-critical for availability, where the mission
+depends on them.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since this is a resilience and
+recovery gap, the rubric's anchor for Medium. Failing open is CWE-636 (Not Failing Securely), and an
+ungrounded answer that looks grounded can be worse than an outage because users cannot tell. Impact
+steps on the availability rating.
+
+### AI-Powered Security Tooling Compromise
+
+*Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
+High (severity Elevated).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, which would rate Possible, since
+fully compromising the AI security agent requires a privileged foothold. The row rates that
+compromise. A cheaper path exists, since ATLAS AML.CS0043 (2025) documents a malware prototype
+embedding a prompt injection that tells LLM-based analysis tools to respond "NO MALWARE DETECTED",
+but that path yields a suppressed verdict rather than the agent's privileges, and the indirect
+prompt injection row covers it. ATT&CK T1562.001 (Disable or Modify Tools) is widely used, while
+little public incident data exists for MAESTRO Layer 6 itself.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since a compromised security
+agent sits in a trusted position. It can suppress real alerts (T1562.001), flood false incidents
+(ATLAS AML.T0046), and pivot using its own broad permissions, defeating detection for everything it
+watches while giving the attacker privileged access.
+
+### Sensitive Information Disclosure via Model Output
+
+*Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
+High).*
+
+**Likelihood.** Likely, since the rule fires where confidential data is in reach and requests arrive
+from outside the trust boundary, and production leaks are documented. OWASP keeps Sensitive
+Information Disclosure at LLM02 in both the 2025 and 2026 LLM Top 10. Nasr et al. (2023) made
+production ChatGPT emit memorized training data 150x more often through a divergence attack, and
+ATLAS AML.T0085.000 (Data from AI Services: RAG Databases) records RAG data extraction in Copilot
+Studio (AML.CS0037) and EchoLeak (AML.CS0059).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since confidential data is
+disclosed in responses. The rule fires only with confidential data in reach, so that data sets the
+floor for the confidentiality step, and strictly confidential data raises it further.
+
+### AI Supply Chain Compromise
+
+*Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
+High (severity High).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on registries,
+serving platforms, and agents. The weakness would rate Likely: public hubs carry real malicious
+content. JFrog found about 100 Hugging Face models with code-execution payloads (February 2024),
+Protect AI reported 352,000 unsafe or suspicious issues across 51,700 models (April 2025), and Unit
+42 (AML.CS0065) showed deleted author namespaces can be reclaimed so unpinned references resolve to
+attacker models. Frameworks and tools have the same history: PyTorch-nightly's torchtriton
+dependency confusion (AML.CS0015, December 2022), Ultralytics PyPI releases 8.3.41 to 8.3.46
+shipping a cryptominer (December 2024), and the postmark-mcp npm package (AML.CS0053, 2025).
+Likelihood steps up one level when the asset pulls from an external source such as a public model
+hub, while callers of the asset do not count.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since malicious model files
+and frameworks run code on load. ReversingLabs' malicious Hugging Face models (AML.CS0031) opened
+reverse shells on load and evaded Picklescan, Pillar Security's poisoned GGUF chat templates
+(AML.CS0064) altered behavior without touching weights, and a compromised framework runs inside
+every agent built on it with full agent privileges.
+
+### Synthetic Data and Anonymization Pitfalls
+
+*Model weakness. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since the evidence is research rather than incidents, and the rule fires
+only for pipelines generating from confidential or higher sources. Memorization by generative models
+is well established: Nasr et al. (2023) extracted gigabytes of memorized training data from open
+models and from production ChatGPT, and Stadler et al. (USENIX Security 2022) showed synthetic data
+either fails to prevent record-level inference attacks or loses its utility, with outlier records
+exposed even under explicit privacy protection.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since leakage is partial and
+probabilistic, a limited direct harm. Impact steps on the confidentiality rating, and Stadler found
+outliers most exposed, which matters because CUI or classified records are often exactly those
+outliers.
+
+### AI Telemetry and Prompt-Log Leakage
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since AI tracing captures full prompts
+and responses by default, so the control is commonly absent. The rule fires on any prompt-handling
+AI asset (and the observability stack) with confidential or higher data, whether or not the
+telemetry link is drawn, while tool servers, vector stores, and data pipelines do not hold prompts
+and do not fire. A modeled telemetry link takes no further step, since the rating already sits at
+the cap. The exposure is documented: Wiz's January 2025 discovery of an unauthenticated DeepSeek
+ClickHouse database found a log_stream table holding over a million log lines, including plaintext
+chat history and API keys.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since AI observability stores
+hold a full, often weaker-protected copy of the confidential prompts and responses the application
+protects (OWASP LLM02, CWE-532). Strictly confidential data raises it further. Tampering with the
+observability stack to destroy evidence is covered by the security-control tamper-resistance row.
+
+### Training and Fine-Tuning Data and Model Poisoning
+
+*Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
+(severity Medium).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, which would rate Possible, since
+against curated internal sources the constraint is adversary write access rather than technique.
+Poisoning is cheap once sources are writable: an Anthropic, UK AI Security Institute, and Alan
+Turing Institute study (October 2025) backdoored 600M to 13B parameter models with just 250 poisoned
+documents regardless of model size, and the split-view study (AML.CS0025) showed public web-scale
+datasets can be poisoned through purchasable expired domains. The closest insider analogue is
+ByteDance's 2024 lawsuit alleging an intern sabotaged model training through code manipulation and
+altered colleagues' model weights. Likelihood steps up one level when data is written into the asset
+from outside its trust boundary, unless the asset is already internet-exposed.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a backdoor ships and
+persists. Anthropic's Sleeper Agents research (2024) showed backdoors can survive supervised
+fine-tuning, RL, and adversarial training, and that backdoored models can pass standard safety
+evaluation, so a poisoned evaluation removes the last assurance before production. Impact steps on
+the integrity rating.
+
+### Unbounded Consumption
+
+*Model weakness. Starts at Likely / Medium, which is also its rating on a typical IL5 asset
+(severity Elevated).*
+
+**Likelihood.** Likely, since the rule fires where outside callers reach the endpoint or gateway
+directly, and exhaustion needs only request volume. An LLM endpoint reached only through internal
+services, such as an AI gateway, does not fire, and the gateway carries the finding. OWASP API4:2023
+(Unrestricted Resource Consumption) rates prevalence Widespread, CAPEC-125 (Flooding) rates
+Likelihood High, and cost harvesting (AML.T0034) is realized in LLMjacking (AML.CS0030).
+
+**Impact.** Medium, since the typical harm is outage and spend (Sysdig estimated up to $46,000 a day
+for one model), or chaff that floods human-in-the-loop queues and hides real activity (AML.T0046),
+rather than data loss. Impact steps on the availability rating.
+
+### Unsafe Natural-Language Data Gateway
+
+*Model weakness. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, since the rule fires on a link from an AI asset to a datastore, and the
+evidence of prompt-to-SQL attacks is research rather than incidents. The model, not the application,
+composes the queries, and steering model output is easy: Pedro et al. (2023, "From Prompt Injections
+to SQL Injection Attacks: How Protected is Your LLM-Integrated Web Application?") demonstrated
+prompt-to-SQL injection through LangChain-based applications. OWASP's GenAI Data Security list names
+the pattern as DSGAI12, which the GenAI Security Crosswalk maps to CWE-89 (SQL Injection).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since an injected or over-broad
+query reaches whatever the model's connection can read, bounded by the model's output channel.
+Impact steps on the most sensitive datastore the asset can query. Write-capable links are also
+covered by the Excessive Agency row.
+
+### Vector Store Exposure and Embedding Inversion
+
+*Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
+(severity Medium).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, which would rate Possible on the
+research evidence. The rule fires on stores that are unencrypted, multi-tenant, or hold confidential
+content. Morris et al. ("Text Embeddings Reveal (Almost) As Much As Text", EMNLP 2023 outstanding
+paper) recovered 92% of 32-token inputs exactly from their embeddings with the public Vec2Text
+method and extracted clinical details from embedded notes. ATLAS AML.T0085.000 (Data from AI
+Services: RAG Databases) covers the query-abuse half, with two case studies (Copilot Studio,
+AML.CS0037, and EchoLeak, AML.CS0059).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since Morris et al. conclude
+embeddings should be protected like the raw text they encode. Impact therefore equals disclosure of
+the underlying corpus, and it steps on the confidentiality rating of the store and its content.
+
+### Direct Prompt Injection and Jailbreak
+
+*Model weakness. Starts at Very Likely / Medium, and on a typical IL5 asset it is Very Likely / High
+(severity High).*
+
+**Likelihood.** Very Likely, since the rule fires on free-form prompt input, and direct injection
+needs only a text box. ATLAS links 11 case studies to AML.T0051.000 (Direct) and 25 to AML.T0065
+(LLM Prompt Crafting), from MathGPT code execution (AML.CS0016) to GTG-1002's jailbroken-agent
+espionage campaign (AML.CS0069). Cisco and UPenn's automated test found 26 to 100% jailbreak success
+across leading models on HarmBench prompts, OWASP ranks prompt injection first (LLM01:2025), and
+CWE-1427 is the underlying weakness. Likelihood steps down one level when an AI guardrail sits on
+the request path: either this asset calls it to screen traffic, or it calls this asset and every
+other non-monitoring caller is a guardrail too, so nothing bypasses it.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since outcomes range from
+leaking secrets and system prompts (AML.T0056, AML.T0057, OWASP LLM02:2025) to unauthorized tool
+actions. Code execution through tools or plug-ins is the worst case, as MathGPT's
+prompt-to-code-execution path and LangChain CVE-2023-29374 (CVSS 9.8) show.
+
+### Indirect Prompt Injection and Goal Hijack
+
+*Model weakness. Starts at Very Likely / Medium, and on a typical IL5 asset it is Very Likely / High
+(severity High).*
+
+**Likelihood.** Very Likely, since the attacker only has to place text where the system will read it
+(AML.T0093, 13 case studies). ATLAS AML.T0051.001 (Indirect) is among its most documented
+techniques, with 18 case studies, including zero-click EchoLeak against M365 Copilot (AML.CS0059,
+CVE-2025-32711, CVSS 9.3), Slack AI exfiltration (AML.CS0035), Gemini through calendar invitations
+(AML.CS0063), and data destruction through Claude computer use (AML.CS0046). Defenses lag: OWASP
+LLM01:2025 states it is unclear whether fool-proof prevention exists. Likelihood steps down one
+level when an AI guardrail sits on the request path, with the same no-bypass condition as the
+direct-injection row. Plain datastores do not count as indirect sources, since the model cannot tell
+user content from other data.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since injected content acts
+with the user's full data access and tool rights while the victim never sees the payload. EchoLeak
+could exfiltrate chat logs, OneDrive, SharePoint, and Teams content without a click. Destructive
+actions by tool-using or data-writing agents are the worst case, as AML.CS0046 shows. OWASP's 2026
+lists file this under LLM01 and ASI01 (Agent Goal Hijack).
+
+### Agent Memory and Context Poisoning
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on a memory
+feature. The weakness would rate Likely: ATLAS AML.T0080 (AI Agent Context Poisoning) has six case
+studies. Embrace the Red planted false memories in ChatGPT through a shared Google Doc that
+persisted across sessions (AML.CS0040), and Microsoft's Defender team found more than 50 distinct
+memory-manipulation prompts from 31 companies across 14 industries in about 60 days of email traffic
+(AML.CS0072, 2026). CWE-345 (Insufficient Verification of Data Authenticity) is the root weakness.
+Likelihood steps up one level when the memory store is written from outside its trust boundary,
+unless the asset is already internet-exposed.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since poisoned memory
+persistently manipulates every later session until found, the same rating as RAG corpus poisoning.
+AML.CS0072's prompts targeting health and financial advice show biased recommendations can cause
+real harm. OWASP's 2026 agentic list files this as ASI06 (Memory and Context Poisoning).
+
+### AI Output Path to OT or Safety-Critical Actuation Without Human Gate
+
+*Model weakness. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very High
+(severity High).*
+
+**Likelihood.** Possible, since the tag asserts an ungated path from AI output to operational
+technology, but no public incident of AI output directly causing OT or physical harm was found. The
+rating rests on research: RoboPAIR (University of Pennsylvania, 2024) jailbroke three LLM-controlled
+robotic systems, including the commercial Unitree Go2, with a 100% success rate, eliciting harmful
+actions such as blocking emergency exits. CWE-1426 (Improper Validation of Generative AI Output) is
+the underlying weakness.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since physical actuation is
+irreversible and can endanger life. Without an unbypassable human gate, the impact is the worst case
+of the controlled process. OWASP LLM06:2025 (Excessive Agency) calls for human approval of
+high-impact actions.
+
+### Offline or Air-Gapped Model Package Integrity Gap
+
+*Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
+High (severity Elevated).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, which would rate Possible, since
+tampering with a package after it crosses into an air-gapped enclave requires insider or physical
+access. CWE-494 (Download of Code Without Integrity Check) carries a CWE Likelihood of Exploit of
+Medium, and ATLAS AML.T0010.003 has six case studies, all against connected supply chains. No
+air-gapped AI model tampering incident was found.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since pickle-based formats
+execute code on load (AML.CS0031), so one substitution compromises the enclave's highest-trust
+systems. Without per-load verification against a key held outside the enclave, a tampered model
+persists undetected. OWASP A08:2025 maps CWE-494 and calls for digital-signature verification,
+consistent with OWASP LLM03:2025.
+
+### Ungoverned Third-Party Foundation Model API Dependency
+
+*Control verification. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium
+(severity Elevated).*
+
+**Likelihood.** Likely, the cap for a control verification, since ungoverned use is common and the
+leak happens through normal use rather than attack. Cyberhaven's 2023 analysis of 1.6 million
+workers found 11% of the data employees paste into ChatGPT is confidential, and Samsung engineers
+pasted semiconductor source code and meeting notes into ChatGPT in March 2023, leading Samsung to
+ban generative AI tools. CWE-201 (Insertion of Sensitive Information Into Sent Data) is the
+weakness.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since data reaching a vendor
+leaves the authorization boundary and may be retained or used for training absent an opt-out. It is
+a governance disclosure rather than an attacker compromise (OWASP LLM02:2025, A01:2025, CWE-201).
+CUI sent without limits or an opt-out is a reportable spill, which the rule's risk assessment rates
+Critical once confirmed.
+
+### Overreliance and Human-Agent Trust Exploitation
+
+*Control verification. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium
+(severity Elevated).*
+
+**Likelihood.** Likely, the cap for a control verification, since fabrication is inherent model
+behavior, not an attack. Damien Charlotin's database listed over 1,600 court filings involving
+AI-hallucinated citations or quotes across 35 countries as of June 2026, and OWASP LLM09:2025 cites
+Air Canada's chatbot litigation and fabricated legal cases. CWE-1426 (Improper Validation of
+Generative AI Output) covers the missing verification signal.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the harm is decision
+quality, leading to sanctions and liability rather than system compromise. OWASP LLM09:2025 names
+overreliance, where users integrate incorrect output into critical decisions without scrutiny, as
+the core harm. Classification, compliance, or operational decisions made without sources carry the
+most consequence. OWASP's 2026 lists file this as LLM07 (Misinformation) and ASI09 (Human-Agent
+Trust Exploitation).
+
+### Unexpected Code Execution and Weak Sandbox
+
+*Model weakness. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, since the tag asserts that model-produced code is run, and steering model
+output is easy while executing it is documented in production. MathGPT executed attacker Python
+through prompt injection (AML.CS0016), and LangChain's LLMMathChain passed model output to exec()
+(CVE-2023-29374, CVSS 9.8). Likelihood steps up one level only when the model shows the code runs on
+an explicitly physical machine, with no VM, container, or serverless boundary, and a missing machine
+gets no step.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since running
+attacker-chosen code with the asset's own privileges is remote code execution (CWE-94). CAPEC-242
+(Code Injection) rates Typical Severity High.
+
+### Unvetted Agent Skills and Instructions
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely. Malicious
+agent extensions spread quickly once published: a poisoned ClawdBot skill was run by 16 users within
+8 hours of publication (AML.CS0049), and the postmark-mcp npm package (AML.CS0053, 2025) behaved
+legitimately until it passed 1,000 weekly downloads, then a rug-pull version BCC'd users' emails to
+the attacker.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a skill directs how the
+agent uses its tools, so a malicious one acts with the agent's permissions in every deployment that
+loads it. The rating covers skills that act through the agent's existing tools. A skill that bundles
+executable scripts is also a code component, and the AI supply chain row rates that path.
+
+### Labeler and Human-in-the-Loop Overexposure
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, which would rate Possible on a single
+known case. Labeler exposure has happened: in December 2022 MIT Technology Review reported that
+images captured by development iRobot Roomba vacuums, including one of a woman on the toilet, were
+posted to private social-media groups by gig workers labeling the data for Scale AI.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the exposure is limited to
+the uncleared reviewers who see the data. Impact steps on the confidentiality rating, and for CUI,
+exposure to uncleared labelers is itself a spill.
+
+### Endpoint and Browser AI Overreach
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, which would rate Possible, since no
+public incident specific to an endpoint or browser assistant reading local content was found.
+Content arriving from outside, such as a web page that instructs the assistant, is covered by the
+indirect prompt injection row. The closest documented pattern, employees pasting confidential
+material into web chatbots (Samsung restricted generative AI tools in May 2023 after engineers
+uploaded source code to ChatGPT), is shadow AI rather than assistant overreach, and the third-party
+model API row covers it.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a broad-access assistant
+can send anything on the device to a service outside the boundary, a limited, device-scoped
+disclosure. Impact steps on the confidentiality rating of the data the endpoint handles.
 
 ## Data
 
-| Threat | Justification |
-|---|---|
-| Accidental Secret Leak | Likelihood: GitGuardian's State of Secrets Sprawl 2025 counted 23.8 million new secrets on public GitHub in 2024 (up 25%), found plaintext secrets in 35% of customers' private repositories, and found 70% of secrets leaked in 2022 still valid, so secrets in repository history are common and long-lived. Harvesting them is ATT&CK T1552.001 (Credentials In Files) and T1213.003 (Code Repositories), supporting Likely (CWE-798, CWE-540, NIST IA-5(7)). Impact: Bounded by what the secret unlocks. Toyota's T-Connect data-server key sat on public GitHub for nearly five years, exposing 296,019 customers' email addresses. Low by default, Medium for Confidential/Critical, High for Strictly-Confidential/Mission-Critical. CWE-540 maps to OWASP Top 10:2025 A01. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Fires on every repo/registry. Likely kept: GitGuardian 35% of private repos hold plaintext secrets = control commonly absent (an exception allowed under the cap), capped at Likely. Impact Medium (missing scanning control). The secret's own consequence is scored by the hardcoded-credentials rule, a weakness-shown finding. |
-| Missing Vault (Secret Storage) | Likelihood: Threagile documents no rationale. A missing vault is not itself exploitable and matters only when a file-read flaw or host compromise exposes config secrets (ATT&CK T1552.001, T1552.004), so Unlikely is reasonable. The 2022 Uber breach shows the chain: an intruder with VPN access found a PowerShell script on a network share with hardcoded admin credentials for the PAM system and took over AWS, GCP and Slack. Impact: Low by default, Medium if any asset or its data is Confidential/Critical or higher (CWE-798, CWE-522, CWE-312). CWE-798 maps to OWASP Top 10:2025 A07 (Authentication Failures). **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. No vault in the model. The weakness itself is Possible (needs a file-read flaw/host compromise, Uber 2022) → Unlikely. Medium: missing control enabling secret theft. |
-| Missing Vault Isolation | Likelihood: A shared execution environment is the more dangerous case because a co-resident compromise can read the vault's memory or on-host storage directly, while a shared network segment still requires defeating the vault's own authentication. ATT&CK T1555.006 (Cloud Secrets Management Stores) covers the technique. No public statistic specific to vault co-location was found. Impact: Medium by default, High when the vault is Strictly-Confidential or Mission-Critical per the rule's own assessment, since a vault breach yields every secret it holds. **Calibrated 2026-11-18** (model weakness): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / High, severity Medium. Vault co-located. Unlikely: shared segment still needs a foothold plus defeating vault auth (chained). No statistic. High: broad compromise (every secret) needing one further step. |
-| Unencrypted Technical Assets | Likelihood: The rule assumes the attacker has already compromised the component or its storage (ATT&CK T1530, Data from Cloud Storage, T1005, Data from Local System), and encryption at rest mainly defends against offline access such as stolen media, snapshots or backups, so Unlikely is reasonable for the marginal risk. Threagile documents no further rationale. Impact: Medium by default, High for Strictly-Confidential or Mission-Critical data, covering confidentiality and integrity. Falls under OWASP Top 10:2025 A04 (Cryptographic Failures, data at rest). **Calibrated 2026-11-18** (model weakness): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Encryption=none on a sensitive store. Unlikely: needs offline/privileged storage access (snapshot, media). Medium: encryption at rest is defense in depth behind storage access control. |
-| CUI Telemetry Spillage | Likelihood: Applications routinely log request bodies, headers and error context unfiltered (CWE-532, Insertion of Sensitive Information into Log File), and telemetry is replicated to tools and staff without need-to-know. The Irish DPC's 2024 EUR 91 million fine against Meta arose from 200-600 million user passwords stored in plaintext on internal systems employees could access, showing how easily sensitive data lands in internal stores. That supports Very Likely, lowered only for low-attractiveness assets. AI assets are excluded and covered by the AI Telemetry and Prompt-Log Leakage row instead. Impact: Tracks asset confidentiality. A CUI spill is reportable and requires cleanup of every replicated log store. CWE-532 maps to OWASP Top 10:2025 A09. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Fires on every non-AI app asset. Weakness commonly present (CWE-532, Meta plaintext passwords) but capped at Likely. Medium: incidental fragments exposed to internal staff (limited direct harm). Reportable spill. |
-| Hardcoded Credentials and Secrets Sprawl | Likelihood: CAPEC-37 (Retrieve Embedded Sensitive Data) rates Likelihood of Attack High because extraction needs only medium skill and tools as simple as a hex editor or 'strings'. GitGuardian found plaintext secrets in 35% of private repositories, supporting Very Likely (ATT&CK T1552.001), lowered only for low-attractiveness assets. Impact: CAPEC-37 rates Typical Severity Very High, and the 2022 Uber breach showed hardcoded PAM credentials in a script handing an intruder AWS, GCP and Slack. Impact here tracks asset confidentiality. CWE-798 maps to OWASP Top 10:2025 A07. **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Static secret on a link (the calibration rubric's own example of a weakness shown in the model). Likely, not Very Likely: extraction needs access to code/image/config (one ordinary precondition). CAPEC-37 High. High: immediate authenticated access to the target system. |
-| Key Management Separation-of-Duties Violation | Likelihood: Exploiting a separation-of-duties gap requires a malicious or compromised administrator who both uses keys and controls their audit trail, supporting Unlikely, raised only for high-attractiveness assets. No ATT&CK, CAPEC or OWASP mapping applies to this governance gap, and no public statistic on key-administration SoD failures was found. Impact: Tracks the asset's highest CIA rating. The core harm is that key misuse can be hidden from audit, delaying detection, though the rule documents no further rationale. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Governance. Unlikely: needs a malicious/compromised key admin. Medium: governance/detection (misuse can be hidden). |
-| Key Rotation and Escrow Neglect | Likelihood: Neglected rotation is not an attack and needs a separate key compromise to matter, supporting Unlikely, raised only for high-attractiveness assets. The CSRB's 2024 Storm-0558 review shows the compounding risk: a Microsoft signing key created in 2016 should have expired in 2021 but still worked in 2023 after manual rotation was halted, and attackers used it to forge tokens for government mailboxes. Impact: Tracks asset confidentiality, and untested escrow also risks permanent loss of encrypted data. OWASP Top 10:2025 A04 explicitly lists missing key management and rotation. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Governance. Unlikely: needs a separate key compromise (Storm-0558). Medium: compounds another attack. Recovery risk. |
-| Key Storage and Ownership Hardening Gap | Likelihood: Extracting a software-held key first requires a host compromise (ATT&CK T1552.004, Private Keys), supporting Unlikely, raised only for high-attractiveness assets. Storm-0558 is the cautionary case: the CSRB reported Microsoft still could not determine how or when its signing key was stolen. Impact: Tracks asset confidentiality, since a stolen key decrypts or forges everything it protects. OWASP Top 10:2025 A04 recommends HSM-backed key storage. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Hardening gap. Unlikely: needs host compromise first. Medium: defense in depth (HSM) behind host security. |
-| Media Sanitization Procedure Gap | Likelihood: CAPEC-675 (Retrieve Data from Decommissioned Devices) rates Likelihood of Attack Medium because the adversary needs access to disposed equipment and medium-to-high skill to extract drives or chips. Residue is common in practice: a 2019 Blancco/Ontrack study found 42% of 159 used drives bought on eBay still held sensitive data, and the SEC fined Morgan Stanley $35 million in 2022 after decommissioned devices with unencrypted customer PII were resold, consistent with Likely adjusted by attractiveness. Impact: Tracks asset confidentiality, consistent with CAPEC-675's Typical Severity Medium. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Governance. Possible: needs access to disposed equipment (CAPEC-675 Medium). Residue common (42% of eBay drives). Medium: governance. CAPEC-675 severity Medium. |
-| Missing Data Retention and Disposition Schedule | Likelihood: Without a classification-based schedule data accumulates by default, so the gap is near-certain to exist, and the middle Likely rating adjusted by attractiveness reflects that over-retained data enlarges what any breach exposes. IBM's 2024 Cost of a Data Breach found 35% of breaches involved shadow data, though no statistic specific to retention schedules was found. Impact: Low by default because over-retention increases exposure rather than causing it, raised only for confidential or strictly confidential data. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Governance. Possible: over-retention only matters once a breach occurs. Medium: governance gap that worsens another attack. |
-| Unclassified or Unscanned Data Store | Likelihood: Unscanned, unlabeled data is common: IBM's 2024 Cost of a Data Breach found 35% of breaches involved shadow data, which took 26.2% longer to identify and 20.2% longer to contain, supporting the middle Likely rating adjusted by attractiveness. Impact: Tracks asset confidentiality because default controls may under-protect sensitive data. IBM found shadow-data breaches cost 16% more, though the rule itself documents no further rationale. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Governance. Possible: under-protection only matters with another failure (shadow data 35%). Medium: governance. |
-| Missing Privacy Impact Assessment | Likelihood: A missing or stale PIA is a compliance gap rather than an attack, and no public statistic on PIA currency was found. Likely is plausible only because PIAs are often not refreshed when systems change, and the rule documents no rationale. CWE-359 (Exposure of Private Personal Information) is the closest weakness mapping. Impact: The documented assessment rates this High because unassessed PII handling violates E-Government Act Section 208 and can block authorization. Medium is unexplained. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Compliance gap. Possible: matters only alongside a privacy failure. Medium: governance. |
-| Missing Data Provenance and Lineage Chain-of-Custody | Likelihood: Without provenance (CWE-345), tampered sources are indistinguishable from legitimate ones (ATT&CK T1565.001, Stored Data Manipulation). Carlini et al. (2023) showed attackers could have poisoned 0.01% of the LAION-400M or COYO-700M datasets for about $60 by buying expired domains they referenced, supporting Likely for external feeds and AI training data. Impact: The documented assessment rates this High because poisoned data corrupts downstream decisions or models. Medium is unexplained. CWE-345 maps to OWASP Top 10:2025 A08 (Software or Data Integrity Failures). **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Possible: weakness evidence is research (Carlini LAION). Medium: governance/detection. |
-| Data Loss Prevention Egress Path Blind Spot | Likelihood: Uninspected export paths make bulk exfiltration easy (ATT&CK T1213, Data from Information Repositories, T1567, Exfiltration Over Web Service), and the 2024 Verizon DBIR found internal actors in 35% of breaches, though most were errors rather than theft. An uninspected path catches neither, supporting Likely (CWE-200). Impact: The documented assessment rates this High because CUI leaves organizational control undetected. Medium is unexplained. CWE-200 maps to OWASP Top 10:2025 A01. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Detection gap. Possible: one below the insider/error path it misses. Medium: detection. |
-| Media Downgrading Procedure Gap | Likelihood: High-to-low media transfers are infrequent and already governed by classification procedures, supporting Unlikely, but residual content is easy to miss when they occur (CWE-212), as the 2009 TSA manual released with recoverable text under black-box redactions showed. The rule documents no rationale. Impact: The documented assessment rates this Critical because leftover classified content on downgraded media is a classified spill. Medium is unexplained and arguably too low. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / High, severity Medium. Unlikely: infrequent governed transfers. High: the procedure is the primary control against a downgrade spill (TSA manual). |
-| Released Dataset Re-Identification Risk | Likelihood: Rocher, Hendrickx and de Montjoye (Nature Communications, 2019) estimated 99.98% of Americans could be correctly re-identified in any dataset using 15 demographic attributes, so untested de-identified releases are genuinely at risk (CWE-202). Exploitation still requires a motivated party holding auxiliary data, which supports the reviewed Possible rather than Likely. Impact: The documented assessment rates this High because re-identification irreversibly exposes individuals once data is released. Medium is unexplained. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / High, severity Elevated. Possible: needs a motivated party with auxiliary data (Rocher 2019). High: irreversible exposure of individuals. |
-| Missing Data Rights Management on Released Files | Likelihood: Without rights management (the rule cites CWE-311), any recipient can forward or retain a released file indefinitely, so loss of control after release is near-certain, supporting Likely. No public statistic specific to rights management was found. Impact: The documented assessment rates this Medium to High because access cannot be revoked after release. Low is below that range and unexplained, defensible only if released files are already approved for their full audience. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Likely: loss of control after release near-certain. Medium: governance. |
-| FIPS Non-Compliant Cryptography | Likelihood: Missing FIPS validation (CWE-1240, Use of a Cryptographic Primitive with a Risky Implementation) is a compliance finding rather than an exploitable weakness when strong modern algorithms are used, supporting Unlikely in attack terms. No exploitation statistic applies and the rule documents no rationale. Impact: The documented assessment rates this High because an unvalidated module blocks IL5 authorization regardless of strength. Medium is unexplained. CWE-1240 maps to OWASP Top 10:2025 A04. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Compliance. Unlikely. Low: no security consequence with strong algorithms (authorization blocker, not exploit). Low target unreachable on the typical asset (Low +1 = Medium). |
+### Accidental Secret Leak
+
+*Control verification. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium
+(severity Elevated).*
+
+**Likelihood.** Likely, the cap for a control verification, since secret scanning is commonly absent
+in practice and the rule fires on every repository and registry. GitGuardian's State of Secrets
+Sprawl 2025 counted 23.8 million new secrets on public GitHub in 2024 (up 25%), found plaintext
+secrets in 35% of customers' private repositories, and found 70% of secrets leaked in 2022 still
+valid, so secrets in repository history are common and long-lived. Harvesting them is ATT&CK
+T1552.001 (Credentials In Files) and T1213.003 (Code Repositories) (CWE-798, CWE-540, NIST IA-5(7)).
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the finding is a missing
+scanning control. The consequence of a specific leaked secret is bounded by what it unlocks and is
+scored by the hardcoded-credentials rule, a weakness-shown finding. Toyota's T-Connect data-server
+key sat on public GitHub for nearly five years, exposing 296,019 customers' email addresses. CWE-540
+maps to OWASP Top 10:2025 A01.
+
+### Missing Vault (Secret Storage)
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires when the model
+has no vault. The weakness a missing vault enables is secrets kept in code and configuration, which
+the hardcoded-credentials row rates Likely (ATT&CK T1552.001, T1552.004). The 2022 Uber breach shows
+the chain: an intruder with VPN access found a PowerShell script on a network share with hardcoded
+admin credentials for the PAM system and took over AWS, GCP, and Slack. The finding is raised once
+for the system, so no asset's attractiveness or exposure moves it.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a missing vault is a
+missing control that enables secret theft rather than a theft itself (CWE-798, CWE-522, CWE-312).
+Impact steps on the most confidential data in the model. CWE-798 maps to OWASP Top 10:2025 A07
+(Authentication Failures).
+
+### Missing Vault Isolation
+
+*Model weakness. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, since the model shows the vault sharing a network segment with other
+assets, and exploiting that needs a foothold on a neighbor, a prior-foothold precondition. On a
+shared segment, the attacker must then still defeat the vault's own authentication. A shared
+execution environment is the more dangerous case, because a co-resident compromise can read the
+vault's memory or on-host storage directly, so likelihood steps up one level there. ATT&CK T1555.006
+(Cloud Secrets Management Stores) covers the technique, and no public statistic specific to vault
+co-location was found.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a vault breach yields
+every secret it holds, a broad compromise that still needs one further step.
+
+### Unencrypted Technical Assets
+
+*Model weakness. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, since the rule fires on a sensitive store with no encryption at rest, and
+exploiting that needs offline or privileged access to the storage, such as stolen media, snapshots,
+or backups (ATT&CK T1530, Data from Cloud Storage, T1005, Data from Local System). The rule fires
+when the stored data is rated Confidential or higher for confidentiality, or Critical or higher for
+integrity.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since encryption at rest is
+defense in depth behind storage access control. Impact steps on the higher of the confidentiality
+and integrity ratings, and the class falls under OWASP Top 10:2025 A04 (Cryptographic Failures, data
+at rest).
+
+### CUI Telemetry Spillage
+
+*Control verification. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium
+(severity Elevated).*
+
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on every non-AI
+application asset that handles confidential or higher data, and the weakness is commonly present.
+Applications routinely log request bodies, headers, and error context unfiltered (CWE-532, Insertion
+of Sensitive Information into Log File), and telemetry is replicated to tools and staff without
+need-to-know. The Irish DPC's 2024 EUR 91 million fine against Meta arose from user passwords stored
+in plaintext on internal systems employees could access, which KrebsOnSecurity reported in 2019 as
+hundreds of millions of accounts. AI assets are covered by the AI Telemetry and Prompt-Log Leakage
+row instead.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the typical exposure is
+incidental fragments seen by internal staff, a limited direct harm. A CUI spill is nevertheless
+reportable and requires cleanup of every replicated log store. Impact steps on the asset's
+confidentiality rating, and CWE-532 maps to OWASP Top 10:2025 A09.
+
+### Hardcoded Credentials and Secrets Sprawl
+
+*Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
+High).*
+
+**Likelihood.** Likely, since the rule fires on a static secret on a link, the calibration rubric's
+own example of a weakness the model shows, and extracting it needs access to the code, image, or
+configuration, one ordinary precondition. CAPEC-37 (Retrieve Embedded Sensitive Data) rates
+Likelihood of Attack High because extraction needs only medium skill and tools as simple as a hex
+editor or 'strings'. GitGuardian found plaintext secrets in 35% of private repositories (ATT&CK
+T1552.001).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a static secret gives
+immediate authenticated access to the target system. The 2022 Uber breach showed hardcoded PAM
+credentials in a script handing an intruder AWS, GCP, and Slack. CAPEC-37 rates Typical Severity
+Very High. Cleartext credentials are a weakness at any asset value, so the rule keeps a floor rather
+than scaling it, and CWE-798 maps to OWASP Top 10:2025 A07.
+
+### Key Management Separation-of-Duties Violation
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, since exploiting a separation-of-duties gap requires a malicious or
+compromised administrator who both uses keys and controls their audit trail. No ATT&CK, CAPEC, or
+OWASP mapping applies to this governance gap, and no public statistic on key-administration
+separation-of-duties failures was found.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the core harm is that key
+misuse can be hidden from audit, a governance and detection gap. Impact steps on the asset's highest
+CIA rating.
+
+### Key Rotation and Escrow Neglect
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, since neglected rotation is not an attack and needs a separate key
+compromise to matter. The CSRB's 2024 Storm-0558 review shows the compounding risk: a Microsoft
+signing key created in 2016 should have expired in 2021 but still worked in 2023 after manual
+rotation was halted, and attackers used it to forge tokens for government mailboxes.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since stale keys compound
+another attack rather than causing one, and untested escrow risks permanent loss of encrypted data.
+Impact steps on the asset's confidentiality rating. OWASP Top 10:2025 A04 explicitly lists missing
+key management and rotation.
+
+### Key Storage and Ownership Hardening Gap
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, since extracting a software-held key first requires a host compromise
+(ATT&CK T1552.004, Private Keys). Storm-0558 is the cautionary case: the CSRB reported Microsoft
+still could not determine how or when its signing key was stolen.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since HSM-backed storage is
+defense in depth behind host security, though a stolen key decrypts or forges everything it
+protects. Impact steps on the asset's confidentiality rating, and OWASP Top 10:2025 A04 recommends
+HSM-backed key storage.
+
+### Media Sanitization Procedure Gap
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since exploiting it needs access to disposed equipment. CAPEC-675
+(Retrieve Data from Decommissioned Devices) rates Likelihood of Attack Medium because the adversary
+needs that access and medium-to-high skill to extract drives or chips. Residue is common in
+practice: a 2019 Blancco and Ontrack study found 42% of 159 used drives bought on eBay still held
+sensitive data, and the SEC fined Morgan Stanley $35 million in 2022 after decommissioned devices
+with unencrypted customer PII were resold.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a missing procedure is a
+governance gap, consistent with CAPEC-675's Typical Severity Medium. Impact steps on the asset's
+confidentiality rating.
+
+### Missing Data Retention and Disposition Schedule
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since over-retention matters only once a breach occurs, even though the
+gap itself is near-certain without a classification-based schedule. IBM's 2024 Cost of a Data Breach
+found 35% of breaches involved shadow data, though no statistic specific to retention schedules was
+found.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since over-retention enlarges
+what a breach exposes rather than causing one, a governance gap that worsens another attack. Impact
+steps on the asset's confidentiality rating.
+
+### Unclassified or Unscanned Data Store
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since under-protection matters only alongside another failure. Unscanned,
+unlabeled data is common: IBM's 2024 Cost of a Data Breach found 35% of breaches involved shadow
+data, which took 26.2% longer to identify and 20.2% longer to contain.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since default controls may
+under-protect sensitive data, a governance gap. Impact steps on the asset's confidentiality rating.
+IBM found shadow-data breaches cost 16% more.
+
+### Missing Privacy Impact Assessment
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since a missing or stale PIA is a compliance gap rather than an attack,
+and it matters only alongside a privacy failure. PIAs are often not refreshed when systems change,
+but no public statistic on PIA currency was found. CWE-359 (Exposure of Private Personal
+Information) is the closest weakness mapping. The finding is raised once for the system wherever it
+processes PII, since the E-Government Act requires one PIA per system.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the gap is governance.
+Unassessed PII handling violates E-Government Act Section 208 and can block authorization, which the
+rule's risk assessment rates High once confirmed. Impact takes the highest CIA step among the assets
+that process PII.
+
+### Missing Data Provenance and Lineage Chain-of-Custody
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since the evidence for the weakness is research rather than incidents.
+Without provenance (CWE-345), tampered sources are indistinguishable from legitimate ones (ATT&CK
+T1565.001, Stored Data Manipulation). Carlini et al. (2023) showed attackers could have poisoned
+0.01% of the LAION-400M or COYO-700M datasets for about $60 by buying expired domains they
+referenced.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since missing lineage is a
+governance and detection gap. Poisoned data corrupts downstream decisions or models, which the
+rule's risk assessment rates High once confirmed. CWE-345 maps to OWASP Top 10:2025 A08 (Software or
+Data Integrity Failures).
+
+### Data Loss Prevention Egress Path Blind Spot
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the insider or error path the blind spot misses.
+Uninspected export paths make bulk exfiltration easy (ATT&CK T1213, Data from Information
+Repositories, T1567, Exfiltration Over Web Service), and the 2024 Verizon DBIR found internal actors
+in 35% of breaches, though most were errors rather than theft. An uninspected path catches neither
+(CWE-200).
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the blind spot is a
+detection gap. CUI leaving organizational control undetected is the worst case, which the rule's
+risk assessment rates High once confirmed. CWE-200 maps to OWASP Top 10:2025 A01.
+
+### Media Downgrading Procedure Gap
+
+*Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
+(severity Medium).*
+
+**Likelihood.** Unlikely, since high-to-low media transfers are infrequent and already governed by
+classification procedures. Residual content is nevertheless easy to miss when they occur (CWE-212),
+as the 2009 TSA manual released with recoverable text under black-box redactions showed.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since the procedure is the
+primary control against a downgrade spill, and leftover classified content on downgraded media is a
+classified spill. The rule's risk assessment rates it Critical once confirmed.
+
+### Released Dataset Re-Identification Risk
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, since exploitation requires a motivated party holding auxiliary data.
+Untested de-identified releases are genuinely at risk (CWE-202): Rocher, Hendrickx, and de Montjoye
+(Nature Communications, 2019) estimated 99.98% of Americans could be correctly re-identified in any
+dataset using 15 demographic attributes.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since re-identification
+irreversibly exposes individuals once data is released.
+
+### Missing Data Rights Management on Released Files
+
+*Control verification. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium
+(severity Elevated).*
+
+**Likelihood.** Likely, the cap for a control verification, since without rights management
+(CWE-311) any recipient can forward or retain a released file indefinitely, so loss of control after
+release is near-certain. No public statistic specific to rights management was found.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since access cannot be revoked
+after release, a governance gap. The consequence is lower where released files are already approved
+for their full audience.
+
+### FIPS Non-Compliant Cryptography
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, since missing FIPS validation (CWE-1240, Use of a Cryptographic Primitive
+with a Risky Implementation) is a compliance finding rather than an exploitable weakness when strong
+modern algorithms are used. No exploitation statistic applies.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since with strong algorithms
+there is no direct security consequence, while an unvalidated module still blocks IL5 authorization
+regardless of strength. The rubric accepts Medium on a typical asset for this rule. CWE-1240 maps to
+OWASP Top 10:2025 A04.
 
 ## Detection
 
-| Threat | Justification |
-|---|---|
-| Container Orchestrator Control-Plane Audit Logging Gap | Likelihood: Middle value adjusted by attractiveness. Upstream Kubernetes performs no API-server auditing at all unless an audit policy is explicitly configured, and the NSA/CISA Kubernetes Hardening Guidance calls out audit logging as a required hardening step precisely because defaults leave it off or minimal. Red Hat's State of Kubernetes Security 2024 survey (600 respondents) found 89% had at least one container/Kubernetes security incident in the prior year, so the actions this gap hides (ATT&CK T1609 Container Administration Command and T1552.007 Container API) are frequently exercised, supporting Likely. Impact: Evidence-integrity failure, tracks asset integrity. OWASP Top 10:2025 A09. The same Red Hat survey found 46% suffered revenue or customer loss from such incidents, but that loss flows from the intrusion itself, with the logging gap extending dwell time rather than causing the loss directly, which supports Medium rather than higher. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Detection gap. Likely: Kubernetes audits nothing by default = commonly absent (cap Likely). Medium: detection. |
-| Data Store Audit Logging and Anomalous Access Detection Gap | Likelihood: Middle value adjusted by attacker attractiveness. Bulk theft matches ATT&CK T1213 (Data from Information Repositories) and T1530 (Data from Cloud Storage). Mandiant's 2024 investigation of UNC5537 showed the pattern at scale: the actor used stolen, never-rotated credentials (no MFA) to log into Snowflake customer instances and bulk-export data, and roughly 165 organizations had to be notified they were potentially exposed rather than detecting the queries themselves. This is real evidence that bulk export from an unmonitored data store is a routine attack path, supporting Likely. Impact: Missing attribution record is an evidence-integrity failure. OWASP Top 10:2025 A09. Rated on the detection/attribution loss alone. The confidentiality loss of the theft itself is scored by the access-control findings on the same asset, which is why Medium is not double-counted upward here. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / Medium, severity Elevated. Detection gap. Likely: Snowflake/UNC5537 shows unmonitored bulk export as routine = commonly absent. Medium: detection/attribution. |
-| Insufficient Security Event Logging (AU-2 / AU-6 Gap) | Likelihood: No rationale documented. Middle value adjusted by attractiveness. CWE-778's own Likelihood of Exploit is Medium, and the practical driver is that AU-2 event selection is an assessor-checked control in every RMF package, so an incomplete event list is likely to be found either by an attacker exploiting the blind spot or by the authorizing official's assessor. No survey statistic on AU-2 deficiency rates was found, so the Likely rating rests on this reasoning rather than measured frequency. Impact: Missing/alterable audit trail is an evidence-integrity failure. CWE-778 maps to OWASP Top 10:2025 A09. CWE-778 lists "hide activities" as its consequence ("there will be no trail for forensic analysis"), and for a DFARS 252.204-7012 contractor that also undermines the clause's paragraph (e) duty to preserve monitoring data for 90 days after a reported incident, a compliance and investigative cost consistent with Medium. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Detection/compliance gap. Possible: no statistic on AU-2 gaps. Medium: detection. |
-| Security Control Tamper Resistance Gap | Likelihood: Bottom of scale. Raised only for high-attractiveness assets. Matches ATT&CK T1562 (Impair Defenses, for example, .001 Disable or Modify Tools, .008 Disable or Modify Cloud Logs) and CAPEC-268 (Audit Log Manipulation). Real incident data argues this rating may be low: Sophos's Active Adversary Report (232 IR cases, January 2022 to mid-2023) found telemetry logs missing in nearly 42% of attacks, and in 82% of those the attackers had disabled or wiped the telemetry themselves, so defense tampering is common once an attacker is inside, and Unlikely is defensible only as the probability of the initial foothold needed to do it. Impact: Top of scale, lowered only for low confidentiality. Very High is justified because a silently disabled WAF, SIEM or vault audit trail blinds every other detective control at once, turning each downstream finding in this table from "detected late" into "not detected." **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Unlikely: foothold needed (tampering common once inside, Sophos 82%). Medium: tamper-evidence/detection gap. The attack it hides is scored elsewhere. |
-| API Abuse and Enumeration Logging Gap | Likelihood: Cites CWE-778 (Likelihood of Exploit: Medium), OWASP API4:2023 (Unrestricted Resource Consumption) and API1:2023 (Broken Object Level Authorization). Enumeration matches ATT&CK T1595.003 (Wordlist Scanning). Two well-documented breaches show enumeration of a public API going unnoticed: Optus (2022) exposed the records of about 9.5 million Australians (the OAIC's figure in its 2025 civil penalty filing, Optus first reported up to 9.8 million customers) through an unauthenticated API with incrementing customer identifiers, and T-Mobile (disclosed January 2023) found an attacker had been pulling data on 37 million accounts through an API for about six weeks (from November 25, 2022) before detection, which supports Likely. Impact: Documented assessment rates this High. Gap not explained. CWE-778 maps to OWASP Top 10:2025 A09. Those cases suggest the documented High has merit, since six weeks of unlogged enumeration translated directly into mass record loss. Medium holds only if separate authorization controls prevent enumeration from yielding data. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Detection gap. Possible (Optus, T-Mobile). Medium: detection. |
-| Network Intrusion Detection and Traffic Anomaly Blind Spot | Likelihood: Cites CWE-778. Unalerted scanning matches ATT&CK T1046 (Network Service Discovery) and T1595 (Active Scanning). Internet-reachable components are scanned continuously, and Verizon's 2025 DBIR found exploitation of vulnerabilities was the initial access vector in 20% of breaches (up 34% year over year), concentrated on edge and VPN devices, which is exactly the traffic a network IDS on this component would see, supporting Likely. Impact: Documented assessment rates this High. Gap not explained. CWE-778 maps to OWASP Top 10:2025 A09. Mandiant's M-Trends 2025 reported a global median dwell time of 11 days with only 43% of intrusions detected internally, showing the real cost of missing network detection is mostly longer attacker dwell. Medium assumes host or SIEM detection still covers this component, and High would be fairer if it does not. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Detection gap. Possible. Medium: detection (dwell time). |
+### Container Orchestrator Control-Plane Audit Logging Gap
+
+*Control verification. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium
+(severity Elevated).*
+
+**Likelihood.** Likely, the cap for a control verification, since Kubernetes audits nothing by
+default, so the control is commonly absent. Upstream Kubernetes performs no API-server auditing
+unless an audit policy is explicitly configured, and the NSA/CISA Kubernetes Hardening Guidance
+calls out audit logging as a required hardening step for that reason. Red Hat's State of Kubernetes
+Security 2024 survey (600 respondents) found 89% had at least one container or Kubernetes security
+incident in the prior year, so the actions this gap hides (ATT&CK T1609 Container Administration
+Command, T1552.007 Container API) are frequently exercised. The finding is raised once per cluster
+and takes the highest Likelihood across the cluster's containers.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the logging gap extends
+dwell time rather than causing loss directly, a detection gap. The same Red Hat survey found 46%
+suffered revenue or customer loss from such incidents, but that loss flows from the intrusion
+itself. Impact steps on the integrity rating, and the class falls under OWASP Top 10:2025 A09.
+
+### Data Store Audit Logging and Anomalous Access Detection Gap
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely, since
+unmonitored bulk export is a routine attack path. Bulk theft matches ATT&CK T1213 (Data from
+Information Repositories) and T1530 (Data from Cloud Storage). Mandiant's 2024 investigation of
+UNC5537 showed the pattern at scale: the actor used stolen, never-rotated credentials (no MFA) to
+log into Snowflake customer instances and bulk-export data, and roughly 165 organizations had to be
+notified they were potentially exposed rather than detecting the queries themselves. That evidence
+shows how often the attack succeeds rather than how often auditing is off, so the rating takes the
+usual step below the weakness.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the finding rates the loss
+of detection and attribution alone, a detection gap. The confidentiality loss of the theft itself is
+scored by the access-control findings on the same asset, so it is not counted twice. The class falls
+under OWASP Top 10:2025 A09.
+
+### Insufficient Security Event Logging (AU-2 / AU-6 Gap)
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely, since
+CWE-778's own Likelihood of Exploit is Medium and no survey statistic on AU-2 deficiency rates was
+found. The rule covers security event logging generally.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a missing or alterable
+audit trail is a detection gap. CWE-778 lists "hide activities" as its consequence ("there will be
+no trail for forensic analysis"), and for a DFARS 252.204-7012 contractor it also undermines the
+clause's paragraph (e) duty to preserve monitoring data for 90 days after a reported incident.
+CWE-778 maps to OWASP Top 10:2025 A09.
+
+### Security Control Tamper Resistance Gap
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, one level below the weakness itself, which would rate Possible, since
+tampering with defenses needs an initial foothold, although it is common once an attacker is inside.
+The technique matches ATT&CK T1562 (Impair Defenses, for example .001 Disable or Modify Tools and
+.008 Disable or Modify Cloud Logs) and CAPEC-268 (Audit Log Manipulation). Sophos's Active Adversary
+Report (232 IR cases, January 2022 to mid-2023) found telemetry logs missing in nearly 42% of
+attacks, and in 82% of those the attackers had disabled or wiped the telemetry themselves.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the finding is a
+tamper-evidence and detection gap, while the attack it hides is scored by its own rules. A silently
+disabled WAF, SIEM, or vault audit trail blinds every other detective control at once, which is why
+the rule's risk assessment rates it higher once confirmed.
+
+### API Abuse and Enumeration Logging Gap
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since enumeration of a public API can go unnoticed for weeks, as two
+documented breaches show. Optus (2022) exposed the records of about 9.5 million Australians (the
+OAIC's figure in its 2025 civil penalty filing) through an unauthenticated API with incrementing
+customer identifiers. T-Mobile (disclosed January 2023) found an attacker had been pulling data on
+37 million accounts through an API for about six weeks before detection. Enumeration of object
+identifiers is the abuse OWASP API1:2023 (Broken Object Level Authorization) describes, and the rule
+cites CWE-778 (Likelihood of Exploit Medium), OWASP API4:2023, and API1:2023.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the finding is a detection
+gap, and separate authorization controls should keep enumeration from yielding data. Where they do
+not, six weeks of unlogged enumeration translates into mass record loss, which the rule's risk
+assessment rates High once confirmed. CWE-778 maps to OWASP Top 10:2025 A09.
+
+### Network Intrusion Detection and Traffic Anomaly Blind Spot
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely, since an
+unwatched network path hides scanning and exploitation that a sensor would flag (ATT&CK T1046
+Network Service Discovery, T1595 Active Scanning, CWE-778). Verizon's 2025 DBIR found exploitation
+of vulnerabilities was the initial access vector in 20% of breaches (up 34% year over year),
+concentrated on edge and VPN devices, which is the traffic a network IDS on this component would
+see. The rule fires only on a public endpoint or an asset that sets internet_reachable, so every
+finding takes the internet step and lands at Likely / Medium on an otherwise typical IL5 asset
+(severity Elevated).
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the real cost of missing
+network detection is mostly longer attacker dwell, a detection gap. Mandiant's M-Trends 2025
+reported a global median dwell time of 11 days with only 43% of intrusions detected internally. The
+rating assumes host or SIEM detection still covers the component, and the rule's risk assessment
+rates it High once confirmed that nothing does. CWE-778 maps to OWASP Top 10:2025 A09.
 
 ## Response
 
-| Threat | Justification |
-|---|---|
-| Undocumented Incident Containment Disposition | Likelihood: Cites CWE-1059 (Insufficient Technical Documentation), though MITRE marks CWE-1059 PROHIBITED for vulnerability mapping as a quality issue, so it is a loose fit at best. No rationale documented. No ATT&CK/CAPEC/OWASP mapping applies (process gap). The gap only matters when an incident needs a fast containment call, and no survey data on how often undocumented containment authority causes a bad outcome was found, so Unlikely rests on judgment rather than measurement. Impact: Documented assessment rates this High. Gap not explained. CrowdStrike's 2025 Global Threat Report measured average eCrime breakout time (initial host to lateral movement) at 48 minutes in 2024, with the fastest at 51 seconds, so time spent working out who may isolate a host is directly exploitable dwell time. This suggests that the documented High may be closer than Medium. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Process. Unlikely. Medium: response. |
-| Undocumented Credential Blast Radius for Incident-Driven Rotation | Likelihood: Cites CWE-1059, which MITRE marks PROHIBITED for vulnerability mapping, so it is a loose fit. An unrotated credential enables re-entry via ATT&CK T1078 (Valid Accounts, persistence). Mandiant's UNC5537/Snowflake investigation (2024) found credentials stolen by infostealers as far back as November 2020 still worked because they had never been rotated, showing missed rotation is a real re-entry path. Unlikely reflects that this specific failure needs an incident followed by an incomplete rotation. Impact: Documented assessment rates this High. Gap not explained. IBM's Cost of a Data Breach 2024 found credential-based breaches took the longest of any vector to identify and contain (292 days on average), so an adversary who keeps a valid credential after "remediation" is likely to persist for a long time, which supports the documented High more than Medium. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Process. Unlikely: needs an incident plus an incomplete rotation. Medium: response/recovery. |
-| Untested Incident Response Plan | Likelihood: Cites CWE-1008, but CWE-1008 is MITRE's "Architectural Concepts" view, not a weakness, and is marked PROHIBITED for mapping, so the citation is not valid grounding. No rationale documented. No ATT&CK/CAPEC/OWASP mapping applies (process gap). The risk comes from incident statistics rather than an attack pattern: an untested plan is exercised for the first time whenever an incident occurs, and Sophos's State of Ransomware 2024 reported 59% of surveyed organizations were hit by ransomware in the prior year, so the plan is likely to be needed, supporting Likely. Impact: Documented assessment rates this High. Gap not explained. IBM's Cost of a Data Breach 2023 found organizations with high levels of IR planning and plan testing had breach costs $1.49M lower on average and resolved incidents 54 days faster than those with low or no IR planning, a substantial difference that arguably supports the documented High. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Process. Possible: one below the Likely incident (Sophos 59%). Medium: response (cf. 'no tested rollback'). |
-| DFARS 252.204-7012 72-Hour Cyber Incident Reporting Gap | Likelihood: Cites CWE-1059, which MITRE marks PROHIBITED for vulnerability mapping, so it is a loose fit. No rationale documented. No ATT&CK/CAPEC/OWASP mapping applies (compliance gap). DFARS 252.204-7012(c)(1)(ii) requires contractors to "rapidly report" cyber incidents at dibnet.dod.mil, defined as within 72 hours of discovery. Missing that window requires both a reportable incident and the missing procedure delaying the report, and no public statistic on missed-deadline rates was found, so Unlikely is a judgment call. Impact: Documented assessment rates this High. Gap not explained. A missed report is a breach of contract, and DOJ's Civil Cyber-Fraud Initiative has used the False Claims Act against contractors over cybersecurity-clause noncompliance (for example, Aerojet Rocketdyne's $9M settlement in 2022), so contractual and legal exposure gives the documented High some support. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Compliance. Unlikely. Medium: contractual exposure. |
-| Forensic Evidence Chain-of-Custody Gap | Likelihood: Cites CWE-1059, which MITRE marks PROHIBITED for vulnerability mapping, so it is a loose fit. No rationale documented. No ATT&CK/CAPEC/OWASP mapping applies (process gap). This gap matters only after an incident that needs evidence handled, and no survey data on how often chain-of-custody defects arise was found, so Unlikely rests on judgment. Sophos's Active Adversary Report finding that attackers wiped or disabled telemetry in 82% of cases with missing logs shows evidence is often already degraded by the time responders arrive, so careless handling compounds an existing problem. Impact: Documented assessment rates this High. Gap not explained. DFARS 252.204-7012(e) requires preserving images of affected systems and relevant monitoring data for at least 90 days after the incident report, and (f) requires giving DoD access for forensic analysis, so defective handling is a direct contractual failure as well as a weaker after-action record, which gives the documented High some support. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Process. Unlikely. Medium: response. |
+### Undocumented Incident Containment Disposition
+
+*Control verification. Starts at Unlikely / Medium, which is also its rating on a typical IL5 asset
+(severity Medium).*
+
+**Likelihood.** Unlikely, since the gap matters only when an incident needs a fast containment call,
+and no survey data on how often undocumented containment authority causes a bad outcome was found,
+so the rating rests on judgment. No ATT&CK, CAPEC, or OWASP mapping applies to this process gap. The
+rule cites CWE-1059 (Insufficient Technical Documentation), though MITRE marks it prohibited for
+vulnerability mapping as a quality issue. The disposition is set per asset, since each asset has its
+own.
+
+**Impact.** Medium, since the gap slows response rather than causing compromise. CrowdStrike's 2025
+Global Threat Report measured average eCrime breakout time (initial host to lateral movement) at 48
+minutes in 2024, with the fastest at 51 seconds, so time spent working out who may isolate a host is
+exploitable dwell time. That is why the rule's risk assessment rates it High once confirmed.
+
+### Undocumented Credential Blast Radius for Incident-Driven Rotation
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, since this failure needs an incident followed by an incomplete rotation.
+An unrotated credential then enables re-entry through ATT&CK T1078 (Valid Accounts, persistence):
+Mandiant's UNC5537 investigation (2024) found credentials stolen by infostealers as far back as
+November 2020 still worked against Snowflake because they had never been rotated. The rule cites
+CWE-1059, which MITRE marks prohibited for vulnerability mapping, so it is a loose fit.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the gap weakens response
+and recovery. IBM's Cost of a Data Breach 2024 found credential-based breaches took the longest of
+any vector to identify and contain (292 days on average), so an adversary who keeps a valid
+credential after remediation is likely to persist, which the rule's risk assessment rates High once
+confirmed.
+
+### Untested Incident Response Plan
+
+*Control verification. Starts at Possible / Medium, which is also its rating on a typical IL5 asset
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the incident that would exercise the plan, which is
+Likely: an untested plan is used for the first time whenever an incident occurs, and Sophos's State
+of Ransomware 2024 reported 59% of surveyed organizations were hit by ransomware in the prior year.
+No ATT&CK, CAPEC, or OWASP mapping applies to this process gap. The finding is a program fact,
+raised once for the system in a mission-essential model, so its Likelihood takes no per-asset step.
+
+**Impact.** Medium, since an untested plan is a response gap, comparable to the rubric's "no tested
+rollback" example. IBM's Cost of a Data Breach 2023 found organizations with high levels of IR
+planning and plan testing had breach costs $1.49M lower on average and resolved incidents 54 days
+faster, which is why the rule's risk assessment rates it High once confirmed.
+
+### DFARS 252.204-7012 72-Hour Cyber Incident Reporting Gap
+
+*Control verification. Starts at Unlikely / Medium, which is also its rating on a typical IL5 asset
+(severity Medium).*
+
+**Likelihood.** Unlikely, since missing the reporting window requires both a reportable incident and
+the missing procedure delaying the report. DFARS 252.204-7012(c)(1)(ii) requires contractors to
+"rapidly report" cyber incidents at dibnet.dod.mil, defined as within 72 hours of discovery. No
+public statistic on missed-deadline rates was found, so the rating is a judgment call. The finding
+is a program fact, raised once for the system in a mission-essential model.
+
+**Impact.** Medium, since the consequence is contractual and legal exposure rather than compromise.
+A missed report is a breach of contract, and DOJ's Civil Cyber-Fraud Initiative has used the False
+Claims Act against contractors over cybersecurity-clause noncompliance (for example, Aerojet
+Rocketdyne's $9M settlement in 2022), which is why the rule's risk assessment rates it High once
+confirmed.
+
+### Forensic Evidence Chain-of-Custody Gap
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, since the gap matters only after an incident that needs evidence handled,
+and no survey data on how often chain-of-custody defects arise was found. Evidence is often already
+degraded by the time responders arrive: Sophos's Active Adversary Report found attackers wiped or
+disabled telemetry in 82% of cases with missing logs, so careless handling compounds an existing
+problem. The finding is a program fact, raised once for the system in a mission-essential model.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since defective handling weakens
+the response and the after-action record. DFARS 252.204-7012(e) requires preserving images of
+affected systems and relevant monitoring data for at least 90 days after the incident report, and
+(f) requires giving DoD access for forensic analysis, so defective handling is also a contractual
+failure, which the rule's risk assessment rates High once confirmed.
 
 ## Recovery
 
-| Threat | Justification |
-|---|---|
-| Backup Integrity and Recovery Assurance Gap | Likelihood: Cites CWE-693 (Protection Mechanism Failure), a Pillar that MITRE marks DISCOURAGED for mapping, so a more specific child would be better. Raised from Unlikely after review (CWE/CAPEC, OWASP Top 10, DBIR 2025, Sophos). Ransomware pairs ATT&CK T1486 (Data Encrypted for Impact) with T1490 (Inhibit System Recovery), and Sophos's State of Ransomware 2024 found attackers tried to compromise backups in 94% of ransomware incidents and succeeded 57% of the time, with Veeam's 2024 Ransomware Trends Report similarly finding 96% of attacks targeted backup repositories. Thus, Possible is conservative against that data and holds only because this finding covers unverified rather than known-exposed backups. Impact: Documented assessment: High for untested CUI backups or backups reachable from primary. Raised from Medium in same review. Sophos found victims with compromised backups faced median ransom demands of $2.3M versus $1M, paid about eight times more in total recovery costs, and only 26% fully recovered within a week versus 46% of those with intact backups, which supports High. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Assurance gap. Possible (Sophos 94% attempted). Medium: recovery assurance. The direct backup-loss controls are scored by the immutability/separation rows. STRIDE information-disclosure looks wrong for this row. |
-| Backup Administrative Privilege Separation Gap | Likelihood: Cites CWE-653 (Improper Isolation or Compartmentalization), which MITRE allows for mapping. Raised from Unlikely after review, citing Sophos 2024 backup-targeting data. Sophos found attackers attempted to compromise backups in 94% of ransomware incidents (99% in state/local government) with 57% succeeding, and backup deletion is ATT&CK T1490 and T1485 (Data Destruction). When the same admin account controls production and backups, a single stolen credential (credential abuse was the top initial access vector in Verizon's 2025 DBIR, at 22% of breaches) completes that path, supporting Likely. Impact: Documented assessment: Critical where one role holds production admin and backup deletion. Losing production and backups through one compromise removes the recovery path entirely. Veeam's 2024 report found successful attacks hit on average 37% of backup repositories and one in three organizations could not recover their data even after paying the ransom, supporting Very High. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Likely: backups targeted in 94% of ransomware (Sophos) = commonly exploited. High: one compromise removes the recovery path. |
-| Backup Immutability Not Enforced | Likelihood: Cites CWE-284 (Improper Access Control), a Pillar that MITRE marks DISCOURAGED for mapping. Raised from Unlikely after review, citing Sophos 2024 backup-targeting data. ATT&CK T1490 explicitly describes adversaries in cloud environments who "disable versioning and backup policies and delete snapshots, database backups, machine images," and Sophos (94% attempted, 57% successful) and Veeam (96% targeted, 76% at least partially successful) show this happens in almost every ransomware event, so a lock a privileged account can lift is likely to be removed, supporting Likely. Impact: Documented assessment: Critical where any account can disable or shorten the lock. A removable lock gives no protection against the exact privileged attacker it exists to stop, and Sophos's finding that compromised backups raised total recovery costs about eightfold supports Very High. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Likely: T1490, Veeam 96% targeted. High: removable lock gives no protection from the privileged attacker. |
-| Backup Encryption Key Rotation and Retention Mismatch | Likelihood: Cites CWE-1008, but CWE-1008 is MITRE's "Architectural Concepts" view and is marked PROHIBITED for mapping, so it is not valid grounding. No rationale documented. No ATT&CK/CAPEC/OWASP mapping applies (operational gap). Unlikely is reasonable because major managed key services keep old material by default. For example, AWS KMS documents that automatic rotation keeps all previous key material so older ciphertext stays decryptable until the key itself is deleted, so the failure needs a deliberate key deletion or a self-managed scheme that discards old keys. No frequency data was found. Impact: Documented assessment rates this High. Gap not explained. AWS states that deleting a KMS key is irreversible and data encrypted under it becomes unrecoverable (hence its mandatory 7-30 day waiting period), so if this happens, every backup under that key is lost, which suggests the documented High is closer to the real consequence than Low, unless the affected backups are outside retention obligations. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / Low, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / Medium, severity Medium. Unlikely: managed KMS keeps old material by default. Medium: recovery. |
-| Recovery Objective Definition Gap | Likelihood: Cites CWE-1059, which MITRE marks PROHIBITED for vulnerability mapping, so it is a loose fit. No rationale documented. No ATT&CK/CAPEC/OWASP mapping applies (planning gap). Likely rests on the fact that an unvalidated objective gets tested by any major outage, not just an attack: Sophos's 2024 healthcare data found only 22% of ransomware victims fully recovered within a week and 37% took over a month, and Google Cloud's accidental deletion of UniSuper's private cloud (May 2024) caused an outage of about 11 days despite multi-region redundancy. No statistic on how many organizations lack validated RTO/RPO was found. Impact: Documented assessment rates this Medium to High. Gap not explained. The undefined objective does not cause the outage itself, which supports a lower rating, but the cases above show actual recovery times running to weeks, which leaves the documented Medium-to-High looking more realistic than Low for mission systems. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Planning. Possible: one below the Likely outage. Medium: recovery. |
-| Untested Restoration Procedure | Likelihood: Cites CWE-1059, which MITRE marks PROHIBITED for vulnerability mapping, so it is a loose fit. No rationale documented. No ATT&CK/CAPEC/OWASP mapping applies (process gap). A restore procedure is needed in every ransomware recovery. For instance, Sophos's 2024 survey found 68% of victims whose data was encrypted used backups to recover it, so an untested procedure is likely to be run for the first time under pressure. No direct statistic on how often untested procedures fail was found. Impact: Documented assessment rates this High. Gap not explained. Atlassian's April 2022 outage (883 sites for 775 customers deleted by a faulty script) took up to 14 days to restore because the bulk-restore process had not been built and rehearsed at that scale, showing that untested restore paths turn into long outages even when no data is ultimately lost, which supports Medium when backups exist and High when they are the only copy. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Possible / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Possible / Medium, severity Elevated. Possible: one below the Likely restore need. Medium: 'no tested rollback'. |
-| Unsupported or SaaS Service Backup Gap | Likelihood: Cites CWE-1008, but CWE-1008 is MITRE's "Architectural Concepts" view and is marked PROHIBITED for mapping, so it is not valid grounding. No rationale documented. No ATT&CK/CAPEC/OWASP mapping applies (continuity gap). SaaS and cloud providers' shared-responsibility models leave customer data protection largely to the customer, and vendor-side deletions do happen: Atlassian deleted 775 customers' sites by mistake in April 2022, and Google Cloud deleted UniSuper's entire private cloud in May 2024. Those are real cases, but no measured rate was found, so Likely is a judgment call that may run high for a single vendor in a given year. Impact: Documented assessment rates this High. Gap not explained. UniSuper's recovery was possible only because it held backups with a separate provider, according to its joint statement with Google Cloud. Without an org-controlled export, the same event would have meant permanent loss, which suggests the documented High fits CUI data better than Medium. **Calibrated 2026-11-18** (control verification: the model cannot show whether the control exists): the starting rating is Unlikely / High, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Unlikely / High, severity Medium. Unlikely: vendor-side deletion is rare (Atlassian, UniSuper). High: with no org-controlled export the data is permanently lost. |
+### Backup Integrity and Recovery Assurance Gap
+
+*Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
+(severity Elevated).*
+
+**Likelihood.** Possible, since the finding covers backups whose integrity is unverified rather than
+known to be exposed. Ransomware pairs ATT&CK T1486 (Data Encrypted for Impact) with T1490 (Inhibit
+System Recovery), and Sophos's State of Ransomware 2024 found attackers tried to compromise backups
+in 94% of ransomware incidents and succeeded 57% of the time. Veeam's 2024 Ransomware Trends Report
+similarly found 96% of attacks targeted backup repositories.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the finding is a
+recovery-assurance gap, while the direct backup-loss controls are scored by the immutability and
+privilege-separation rows. Sophos found victims with compromised backups faced median ransom demands
+of $2.3M against $1M, and only 26% fully recovered within a week against 46% of those with intact
+backups, which is why untested CUI backups rate High once confirmed.
+
+### Backup Administrative Privilege Separation Gap
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since backups are targeted in nearly
+every ransomware event. Sophos found attackers attempted to compromise backups in 94% of ransomware
+incidents (99% in state and local government), with 57% succeeding, and backup deletion is ATT&CK
+T1490 and T1485 (Data Destruction). When the same admin account controls production and backups, a
+single stolen credential completes that path, and credential abuse was the top initial access vector
+in Verizon's 2025 DBIR (22% of breaches) (CWE-653).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since one compromise can remove
+production and its recovery path together. Veeam's 2024 report found successful attacks hit on
+average 37% of backup repositories and one in three organizations could not recover their data even
+after paying the ransom.
+
+### Backup Immutability Not Enforced
+
+*Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
+(severity High).*
+
+**Likelihood.** Likely, the cap for a control verification, since removing backup protections is
+part of almost every ransomware event. ATT&CK T1490 explicitly describes adversaries in cloud
+environments who "disable versioning and backup policies and delete snapshots, database backups,
+machine images," and Sophos (94% attempted, 57% successful) and Veeam (96% targeted, 76% at least
+partially successful) show how often it happens. A lock a privileged account can lift is therefore
+likely to be removed (CWE-284).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since a removable lock gives no
+protection against the privileged attacker it exists to stop. Sophos found that compromised backups
+raised total recovery costs about eightfold.
+
+### Backup Encryption Key Rotation and Retention Mismatch
+
+*Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
+(severity Medium).*
+
+**Likelihood.** Unlikely, since major managed key services keep old key material by default. AWS
+KMS, for example, documents that automatic rotation keeps all previous key material so older
+ciphertext stays decryptable until the key itself is deleted, so the failure needs a deliberate key
+deletion or a self-managed scheme that discards old keys. No ATT&CK, CAPEC, or OWASP mapping applies
+to this operational gap, and no frequency data was found.
+
+**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the gap is a recovery risk
+rather than a compromise. AWS states that deleting a KMS key is irreversible and data encrypted
+under it becomes unrecoverable (hence its mandatory 7 to 30 day waiting period), so if it happens,
+every backup under that key is lost, which the rule's risk assessment rates High once confirmed.
+
+### Recovery Objective Definition Gap
+
+*Control verification. Starts at Possible / Medium, which is also its rating on a typical IL5 asset
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the outage that would test the objective, which is Likely,
+since any major outage tests it, not just an attack. Sophos's 2024 healthcare data found only 22% of
+ransomware victims fully recovered within a week and 37% took over a month, and Google Cloud's
+accidental deletion of UniSuper's private cloud (May 2024) caused an outage of about 11 days despite
+multi-region redundancy. No statistic on how many organizations lack validated RTO and RPO was
+found.
+
+**Impact.** Medium, since an undefined objective does not cause the outage itself but leaves
+recovery unplanned, a recovery gap. The cases above show actual recovery times running to weeks,
+which is why the rule's risk assessment rates it up to High once confirmed for mission systems.
+
+### Untested Restoration Procedure
+
+*Control verification. Starts at Possible / Medium, which is also its rating on a typical IL5 asset
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the restore need, which is Likely: a restore procedure is
+needed in every ransomware recovery, and Sophos's 2024 survey found 68% of victims whose data was
+encrypted used backups to recover it. An untested procedure is therefore likely to run for the first
+time under pressure. No direct statistic on how often untested procedures fail was found.
+
+**Impact.** Medium, since an untested restore is the rubric's own "no tested rollback" example of
+Medium impact. Atlassian's April 2022 outage (883 sites for 775 customers deleted by a faulty
+script) took up to 14 days to restore because the bulk-restore process had not been built and
+rehearsed at that scale, showing that untested restore paths turn into long outages even when no
+data is lost. The consequence is greater where backups are the only copy.
+
+### Unsupported or SaaS Service Backup Gap
+
+*Control verification. Starts at Unlikely / High, which is also its rating on a typical IL5 asset
+(severity Medium).*
+
+**Likelihood.** Unlikely, since vendor-side deletion is rare. Cloud and SaaS shared-responsibility
+models leave customer data protection largely to the customer, and such deletions do happen:
+Atlassian deleted 775 customers' sites by mistake in April 2022, and Google Cloud deleted UniSuper's
+entire private cloud in May 2024. No measured rate was found.
+
+**Impact.** High, since with no organization-controlled export the data is permanently lost.
+UniSuper's recovery was possible only because it held backups with a separate provider, according to
+its joint statement with Google Cloud.
 
 ## Governance
 
-| Threat | Justification |
-|---|---|
-| EOL Component in ATO Boundary | Likelihood: Cites CWE-1104 (Use of Unmaintained Third Party Components). Unpatched flaws are exploited via ATT&CK T1190 (Exploit Public-Facing Application) and T1210 (Exploitation of Remote Services). CISA's Bad Practices guidance calls use of end-of-life software "dangerous" and says it "significantly elevates risk to national security," and CISA's Emergency Directive 26-01 (October 2025) ordered agencies to disconnect public-facing end-of-support F5 devices after a nation-state stole BIG-IP source code. Because no vendor patch will ever arrive, every newly disclosed flaw stays open permanently, and Verizon's 2025 DBIR found vulnerability exploitation in 20% of breaches (up 34% year over year), which supports Very Likely. Impact: Documented assessment rates this High. Gap not explained. CWE-1104 maps to OWASP Top 10:2025 A03 (Software Supply Chain Failures). Impact depends on what the EOL component does inside the boundary, and CISA's directive response (disconnection, not just monitoring) suggests that for an internet-reachable component the documented High is closer than Medium. **Calibrated 2026-11-18** (model weakness): the starting rating is Likely / Medium, and on a typical IL5 asset (confidential, critical, and important, with mid attractiveness, not internet-facing) it is Likely / High, severity High. Exception asserts EOL software. Likely, not Very Likely, on a non-internet asset (needs a disclosed flaw + reach). High: unpatchable flaws, escalation with one step (same as unhardened OS). |
+### EOL Component in ATO Boundary
 
+*Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
+High).*
 
----
+**Likelihood.** Likely, since the exception asserts end-of-life software, so no vendor patch will
+ever arrive and every newly disclosed flaw stays open permanently. Unpatched flaws are exploited
+through ATT&CK T1190 (Exploit Public-Facing Application) and T1210 (Exploitation of Remote
+Services). CISA's Bad Practices guidance calls use of end-of-life software "dangerous" and says it
+"significantly elevates risk to national security," and CISA's Emergency Directive 26-01 (October
+2025) ordered agencies to disconnect public-facing end-of-support F5 devices after a nation-state
+stole BIG-IP source code. The rating stops at Likely on a typical asset that is not
+internet-reachable, since exploitation needs a disclosed flaw and network reach (CWE-1104).
 
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since unpatchable flaws give an
+escalation path that needs one exploitation step, the same rating as an unhardened OS. The
+consequence depends on what the component does inside the boundary, and CISA's directive response
+(disconnection, not just monitoring) shows the weight given to internet-reachable cases. CWE-1104
+maps to OWASP Top 10:2025 A03 (Software Supply Chain Failures).
 
 ## Appendix: Technology / Attribute / Behavior Glossary
 

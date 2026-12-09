@@ -772,7 +772,7 @@ builtin_risks:
     asvs: V13 - Configuration
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
     risk_assessment: >
-      Likelihood starts at a flat Unlikely, and impact starts at Low. This is a whole-model check, so
+      Likelihood starts at a flat Possible, and impact starts at Low. This is a whole-model check, so
       the finding belongs to the system rather than to any one asset, and no asset's attractiveness
       or exposure moves its likelihood. Impact steps on the confidentiality of the most confidential
       asset or data in the model, moving one level up for a rating of Confidential/Critical or above
@@ -808,7 +808,7 @@ builtin_risks:
       unsealed snapshot then exposes every secret, and every system those secrets unlock.
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Network_Segmentation_Cheat_Sheet.html"
     risk_assessment: >
-      Likelihood starts at Unlikely, one level higher when another asset shares the vault's
+      Likelihood starts at Possible, one level higher when another asset shares the vault's
       execution environment, and impact starts at Medium. Impact steps on the highest of the vault's
       own ratings, moving one level up for a rating of Confidential/Critical or above and one level
       down for Internal/Operational or below. Additionally, likelihood moves one level with the
@@ -1063,7 +1063,7 @@ builtin_risks:
     asvs: V1 - Encoding and Sanitization
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
     risk_assessment: >
-      Likelihood starts at Possible (fixed at Unlikely for DevOps links), and impact starts at Low.
+      Likelihood starts at Possible (fixed at Unlikely for DevOps links), and impact starts at Medium.
       Impact steps on the confidentiality of the most confidential target reachable over web
       protocols, and it is at least Medium inside a cloud trust boundary. Each impact step moves one
       level up for a rating of Confidential/Critical or above and one level down for
