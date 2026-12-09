@@ -151,3 +151,16 @@ risk_tracking:
     ticket: CHG-2052
     date: 2026-12-09
     checked_by: Jesse Starkey
+
+  dangerous-container-capabilities@*:
+    status: mitigated
+    justification: >
+      The cluster assigns the Azure Policy initiative for the Kubernetes restricted
+      pod security baseline in deny mode, so every workload drops all Linux
+      capabilities and may add back only NET_BIND_SERVICE, and a pod that requests
+      privileged mode, host namespaces, or another capability fails admission. The
+      AKS CSI driver runs as a Microsoft-managed add-on, whose capabilities the
+      service sets and the policy exempts by name.
+    ticket: CHG-2058
+    date: 2026-12-09
+    checked_by: Jesse Starkey
