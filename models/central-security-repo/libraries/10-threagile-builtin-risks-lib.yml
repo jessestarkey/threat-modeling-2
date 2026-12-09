@@ -147,7 +147,7 @@ builtin_risks:
       CWE-506 (Embedded Malicious Code); CWE-494 (Download of Code Without
       Integrity Check); CAPEC-444 (Development Alteration); MITRE ATT&CK
       T1195.002 (Compromise Software Supply Chain); OWASP Top 10:2025 A03
-      (Software Supply Chain Failures); NIST SP 800-218 (SSDF) PS.1, PS.2;
+      (Software Supply Chain Failures); NIST SP 800-218 (SSDF 1.1) PS.1, PS.2;
       SLSA v1.0 Build Track
 
   cluster-control-plane-audit-gap:
@@ -493,7 +493,7 @@ builtin_risks:
       deployed artifacts. Finally, confirm that each one appears in the model with links to its
       deployment targets.
     references: >
-      NIST SP 800-218 (SSDF) PO.3, PO.5; NIST SP 800-53 SA-15, SR-3, PL-8;
+      NIST SP 800-218 (SSDF 1.1) PO.3, PO.5; NIST SP 800-53 SA-15, SR-3, PL-8;
       MITRE ATT&CK T1195.002 (Compromise Software Supply Chain)
 
   missing-cloud-hardening:
@@ -970,10 +970,10 @@ builtin_risks:
       the only writer to production, by reviewing the Kubernetes audit logs for changes made by
       other principals.
     references: >
-      CWE-668 (Exposure of Resource to Wrong Sphere); MITRE ATT&CK T1072
-      (Software Deployment Tools); MITRE ATT&CK T1195.002 (Compromise
-      Software Supply Chain); OWASP Top 10:2025 A03 (Software Supply Chain
-      Failures); NIST SP 800-53 CM-5, AC-17; NIST SP 800-204D
+      CWE-668 (Exposure of Resource to Wrong Sphere); MITRE ATT&CK T1072 (Software Deployment
+      Tools); MITRE ATT&CK T1195.002 (Compromise Software Supply Chain); OWASP Top 10:2025 A03
+      (Software Supply Chain Failures); NIST SP 800-53 CM-5, AC-17; NIST SP 800-218 (SSDF 1.1) PO.5,
+      PS.1; NIST SP 800-204D
 
   search-query-injection:
     title: "Search-Query Injection"
@@ -1154,10 +1154,9 @@ builtin_risks:
       verify that scan results exist for its exact commit and image digest. Finally, introduce a
       known-vulnerable dependency on a test branch, and confirm that the pipeline fails.
     references: >
-      CWE-1395 (Dependency on Vulnerable Third-Party Component); CWE-1104
-      (Use of Unmaintained Third Party Components); MITRE ATT&CK T1195.001
-      (Compromise Software Dependencies and Development Tools); OWASP Top
-      10:2025 A03 (Software Supply Chain Failures); NIST SP 800-218 (SSDF)
+      CWE-1395 (Dependency on Vulnerable Third-Party Component); CWE-1104 (Use of Unmaintained Third
+      Party Components); MITRE ATT&CK T1195.001 (Compromise Software Dependencies and Development
+      Tools); OWASP Top 10:2025 A03 (Software Supply Chain Failures); NIST SP 800-218 (SSDF 1.1)
       PW.7, PW.8, RV.1; NIST SP 800-53 SA-11, RA-5
 
   unencrypted-asset:

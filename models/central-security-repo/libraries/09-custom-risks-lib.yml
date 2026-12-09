@@ -1474,7 +1474,7 @@ custom_risk_definitions:
 
       Audit the installed plugins against the allow-list periodically, and alert on unauthorized
       additions.
-    references: DoD DevSecOps Reference Architecture; NIST SP 800-53 CM-7 (Least Functionality); NIST SP 800-53 SA-12 (Supply Chain Protection)
+    references: DoD DevSecOps Reference Architecture; NIST SP 800-53 CM-7 (Least Functionality); NIST SP 800-53 SA-12 (Supply Chain Protection); NIST SP 800-218 (SSDF 1.1) PW.4
     risk_assessment: 'Likelihood starts at Likely, and impact starts at Medium. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical if end users or administrators can install plugins without vetting. However, it is High if installation requires elevated privilege but no code review gate exists.'
     false_positives: 'All installed plugins are developed internally, cryptographically signed by an internal PKI, and have passed a mandatory security review. In other words, no third-party marketplace plugins are present.'
     function: architecture
@@ -1819,7 +1819,7 @@ custom_risk_definitions:
 
       Keep the signing key's custody chain outside the enclave, so that an insider within the
       enclave cannot re-sign a tampered package.
-    references: NIST SP 800-53 SR-4 (Provenance); NIST SP 800-218 (Secure Software Development Framework); NIST AI RMF (MANAGE 2.3)
+    references: NIST SP 800-53 SR-4 (Provenance); NIST SP 800-218 (SSDF 1.1) PS.2, PW.4; NIST SP 800-218A PW.4; NIST AI RMF (MANAGE 2.3)
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at High. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any model delivered into a disconnected or air-gapped enclave without per-load signature verification against an externally held key.'
     false_positives: 'The asset is tagged ai:model-package-signed, which confirms that the model package is signed with an externally held key and verified at every load, not only at transfer time.'
     function: architecture
@@ -2617,7 +2617,7 @@ custom_risk_definitions:
 
       If an upgrade is infeasible within the POA&M window, remove the component from the ATO
       boundary through an architecture change.
-    references: DISA Application Security and Development STIG; NIST SP 800-53 SI-2 (Flaw Remediation); DoD RMF Process Guide
+    references: DISA Application Security and Development STIG; NIST SP 800-53 SI-2 (Flaw Remediation); NIST SP 800-218 (SSDF 1.1) PW.4, RV.2; DoD RMF Process Guide
     risk_assessment: 'Likelihood starts at Likely, and impact starts at Medium. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High. However, it rises to Critical if the EOL component has active CVEs with public exploits and is internet-accessible or handles CUI directly.'
     false_positives: 'None, since this is an explicit policy exception, and an AO risk acceptance must be on file.'
     function: operations
