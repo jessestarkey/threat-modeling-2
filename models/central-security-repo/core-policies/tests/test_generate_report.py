@@ -317,6 +317,16 @@ class FindingClasses(unittest.TestCase):
         self.assertIn(f'src="data:image/svg+xml;base64,{encoded}"', html)
         self.assertIn('alt="Data-Flow Diagram"', html)
 
+    def test_logo_is_copied_when_present_and_skipped_when_missing(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as out:
+            logo = Path(out, "source.svg")
+            logo.write_text("<svg/>", encoding="utf-8")
+            self.assertEqual(report.copy_logo(str(logo), out), "logo.svg")
+            self.assertEqual(Path(out, "logo.svg").read_text(encoding="utf-8"), "<svg/>")
+            self.assertIsNone(report.copy_logo(str(Path(out, "missing.svg")), out))
+            self.assertIsNone(report.copy_logo(None, out))
+
     def test_split_keeps_every_category_exactly_once(self):
         cats = [category("w", "weakness-shown"), category("c", "control-not-evidenced"), category("u", None)]
         report.annotate_finding_classes(cats, {})

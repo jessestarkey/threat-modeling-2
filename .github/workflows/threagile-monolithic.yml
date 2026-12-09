@@ -93,7 +93,8 @@ jobs:
         run: |
           sudo chown -R "$(id -u):$(id -g)" threagile/output
           python models/central-security-repo/core-policies/generate_report.py \
-            --model threagile_injected.yml --output-dir threagile/output
+            --model threagile_injected.yml --output-dir threagile/output \
+            --logo models/monolithic-apps-repo/logo/${{ matrix.application }}.svg
 
       - name: Archive Results
         uses: actions/upload-artifact@v4

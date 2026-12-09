@@ -110,6 +110,9 @@ code {
 .title-band { width: 100%; height: 6px; background: #1a3a5c; margin-bottom: 36px; }
 .report-title { font-size: 26pt; color: #1a1a1a; border: none; margin: 0 0 6px 0; }
 .report-subtitle { font-size: 13pt; color: #555; margin: 0 0 28px 0; }
+/* An application's logo (logo/logo.svg in its folder) replaces the rule under the subtitle. */
+.title-logo { margin: 4px 0 32px 0; }
+.title-logo img { height: 1.2in; width: auto; display: inline-block; }
 .title-rule { border: none; border-top: 2px solid #1a3a5c; width: 100%; margin: 0 0 32px 0; }
 .title-meta { width: auto; }
 .title-meta, .title-meta th, .title-meta td { border: none; }

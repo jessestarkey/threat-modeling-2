@@ -3,6 +3,10 @@
 # management_summary_comment, mission_criticality, threat_landscape,
 # technical_overview, questions
 # Maintainer: Application Development Team
+#
+# LOGO: the report's title page shows the application's logo when this folder
+# holds logo/logo.svg, and a plain rule when it does not. Use the application's
+# own logo as an SVG file.
 # ==============================================================================
 
 threagile_version: 1.0.0

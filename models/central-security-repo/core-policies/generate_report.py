@@ -23,6 +23,7 @@ import base64
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 from pathlib import Path
@@ -1424,6 +1425,19 @@ def diagram_html(output_dir: str, svg_name: str, title: str) -> str:
             f'alt="{title}"></a>')
 
 
+def copy_logo(logo_path, output_dir: str):
+    """Copies the application's logo into the output folder as logo.svg, so report.md can show it
+    and the artifact carries it, and returns that name. An application without a logo is normal,
+    so a missing file returns None and the title page keeps its rule."""
+    if not logo_path or not os.path.isfile(logo_path):
+        return None
+    if not logo_path.lower().endswith(".svg"):
+        print(f"WARNING: --logo {logo_path} is not an .svg file, so the report shows no logo.")
+        return None
+    shutil.copyfile(logo_path, os.path.join(output_dir, "logo.svg"))
+    return "logo.svg"
+
+
 def render_html(context: dict, output_dir: str) -> str:
     """Renders the PDF's HTML template as a single self-contained web page: report.css and the
     dark screen theme in report.screen.css are inlined, with report.print.css restoring the light
@@ -1435,6 +1449,11 @@ def render_html(context: dict, output_dir: str) -> str:
                                              "Data-Flow Diagram")
     page["data_asset_diagram"] = diagram_html(output_dir, context["data_asset_diagram"],
                                               "Data Asset Diagram")
+    if context.get("logo"):
+        with open(os.path.join(output_dir, context["logo"]), "rb") as f:
+            encoded = base64.b64encode(f.read()).decode("ascii")
+        page["logo_html"] = (f'<img src="data:image/svg+xml;base64,{encoded}" '
+                             f'alt="{context["application_name"]} logo">')
     html = env.get_template("report.html.jinja").render(**page)
     styles = "".join(
         f'<style{media}>\n{(TEMPLATES_DIR / name).read_text(encoding="utf-8")}\n</style>\n'
@@ -1485,12 +1504,16 @@ def main():
     parser.add_argument("--output-dir", required=True,
                          help="Threagile output dir containing risks.json/risks.xlsx/stats.json/diagrams")
     parser.add_argument("-o", "--out", default=None, help="output Markdown path (default: <output-dir>/report.md)")
+    parser.add_argument("--logo", default=None,
+                        help="the application's logo SVG (such as <app>/logo/logo.svg). The title page "
+                             "shows it when the file exists, and a rule when it does not.")
     args = parser.parse_args()
 
     out_path = args.out or os.path.join(args.output_dir, "report.md")
 
     model = load_model(args.model)
     context = build_context(model, args.output_dir)
+    context["logo"] = copy_logo(args.logo, args.output_dir)
     if not run_self_checks(context, len(load_risks_json(args.output_dir))):
         sys.exit(1)
     render(context, out_path)

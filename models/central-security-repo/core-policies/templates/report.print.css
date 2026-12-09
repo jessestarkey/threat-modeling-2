@@ -10,3 +10,9 @@
 
 /* Leaves room for the heading and introduction, so each diagram prints on its section's page. */
 .diagram img { max-width: 100%; max-height: 6.4in; width: auto; height: auto; }
+
+/* The title page centers its title, subtitle, and details, as on screen. */
+.title-page { text-align: center; }
+.title-meta { margin: 0 auto; }
+.title-meta th { text-align: right; width: auto; }
+.title-meta td { text-align: left; }

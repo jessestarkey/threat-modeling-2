@@ -134,3 +134,9 @@ th, .severity-matrix th:first-child { background: #2b2d31; }
 .sev-filter button:hover { color: #ffffff; border-color: #7aa7e0; }
 .sev-filter button.sev-on { color: #1b1c1f; background: #7aa7e0; border-color: #7aa7e0; }
 .sev-filter-count { font-size: 8pt; color: #8e939b; margin-top: 4px; }
+
+/* The title page centers its title, subtitle, and details. */
+.title-page { text-align: center; }
+.title-meta { margin: 0 auto; }
+.title-meta th { text-align: right; width: auto; }
+.title-meta td { text-align: left; }

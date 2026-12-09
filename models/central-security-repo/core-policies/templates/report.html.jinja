@@ -27,7 +27,8 @@
   <div class="title-band"></div>
   <h1 class="report-title">{{ application_name }}</h1>
   <p class="report-subtitle">Threat Model Report</p>
-  <hr class="title-rule">
+  {% if logo_html %}<div class="title-logo">{{ logo_html | safe }}</div>
+  {% else %}<hr class="title-rule">{% endif %}
   <table class="title-meta">
     <tr><th>Date</th><td>{{ date }}</td></tr>
     <tr><th>Author</th><td>{{ author.get('name', '') }}{% if author.get('role') %} ({{ author.role }}){% endif %}</td></tr>
