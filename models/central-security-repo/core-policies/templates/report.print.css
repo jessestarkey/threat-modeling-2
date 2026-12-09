@@ -1,0 +1,12 @@
+/* Print overrides for report.html. Printing from a browser uses report.css (the PDF's own light
+   styles and page rules) with these few changes, while the dark theme and sidebar in
+   report.screen.css apply on screen only. A severity filter chosen on screen carries into print. */
+
+/* Browsers do not resolve target-counter(), so the contents print without page numbers or leaders. */
+.toc-fill, a.toc-page { display: none; }
+.toc-list li { display: block; }
+
+.sev-filter { display: none; }
+
+/* Leaves room for the heading and introduction, so each diagram prints on its section's page. */
+.diagram img { max-width: 100%; max-height: 6.4in; width: auto; height: auto; }

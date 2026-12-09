@@ -4,6 +4,8 @@ stats.json, and the diagram sources, and renders the report through templates/re
 
 The PDF path (templates/report.html.jinja and report.css, rendered by WeasyPrint) is commented out
 rather than deleted, so it can be restored by uncommenting the import and render_pdf() below.
+The same template also renders an optional single-page report.html (write_html()), which is off
+by default and turned on by uncommenting one line in main().
 
 Each finding merges two sources: risks.json for the structured fields (severity, synthetic_id,
 status, and most_relevant_*), and risks.xlsx for the Action and Mitigation text. The richer report
@@ -17,6 +19,7 @@ Usage:
   python generate_report.py --model threagile_injected.yml --output-dir threagile/output"""
 
 import argparse
+import base64
 import json
 import os
 import re
@@ -122,6 +125,10 @@ THREAGILE_BUILTIN_DOMAIN_MAP = {
 # FALLBACK_DOMAIN. Update it when the fork's scripts change.
 THREAGILE_FORK_SCRIPT_DOMAIN_MAP = {
     # Identity
+    # Authorization (ASVS V8) sits with its requirements and design element in Identity.
+    "broken-function-level-authorization": "Identity",
+    "broken-object-level-authorization": "Identity",
+    "broken-object-property-level-authorization": "Identity",
     "certificate-validation-soft-fail": "Identity",
     "insecure-session-management": "Identity",
     # Device and Infrastructure
@@ -143,9 +150,6 @@ THREAGILE_FORK_SCRIPT_DOMAIN_MAP = {
     "network-encryptor-common-mode-failure": "Network and Environment",
     "space-ground-station-rogue-uplink": "Network and Environment",
     # Application (incl. supply chain/CI-CD, matching THREAGILE_BUILTIN_DOMAIN_MAP's own grouping)
-    "broken-function-level-authorization": "Application",
-    "broken-object-level-authorization": "Application",
-    "broken-object-property-level-authorization": "Application",
     "cicd-pipeline-tampering-outside-repo": "Application",
     "dependency-confusion-internal-namespace": "Application",
     "malicious-install-script-execution": "Application",
@@ -1406,6 +1410,52 @@ def render(context: dict, output_path: str) -> None:
     print(f"Generated {output_path}: {findings} findings across {categories} categories")
 
 
+def diagram_html(output_dir: str, svg_name: str, title: str) -> str:
+    """Embeds a diagram's .svg as a data URI, so report.html stands alone, and links it to the
+    zoomable .html version next to the report. An <img> also keeps the two diagrams' internal IDs
+    (such as their arrow markers) from colliding, which inlining both <svg> elements would cause."""
+    with open(os.path.join(output_dir, svg_name), "rb") as f:
+        encoded = base64.b64encode(f.read()).decode("ascii")
+    zoomable = os.path.splitext(svg_name)[0] + ".html"
+    return (f'<a href="{zoomable}"><img src="data:image/svg+xml;base64,{encoded}" '
+            f'alt="{title}"></a>')
+
+
+def render_html(context: dict, output_dir: str) -> str:
+    """Renders the PDF's HTML template as a single self-contained web page: report.css and the
+    dark screen theme in report.screen.css are inlined, with report.print.css restoring the light
+    styles for printing. report.screen.js adds the severity filter and the sidebar highlight, and
+    the dark screen diagrams are embedded."""
+    env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=True)
+    page = dict(context)
+    page["data_flow_diagram"] = diagram_html(output_dir, context["data_flow_diagram"],
+                                             "Data-Flow Diagram")
+    page["data_asset_diagram"] = diagram_html(output_dir, context["data_asset_diagram"],
+                                              "Data Asset Diagram")
+    html = env.get_template("report.html.jinja").render(**page)
+    styles = "".join(
+        f'<style{media}>\n{(TEMPLATES_DIR / name).read_text(encoding="utf-8")}\n</style>\n'
+        for name, media in (("report.css", ""), ("report.screen.css", ' media="screen"'),
+                            ("report.print.css", ' media="print"')))
+    script = (TEMPLATES_DIR / "report.screen.js").read_text(encoding="utf-8")
+    html = html.replace("</head>", f"{styles}</head>", 1)
+    return html.replace("</body>", f"<script>\n{script}\n</script>\n</body>", 1)
+
+
+def write_html(context: dict, output_path: str, output_dir: str) -> None:
+    out_dir = os.path.dirname(os.path.abspath(output_path)) or "."
+    fd, tmp_path = tempfile.mkstemp(dir=out_dir, suffix=".html")
+    os.close(fd)
+    try:
+        with open(tmp_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(render_html(context, output_dir))
+        os.replace(tmp_path, output_path)
+    except Exception:
+        os.remove(tmp_path)
+        raise
+    print(f"Generated {output_path}")
+
+
 # PDF output is disabled. To restore it, uncomment this function and the weasyprint import, return
 # svg_for_pdf from render_diagram_svg(), and call render_pdf() from main().
 # def render_pdf(context: dict, output_path: str) -> None:
@@ -1441,6 +1491,9 @@ def main():
     if not run_self_checks(context, len(load_risks_json(args.output_dir))):
         sys.exit(1)
     render(context, out_path)
+    # An HTML copy of the report (report.html, a single page any browser opens) is off by default.
+    # Uncomment the next line to write it next to report.md.
+    # write_html(context, os.path.join(args.output_dir, "report.html"), args.output_dir)
 
 
 if __name__ == "__main__":

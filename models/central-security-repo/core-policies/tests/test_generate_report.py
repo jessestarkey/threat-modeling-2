@@ -306,6 +306,17 @@ class FindingClasses(unittest.TestCase):
         self.assertEqual(render("{{ mitigation('', 'Only text.') }}"), "**Mitigation:** Only text.")
         self.assertEqual(render("{{ mitigation('', '') }}"), "")
 
+    def test_html_diagram_embeds_the_svg_and_links_the_zoomable_version(self):
+        import base64
+        import tempfile
+        with tempfile.TemporaryDirectory() as out:
+            Path(out, "data-flow-diagram.svg").write_text("<svg/>", encoding="utf-8")
+            html = report.diagram_html(out, "data-flow-diagram.svg", "Data-Flow Diagram")
+        encoded = base64.b64encode(b"<svg/>").decode("ascii")
+        self.assertIn('<a href="data-flow-diagram.html">', html)
+        self.assertIn(f'src="data:image/svg+xml;base64,{encoded}"', html)
+        self.assertIn('alt="Data-Flow Diagram"', html)
+
     def test_split_keeps_every_category_exactly_once(self):
         cats = [category("w", "weakness-shown"), category("c", "control-not-evidenced"), category("u", None)]
         report.annotate_finding_classes(cats, {})
