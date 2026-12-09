@@ -1,15 +1,7 @@
 name: Monolithic Threat Model Analysis
 
 on:
-  # Push trigger temporarily disabled -- running locally against
-  # confluence/llm-chat during active development. Re-enable by
-  # uncommenting below.
-  # push:
-  #   paths:
-  #     - 'models/monolithic-apps-repo/**'
-  #     - 'models/central-security-repo/core-policies/**'
-  #     - 'models/central-security-repo/libraries/**'
-  #     - '.github/workflows/threagile-monolithic.yml'
+  # Manual runs only. Every application is modeled in modular form, so no push should start this.
   workflow_dispatch:
 
 jobs:
