@@ -4,8 +4,8 @@ stats.json, and the diagram sources, and renders the report through templates/re
 
 The PDF path (templates/report.html.jinja and report.css, rendered by WeasyPrint) is commented out
 rather than deleted, so it can be restored by uncommenting the import and render_pdf() below.
-The same template also renders an optional single-page report.html (write_html()), which is off
-by default and turned on by uncommenting one line in main().
+The same template also renders a single-page report.html (write_html()) next to report.md, which
+one line in main() turns off.
 
 Each finding merges two sources: risks.json for the structured fields (severity, synthetic_id,
 status, and most_relevant_*), and risks.xlsx for the Action and Mitigation text. The richer report
@@ -1517,9 +1517,9 @@ def main():
     if not run_self_checks(context, len(load_risks_json(args.output_dir))):
         sys.exit(1)
     render(context, out_path)
-    # An HTML copy of the report (report.html, a single page any browser opens) is off by default.
-    # Uncomment the next line to write it next to report.md.
-    # write_html(context, os.path.join(args.output_dir, "report.html"), args.output_dir)
+    # An HTML copy of the report (report.html, a single page any browser opens) sits next to
+    # report.md. Comment out the next line to stop writing it.
+    write_html(context, os.path.join(args.output_dir, "report.html"), args.output_dir)
 
 
 if __name__ == "__main__":
