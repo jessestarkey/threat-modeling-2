@@ -72,7 +72,7 @@
 
 # {{ application_name }}
 
-## Threat Model Report
+## Security Design and Threat Model Report
 
 {% if logo %}
 ![{{ application_name }} logo]({{ logo }})
@@ -104,7 +104,7 @@
 {% for group in all_domain_groups %}
     - [{{ group.domain }}](#domain-{{ group.slug }})
 {% endfor %}
-- [Part III: Application Components](#data-assets)
+- [Appendix: Application Components](#data-assets)
   - [Data Assets](#data-assets)
   - [Technical Assets](#technical-assets)
   - [Out of Scope Assets](#out-of-scope-assets)
@@ -125,6 +125,13 @@ described as structured data rather than drawn by hand. Threagile then analyzes 
 library of risk rules, which shows where the architecture does not meet the expected security
 properties. Additionally, this model's custom risk-injection engine extends that analysis with risk
 categories built for this organization's compliance and hardening requirements.
+
+This report covers both halves of the application's security. Part I profiles the application and
+states its security design: the requirements its features call for, and how the application meets
+each one. Part II is the threat model: the risks the analysis finds in the architecture, and the
+decision recorded for each one. The appendix lists the components the model describes. Thus, the
+design states what the application claims to do, while the threat model checks that claim against
+the architecture.
 
 <a id="executive-summary"></a>
 ## Executive Summary
@@ -529,7 +536,7 @@ detection logic, false positives, and risk assessment are in the program's Threa
 ---
 
 <a id="data-assets"></a>
-# Part III: Application Components
+# Appendix: Application Components
 
 ## Data Assets
 

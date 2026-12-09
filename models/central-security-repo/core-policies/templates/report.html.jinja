@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>{{ application_name }} Threat Model Report</title>
+<title>{{ application_name }} Security Design and Threat Model Report</title>
 </head>
 <body>
 {# One Mitigation entry per finding: the rule's Action as the lead sentence, then its mitigation
@@ -26,7 +26,7 @@
 <section class="title-page" style="page: title;">
   <div class="title-band"></div>
   <h1 class="report-title">{{ application_name }}</h1>
-  <p class="report-subtitle">Threat Model Report</p>
+  <p class="report-subtitle">Security Design and Threat Model Report</p>
   {% if logo_html %}<div class="title-logo">{{ logo_html | safe }}</div>
   {% else %}<hr class="title-rule">{% endif %}
   <table class="title-meta">
@@ -59,7 +59,7 @@
     <li class="toc-l2"><a href="#domain-{{ group.slug }}">{{ group.domain }}</a><span class="toc-fill"></span><a class="toc-page" href="#domain-{{ group.slug }}"></a></li>
     {% endfor %}
 
-    <li class="toc-l0"><a href="#data-assets">Part III: Application Components</a><span class="toc-fill"></span><a class="toc-page" href="#data-assets"></a></li>
+    <li class="toc-l0"><a href="#data-assets">Appendix: Application Components</a><span class="toc-fill"></span><a class="toc-page" href="#data-assets"></a></li>
     <li class="toc-l1"><a href="#data-assets">Data Assets</a><span class="toc-fill"></span><a class="toc-page" href="#data-assets"></a></li>
     <li class="toc-l1"><a href="#technical-assets">Technical Assets</a><span class="toc-fill"></span><a class="toc-page" href="#technical-assets"></a></li>
     <li class="toc-l1"><a href="#out-of-scope-assets">Out of Scope Assets</a><span class="toc-fill"></span><a class="toc-page" href="#out-of-scope-assets"></a></li>
@@ -83,6 +83,12 @@
   expected security properties. Additionally, this model's custom risk-injection engine extends that
   analysis with risk categories built for this organization's compliance and hardening
   requirements.</p>
+  <p>This report covers both halves of the application's security. Part I profiles the application and
+  states its security design: the requirements its features call for, and how the application meets
+  each one. Part II is the threat model: the risks the analysis finds in the architecture, and the
+  decision recorded for each one. The appendix lists the components the model describes. Thus, the
+  design states what the application claims to do, while the threat model checks that claim against
+  the architecture.</p>
 </section>
 
 <section id="executive-summary" style="page: content;">
@@ -537,7 +543,7 @@
 <!-- ============================================================ -->
 
 <section id="data-assets" style="page: content;">
-  <h1>Part III: Application Components</h1>
+  <h1>Appendix: Application Components</h1>
   <h2 class="section-heading">Data Assets</h2>
   <p>This section outlines the information that the application model processes or stores,
   regardless of which technical asset handles it. Each entry records who is accountable for it
