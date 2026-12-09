@@ -57,10 +57,21 @@ INJECTED_KEYS = set(re.findall(r'inject\(\s*"([^"]+)"', ENGINE_SOURCE)) | {
     cid for cid, _, _, _ in inject_risks.SYSTEM_CHECKS}
 
 REQUIRED_FIELDS = (
-    "id", "baseline_likelihood", "baseline_impact", "description", "impact", "asvs",
+    "id", "baseline_likelihood", "baseline_impact", "description", "impact",
     "cheat_sheet", "action", "mitigation", "references", "risk_assessment", "false_positives",
     "function", "stride", "cwe", "finding_class",
 )
+# ASVS 5.0 chapters. An asvs line is optional, but when present it names one or more of these,
+# joined by " / " (see risk-methodology.md, ASVS references).
+ASVS_CHAPTERS = {
+    "V1 - Encoding and Sanitization", "V2 - Validation and Business Logic",
+    "V3 - Web Frontend Security", "V4 - API and Web Service", "V5 - File Handling",
+    "V6 - Authentication", "V7 - Session Management", "V8 - Authorization",
+    "V9 - Self-contained Tokens", "V10 - OAuth and OIDC", "V11 - Cryptography",
+    "V12 - Secure Communication", "V13 - Configuration", "V14 - Data Protection",
+    "V15 - Secure Coding and Architecture", "V16 - Security Logging and Error Handling",
+    "V17 - WebRTC",
+}
 FUNCTIONS = {"business-side", "architecture", "development", "operations"}
 STRIDE = {
     "spoofing", "tampering", "repudiation", "information-disclosure", "denial-of-service",
@@ -132,6 +143,15 @@ class LibraryIntegrity(unittest.TestCase):
                 self.assertIn(definition["stride"], STRIDE)
                 self.assertIsInstance(definition["cwe"], int)
                 self.assertRegex(definition["id"], r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+    def test_asvs_names_asvs_5_chapters(self):
+        builtin = yaml.safe_load((LIBRARIES / "10-threagile-builtin-risks-lib.yml")
+                                 .read_text(encoding="utf-8"))["builtin_risks"]
+        entries = list(DEFINITIONS.items()) + list(builtin.items())
+        for key, definition in entries:
+            if definition.get("asvs"):
+                with self.subTest(definition=key):
+                    self.assertLessEqual(set(definition["asvs"].split(" / ")), ASVS_CHAPTERS)
 
     def test_definition_ids_are_unique(self):
         ids = [definition["id"] for definition in DEFINITIONS.values()]

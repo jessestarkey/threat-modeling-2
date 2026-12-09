@@ -278,10 +278,18 @@ the usual steps:
 
 **Script rules.** Each script states its baseline once and calls the shared scoring functions,
 adding its own steps from model facts. Because the language has no cross-file sharing, those
-functions are built into the language rather than written in each file. The scripts take no
-internet step, as described under [Likelihood](#likelihood), and each carries its own report text
-(description, impact, ASVS, cheat sheet, action, mitigation, detection logic, references, risk
-assessment, and false positives).
+functions are built into the language rather than written in each file. The scripts take the
+internet step through those functions, as described under [Likelihood](#likelihood), and each
+carries its own report text (description, impact, ASVS, cheat sheet, action, mitigation, detection
+logic, references, risk assessment, and false positives).
+
+**ASVS references.** A rule's ASVS line names the OWASP ASVS 5.0 chapter that holds its
+application requirement, such as "V1 - Encoding and Sanitization". A rule has no ASVS line when
+ASVS 5.0 has no verifiable application requirement for its subject, which covers infrastructure,
+network, cross-domain, response, recovery, and most AI risks. ASVS 5.0 removed the 4.0 Architecture
+and Malicious Code chapters for that reason, since their requirements were either out of scope or not
+verifiable in an application. Those rules rely on their NIST SP 800-53, AISVS, or other references
+instead, and the report omits the empty ASVS line.
 
 **Custom engine.** `inject_risks.py` matches each technical asset's tags against its categories
 and writes each match into the model's `custom_risk_categories`, with Likelihood, Impact, and

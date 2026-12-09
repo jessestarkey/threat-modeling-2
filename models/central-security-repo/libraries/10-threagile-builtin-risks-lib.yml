@@ -78,7 +78,7 @@ builtin_risks:
       pulled image recovers working credentials for databases, cloud control planes, or partner
       APIs. For an IL5 system, one leaked cloud key can expose all the CUI it reaches, and it is a
       reportable incident.
-    asvs: "V14 - Configuration Verification Requirements"
+    asvs: V13 - Configuration
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Likely, and impact starts at Low. Impact steps on the confidentiality of
@@ -119,7 +119,6 @@ builtin_risks:
       If this risk remains unmitigated, the attacker gains code execution with the application's
       privileges in every environment that deploys the release. The artifact passes every signature
       check, so the compromise persists and typically goes undetected for months.
-    asvs: "V10 - Malicious Code Verification Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible, and impact starts at Medium. Impact steps on the higher of the
@@ -160,7 +159,6 @@ builtin_risks:
     impact: >
       If this risk remains unmitigated, post-compromise lateral movement inside the cluster leaves
       no audit trail for an incident responder to reconstruct.
-    asvs: V7 - Error Handling and Logging
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html
     risk_assessment: >
       Likelihood starts at Likely, taken from the most attractive container on the cluster, and
@@ -193,7 +191,6 @@ builtin_risks:
       node and then the cluster. From there, an attacker reads every co-located workload's secrets
       and data, persists, and pivots to the cloud control plane through node identities or the
       metadata service.
-    asvs: "V14 - Configuration Verification Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Kubernetes_Security_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Unlikely, and impact starts at High. Impact steps on the highest of the
@@ -234,7 +231,7 @@ builtin_risks:
       credentials, grant roles, approve workflows, or alter records under the victim's identity.
       Against an administrator, a single visited link can create accounts or change the security
       configuration.
-    asvs: "V4 - Access Control Verification Requirements"
+    asvs: V3 - Web Frontend Security
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible (one level lower for DevOps links), and impact starts at Low.
@@ -275,7 +272,7 @@ builtin_risks:
       any data and performing any action the victim can, including administrative ones. Stored XSS
       reaches every user who views the page, so one that administrators can reach is a full
       compromise.
-    asvs: "V5 - Validation, Sanitization and Encoding Verification Requirements"
+    asvs: V1 - Encoding and Sanitization
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Likely, and impact starts at Medium. Impact steps on the higher of the
@@ -313,7 +310,6 @@ builtin_risks:
       If this risk remains unmitigated, an attacker can make an availability-critical function
       unavailable for the duration of the attack. Because other components depend on the asset, the
       outage can cascade through retries and queued work, which directly affects mission execution.
-    asvs: "V1 - Architecture, Design and Threat Modeling Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible, and impact starts at Low. Impact steps on the asset's
@@ -355,7 +351,7 @@ builtin_risks:
       enumerate every account, group, and attribute that the bind account can read. Where the
       application writes to the directory, the attacker can also change group membership to escalate
       privilege.
-    asvs: "V5 - Validation, Sanitization and Encoding Verification Requirements"
+    asvs: V1 - Encoding and Sanitization
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/LDAP_Injection_Prevention_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible (one level lower for DevOps links), and impact starts at Medium.
@@ -393,7 +389,7 @@ builtin_risks:
       If this risk remains unmitigated, any attacker who reaches the endpoint (from the internet, a
       compromised neighbor, or an SSRF flaw elsewhere) can read and change its sensitive data with
       no identity attached. Those actions are also unattributable, which defeats audit requirements.
-    asvs: "V2 - Authentication Verification Requirements"
+    asvs: V6 - Authentication
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Likely, and impact starts at Medium. Impact steps on the highest rating
@@ -435,7 +431,7 @@ builtin_risks:
       authenticated session with that user's access. For federal and DoD systems, password-only
       access to sensitive systems does not comply with OMB M-22-09 or the DoD CAC requirements, and
       it blocks authorization.
-    asvs: "V2 - Authentication Verification Requirements"
+    asvs: V6 - Authentication
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Likely, and impact starts at Medium. Impact steps on the highest rating
@@ -478,7 +474,6 @@ builtin_risks:
       most consequential attack path against custom software, stays invisible. Its controls are
       never assessed, and the authorization package omits a component that can alter every
       production artifact.
-    asvs: "V1 - Architecture, Design and Threat Modeling Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at a flat Unlikely, and impact starts at a flat Low. This is a whole-model
@@ -512,7 +507,6 @@ builtin_risks:
       If this risk remains unmitigated, an attacker can reach cloud resources through paths that
       bypass the application, such as public storage, leaked keys, or metadata credentials stolen
       through SSRF. Without audit logging, that access goes unnoticed and cannot be reconstructed.
-    asvs: "V14 - Configuration Verification Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Secure_Cloud_Architecture_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible, and impact starts at Low. Impact steps on the integrity rating
@@ -552,7 +546,7 @@ builtin_risks:
       uploaded web shell, to malware or stored XSS delivered to every user who opens the file, to
       denial of service. In cross-domain contexts, an unvalidated file is the most direct way to
       move malicious content between domains.
-    asvs: "V12 - File and Resources Verification Requirements"
+    asvs: V5 - File Handling
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible, and impact starts at Medium. Impact steps on the integrity of
@@ -591,7 +585,6 @@ builtin_risks:
       want, such as default credentials and exposed management interfaces, stays available to them.
       For DoD systems, an unhardened asset generates STIG CAT I and CAT II findings that block
       authorization.
-    asvs: "V14 - Configuration Verification Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Attack_Surface_Analysis_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Unlikely, and impact starts at Low. Since the rule fires only at a high
@@ -630,7 +623,7 @@ builtin_risks:
       If this risk remains unmitigated, an attacker who compromises any upstream component can call
       this backend directly and read or change any user's records. A single-component compromise
       becomes a multi-tenant breach, and the audit records attribute it all to the service account.
-    asvs: "V4 - Access Control Verification Requirements"
+    asvs: V8 - Authorization
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible, and impact starts at Low. Impact steps on the highest of the
@@ -670,7 +663,6 @@ builtin_risks:
       identity tier. From there, an attacker can dump credential hashes, forge tokens or SAML
       assertions for any user (Golden SAML), or add persistent federation trusts, which compromises
       every relying system.
-    asvs: "V1 - Architecture, Design and Threat Modeling Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Network_Segmentation_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible, one level higher when another asset shares the identity asset's
@@ -709,7 +701,7 @@ builtin_risks:
       identity (credential storage, MFA, signing keys, and federation) are never evaluated. The
       authorization package also cannot show where the identification and authentication controls
       are implemented or inherited.
-    asvs: "V2 - Authentication Verification Requirements"
+    asvs: V6 - Authentication
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at a flat Unlikely, and impact starts at a flat Low. This is a whole-model
@@ -741,7 +733,6 @@ builtin_risks:
       typically an internet-facing web tier, gives an attacker direct access to the asset's database
       ports, management interfaces, and internal services. Defense in depth collapses into a single
       layer.
-    asvs: "V1 - Architecture, Design and Threat Modeling Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Network_Segmentation_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Unlikely, and impact starts at Low. Since the rule fires only at a high
@@ -778,7 +769,7 @@ builtin_risks:
       credentials for everything it connects to, so a low-severity bug escalates into a full data
       compromise. Without rotation and access logging, stolen secrets stay valid and their use
       cannot be traced.
-    asvs: "V6 - Stored Cryptography Verification Requirements"
+    asvs: V13 - Configuration
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at a flat Unlikely, and impact starts at Low. This is a whole-model check, so
@@ -815,7 +806,6 @@ builtin_risks:
       If this risk remains unmitigated, an attacker who compromises any co-located workload reaches
       the vault API and its storage backend directly. A single misconfiguration, stolen token, or
       unsealed snapshot then exposes every secret, and every system those secrets unlock.
-    asvs: "V1 - Architecture, Design and Threat Modeling Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Network_Segmentation_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Unlikely, one level higher when another asset shares the vault's
@@ -850,7 +840,6 @@ builtin_risks:
       If this risk remains unmitigated, scanners and exploit kits probe the application at full
       speed with no filtering or alerting. Additionally, mass exploitation after a public CVE (such
       as Log4Shell) reaches it with no compensating control.
-    asvs: "V1 - Architecture, Design and Threat Modeling Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Virtual_Patching_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible, and impact starts at Low. Impact steps on the integrity of the
@@ -888,7 +877,6 @@ builtin_risks:
       escaping its container or VM, reaches the memory, files, credentials, and network of
       co-located, higher-value assets. In other words, the model's trust boundaries overstate the
       real isolation.
-    asvs: "V1 - Architecture, Design and Threat Modeling Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Network_Segmentation_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at a flat Unlikely, since a shared runtime has no single asset to adjust
@@ -923,7 +911,7 @@ builtin_risks:
       If this risk remains unmitigated, an attacker can read configuration files with credentials,
       private keys, cloud credential files, source code, and other users' data. Where the traversal
       reaches a write or include path, it escalates to overwriting files or to code execution.
-    asvs: "V12 - File and Resources Verification Requirements"
+    asvs: V5 - File Handling
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Likely (one level lower for DevOps links), and impact starts at Medium.
@@ -961,7 +949,6 @@ builtin_risks:
       malicious pull request, a plugin, a stolen runner token, or a poisoned dependency) inherits
       its production credentials. The attacker can then deploy workloads or change production
       configuration directly, bypassing review.
-    asvs: "V1 - Architecture, Design and Threat Modeling Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Unlikely, and impact starts at Low. Impact steps on the integrity of the
@@ -1000,7 +987,7 @@ builtin_risks:
       their authorization and exhaust the cluster with expensive queries. In vulnerable versions,
       the attacker can reach SSRF or remote code execution on the search nodes (such as Solr
       CVE-2017-12629).
-    asvs: "V5 - Validation, Sanitization and Encoding Verification Requirements"
+    asvs: V1 - Encoding and Sanitization
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible (one level lower for DevOps links), and impact starts at Medium.
@@ -1036,7 +1023,6 @@ builtin_risks:
       inside them, to an attacker-controlled endpoint, or load configuration that disables security
       features. Because discovery is silent and trusted, this affects every consumer at once and is
       hard to notice.
-    asvs: "V10 - Malicious Code Verification Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Unlikely, and impact starts at Medium. Impact steps on the highest
@@ -1074,7 +1060,7 @@ builtin_risks:
       server, steal cloud role credentials from the metadata service (the technique behind the 2019
       Capital One breach), and scan internal hosts. In effect, the server's network position becomes
       the attacker's.
-    asvs: "V12 - File and Resources Verification Requirements"
+    asvs: V1 - Encoding and Sanitization
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible (fixed at Unlikely for DevOps links), and impact starts at Low.
@@ -1111,7 +1097,7 @@ builtin_risks:
       If this risk remains unmitigated, an attacker can read the entire database, bypass
       authentication, and change or delete data. Depending on the account's privileges, the attacker
       can also run operating system commands on the database server.
-    asvs: "V5 - Validation, Sanitization and Encoding Verification Requirements"
+    asvs: V1 - Encoding and Sanitization
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Likely (fixed at Possible for DevOps links), and impact starts at High.
@@ -1149,7 +1135,6 @@ builtin_risks:
       If this risk remains unmitigated, injection flaws, insecure configurations, and dependencies
       with published exploits (such as Log4Shell) are deployed continuously. The organization also
       has no SBOM with which to judge its exposure when the next critical dependency CVE appears.
-    asvs: "V14 - Configuration Verification Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Likely, and impact starts at Low. Impact steps on the integrity of the
@@ -1187,7 +1172,7 @@ builtin_risks:
       a discarded disk, or a misconfigured permission) reads the data directly. For CUI, this
       violates NIST SP 800-171 3.13.16 and NIST SP 800-53 SC-28, and a lost unencrypted backup is a
       reportable breach.
-    asvs: "V6 - Stored Cryptography Verification Requirements"
+    asvs: V14 - Data Protection
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Unlikely, and impact starts at Low. Impact steps on the confidentiality
@@ -1227,7 +1212,7 @@ builtin_risks:
       If this risk remains unmitigated, a network-positioned attacker can read the data in transit,
       including passwords and tokens that grant further access, and change it without detection. For
       CUI, unencrypted transmission violates NIST SP 800-171 3.13.8 and NIST SP 800-53 SC-8.
-    asvs: "V9 - Communication Verification Requirements"
+    asvs: V12 - Secure Communication
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible, one level higher across a network trust boundary, and impact
@@ -1269,7 +1254,6 @@ builtin_risks:
       sensitive asset with no filtering, rate limiting, or protocol break. A single unpatched
       vulnerability or exposed management interface on the asset then becomes exploitable from
       anywhere.
-    asvs: "V1 - Architecture, Design and Threat Modeling Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Attack_Surface_Analysis_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Likely, and impact starts at Low. Impact steps on the highest of the
@@ -1306,7 +1290,6 @@ builtin_risks:
       If this risk remains unmitigated, compromising the caller exposes the store's full native
       query capability, namely bulk reads, schema discovery, and writes, rather than only what an
       application API allows. Such access also bypasses application-level authorization and audit.
-    asvs: "V1 - Architecture, Design and Threat Modeling Requirements"
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Attack_Surface_Analysis_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible, and impact starts at Low. Impact steps on the highest of the
@@ -1347,7 +1330,7 @@ builtin_risks:
       If this risk remains unmitigated, an attacker who delivers a serialized payload achieves
       remote code execution with the application's privileges, typically before any authentication
       runs. The attacker then controls the host, its credentials, and its network position.
-    asvs: "V5 - Validation, Sanitization and Encoding Verification Requirements"
+    asvs: V1 - Encoding and Sanitization
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Deserialization_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible, one level higher when the serialized input crosses a trust
@@ -1386,7 +1369,7 @@ builtin_risks:
       credentials, private keys, and source code, and use it for SSRF against internal services and
       cloud metadata. In SAML processing, XXE can also expose the service provider's signing
       material.
-    asvs: "V5 - Validation, Sanitization and Encoding Verification Requirements"
+    asvs: V1 - Encoding and Sanitization
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html"
     risk_assessment: >
       Likelihood starts at Possible, and impact starts at Medium. Impact steps on the

@@ -14,7 +14,9 @@
 # ADDING A NEW RISK:
 #   1. Add an entry with id, baseline_likelihood, baseline_impact,
 #      finding_class (weakness-shown or control-not-evidenced), description,
-#      impact, asvs, cheat_sheet, action, mitigation, references,
+#      impact, asvs (the ASVS 5.0 chapter, omitted when ASVS has no
+#      application requirement for the subject, see risk-methodology.md),
+#      cheat_sheet, action, mitigation, references,
 #      risk_assessment (opening with the calibrated scoring sentence, see
 #      test_calibration.py), false_positives, function, stride, cwe,
 #      detection_logic, and risks_identified: {}.
@@ -70,7 +72,7 @@ custom_risk_definitions:
     finding_class: weakness-shown
     description: 'This application keeps a local credential store, such as a vendor break-glass account, that bypasses the enterprise identity provider, so conditional access, central deprovisioning, and session controls do not apply to it. Missing MFA on it is a separate finding.'
     impact: 'If this risk remains unmitigated, the local store becomes a backdoor that an attacker can brute-force or credential-stuff outside enterprise conditional access. Additionally, an account removed from the identity provider can still sign in here.'
-    asvs: V2 - Authentication
+    asvs: V6 - Authentication
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
     action: 'Ensure that a formal AO risk acceptance is on file.'
     mitigation: >-
@@ -92,7 +94,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The asset''s self-service password reset flow has at least one of three weaknesses: (1) predictable or reusable reset tokens, (2) excessive token lifetimes, or (3) responses that reveal whether an email address is registered.'
     impact: 'If this risk remains unmitigated, an attacker can take over accounts without knowing the current password. Furthermore, an attacker can enumerate valid accounts to target with further attacks.'
-    asvs: V2 - Authentication
+    asvs: V6 - Authentication
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
     action: 'Use cryptographically random tokens with a short expiry, and enforce single-use invalidation. Additionally, derive reset URLs from a configured base URL only.'
     mitigation: >-
@@ -125,7 +127,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The asset issues or validates OAuth 2.0/OIDC tokens with implementation weaknesses, such as unvalidated redirect URIs, a missing or unchecked state parameter, or improper handling of the JWT signature algorithm.'
     impact: 'If this risk remains unmitigated, an attacker can intercept authorization codes, replay tokens, or forge arbitrary tokens to gain authenticated access as another user.'
-    asvs: V3 - Session Management / V2 - Authentication
+    asvs: V10 - OAuth and OIDC
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html
     action: 'Audit four areas of the authorization flow, namely redirect_uri validation on the callback, state parameter enforcement, token audience validation, and JWT algorithm handling.'
     mitigation: >-
@@ -158,7 +160,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The asset processes SAML assertions from an external identity provider with XML-parsing weaknesses. These weaknesses can allow a submitted assertion to be altered, replayed, or misattributed to a different user.'
     impact: 'If this risk remains unmitigated, an attacker can forge or replay a SAML assertion to authenticate as any user, including administrators, without valid credentials.'
-    asvs: V2 - Authentication
+    asvs: V6 - Authentication
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/SAML_Security_Cheat_Sheet.html
     action: 'Use a hardened SAML library with XML Signature Wrapping (XSW) protection, validate every assertion constraint, and disable XXE in the XML parser.'
     mitigation: >-
@@ -190,7 +192,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset issues session or refresh tokens as bearer artifacts, which means whoever holds a token can use it. In other words, the asset does not bind its tokens to the client that obtained them through proof-of-possession.'
     impact: 'If this risk remains unmitigated, a captured token can be replayed from any host with no further credential. Thus, it defeats even phishing-resistant authentication performed before the token was stolen.'
-    asvs: V3 - Session Management
+    asvs: V10 - OAuth and OIDC
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
     action: 'Bind session and refresh tokens to the issuing client with DPoP or mutual TLS, so that a captured token cannot be replayed from a different host.'
     mitigation: >-
@@ -218,7 +220,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset''s OAuth authorization server allows a user to grant a third-party application delegated API access without an admin-consent gate or a scope review.'
     impact: 'If this risk remains unmitigated, an attacker can register a malicious application and phish a user into granting it persistent API access. Furthermore, that access survives a password reset.'
-    asvs: V2 - Authentication
+    asvs: V10 - OAuth and OIDC
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html
     action: 'Require administrator consent for any application that requests high-privilege delegated scopes. Additionally, block user self-service consent grants to unverified or newly registered applications.'
     mitigation: >-
@@ -248,7 +250,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset relies on a self-managed directory that does not inherit the enterprise Tier-0 hardening. Thus, it is exposed to attacks such as unconstrained delegation abuse, AdminSDHolder tampering, or use of an unrotated krbtgt credential.'
     impact: 'If this risk remains unmitigated, compromise of the directory''s Tier-0 infrastructure lets an attacker forge authentication for any identity that the directory manages. Additionally, that persistence survives ordinary password resets.'
-    asvs: V2 - Authentication
     cheat_sheet: https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
     action: 'Audit this directory for unconstrained delegation, AdminSDHolder tampering, missing SID filtering on trusts, and unsigned LDAP. Then, rotate the krbtgt credential material using the required two-pass procedure.'
     mitigation: >-
@@ -278,7 +279,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset relies on a self-managed certificate authority with an enrollment template that lets a low-privileged requester supply its own subject name.'
     impact: 'If this risk remains unmitigated, a low-privileged requester can obtain a certificate that asserts a privileged identity. Thus, the requester bypasses authentication for every system that trusts this CA.'
-    asvs: V2 - Authentication
     cheat_sheet: https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
     action: 'Audit every certificate template on this CA for enrollee control of the subject name. Then, remove or restrict any template that lets a low-privileged requester specify a privileged subject name.'
     mitigation: >-
@@ -306,7 +306,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset runs a self-managed hybrid identity synchronization server, which holds working credentials for both the on-premises directory and the cloud identity tenant that it bridges.'
     impact: 'If this risk remains unmitigated, compromising the sync server lets an attacker pivot between the on-premises directory and the cloud tenant, bypassing the tier separation designed for each side.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
     action: 'Administer this hybrid sync server with the same Tier-0 rigor as the directory infrastructure it bridges, rather than as ordinary application infrastructure.'
     mitigation: >-
@@ -338,7 +337,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The asset exposes an administrative interface reachable with standard application authentication alone, with no added barrier such as an IP restriction or a separate elevated factor. Server-side role checks on admin functions belong to the broken-function-level-authorization rule.'
     impact: 'If this risk remains unmitigated, the compromise of an admin session yields control over all application data, user accounts, and configuration.'
-    asvs: V4 - Access Control
+    asvs: V8 - Authorization
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
     action: 'Restrict access to the admin interface to an IP-allowlisted management network segment, and require a separate, elevated authentication factor.'
     mitigation: >-
@@ -370,7 +369,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset grants a third-party vendor''s support engineer remote access that is not scoped to a specific support case and does not deactivate automatically when the case closes.'
     impact: 'If this risk remains unmitigated, vendor access can remain active long after the support engagement ends. It then becomes a standing external access path that an attacker who compromises the vendor could reuse.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Access_Control_Cheat_Sheet.html
     action: 'Scope vendor remote support access to a specific, time-bound support case, and deactivate it automatically at case closure or at a defined expiry, whichever comes first.'
     mitigation: >-
@@ -397,7 +395,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'Privileged roles on this self-managed asset are held continuously rather than activated just in time. Additionally, no administrative tiering prevents a high-privilege credential from authenticating from a general-purpose workstation.'
     impact: 'If this risk remains unmitigated, the compromise of any ordinary endpoint that an administrator uses is enough to capture a standing high-privilege credential.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Access_Control_Cheat_Sheet.html
     action: 'Implement just-in-time privilege activation for the administrative roles on this asset, and restrict authentication with high-tier credentials to a dedicated, hardened privileged access workstation tier.'
     mitigation: >-
@@ -425,7 +422,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'Shared administrative credentials for this self-managed asset are disclosed directly to administrators. They are not checked out from a vault and brokered through a session that never reveals the secret.'
     impact: 'If this risk remains unmitigated, a disclosed shared credential can be retained or reused outside any brokered session. Furthermore, rotating it after personnel turnover requires identifying every system it was ever used against.'
-    asvs: V2 - Authentication
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
     action: 'Broker administrative access to shared credentials through a session that checks out and rotates the secret without disclosing it to the human operator.'
     mitigation: >-
@@ -452,7 +448,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'Break-glass emergency access for this self-managed asset has one of two problems: either (1) it depends on the same primary identity platform that it is meant to provide emergency access around, or (2) it has never actually been exercised.'
     impact: 'If this risk remains unmitigated, the break-glass procedure can fail during the exact outage or compromise of the primary platform that it was designed for.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access
     action: 'Ensure that the break-glass credentials for this asset do not depend on the primary identity platform for storage or retrieval. Additionally, exercise the break-glass procedure on a recurring schedule.'
     mitigation: >-
@@ -477,7 +472,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset''s managed identity, service principal, or service account is over-privileged in one of two ways. First, it holds roles wider than its function needs, such as Contributor or Owner at a broad scope. Second, its token is reachable through the metadata service or an automounted token.'
     impact: 'If this risk remains unmitigated, compromising the workload turns directly into control-plane access. The attacker can create credentials, assign roles, or read every vault and store the identity reaches, whether or not the application was the target.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
     action: 'Scope this workload identity''s role assignments to only the specific resources and actions its function requires. Then, confirm that its credential or token endpoint is not reachable from code outside this asset''s own trust boundary.'
     mitigation: >-
@@ -517,7 +511,6 @@ custom_risk_definitions:
     finding_class: weakness-shown
     description: 'This container runs as the root user (UID 0), rather than with the least privilege that its function requires. Elevated Linux capabilities, however, are covered separately by the dangerous-container-capabilities rule.'
     impact: 'If this risk remains unmitigated, an attacker who compromises the container has a substantially easier path to escalating privileges on the underlying node.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html
     action: 'Ensure that a formal AO risk acceptance is on file.'
     mitigation: 'Compensating controls must be strictly enforced through admission-controller policy (Azure Policy for AKS or OPA Gatekeeper). Specifically, (1) scope the waiver to the exact workload it applies to rather than granting a namespace-wide exception, (2) drop every Linux capability that is not explicitly required, even while the container runs as root, and (3) apply a restrictive seccomp or AppArmor profile to narrow the syscalls that a root process can actually reach.'
@@ -539,7 +532,6 @@ custom_risk_definitions:
     finding_class: weakness-shown
     description: 'The virtual machine exposes its administrative ports directly, rather than routing them through a bastion host or just-in-time access.'
     impact: 'If this risk remains unmitigated, the VM is continuously exposed to brute-force, credential-stuffing, and exploitation attempts against its remote management service.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
     action: 'Ensure that a formal AO risk acceptance is on file.'
     mitigation: >-
@@ -566,7 +558,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This self-managed physical host has an out-of-band management controller (BMC, iDRAC, iLO, or IPMI) that has not been confirmed as hardened. The controller runs its own processor and network stack, independent of the host operating system.'
     impact: 'If this risk remains unmitigated, a default or weak BMC credential grants an attacker remote control of the host that the operating system cannot see, including the ability to reimage the host remotely.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Infrastructure_as_Code_Security_Cheat_Sheet.html
     action: 'Replace the default BMC credentials, disable unneeded BMC services, and bind BMC network access to an isolated management network segment.'
     mitigation: >-
@@ -594,7 +585,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'Patch management for this self-managed physical host covers only the operating system. As a result, UEFI/BIOS, TPM, and other below-OS firmware remain unpatched.'
     impact: 'If this risk remains unmitigated, a firmware-level implant persists across a full reimage of the operating system and stays invisible to every OS-level integrity check.'
-    asvs: V14 - Configuration
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Infrastructure_as_Code_Security_Cheat_Sheet.html
     action: 'Extend patch management to the firmware on this physical host (UEFI/BIOS, TPM, BMC, and option ROMs), tracked and patched on a defined cadence that is independent of OS patching.'
     mitigation: >-
@@ -623,7 +613,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This self-managed physical host has no confirmed secure boot or measured-boot attestation. Thus, the integrity of its boot chain cannot be verified.'
     impact: 'If this risk remains unmitigated, a tampered bootloader or bootkit survives indefinitely, and it produces no signal to any control that runs only after the operating system has loaded.'
-    asvs: V14 - Configuration
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Infrastructure_as_Code_Security_Cheat_Sheet.html
     action: 'Enable secure boot and TPM-backed measured-boot attestation on this physical host, and verify the attestation results before trusting the host''s post-boot state.'
     mitigation: >-
@@ -661,7 +650,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset''s self-managed network permits workload-to-workload traffic by default, rather than restricting it to an explicit, allow-listed baseline.'
     impact: 'If this risk remains unmitigated, the compromise of a single host on the network gives an attacker unrestricted reach to every other host on it.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html
     action: 'Map the communication paths that this network actually requires, and implement default-deny macro- and micro-segmentation that permits only that mapped baseline.'
     mitigation: >-
@@ -689,7 +677,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset''s self-managed wireless network has no confirmed detection for a rogue access point that impersonates its own SSID.'
     impact: 'If this risk remains unmitigated, a nearby evil-twin access point can harvest client credentials directly over the air, bypassing every wired-side control.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/153/final
     action: 'Deploy rogue access point (evil-twin) detection for this self-managed wireless network. Additionally, require mutual authentication, such as EAP-TLS or another certificate-validated method, that resists credential harvesting by an impersonating access point.'
     mitigation: >-
@@ -717,7 +704,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset''s self-managed external routing has no confirmed route origin authorization or RPKI validation.'
     impact: 'If this risk remains unmitigated, an accepted bogus route announcement can redirect this asset''s traffic onto an attacker-influenced path without ever triggering a firewall rule.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Infrastructure_as_Code_Security_Cheat_Sheet.html
     action: 'Enable RPKI-based route origin validation on this asset''s external routing adjacencies, and register route origin authorizations for its advertised prefixes.'
     mitigation: >-
@@ -747,7 +733,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'Before submitting content to the CDS for low-to-high transfer, the application validates that classification markings exist. However, it cannot verify that those markings are correct.'
     impact: 'If this risk remains unmitigated, incorrectly classified content can reach the CDS and result in a formal data spill.'
-    asvs: V5 - Validation, Sanitization and Encoding
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
     action: 'Enforce schema validation at every API ingestion point, and validate marking values against an approved controlled-vocabulary allowlist.'
     mitigation: >-
@@ -778,7 +763,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'Classification correctness on the low-to-high transfer path is a human judgment that the application cannot enforce technically. Thus, the application''s main contribution to spillage prevention is the completeness of the audit trail it produces.'
     impact: 'If this risk remains unmitigated, an incomplete or tampered audit trail prevents a spillage event from being reconstructed or attributed after the fact.'
-    asvs: V7 - Error Handling and Logging
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html
     action: 'Implement a complete, tamper-evident transfer audit trail that captures the full submission context, and forward it to a write-once SIEM.'
     mitigation: >-
@@ -811,7 +795,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The receiving application processes CDS-approved content from the high side with less rigorous validation than it applies to data supplied directly by users. However, CDS approval reflects releasability, not whether the content is safe to parse.'
     impact: 'If this risk remains unmitigated, an approved document can still exploit a parser vulnerability or poison the receiving application''s data store.'
-    asvs: V5 - Validation, Sanitization and Encoding
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
     action: 'Apply the same input validation and malware scanning to CDS-sourced content as to any other externally sourced data.'
     mitigation: >-
@@ -844,7 +827,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The message broker that stages content between the application and the CDS interface is a critical security boundary. Direct write access to it bypasses the application''s own classification marking validation.'
     impact: 'If this risk remains unmitigated, injected content reaches the CDS or the receiving application without any application audit record of it.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html
     action: 'Restrict broker write access exclusively to the authenticated application service account, and enforce message integrity verification on dequeue.'
     mitigation: >-
@@ -878,7 +860,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'Content proposed for downward release through the CDS relies primarily on human review. However, human review can miss above-releasable material embedded in file metadata, revision history, or embedded objects.'
     impact: 'If this risk remains unmitigated, above-releasable content that passes the CDS filter constitutes a formal downward spill that requires incident response.'
-    asvs: V5 - Validation, Sanitization and Encoding
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
     action: 'Enforce multi-layer sanitization before submission, and require explicit approval from the human release authority before content is queued for the CDS.'
     mitigation: >-
@@ -909,7 +890,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The high-side submission workflow requires approval from the release authority before content is queued for downward transfer. However, this approval gate can potentially be bypassed through flaws in the workflow logic, direct broker writes, or privilege escalation.'
     impact: 'If this risk remains unmitigated, unreviewed content can reach the CDS without ever passing the mandatory human judgment of the release authority.'
-    asvs: V4 - Access Control / V11 - Business Logic
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
     action: 'Enforce release authority approval as a server-side gate on every downward transfer submission path. Additionally, restrict high-side broker write access to the approval-gated application workflow only.'
     mitigation: >-
@@ -942,7 +922,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'A cleared individual who legitimately holds submitter access or release authority can knowingly use that access to move content that they know is not authorized for release. In this case, no technical control is bypassed.'
     impact: 'If this risk remains unmitigated, an authorized insider can cause an unauthorized disclosure that is identical in consequence to any other downward spill, with no compensating technical control available afterward.'
-    asvs: V7 - Error Handling and Logging
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
     action: 'Enforce two-person integrity on high-side release authority, so that the submitter and the approver are different individuals. Additionally, deploy behavioral analytics on submission patterns to surface deviations from an individual''s baseline before a release occurs.'
     mitigation: >-
@@ -978,7 +957,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The high-side receiver processes content from the low side that the CDS validates as authorized for ingestion, but not as accurate. Thus, a compromised low-side system could send subtly manipulated data that appears legitimate.'
     impact: 'If this risk remains unmitigated, corrupted data ingested into the high-side environment can compromise the integrity of the analysis or decisions that depend on it, without triggering any content-inspection alert.'
-    asvs: V8 - Data Protection
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
     action: 'Implement independent high-side validation of the integrity of inbound low-side content, and maintain anomaly detection on inbound data patterns.'
     mitigation: >-
@@ -1010,7 +988,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The high-side message broker that stages content for the CDS interface is a critical security boundary. Unauthorized write access to its outbound queue bypasses the release authority and sanitization gates.'
     impact: 'If this risk remains unmitigated, injected content can reach the CDS for downward release without ever passing through the controls that are meant to review it.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html
     action: 'Restrict high-side broker write access exclusively to the post-approval application service account, and enforce message integrity signing on every queue operation.'
     mitigation: >-
@@ -1044,7 +1021,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'A covert channel, whether timing-based, storage-based, or feedback-based, can carry information across a CDS transfer interface without passing through the CDS content filter or being authorized by the transfer policy.'
     impact: 'If this risk remains unmitigated, a low-bandwidth but persistent exfiltration or signaling path exists that content inspection alone cannot detect.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
     action: 'Implement transfer rate normalization on the CDS interface to degrade the bandwidth of timing channels. Additionally, restrict CDS response signals to a binary approved or rejected result, with no timing information that an observer could correlate.'
     mitigation: >-
@@ -1076,7 +1052,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This TLS termination asset supports deprecated protocol versions or weak cipher suites that known attacks, such as POODLE or SWEET32, can exploit.'
     impact: 'If this risk remains unmitigated, a network-positioned adversary can decrypt protected traffic or perform a protocol downgrade attack.'
-    asvs: V9 - Communications
+    asvs: V12 - Secure Communication
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/TLS_Cipher_String_Cheat_Sheet.html
     action: 'Restrict the TLS configuration to a minimum of TLS 1.2 (with TLS 1.3 preferred) and to an approved, FIPS-compatible cipher suite list.'
     mitigation: >-
@@ -1113,7 +1089,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The application executes dynamic code, expressions, or templates built from user-supplied input, which creates a server-side template injection vector.'
     impact: 'If this risk remains unmitigated, an attacker can achieve remote code execution and fully compromise the container running the application.'
-    asvs: V5 - Validation, Sanitization and Encoding
+    asvs: V1 - Encoding and Sanitization
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html
     action: 'Sandbox script execution, and use logic-less templates.'
     mitigation: >-
@@ -1137,7 +1113,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The application extracts or decompresses user-supplied archives (for example, ZIP, TAR, or GZIP). Such archives can carry entries whose paths escape the extraction directory (zip slip), or entries that expand to exhaust disk and memory (decompression bombs).'
     impact: 'If this risk remains unmitigated, a crafted archive can overwrite files outside the extraction directory, including code or configuration the application later loads, or take the service down by exhausting disk or memory.'
-    asvs: V12 - File and Resources
+    asvs: V5 - File Handling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html
     action: 'Before extracting, validate every archive entry''s resolved path against the extraction directory, and cap the total expanded size, the entry count, and the compression ratio.'
     mitigation: >-
@@ -1165,7 +1141,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The asset generates PDFs on the server by rendering HTML templates with a headless browser or an HTML-to-PDF library. During rendering, that library can resolve attacker-supplied URLs or file paths.'
     impact: 'If this risk remains unmitigated, an attacker can use injected HTML or CSS to read local files, or to reach the cloud metadata endpoint, from the rendering process.'
-    asvs: V5 - Validation, Sanitization and Encoding
+    asvs: V1 - Encoding and Sanitization
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
     action: 'Disable JavaScript execution and external resource loading in the PDF renderer, and sanitize all user-supplied content before inserting it into a template.'
     mitigation: >-
@@ -1198,7 +1174,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The asset constructs outbound email from user-supplied input without sanitizing the recipient or header fields. As a result, it allows CRLF-based header injection.'
     impact: 'If this risk remains unmitigated, an attacker can redirect mail to unintended recipients, or turn the application into an open relay for spam and phishing.'
-    asvs: V5 - Validation, Sanitization and Encoding
+    asvs: V1 - Encoding and Sanitization
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
     action: 'Validate and sanitize every user-supplied value used to construct email, and enforce SPF, DKIM, and DMARC on the sending domain.'
     mitigation: >-
@@ -1230,7 +1206,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The asset receives inbound webhook callbacks and acts on their payloads without verifying a cryptographic signature on the request.'
     impact: 'If this risk remains unmitigated, anyone who knows the endpoint URL can send a fabricated payload and trigger business logic with attacker-controlled data.'
-    asvs: V13 - API and Web Service
+    asvs: V4 - API and Web Service
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html
     action: 'Implement HMAC-SHA256 signature verification on every inbound webhook payload before processing it.'
     mitigation: >-
@@ -1262,7 +1238,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The asset supports bulk data import or export without per-record authorization checks or a bounded scope. Thus, it is exposed to formula injection, mass overwrites, and unbounded data exposure.'
     impact: 'If this risk remains unmitigated, a low-privilege user can export an entire dataset, well beyond what individual record access would allow. Alternatively, the user can overwrite authoritative records at scale.'
-    asvs: V5 - Validation, Sanitization and Encoding / V4 - Access Control
+    asvs: V5 - File Handling / V8 - Authorization
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html
     action: 'Sanitize every exported cell value against formula injection, enforce per-user scope on export queries, and enforce authorization checks on bulk import operations.'
     mitigation: >-
@@ -1294,7 +1270,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The asset exposes a GraphQL API with three gaps: (1) introspection is enabled in production, (2) query depth is not limited, and (3) authorization checks may not extend to individual fields or mutations.'
     impact: 'If this risk remains unmitigated, introspection reveals the full schema, which accelerates further attacks. Additionally, a single deeply nested query can exhaust backend resources.'
-    asvs: V4 - Access Control / V11 - Business Logic
+    asvs: V4 - API and Web Service
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html
     action: 'Disable introspection in production, enforce limits on query depth and complexity, and apply field-level authorization to every sensitive resolver.'
     mitigation: >-
@@ -1328,7 +1304,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The application relies on a search index, such as Elasticsearch or Solr, for its query functionality. However, index-level authorization may not be strictly enforced.'
     impact: 'If this risk remains unmitigated, an attacker can craft queries that bypass application-layer access controls, either to scrape data or to exhaust backend resources.'
-    asvs: V11 - Business Logic
+    asvs: V8 - Authorization
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html
     action: 'Enforce strict query sanitization, pagination, and index-level RBAC.'
     mitigation: >-
@@ -1353,7 +1329,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The asset uses persistent WebSocket connections without validating the Origin header on the upgrade handshake, or without revalidating the session state on individual messages.'
     impact: 'If this risk remains unmitigated, a malicious page on another origin can hijack an authenticated WebSocket connection, and then read or send messages as the victim.'
-    asvs: V13 - API and Web Service
+    asvs: V4 - API and Web Service
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html
     action: 'Validate the Origin header on WebSocket upgrade requests, require explicit token-based authentication, and enforce wss:// only.'
     mitigation: >-
@@ -1385,7 +1361,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This browser-facing asset has at least one of two gaps. Either (1) its CORS policy reflects arbitrary origins with credentials allowed, or (2) its rendered pages lack a restrictive Content-Security-Policy frame-ancestors (or X-Frame-Options) directive.'
     impact: 'If this risk remains unmitigated, a hostile site can read this asset''s authenticated API responses cross-origin, or overlay its UI to capture clicks on privileged actions (clickjacking) without the victim noticing.'
-    asvs: V14 - Configuration
+    asvs: V3 - Web Frontend Security
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html
     action: 'Restrict CORS to an explicit allow-list of trusted origins, with credentials disabled for cross-origin requests. Additionally, enforce a restrictive Content-Security-Policy frame-ancestors directive on every rendered page.'
     mitigation: >-
@@ -1416,7 +1392,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The asset processes background jobs whose parameters originate from earlier user input, without re-validating the user''s authorization when the job executes.'
     impact: 'If this risk remains unmitigated, a job can execute with permissions that the user no longer holds, or with parameters altered by anyone who has access to the queue.'
-    asvs: V4 - Access Control / V11 - Business Logic
+    asvs: V8 - Authorization / V2 - Validation and Business Logic
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
     action: 'Re-validate user permissions when a job executes, not only when it is enqueued, and restrict queue write access to the application service account only.'
     mitigation: >-
@@ -1449,7 +1425,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The asset serves responses from an application-level cache with one of two weaknesses. Either (1) its cache keys may not include every parameter that affects the response, or (2) its cache server is reachable without authentication.'
     impact: 'If this risk remains unmitigated, one user''s cached response, including sensitive data, can be served to a different user. Alternatively, anyone on the internal network can read or write the cache server directly.'
-    asvs: V8 - Data Protection / V13 - API
+    asvs: V14 - Data Protection
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Web_Cache_Security_Cheat_Sheet.html
     action: 'Include every response-influencing parameter in cache keys, enforce authentication on cache servers, and apply TTLs that are appropriate for CUI.'
     mitigation: >-
@@ -1481,7 +1457,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The application allows the installation of third-party marketplace plugins that execute code directly within the application''s core process.'
     impact: 'If this risk remains unmitigated, a malicious or supply-chain-compromised plugin runs with the full privileges of the application, which enables a complete compromise.'
-    asvs: V10 - Malicious Code
+    asvs: V15 - Secure Coding and Architecture
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html
     action: 'Establish and enforce a cryptographically signed plugin allow-list, and disable end-user self-service plugin installation entirely.'
     mitigation: >-
@@ -1514,7 +1490,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset''s VDI session allows clipboard redirection between the remote session and the local endpoint. However, most network-layer DLP controls do not inspect that channel.'
     impact: 'If this risk remains unmitigated, a malicious insider can exfiltrate data through the clipboard without generating any network-layer alert.'
-    asvs: V8 - Data Protection
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
     action: 'Disable clipboard redirection in the AVD host pool''s RDP properties, and enforce that setting through Azure Policy.'
     mitigation: >-
@@ -1542,7 +1517,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The application exposes an internet-facing API without rate limiting, pagination, or computational throttling.'
     impact: 'If this risk remains unmitigated, an attacker can degrade the service, exhaust database resources, or drive up cloud consumption costs.'
-    asvs: V11 - Business Logic
+    asvs: V2 - Validation and Business Logic
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html
     action: 'Enforce rate limiting and pagination at the API gateway.'
     mitigation: >-
@@ -1567,7 +1542,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The API surface includes endpoints or versions that remain reachable but fall outside the organization''s current inventory, documentation, and patching and monitoring scope. Specifically, these are undocumented, deprecated, or non-production (beta, staging, or debug) endpoints or versions.'
     impact: 'If this risk remains unmitigated, an old API version keeps the vulnerabilities and weaker controls it was frozen with, and gets none of the current version''s monitoring, patching, or rate limiting. Because it is not inventoried, nobody notices it is still reachable.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Attack_Surface_Analysis_Cheat_Sheet.html
     action: 'Maintain a current, authoritative inventory of every API version and environment that is reachable from the internet. Additionally, formally decommission any version that is no longer in active use, rather than only ceasing to document it.'
     mitigation: >-
@@ -1599,7 +1573,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset implements a multi-step business process worth automating at scale, such as bulk account creation, scalping, claim submission, or coupon redemption, with no control that tells human use from automated abuse. Unlike Public API Abuse, this concerns the flow''s business value, even at ordinary request rates.'
     impact: 'If this risk remains unmitigated, an adversary can automate a legitimate business process at a volume no human could reach, and extract value (such as inventory, credentials, or approved applications) the flow was never designed to yield at scale.'
-    asvs: V11 - Business Logic
+    asvs: V2 - Validation and Business Logic
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html
     action: 'Identify which business flows on this asset are sensitive enough to warrant anti-automation controls, and apply bot detection, behavioral analysis, or step-up friction to each of them specifically.'
     mitigation: >-
@@ -1631,7 +1605,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset calls an external, third-party API and trusts the response''s content and schema without validation. Unlike Server-Side Request Forgery, where the request is hijacked, this concerns trusting a response from the intended, legitimate target.'
     impact: 'If this risk remains unmitigated, a compromised, misconfigured, or buggy upstream API can push unexpected data shapes, oversized payloads, or malicious content straight into this asset''s processing logic.'
-    asvs: V13 - API and Web Service
+    asvs: V4 - API and Web Service
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
     action: 'Apply the same schema validation, size limits, and content sanitization to every external API response that this asset consumes as would be applied to direct user input.'
     mitigation: >-
@@ -1663,7 +1637,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This internet-facing asset''s DNS record points at a cloud resource, but the record is not reconciled against that resource''s actual live state.'
     impact: 'If this risk remains unmitigated, the name of a deprovisioned resource becomes reclaimable. Thus, an attacker can stand up content or a certificate under the organization''s own trusted subdomain.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://learn.microsoft.com/en-us/azure/security/fundamentals/subdomain-takeover
     action: 'Reconcile this asset''s DNS records against the live state of their resources on a recurring basis, and remove any DNS record for a resource that has been deprovisioned or renamed.'
     mitigation: >-
@@ -1704,7 +1677,6 @@ custom_risk_definitions:
     finding_class: weakness-shown
     description: 'The asset accepts free-form natural language input from users and forwards it to an LLM. Thus, an adversary can use that input to override the system prompt, or to bypass safety guardrails through roleplay, encoding tricks, or adversarial prompt crafting.'
     impact: 'If this risk remains unmitigated, an adversary can extract secrets from the system prompt and bypass content guardrails. Furthermore, if the model has tool access, the adversary can coerce it into unauthorized actions.'
-    asvs: V5 - Validation, Sanitization and Encoding
     cheat_sheet: https://owasp.org/www-project-top-10-for-large-language-model-applications/
     action: 'Deploy an inline prompt injection classifier, and enforce strict separation between the instruction and data channels.'
     mitigation: >-
@@ -1737,7 +1709,6 @@ custom_risk_definitions:
     finding_class: weakness-shown
     description: 'The asset retrieves or processes third-party or user-controlled content that an LLM later interprets. Thus, an adversary can embed instructions in that content to hijack the model''s behavior.'
     impact: 'If this risk remains unmitigated, an adversary can exfiltrate session data or user context, pivot to connected tool actions, or persist an attack across future sessions, all without the user''s awareness.'
-    asvs: V5 - Validation, Sanitization and Encoding
     cheat_sheet: https://owasp.org/www-project-top-10-for-large-language-model-applications/
     action: 'Enforce strict content isolation, so that all externally sourced data is structurally isolated from the instruction channel.'
     mitigation: >-
@@ -1769,7 +1740,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The AI agent maintains persistent memory or session state across turns. Thus, an adversary can poison or silently alter that memory to change the model''s conversational context.'
     impact: 'If this risk remains unmitigated, an adversary can keep influence over the agent''s behavior indefinitely, and establish persistence that survives an agent restart.'
-    asvs: V8 - Data Protection
     cheat_sheet: https://owasp.org/www-project-top-10-for-large-language-model-applications/
     action: 'Apply integrity controls to all persisted agent memory, and enforce strict access control on the paths that write to memory.'
     mitigation: >-
@@ -1808,7 +1778,6 @@ custom_risk_definitions:
     finding_class: weakness-shown
     description: 'This AI system''s output has a path to an operational technology actuator or a safety-critical process, with no technical human authorization gate in between that the AI cannot bypass.'
     impact: 'If this risk remains unmitigated, a model failure, whether a hallucination, a prompt injection, or adversarial manipulation, can directly trigger a physical-world safety incident with no human decision point to catch it.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://owasp.org/www-project-top-10-for-large-language-model-applications/
     action: 'Insert a technical human authorization gate, which the AI system cannot bypass, between any AI-generated output and OT or safety-critical actuation. Additionally, document a standing policy that prohibits fully autonomous safety-relevant decisions.'
     mitigation: >-
@@ -1836,7 +1805,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'A model destined for a disconnected enclave is verified as a single signed package only at the point of initial transfer, rather than at every load.'
     impact: 'If this risk remains unmitigated, a substituted or tampered model artifact inside the enclave has no external signal to catch it. In other words, nothing short of per-load cryptographic verification can detect it.'
-    asvs: V14 - Configuration
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html
     action: 'Assemble the model (its weights, tokenizer, configuration, and manifest) into a single signed package, and verify that package against a pinned key on every load inside the disconnected enclave, not only at transfer time.'
     mitigation: >-
@@ -1866,7 +1834,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset sends requests to a vendor-hosted foundation model API with three gaps: (1) no restriction on which data classifications may be transmitted, (2) no confirmed opt-out from training use, and (3) no recurring review of the vendor''s security posture.'
     impact: 'If this risk remains unmitigated, sending CUI to the vendor API can constitute a disclosure of data to a third party that the organization does not control.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html
     action: 'Restrict which data classifications may be transmitted to this vendor model API, including RAG-retrieved context. Additionally, confirm that a training-use opt-out term is on file, vault and rotate the API key as an internal secret, and review the vendor''s security posture on a recurring cadence.'
     mitigation: >-
@@ -1897,7 +1864,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset presents AI-generated output to a human as input to a consequential decision. However, it provides no confidence indicator, citation or provenance, or mandatory verification step to help the human catch a confidently wrong (hallucinated) answer.'
     impact: 'If this risk remains unmitigated, a decision-maker can act on fluent but wrong AI output, such as misclassifying data or authorizing an action based on a fabricated summary of CUI. Nothing distinguishes a grounded answer from a hallucinated one.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://owasp.org/www-project-top-10-for-large-language-model-applications/
     action: 'Surface a confidence indicator, a source citation, or a provenance trail alongside any AI-generated output that feeds a consequential decision. Additionally, require explicit human verification before the decision is finalized.'
     mitigation: >-
@@ -2053,7 +2019,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This system processes or stores PII on individuals. However, no current Privacy Impact Assessment documents what is collected, why, and how it is protected, as Section 208 of the E-Government Act of 2002 requires.'
     impact: 'If this risk remains unmitigated, privacy risks in the system''s design go unreviewed until an incident, an audit, or a FOIA request forces the question, when remediation is far more disruptive than an assessment would have been.'
-    asvs: V8 - Data Protection
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html
     action: 'Document a Privacy Impact Assessment for this system that covers what PII is collected, the legal authority for collecting it, how it is used and shared, its retention, and its safeguards. Additionally, reassess it whenever the handling of PII changes materially.'
     mitigation: >-
@@ -2082,7 +2047,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'Data ingested from an external or upstream source has no origin register or append-only provenance record that is checked at the point of consumption.'
     impact: 'If this risk remains unmitigated, a substituted or tampered source is indistinguishable from a legitimate one, since nothing exists to compare it against.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secure_Product_Design_Cheat_Sheet.html
     action: 'Establish an origin register for every external feed that this asset ingests. Additionally, enforce a provenance or integrity check (a hash manifest, a signed manifest, or an equivalent) at consumption time, before the data is trusted downstream.'
     mitigation: >-
@@ -2110,7 +2074,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'At least one of this asset''s data egress paths, namely bulk export, attachments, or file transfer, is not inspected against data classification labels before content leaves.'
     impact: 'If this risk remains unmitigated, a malicious insider or a compromised account can move CUI out through a legitimate export feature without triggering any control.'
-    asvs: V8 - Data Protection
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/60/v1/r1/final
     action: 'Route every bulk-export, attachment, and outbound file-transfer path through the enterprise DLP inspection point before content leaves the asset''s boundary.'
     mitigation: >-
@@ -2138,7 +2101,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'Media moved from a higher-classification enclave to a lower one is handled under a generic sanitization procedure, rather than a distinct, verified downgrading process.'
     impact: 'If this risk remains unmitigated, residual higher-classification content that survives an incomplete downgrade is disclosed directly into a lower-classification environment.'
-    asvs: V8 - Data Protection
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/60/v1/r1/final
     action: 'Apply a documented, independently verified downgrading procedure, distinct from routine media destruction, to any media or dataset moved to a lower-classification enclave (NIST SP 800-53 MP-8).'
     mitigation: >-
@@ -2165,7 +2127,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'A dataset slated for release has been de-identified. However, it has never been tested against a motivated-intruder re-identification attempt that uses auxiliary data an adversary could reasonably access.'
     impact: 'If this risk remains unmitigated, a dataset believed to be anonymized can be re-identified after release, which constitutes a privacy disclosure.'
-    asvs: V8 - Data Protection
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html
     action: 'Before release, run a motivated-intruder re-identification test against the de-identified dataset using realistic auxiliary data, and document the result as part of the release approval.'
     mitigation: >-
@@ -2192,7 +2153,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'A file released beyond its originating boundary carries no persistent rights binding that travels with the copy.'
     impact: 'If this risk remains unmitigated, the releasing organization has no technical means to restrict, expire, or revoke access to a released copy after the fact.'
-    asvs: V8 - Data Protection
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/60/v1/r1/final
     action: 'Apply the enterprise rights-management capability (persistent encryption bound to an identity or policy, with revocation support) to files released outside the originating boundary, rather than relying on recipient-side policy alone.'
     mitigation: 'Route file releases through the enterprise Information Rights Management or Enterprise Digital Rights Management capability. That way, the exported file remains encrypted and bound to an access policy that the releasing organization controls, including expiration and revocation, regardless of where the copy is later stored. However, reserve unprotected release for cases where the recipient system cannot honor rights-managed content, and document each such exception.'
@@ -2212,7 +2172,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset performs cryptographic operations without confirmed use of a FIPS-validated module.'
     impact: 'If this risk remains unmitigated, the finding independently blocks IL5 authorization, regardless of the underlying algorithm''s strength.'
-    asvs: V6 - Cryptography
+    asvs: V11 - Cryptography
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
     action: 'Verify that every cryptographic operation on this asset uses a FIPS 140-2 or 140-3 validated module, and document the certificate number in the SSP.'
     mitigation: >-
@@ -2248,7 +2208,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This public API endpoint does not log the request patterns that indicate enumeration or abuse, such as sequential probing of object IDs or repeated authorization failures from one caller.'
     impact: 'If this risk remains unmitigated, an attacker who paces requests below the rate limit produces no throttling event and remains invisible to the SOC.'
-    asvs: V7 - Error Handling and Logging
+    asvs: V16 - Security Logging and Error Handling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html
     action: 'Log quota and rate-limit rejections, sequences of object-ID requests, and repeated authorization failures per caller on this endpoint. Then, forward them to the SIEM, correlated by caller identity.'
     mitigation: >-
@@ -2277,7 +2237,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This internet-reachable asset has no network-based intrusion detection or traffic-anomaly monitoring that observes the traffic crossing its trust boundary.'
     impact: 'If this risk remains unmitigated, an attacker''s network-layer reconnaissance, exploitation attempts, and command-and-control traffic pass without generating any alert for the SOC to act on.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html
     action: 'Deploy network-based intrusion detection (NIDS or NDR), or equivalent traffic-anomaly monitoring, on this asset''s ingress and egress path, with alerts to the SOC on detection.'
     mitigation: >-
@@ -2312,7 +2271,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'An asset in a mission-essential or mission-critical system has no documented containment disposition. Specifically, nothing records whether the asset may be isolated automatically during a suspected compromise, or whether isolation requires human approval first.'
     impact: 'If this risk remains unmitigated, the response to an active incident stalls while someone makes an ad hoc approval decision. Alternatively, the asset is isolated in a way that causes unintended operational impact.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/61/r2/final
     action: 'Document whether automated containment of this asset is (1) permitted, (2) permitted only with human approval, or (3) prohibited. Then, record that disposition where the incident response team can find it during an active incident.'
     mitigation: >-
@@ -2342,7 +2300,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'If this asset''s credentials were compromised, no inventory exists that could identify and rotate every consumer of them without an improvised discovery effort during the response itself.'
     impact: 'If this risk remains unmitigated, a credential that is missed during rotation, because it was never inventoried, gives an adversary a way back in after the incident is declared contained.'
-    asvs: V2 - Authentication
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
     action: 'Maintain an inventory of every credential and secret that this asset consumes or issues, sufficient to support a complete rotation without an extended outage during incident response.'
     mitigation: >-
@@ -2369,7 +2326,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This mission-essential or mission-critical system has an incident response plan that has been documented but never exercised through a tabletop or live-fire drill.'
     impact: 'If this risk remains unmitigated, the roles, escalation paths, and technical procedures assumed to work during an actual incident are tested for the first time under real pressure, when gaps are most costly to discover.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/61/r2/final
     action: 'Conduct a tabletop or live-fire incident response exercise that covers this asset''s likely compromise scenarios on a recurring schedule. Then, update the plan with anything that the exercise reveals to be missing or outdated.'
     mitigation: >-
@@ -2396,7 +2352,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This mission-essential or mission-critical system has no documented procedure that identifies the contract-mandated cyber incident reporting timeline, or the party responsible for carrying it out.'
     impact: 'If this risk remains unmitigated, an incident is discovered with no clear owner or timeline for DoD-mandated reporting, so the 72-hour reporting window can be missed, with its contractual and legal consequences.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/61/r2/final
     action: 'Document the cyber incident reporting procedure that this system''s contract requires (for example, the 72-hour DIBNet reporting requirement of DFARS 252.204-7012 for a covered contractor information system), and name the party responsible for carrying it out.'
     mitigation: >-
@@ -2425,7 +2380,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This mission-essential or mission-critical system has no documented procedure for acquiring, logging, and transferring forensic evidence during an incident that affects it.'
     impact: 'If this risk remains unmitigated, evidence collected during an incident cannot be shown to be unaltered or continuously accounted for. Thus, its value in legal proceedings, contract disputes, or a defensible after-action record is undermined.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/61/r2/final
     action: 'Document a forensic evidence-handling procedure for this asset that covers acquisition, custody logging, storage, and transfer, and assign ownership of carrying it out during an incident.'
     mitigation: >-
@@ -2456,7 +2410,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The asset is flagged as requiring backup for DR and COOP. However, the backups'' integrity, encryption, access control, and recovery testing have not been verified.'
     impact: 'If this risk remains unmitigated, a ransomware attack or an infrastructure failure can result in permanent data loss, because the backups'' actual recoverability was never confirmed.'
-    asvs: V9 - Communications / V8 - Data Protection
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
     action: 'Verify the backups'' encryption, access isolation, and geographic separation, and conduct a documented recovery test against the defined RTO and RPO targets.'
     mitigation: >-
@@ -2489,7 +2442,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'Either (1) backup platform administrators share an identity with production administrators, or (2) destructive backup operations are not protected by dual authorization.'
     impact: 'If this risk remains unmitigated, a single compromised production admin account can delete the very backups meant to recover from that compromise.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
     action: 'Ensure that backup administration is a role distinct from production administration, and require dual authorization and step-up authentication for any destructive backup operation.'
     mitigation: >-
@@ -2518,7 +2470,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'The backup store uses a retention lock that a sufficiently privileged account can shorten or remove. In other words, it is not a compliance-mode lock, which no account can alter before the retention period expires.'
     impact: 'If this risk remains unmitigated, a privileged account, including one obtained by an attacker, can delete backups within the stated retention window.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://www.cisa.gov/stopransomware/ransomware-guide
     action: 'Enable a compliance-mode (not governance-mode) immutability lock on the backup store, and verify that no account can reverse it for the duration of the retention period.'
     mitigation: >-
@@ -2544,7 +2495,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset''s backup encryption keys have no documented rotation cadence tied to the longest retention period of any backup copy.'
     impact: 'If this risk remains unmitigated, a key that is rotated without regard to retention leaves older backups permanently undecryptable. Furthermore, the problem stays invisible until someone attempts a restore from those backups.'
-    asvs: V6 - Cryptography
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html
     action: 'Register the backup encryption keys with a documented rotation cadence that accounts for the longest retention period of any backup copy they encrypt. Additionally, retain superseded key versions for the life of the backups that depend on them.'
     mitigation: >-
@@ -2569,7 +2519,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset has no documented RTO and RPO derived from its criticality tier, or its declared figures have never been validated against an actual restore test.'
     impact: 'If this risk remains unmitigated, an actual incident reveals the asset''s true recovery time and data-loss window for the first time, when the gap can no longer be closed quietly.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://www.cisa.gov/stopransomware/ransomware-guide
     action: 'Document an RTO and an RPO for this asset, derived from its criticality tier, and validate both figures against the result of an actual restore test.'
     mitigation: >-
@@ -2597,7 +2546,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'Backups for this asset pass integrity checks. However, no one has actually performed a restoration using only the written procedure, rather than institutional knowledge.'
     impact: 'If this risk remains unmitigated, an incomplete or outdated restoration procedure is discovered during an actual incident, which is the worst possible time to discover it.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://www.cisa.gov/stopransomware/ransomware-guide
     action: 'Perform a full restoration of this asset from a real stored backup on a recurring schedule, using only the written restoration procedure.'
     mitigation: >-
@@ -2625,7 +2573,6 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     description: 'This asset is a SaaS tenant or a vendor-hosted service that the enterprise backup platform cannot enroll, and no export job routes its data into enterprise-controlled storage.'
     impact: 'If this risk remains unmitigated, the asset has no recovery path at all if the vendor tenant is deleted, compromised, or becomes unavailable.'
-    asvs: V1 - Architecture, Design and Threat Modeling
     cheat_sheet: https://www.cisa.gov/stopransomware/ransomware-guide
     action: 'Configure a native export mechanism, or a purpose-built export job, that routes this asset''s data into enterprise-controlled backup storage on a recurring schedule, independent of the vendor''s own in-tenant retention.'
     mitigation: >-
@@ -2657,7 +2604,7 @@ custom_risk_definitions:
     finding_class: weakness-shown
     description: 'A software component within the ATO boundary has reached end of life, and its vendor no longer provides security patches for it.'
     impact: 'If this risk remains unmitigated, the component accumulates unpatched CVEs indefinitely. Thus, any newly discovered vulnerability in it is effectively a zero-day for as long as it remains in the boundary.'
-    asvs: V14 - Configuration
+    asvs: V15 - Secure Coding and Architecture
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html
     action: 'Ensure that a formal AO risk acceptance is on file, and that a remediation timeline is documented in the POA&M.'
     mitigation: >-
