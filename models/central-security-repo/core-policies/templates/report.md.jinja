@@ -123,12 +123,10 @@ This report was produced with **Threagile**, an open-source, model-driven threat
 The system's architecture, technical assets, trust boundaries, data flows, and data assets are
 described as structured data rather than drawn by hand. Threagile then analyzes that model against a
 library of risk rules, which shows where the architecture does not meet the expected security
-properties. Additionally, this model's custom risk-injection engine extends that analysis with risk
-categories built for this organization's compliance and hardening requirements.
+properties.
 
-This report covers both halves of the application's security. Part I profiles the application and
-states its security design: the requirements its features call for, and how the application meets
-each one. Part II is the threat model: the risks the analysis finds in the architecture, and the
+This report covers both halves of the application's security. Part I profiles the application and states its security scoping, requirements, and design.
+Part II is the threat model, composed of the risks the analysis finds in the architecture, and the
 decision recorded for each one. The appendix lists the components the model describes. Thus, the
 design states what the application claims to do, while the threat model checks that claim against
 the architecture.
@@ -140,7 +138,7 @@ This section covers what the system does, how it is built, and where its identif
 
 ### Mission Criticality
 
-This model is rated **{{ mission_criticality }}**. The rating changes no finding's score. However,
+This model is rated **{{ mission_criticality }}**. The rating does not change the finding's score. However,
 at Mission Essential or above, the incident-response readiness checks (IR plan testing, breach
 notification, forensic chain of custody, and containment disposition) apply to the model's assets.
 
@@ -201,7 +199,7 @@ filters.
 ## Data Asset Diagram
 
 This diagram maps each data asset to every technical asset that sends, receives, or stores it. Each
-box's border shows its Confidentiality level (see Data Assets). A solid edge means the technical
+box's border shows its Confidentiality level (see Data Assets). A solid edge indicates the technical
 asset stores the data asset, whereas a dashed edge means the data asset is processed by or passes
 through that asset without being stored there. The accompanying
 [data-asset-diagram.html](data-asset-diagram.html) file is an interactive version.
@@ -211,13 +209,12 @@ through that asset without being stored there. The accompanying
 <a id="application-features"></a>
 ## Application Features and Scoping
 
-This section establishes which features the application has, and therefore which of the security
-requirements in the next section apply. The feature checklist records facts that no tag or model
-field captures, such as whether any local accounts exist. It shows the options selected for each
-item, and it lists the requirement sections each item affects and the tags and model fields its
-selections imply. A reviewer checks that each implied tag and field appears on the asset that has
-the feature. Where an answer rules out a section, the next section shows it as not applicable, with
-the reason.
+This section establishes which features the application has and which of the security
+requirements in the next section apply. The feature checklist records facts such as whether any
+local accounts exist, what type of compute is used, if any AI models are leveraged, etc. It shows
+the options selected for each item and lists its applicable requirement sections and model tags.
+If an answer rules out a section, the next section shows it as not applicable and provides a
+justification.
 
 {% if feature_checklist %}
 ### Feature Checklist
@@ -236,8 +233,7 @@ the reason.
 
 This section covers the mandatory controls and constraints for the application model, drawn from
 OWASP ASVS and AISVS or NIST SP 800-53 and grouped by focus area. Where an abuse case describes an
-attacker goal that a requirement answers, it appears above that requirement's table, and abuse cases
-that no requirement in this model answers are listed at the end of their focus area. Additionally,
+attacker goal that a requirement answers, it appears above that requirement's table. Additionally,
 requirement sections that the application's features rule out are marked not applicable, with the
 reason ({{ not_applicable_requirement_count }} in this model). Each section's requirement rows are
 collapsed beneath its heading. Any tailored entry that does not belong to a focus area falls under
@@ -356,9 +352,9 @@ No model-failure findings in this run.
 
 ## Risk Methodology
 
-Every finding receives a Severity on a five-level scale, {{ 'low' | sev }} < {{ 'medium' | sev }} <
-{{ 'elevated' | sev }} < {{ 'high' | sev }} < {{ 'critical' | sev }}.
-Each finding starts from a baseline Likelihood and Impact set by its rule. The baseline is then
+Every finding receives a Severity on a five-level scale, {{ 'low' | sev }}, {{ 'medium' | sev }},
+{{ 'elevated' | sev }}, {{ 'high' | sev }}, and {{ 'critical' | sev }}.
+Each finding starts from a baseline Likelihood and Impact set by its associated rule. The baseline is then
 tailored to the asset that the finding lands on, based on (1) how attractive the asset is to an
 attacker, (2) whether it can be reached from the internet, and (3) how the asset is rated on the
 security property that the threat endangers (confidentiality, integrity, or availability). Finally,
