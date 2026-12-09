@@ -138,3 +138,16 @@ risk_tracking:
     ticket: POAM-0298
     date: 2026-12-05
     checked_by: Jesse Starkey
+
+  missing-cloud-hardening@*:
+    status: mitigated
+    justification: >
+      Every Azure Government subscription and resource group in this system sits
+      under a management group that assigns the NIST SP 800-53 Rev. 5 and DoD
+      Impact Level 5 Azure Policy initiatives in deny mode, so a noncompliant
+      network, cluster, or storage configuration fails at deployment. Defender for
+      Cloud reports no open high-severity recommendations for these scopes in the
+      2026-12-01 compliance export.
+    ticket: CHG-2052
+    date: 2026-12-09
+    checked_by: Jesse Starkey
