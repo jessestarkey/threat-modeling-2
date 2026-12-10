@@ -144,10 +144,11 @@ CRIT_PROCESSED_OR_STORED = [3, 5, 8, 13, 21]
 CRIT_TRANSFERRED = [2, 3, 5, 8, 13]
 QTY_FACTOR = {"very-few": 1, "few": 2, "many": 3, "very-many": 5}
 
-# RAA's technology multiplier: a reverse proxy or load balancer is a conduit and scales down,
-# while an identity provider, vault, or container platform scales up regardless of its rating.
+# RAA's technology multiplier: a reverse proxy, load balancer, or private endpoint is a conduit
+# and scales down, while an identity provider, vault, or container platform scales up regardless
+# of its rating.
 RAA_TECHNOLOGY_MULTIPLIER = {
-    "reverse-proxy": 1 / 5.5, "load-balancer": 1 / 5.5,
+    "reverse-proxy": 1 / 5.5, "load-balancer": 1 / 5.5, "private-endpoint": 1 / 5.5,
     "monitoring": 1 / 5,
     "container-platform": 5,
     "vault": 2,

@@ -338,3 +338,12 @@ tags_available:
   - path:telemetry # Explicitly Log/Telemetry. Overrides/extends the automatic guess
   - path:identity  # Explicitly Identity Path. Overrides/extends the automatic guess
   - path:network   # Explicitly Network Path. Overrides/extends the automatic guess
+
+  # =============================================================================
+  # COMMUNICATION LINK RULE TAGS
+  # Placed on a communication_links entry to tell a Threagile rule how the link
+  # behaves, where the link's protocol and authentication cannot say it.
+  # =============================================================================
+
+  - flow:platform-delivered # The cloud platform sends this link for the resource (such as a diagnostic setting writing logs to a workspace). The server-side request forgery rule skips it
+  - auth:platform-issued    # The credential or certificate is issued and rotated by the platform (such as a kubelet or mesh workload certificate). The hardcoded credentials rule skips it

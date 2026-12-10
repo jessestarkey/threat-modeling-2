@@ -321,6 +321,7 @@ technical_asset_fields:
       search-index:              A search index (such as Elasticsearch, Solr, Azure AI Search).
       search-engine:             A search engine platform (distinct from the index itself).
       service-registry:          A service discovery registry (such as Consul, Eureka, etcd).
+      private-endpoint:          A cloud private endpoint that carries traffic to one managed service (such as Azure Private Endpoint, AWS PrivateLink). Rules treat it as a forwarding hop.
       reverse-proxy:             A reverse proxy or ingress controller (such as Nginx, HAProxy, Traefik).
       load-balancer:             A load balancer (such as Azure Load Balancer, AWS ALB, F5).
       build-pipeline:            A CI/CD build pipeline (such as GitHub Actions, Jenkins, Azure Pipelines).
