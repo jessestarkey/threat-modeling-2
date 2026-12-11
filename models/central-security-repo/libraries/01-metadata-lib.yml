@@ -424,6 +424,7 @@ categories:
         options:
           - option: "Public or B2B API"
             tags: [feature:public-api-endpoint]
+          - "Internal or service-to-service API"
           - option: "GraphQL"
             tags: [feature:graphql-endpoint]
           - option: "WebSockets"
@@ -437,8 +438,10 @@ categories:
         affects: "ASVS V4.3, V4.4, V17, and the Application focus area"
         scoping: >
           V4.3 applies only if GraphQL is selected, and V4.4 only if WebSockets is selected.
-          Place each tag on the asset that exposes the interface. Additionally, ASVS V17 applies
-          only if WebRTC is selected.
+          Place each tag on the asset that exposes the interface. An internal or service-to-service
+          API takes no tag, since API and Real-Time Interface Security applies to every model, but
+          it is recorded so the API inventory knows the interface exists. Additionally, ASVS V17
+          applies only if WebRTC is selected.
 
       - feature: "Content handling"
         select: multiple
