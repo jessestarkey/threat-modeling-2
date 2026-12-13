@@ -621,6 +621,11 @@ in prose, and they must be kept to it by hand: (1) each built-in's `RiskAssessme
 `risk_assessment` in the fork, and (4) the threat catalogue's per-rule justifications and
 calibration notes.
 
+Additionally, each entry in the threat catalogue's justification appendix closes with a copy of
+its rule's `asvs` and `references` fields, taken from library 09, library 10, or the fork's script
+file. Nothing checks those copies, so a change to either field means the same edit in the
+catalogue.
+
 Beyond those, nothing ties this document to the code. Thus, when a threshold, weight, or the
 severity matrix changes, update the number here, and update the reasoning if the change reflects
 a new trade-off rather than a retuned value. A stale number is a quick fix, whereas a stale
