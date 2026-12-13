@@ -40,7 +40,7 @@ Severity through one shared formula.
 
 | | Built-in rules | Script rules | Custom engine |
 |---|---|---|---|
-| What they are | Threagile's 42 compiled Go rules, in the fork. Seven are model-authoring checks, so 35 are catalogued as threats. | 62 YAML rules in the fork's scripting language, mostly IL5-specific (AI, CDS, container and VM hardening, mission systems) | 86 categories in `09-custom-risks-lib.yml`, injected by `inject_risks.py` |
+| What they are | Threagile's 42 compiled Go rules, in the fork. Seven are model-authoring checks, so 35 are cataloged as threats. | 62 YAML rules in the fork's scripting language, mostly IL5-specific (AI, CDS, container and VM hardening, mission systems) | 86 categories in `09-custom-risks-lib.yml`, injected by `inject_risks.py` |
 | Where they run | Inside the Threagile binary | Inside the Threagile binary | Before Threagile runs, as preprocessing |
 | Baseline | Set in each rule's code | Stated once in each rule's YAML | `baseline_likelihood` and `baseline_impact` on each category |
 | Likelihood steps | RAA step, internet step, rule-specific steps | The same | The same |
@@ -279,13 +279,17 @@ internet step through those functions, as described under [Likelihood](#likeliho
 carries its own report text (description, impact, ASVS, cheat sheet, action, mitigation, detection
 logic, references, risk assessment, and false positives).
 
-**ASVS references.** A rule's ASVS line names the OWASP ASVS 5.0 chapter that holds its application
-requirement, such as "V1 - Encoding and Sanitization". A rule has no ASVS line when ASVS 5.0 has no
-verifiable application requirement for its subject, which covers infrastructure, network,
-cross-domain, response, recovery, and most AI risks. ASVS 5.0 removed the 4.0 Architecture and
+**ASVS and AISVS references.** Two optional fields name the OWASP verification requirements a rule
+breaks. First, `asvs` names the ASVS 5.0 chapter that holds the rule's application requirement, such
+as "V1 - Encoding and Sanitization". Second, `aisvs` names, for AI rules, the OWASP AISVS 1.01
+sections that hold the matching AI requirements, such as "C2.1 - Prompt Injection Defenses". AISVS
+is cited by section rather than chapter, since its chapters are broad, and each section matches a
+requirement table in library 02. A rule has neither field when neither standard has a verifiable
+requirement for its subject, which covers infrastructure, network, cross-domain, response, and
+recovery risks, and the index resilience of AI retrieval. ASVS 5.0 removed the 4.0 Architecture and
 Malicious Code chapters for that reason, since their requirements were either out of scope or not
-verifiable in an application. Those rules rely on their NIST SP 800-53, AISVS, or other references
-instead, and the report omits the empty ASVS line.
+verifiable in an application. Those rules rely on their NIST SP 800-53 or other references instead,
+and the report omits an empty line.
 
 **Custom engine.** `inject_risks.py` matches each technical asset's tags against its categories
 and writes each match into the model's `custom_risk_categories`, with Likelihood, Impact, and
@@ -463,7 +467,7 @@ The built-in rules come from upstream Threagile, and this framework changes six 
 - `cluster-control-plane-audit-gap` is a built-in added by the fork, so it attaches to the shared
   runtime (the cluster) once instead of to every container. It takes the highest Likelihood across
   the cluster's containers.
-- `container-baseimage-backdooring` is not part of the catalogue, since the script
+- `container-baseimage-backdooring` is not part of the catalog, since the script
   `untrusted-container-image` covers backdoored base layers.
 
 ## Rule scope
@@ -618,13 +622,14 @@ appendix table and the matching test change with it. However, four texts describ
 in prose, and they must be kept to it by hand: (1) each built-in's `RiskAssessment` in the fork,
 (2) each built-in's `risk_assessment` in `10-threagile-builtin-risks-lib.yml` (which
 `test_calibration.py` checks for the approved starting rating), (3) each script rule's
-`risk_assessment` in the fork, and (4) the threat catalogue's per-rule justifications and
+`risk_assessment` in the fork, and (4) the threat catalog's per-rule justifications and
 calibration notes.
 
-Additionally, each entry in the threat catalogue's justification appendix closes with a copy of
-its rule's `asvs` and `references` fields, taken from library 09, library 10, or the fork's script
-file. Nothing checks those copies, so a change to either field means the same edit in the
-catalogue.
+Additionally, the Rule Reference (`docs/rule-reference.md`) holds the full text of every rule,
+generated from library 09, library 10, and the fork's Go and script rules by
+`build_rule_reference.py`. After a change to any rule's text, rerun the script.
+`test_rule_reference.py` fails until the document matches, although it runs only where the fork is
+checked out next to this repository, so CI skips it.
 
 Beyond those, nothing ties this document to the code. Thus, when a threshold, weight, or the
 severity matrix changes, update the number here, and update the reasoning if the change reflects
@@ -641,10 +646,10 @@ in a case that no test profile exercises.
 
 ## Appendix: Calibration table
 
-Every catalogued rule, with its approved class, baseline, and final rating on profile T
+Every cataloged rule, with its approved class, baseline, and final rating on profile T
 (confidential / critical / important, mid RAA, not internet-reachable). *Class*: W = weakness
 shown by model facts, G = control not evidenced. The reasoning for each rating is in the threat
-catalogue's appendix, with the rule's other justifications.
+catalog's appendix, with the rule's other justifications.
 
 | Layer | Rule | Class | Baseline | On T |
 |---|---|---|---|---|

@@ -38,6 +38,10 @@
 **ASVS:** {{ e.asvs }}
 
 {% endif %}
+{% if e.aisvs %}
+**AISVS:** {{ e.aisvs }}
+
+{% endif %}
 {% if e.cheat_sheet %}
 **Cheat Sheet:** {{ e.cheat_sheet }}
 
@@ -481,7 +485,7 @@ No closed risks in this run.
 
 This section gives the full detail of every finding, grouped by focus area. Each category shows
 its findings, while its description and mitigation are collapsed beneath them. Each category's
-detection logic, false positives, and risk assessment are in the program's Threat Catalogue.
+detection logic, false positives, and risk assessment are in the program's Rule Reference.
 
 {% for group in all_domain_groups %}
 <a id="domain-{{ group.slug }}"></a>

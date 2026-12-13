@@ -62,7 +62,7 @@ REQUIRED_FIELDS = (
     "function", "stride", "cwe", "finding_class",
 )
 # ASVS 5.0 chapters. An asvs line is optional, but when present it names one or more of these,
-# joined by " / " (see risk-methodology.md, ASVS references).
+# joined by " / " (see risk-methodology.md, ASVS and AISVS references).
 ASVS_CHAPTERS = {
     "V1 - Encoding and Sanitization", "V2 - Validation and Business Logic",
     "V3 - Web Frontend Security", "V4 - API and Web Service", "V5 - File Handling",
@@ -71,6 +71,13 @@ ASVS_CHAPTERS = {
     "V12 - Secure Communication", "V13 - Configuration", "V14 - Data Protection",
     "V15 - Secure Coding and Architecture", "V16 - Security Logging and Error Handling",
     "V17 - WebRTC",
+}
+# The AISVS sections, as "C2.1 - Prompt Injection Defenses", taken from library 02's requirement
+# keys so a cited section always matches the requirement table it points to.
+AISVS_SECTIONS = {
+    f"{m[1]} - {m[2]}" for m in re.finditer(
+        r'^      "AISVS (C[\d.]+): ([^"]+)": \|',
+        (LIBRARIES / "02-abuse-and-reqs-lib.yml").read_text(encoding="utf-8"), re.M)
 }
 FUNCTIONS = {"business-side", "architecture", "development", "operations"}
 STRIDE = {
@@ -143,6 +150,13 @@ class LibraryIntegrity(unittest.TestCase):
                 self.assertIn(definition["stride"], STRIDE)
                 self.assertIsInstance(definition["cwe"], int)
                 self.assertRegex(definition["id"], r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+    def test_aisvs_names_aisvs_sections(self):
+        self.assertEqual(len(AISVS_SECTIONS), 44)
+        for key, definition in DEFINITIONS.items():
+            if definition.get("aisvs"):
+                with self.subTest(definition=key):
+                    self.assertLessEqual(set(definition["aisvs"].split(" / ")), AISVS_SECTIONS)
 
     def test_asvs_names_asvs_5_chapters(self):
         builtin = yaml.safe_load((LIBRARIES / "10-threagile-builtin-risks-lib.yml")

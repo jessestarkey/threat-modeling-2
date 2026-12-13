@@ -446,7 +446,7 @@
 <section id="risks-by-category" style="page: content;">
   <h2 class="section-heading">Identified Risks by Vulnerability Category</h2>
   <p>This section gives the full detail of every finding, grouped by focus area. Each category's
-  detection logic, false positives, and risk assessment are in the program's Threat Catalogue.</p>
+  detection logic, false positives, and risk assessment are in the program's Rule Reference.</p>
   {% for group in all_domain_groups %}
   <h2 id="domain-{{ group.slug }}" class="domain-heading{% if not loop.first %} focus-break{% endif %}">{{ group.domain }}</h2>
   {% for cat in group.categories %}
@@ -486,6 +486,7 @@
       {{ mitigation(cat.shared.action, cat.shared.mitigation) }}
       {% if cat.enrichment %}
       {% if cat.enrichment.asvs %}<p><strong>ASVS:</strong> {{ cat.enrichment.asvs }}</p>{% endif %}
+      {% if cat.enrichment.aisvs %}<p><strong>AISVS:</strong> {{ cat.enrichment.aisvs }}</p>{% endif %}
       {% if cat.enrichment.cheat_sheet %}<p><strong>Cheat Sheet:</strong> {{ cat.enrichment.cheat_sheet }}</p>{% endif %}
       {% if cat.enrichment.references %}<p><strong>References:</strong> {{ cat.enrichment.references }}</p>{% endif %}
       {% endif %}
@@ -521,6 +522,7 @@
       {{ mitigation(f.action, f.mitigation) }}
       {% if loop.first and cat.enrichment %}
       {% if cat.enrichment.asvs %}<p><strong>ASVS:</strong> {{ cat.enrichment.asvs }}</p>{% endif %}
+      {% if cat.enrichment.aisvs %}<p><strong>AISVS:</strong> {{ cat.enrichment.aisvs }}</p>{% endif %}
       {% if cat.enrichment.cheat_sheet %}<p><strong>Cheat Sheet:</strong> {{ cat.enrichment.cheat_sheet }}</p>{% endif %}
       {% if cat.enrichment.references %}<p><strong>References:</strong> {{ cat.enrichment.references }}</p>{% endif %}
       {% endif %}

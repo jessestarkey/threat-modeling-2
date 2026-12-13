@@ -1,6 +1,6 @@
-# Threat Catalogue
+# Threat Catalog
 
-This catalogue lists every threat category that this framework can identify, across the three
+This catalog lists every threat category that this framework can identify, across the three
 layers of the risk engine:
 
 | Layer | Count | Description |
@@ -13,7 +13,7 @@ layers of the risk engine:
 The platform's seven model-authoring checks are left out. They flag mistakes in how a model was
 built (an incomplete model, an asset or link that is defined but never used, or content that does
 not match what a model element claims to be), not security threats, so they have no meaningful
-likelihood or impact to catalogue.
+likelihood or impact to catalog.
 
 ## How to read each table
 
@@ -34,7 +34,7 @@ in MITRE ATT&CK, CAPEC, and OWASP where a genuine mapping exists. Likewise, the 
 Technology / Attribute / Behavior term is collected in the
 [Glossary](#appendix-technology--attribute--behavior-glossary).
 
-Every statement in this catalogue traces to the engine's configuration. Where no external evidence
+Every statement in this catalog traces to the engine's configuration. Where no external evidence
 grounds a rating, or no genuine ATT&CK, CAPEC, or OWASP mapping applies, the appendix says so
 plainly and names the rating as judgment rather than inventing a source.
 
@@ -44,13 +44,11 @@ A starting rating is not the final score reported for a finding. Every finding i
 for the component it lands on: its attractiveness to an attacker, whether it can be reached from
 the internet, and its own confidentiality, integrity, or availability rating, whichever the threat
 endangers. The companion Risk Methodology document (risk-methodology.md) defines each adjustment,
-so this catalogue gives only the starting ratings.
+so this catalog gives only the starting ratings.
 
 ---
 
-
 ## Identity
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -81,10 +79,7 @@ so this catalogue gives only the starting ratings.
 | Break-Glass Emergency Access Circular Dependency or Untested Procedure | Organization-specific category | Emergency access depends on the identity system it bypasses, or is untested, and may fail when needed. | Self-Managed Privileged Access | Unlikely | Medium |
 | Over-Privileged Workload Identity and Cloud Control-Plane Pivot | Organization-specific category | Over-privileged or exposed workload identity lets a compromised workload control cloud resources. | Workload Cloud Service Identity | Likely | High |
 
-
-
 ## Device and Infrastructure
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -108,9 +103,7 @@ so this catalogue gives only the starting ratings.
 | Self-Managed Below-OS Firmware Persistence Gap | Organization-specific category | OS-only patching leaves firmware exposed. Firmware implants survive reinstall and evade OS checks. | Self-Managed Physical Server | Unlikely | Medium |
 | Self-Managed Boot Integrity Bypass | Organization-specific category | No secure boot, so startup tampering and boot-level malware persist undetected. | Self-Managed Physical Server | Unlikely | Medium |
 
-
 ## Network and Environment
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -143,10 +136,7 @@ so this catalogue gives only the starting ratings.
 | CDS: Transfer Interface Covert Channel Exposure | Organization-specific category | Timing, storage or feedback patterns can leak data across the CDS, undetectable by content inspection. | CDS Submitter, CDS Receiver | Unlikely | Low |
 | Deprecated TLS Versions and Weak Cipher Suites | Organization-specific category | Outdated TLS or weak ciphers (POODLE, SWEET32) allow decryption or downgrade by network attackers. | TLS Termination (Deprecated Versions/Ciphers) | Unlikely | Low |
 
-
-
 ## Application
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -189,10 +179,7 @@ so this catalogue gives only the starting ratings.
 | Unsafe Consumption of APIs | Organization-specific category | Unchecked third-party API responses feed malicious or faulty data into processing. | Third-Party API | Possible | Medium |
 | Dangling DNS Record and Subdomain Takeover | Organization-specific category | DNS records pointing to deleted cloud resources let attackers host content under trusted names. | Public endpoint (internet: true, called from outside), DNS Record | Possible | Low |
 
-
-
 ## Artificial Intelligence
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -231,10 +218,7 @@ so this catalogue gives only the starting ratings.
 | Labeler and Human-in-the-Loop Overexposure | Organization-specific category | Labelers and reviewers outside normal access see raw sensitive data, prompts or outputs. | Human Labeling, Human-in-the-Loop Review | Unlikely | Low |
 | Endpoint and Browser AI Overreach | Organization-specific category | Endpoint and browser AI assistants read local files, pages or screens and send them to a model service. | AI Endpoint Assistant | Unlikely | Low |
 
-
-
 ## Data
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -258,10 +242,7 @@ so this catalogue gives only the starting ratings.
 | Missing Data Rights Management on Released Files | Organization-specific category | Released files carry no persistent controls, so access cannot be restricted or revoked. | Released Files (No Rights Management) | Likely | Low |
 | FIPS Non-Compliant Cryptography | Organization-specific category | Encryption without a confirmed FIPS-validated module blocks IL5 authorization regardless of strength. | TLS Termination (Unconfirmed FIPS Validation) | Unlikely | Low |
 
-
-
 ## Detection
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -272,10 +253,7 @@ so this catalogue gives only the starting ratings.
 | API Abuse and Enumeration Logging Gap | Organization-specific category | Public API does not log enumeration or repeated authorization failures, so slow probing stays invisible. | Public API (No Abuse-Pattern Logging) | Possible | Low |
 | Network Intrusion Detection and Traffic Anomaly Blind Spot | Organization-specific category | No network IDS on this internet-reachable component, so scanning and C2 traffic go unalerted. | Public endpoint or internet-reachable asset without Network IDS | Possible | Low |
 
-
-
 ## Response
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -285,10 +263,7 @@ so this catalogue gives only the starting ratings.
 | DFARS 252.204-7012 72-Hour Cyber Incident Reporting Gap | Organization-specific category | No documented procedure or owner for the 72-hour DoD reporting deadline. | DFARS 72-Hour Incident Reporting Procedure (Missing) | Unlikely | Medium |
 | Forensic Evidence Chain-of-Custody Gap | Organization-specific category | No evidence-handling procedure, weakening evidence for legal, contractual or after-action use. | Forensic Evidence Handling Procedure (Missing) | Unlikely | Low |
 
-
-
 ## Recovery
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
@@ -300,15 +275,11 @@ so this catalogue gives only the starting ratings.
 | Untested Restoration Procedure | Organization-specific category | Restore never performed from the written procedure alone, so gaps surface in a real incident. | Restore Testing (Unconfirmed) | Possible | Medium |
 | Unsupported or SaaS Service Backup Gap | Organization-specific category | SaaS data not exported to org-controlled storage is unrecoverable if the vendor account is lost. | SaaS Data Export (Unconfirmed) | Unlikely | High |
 
-
-
 ## Governance
-
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
 | EOL Component in ATO Boundary | Organization-specific category | End-of-life software in the ATO boundary accumulates unpatchable vulnerabilities. | Policy Exception: EOL Software | Likely | Medium |
-
 
 ---
 
@@ -325,8 +296,8 @@ facts, such as a plain-HTTP link. A *control verification* fires because an inte
 the model cannot show whether the control is in place, so its Likelihood is capped at Likely, and it
 usually sits one level below the weakness it would enable. Where an entry mentions a severity once
 the condition is confirmed, it refers to the rule's risk assessment, which gives that guidance for a
-reviewer. Each entry closes with the ASVS chapter and the references that the rule's report text
-cites.
+reviewer. The full text of each rule, including its ASVS and AISVS requirements and its references,
+is in the Rule Reference (rule-reference.md).
 
 MITRE ATLAS technique IDs, case-study IDs, and case-study counts are as of the ATLAS v5.x data.
 However, ATLAS v6 (2026.10) restructured some techniques (for example, AML.T0056, AML.T0057,
@@ -355,13 +326,6 @@ rule steps with the sensitivity of the connection's data, because the harm depen
 endpoint exposes. OWASP A07:2025 Authentication Failures (which covers CWE-306 and CWE-287) has an
 average weighted impact of 4.44, higher than A01 (3.84) or A02 (3.97).
 
-**ASVS.** V6 - Authentication
-
-**References.** CWE-306 (Missing Authentication for Critical Function); CWE-287 (Improper
-Authentication); MITRE ATT&CK T1190 (Exploit Public-Facing Application); OWASP Top 10:2025 A07
-(Authentication Failures); OWASP API Security Top 10:2023 API2 (Broken Authentication); NIST SP
-800-53 IA-2, IA-9
-
 ### Missing Two-Factor Authentication (2FA)
 
 *Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
@@ -381,13 +345,6 @@ that account's full access. CAPEC-600 rates Typical Severity High for the same r
 A07:2025 (which maps CWE-308) names reliance on single-factor authentication as a key driver of the
 category.
 
-**ASVS.** V6 - Authentication
-
-**References.** CWE-308 (Use of Single-factor Authentication); MITRE ATT&CK T1078 (Valid Accounts);
-MITRE ATT&CK T1110 (Brute Force); MITRE ATT&CK T1621 (Multi-Factor Authentication Request
-Generation); OWASP Top 10:2025 A07 (Authentication Failures); NIST SP 800-63B; NIST SP 800-53
-IA-2(1), IA-2(2); OMB M-22-09
-
 ### Missing Identity Propagation
 
 *Model weakness. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -405,13 +362,6 @@ another attack causes rather than causing one. The consequence is cross-user dat
 falls under OWASP A01:2025 Broken Access Control (ranked #1, with some form found in 100% of
 applications tested) and API1:2023 BOLA, limited to whatever the compromised upstream component can
 already reach.
-
-**ASVS.** V8 - Authorization
-
-**References.** CWE-639 (Authorization Bypass Through User-Controlled Key); CWE-285 (Improper
-Authorization); OWASP API Security Top 10:2023 API1 (Broken Object Level Authorization), API5
-(Broken Function Level Authorization); OWASP Top 10:2025 A01 (Broken Access Control); NIST SP 800-53
-AC-3; NIST SP 800-207 (Zero Trust Architecture)
 
 ### Missing Identity Provider Isolation
 
@@ -432,10 +382,6 @@ that broad compromise still needs one further step, exploiting the identity prov
 foothold. OWASP A06:2025 Insecure Design maps CWE-653 Insufficient Compartmentalization, the
 underlying weakness here.
 
-**References.** CWE-653 (Improper Isolation or Compartmentalization); MITRE ATT&CK T1556 (Modify
-Authentication Process); MITRE ATT&CK T1606.002 (Forge Web Credentials: SAML Tokens); MITRE ATT&CK
-T1003 (OS Credential Dumping); NIST SP 800-53 SC-7, AC-6; NIST SP 800-207
-
 ### Missing Identity Store
 
 *Control verification. Starts at Unlikely / Low, which is also its rating on a typical IL5 asset
@@ -449,11 +395,6 @@ evidence-based estimate.
 **Impact.** Low, and it takes no CIA step. The finding is raised once for the whole model, so the
 asset it reports is only a placeholder whose rating should not move it. The cost is identity-store
 risks going unassessed rather than a direct compromise.
-
-**ASVS.** V6 - Authentication
-
-**References.** NIST SP 800-53 IA-2, IA-5, PL-8; NIST SP 800-63-3 (Digital Identity Guidelines); DoD
-ICAM Reference Design
 
 ### Certificate Validation Service Soft-Fail Revocation Checking
 
@@ -474,13 +415,6 @@ identity. The consequence is one revoked identity authenticating rather than bul
 rating stops at High. OWASP A10:2025 maps CWE-636 Not Failing Securely ('Failing Open') and tells
 implementers to fail closed, and A07:2025 maps CWE-295 Improper Certificate Validation.
 
-**ASVS.** V12 - Secure Communication
-
-**References.** CWE-299 (Improper Check for Certificate Revocation); MITRE ATT&CK T1557
-(Adversary-in-the-Middle); NIST SP 800-53 IA-5(2) (Public Key-Based Authentication) and SC-17
-(Public Key Infrastructure Certificates); DoD Cloud Computing Mission Owner Network Security
-Requirements Guide (for the CAC and OCSP revocation requirements)
-
 ### Insecure Session Management
 
 *Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
@@ -498,11 +432,6 @@ up 111% year over year, and the 2025 DBIR found token theft was the most common 
 carries the victim's full authenticated access. The rating steps on the asset's integrity rating
 (spoofing). CAPEC-593 rates Typical Severity Very High, and OWASP A07:2025 (CWE-384, CWE-613) names
 improper session management and incomplete SSO logout as key weaknesses.
-
-**ASVS.** V7 - Session Management
-
-**References.** NIST SP 800-53 AC-12 (Session Termination); DISA Application Security and
-Development STIG (APSC-DV-001460 and APSC-DV-001480); OWASP ASVS V3
 
 ### Broken Function-Level Authorization (BFLA)
 
@@ -523,11 +452,6 @@ administrative functions enable disclosure, data loss, corruption, and service d
 CAPEC-1 rates Typical Severity High. Impact steps on the asset's highest CIA rating, since this is
 privilege escalation.
 
-**ASVS.** V8 - Authorization
-
-**References.** OWASP API Security Top 10 API5:2023; NIST SP 800-53 AC-3 (Access Enforcement) and
-AC-6 (Least Privilege)
-
 ### Broken Object-Level Authorization (BOLA/IDOR)
 
 *Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
@@ -547,11 +471,6 @@ impact. OWASP API1:2023 rates technical impact Moderate per object but notes it 
 account takeover, and because the attacker can enumerate every record, impact steps on the asset's
 confidentiality rating. OWASP A01:2025 maps CWE-639.
 
-**ASVS.** V8 - Authorization
-
-**References.** OWASP API Security Top 10 API1:2023; NIST SP 800-53 AC-3 (Access Enforcement) and
-AC-4 (Information Flow Enforcement)
-
 ### Broken Object Property Level Authorization (Mass Assignment)
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -570,11 +489,6 @@ ownership properties let an attacker escalate privilege or take over an account.
 rates technical impact Moderate but warns of that escalation. As a tampering finding, impact steps
 on the asset's integrity rating. CWE-915 maps to OWASP A08:2025.
 
-**ASVS.** V15 - Secure Coding and Architecture / V8 - Authorization
-
-**References.** OWASP API Security Top 10 API3:2023; NIST SP 800-53 AC-3 (Access Enforcement);
-CWE-915
-
 ### Multi-Tenant Data Isolation Failure
 
 *Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
@@ -591,11 +505,6 @@ the most prevalent category.
 exposes every tenant's data in bulk. The rating sits a level above single-tenant equivalents for
 that reason, and impact steps on the asset's confidentiality rating. Cross-tenant access is OWASP
 A01:2025 (Broken Access Control).
-
-**ASVS.** V8 - Authorization
-
-**References.** NIST SP 800-53 AC-3 (Access Enforcement) and AC-4 (Information Flow Enforcement);
-DoD Cloud Multi-Tenant Security Requirements
 
 ### Policy Exception: Local Authentication
 
@@ -616,10 +525,6 @@ Sophos's State of Ransomware 2025 found compromised credentials were the second 
 cause of ransomware attacks (23%), and IBM's 2024 Cost of a Data Breach found credential-based
 breaches took the longest of any attack vector to identify and contain (292 days).
 
-**ASVS.** V6 - Authentication
-
-**References.** DoD Identity, Credential, and Access Management (ICAM)
-
 ### Insecure Password Reset and Credential Recovery
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -635,11 +540,6 @@ Spider repeatedly convincing help desks to reset passwords and MFA tokens to tak
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a successful recovery
 hands over full control of the account. CAPEC-50 rates Typical Severity High for the same reason,
 and OWASP A07:2025 maps CWE-640 Weak Password Recovery Mechanism for Forgotten Password.
-
-**ASVS.** V6 - Authentication
-
-**References.** NIST SP 800-63B (Digital Identity Guidelines); OWASP Forgot Password Cheat Sheet;
-NIST SP 800-53 IA-5 (Authenticator Management)
 
 ### OAuth 2.0 and OIDC Implementation Vulnerabilities
 
@@ -658,11 +558,6 @@ individuals (ATT&CK T1550.001).
 give access as the affected users. CAPEC-196 rates Typical Severity Medium, but the Storm-0558
 validation flaw allowed access to essentially any Exchange Online account, which is the worst case
 rather than the typical one. OWASP A07:2025 and API2:2023 Broken Authentication cover the class.
-
-**ASVS.** V10 - OAuth and OIDC
-
-**References.** OWASP OAuth 2.0 Security Best Current Practice (draft-ietf-oauth-security-topics);
-NIST SP 800-63C (Federation and Assertions); DoD ICAM Reference Design
 
 ### SAML Assertion Vulnerabilities
 
@@ -683,11 +578,6 @@ rather than a validation flaw, so it shows the consequence more than the likelih
 assertion signs the attacker in as any user, including administrators. CAPEC-475 rates Typical
 Severity High, and OWASP A04:2025 maps CWE-347 Improper Verification of Cryptographic Signature.
 
-**ASVS.** V6 - Authentication
-
-**References.** OWASP SAML Security Cheat Sheet; NIST SP 800-63C (Federation); DoD ICAM Reference
-Design; CVE-2017-11427 (SAML comment injection)
-
 ### Missing Token Binding on Session and Refresh Tokens
 
 *Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
@@ -704,12 +594,6 @@ unmanaged, a steady supply of exportable tokens (ATT&CK T1528, T1550.001).
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a replayed token carries
 the full authenticated session without MFA being challenged again. CAPEC-60 rates Typical Severity
 High, and OWASP A07:2025 maps CWE-294 Authentication Bypass by Capture-replay.
-
-**ASVS.** V10 - OAuth and OIDC
-
-**References.** RFC 9449 (OAuth 2.0 Demonstrating Proof of Possession); NIST SP 800-63B (Digital
-Identity Guidelines, Authenticator Assurance Level requirements); NIST SP 800-53 SC-23 (Session
-Authenticity)
 
 ### OAuth Illicit Consent Grant via Malicious Application Registration
 
@@ -729,11 +613,6 @@ access even after losing the originally compromised account, which is why a pass
 evict the attacker. OWASP A01:2025 (ranked #1, found in 100% of tested applications) maps CWE-285
 Improper Authorization.
 
-**ASVS.** V10 - OAuth and OIDC
-
-**References.** NIST SP 800-53 AC-3 (Access Enforcement); MITRE ATT&CK T1550.001 (Application Access
-Token); Microsoft/industry guidance on illicit consent grant attacks
-
 ### Self-Managed Directory Tier-0 Infrastructure Compromise
 
 *Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
@@ -749,9 +628,6 @@ Thus, the required foothold is offset by easy follow-through.
 **Impact.** High at the baseline, and Very High on a typical IL5 asset, since DCSync-harvested
 hashes or forged Kerberos tickets (ATT&CK T1558) allow persistent impersonation of any identity in
 the domain. CAPEC-652 rates Typical Severity High, and OWASP A06:2025 maps CWE-269.
-
-**References.** NIST SP 800-53 IA-5 (Authenticator Management); NIST SP 800-53 AC-6 (Least
-Privilege); MITRE ATT&CK T1558 (Steal or Forge Kerberos Tickets)
 
 ### Self-Managed Certificate Authority Template Privilege Escalation
 
@@ -770,9 +646,6 @@ public tooling.
 authenticates as any account, including Domain Admins, and stays usable independently of that
 account's password. OWASP A06:2025 maps CWE-269.
 
-**References.** NIST SP 800-53 SC-17 (Public Key Infrastructure Certificates); MITRE ATT&CK T1649
-(Steal or Forge Authentication Certificates)
-
 ### Self-Managed Hybrid Identity Synchronization Server Compromise
 
 *Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
@@ -788,9 +661,6 @@ sync server.
 credentials let an attacker set or change the Entra ID password of any hybrid account. Microsoft
 reports that Storm-0501 then added a federated domain as a persistent backdoor. OWASP A06:2025 maps
 CWE-522 Insufficiently Protected Credentials.
-
-**References.** NIST SP 800-53 AC-6 (Least Privilege); NIST SP 800-53 SC-7 (Boundary Protection);
-MITRE ATT&CK T1556 (Modify Authentication Process)
 
 ### Exposed Administrative Interface Without Hardened Access Controls
 
@@ -811,11 +681,6 @@ T1078, T1110).
 gives administrative control of all data, accounts, and settings. CAPEC-560 rates Typical Severity
 High, and OWASP A01:2025 maps CWE-284 Improper Access Control.
 
-**ASVS.** V8 - Authorization
-
-**References.** NIST SP 800-53 AC-6 (Least Privilege); NIST SP 800-53 AC-17 (Remote Access); DISA
-Application Security STIG
-
 ### Third-Party Vendor Remote Support Access Lifecycle Gap
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -831,9 +696,6 @@ Trusted Relationship, T1133 External Remote Services). No CAPEC entry rates this
 an always-available entry point that bypasses perimeter controls. It gives broad compromise with one
 further step. CISA advisory AA23-025A describes the same pattern, where a trusted remote-access path
 gives the attacker an entry that looks like routine vendor support.
-
-**References.** NIST SP 800-53 AC-17 (Remote Access); NIST SP 800-53 SA-9 (External System
-Services); NIST SP 800-53 PS-7 (External Personnel Security)
 
 ### Standing Privileged Access with No Administrative Tiering
 
@@ -853,10 +715,6 @@ credential gives immediate, unrestricted privilege with no elevation step for de
 CAPEC-560 rates Typical Severity High, and OWASP A06:2025 maps CWE-269 Improper Privilege
 Management.
 
-**References.** NIST SP 800-53 AC-6(1) (Least Privilege — Authorize Access to Security Functions);
-NIST SP 800-53 AC-2(6) (Dynamic Privilege Management); Microsoft/industry privileged access tiering
-guidance
-
 ### Privileged Session Credential Disclosure Without Vaulting or Brokering
 
 *Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
@@ -875,9 +733,6 @@ cannot be attributed to one person and are hard to rotate, so a leaked one stays
 Cost of a Data Breach found credential-based breaches were the slowest of any vector to identify and
 contain (292 days). OWASP A06:2025 maps CWE-522.
 
-**References.** NIST SP 800-53 IA-5 (Authenticator Management); NIST SP 800-53 AC-6 (Least
-Privilege)
-
 ### Break-Glass Emergency Access Circular Dependency or Untested Procedure
 
 *Control verification. Starts at Unlikely / Medium, which is also its rating on a typical IL5 asset
@@ -891,9 +746,6 @@ statistic on break-glass failures was found, so the rating is judgment.
 **Impact.** Medium, since the consequence is losing administrative recovery during an incident
 (CWE-1008), which lengthens an outage rather than enabling compromise. A recovery gap is the
 rubric's anchor for Medium impact. No external data was found to ground it further.
-
-**References.** NIST SP 800-53 CP-2 (Contingency Plan); NIST SP 800-53 IA-5 (Authenticator
-Management)
 
 ### Over-Privileged Workload Identity and Cloud Control-Plane Pivot
 
@@ -912,9 +764,6 @@ only to misconfiguration.
 workload becomes a control-plane administrator able to persist (T1098.001, T1098.003) and elevate
 (T1548.005). Least-privilege violations fall under OWASP A01:2025, found in 100% of applications
 tested.
-
-**References.** NIST SP 800-53 AC-6 (Least Privilege); MITRE ATT&CK T1078.004, T1098.001, T1098.003,
-T1552.005, T1548.005
 
 ## Device and Infrastructure
 
@@ -935,10 +784,6 @@ posture gap that worsens other findings rather than an exploitable path of its o
 has a moderate average weighted impact of 3.97, consistent with a defense-in-depth rating that
 scales with data sensitivity.
 
-**References.** CWE-16 (Configuration); MITRE ATT&CK T1530 (Data from Cloud Storage); MITRE ATT&CK
-T1078.004 (Cloud Accounts); MITRE ATT&CK T1552.005 (Cloud Instance Metadata API); OWASP Top 10:2025
-A02 (Security Misconfiguration); NIST SP 800-53 CM-6, CM-7; DISA Cloud Computing SRG
-
 ### Missing Hardening
 
 *Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Possible / Medium
@@ -954,11 +799,6 @@ OWASP A02:2025 found misconfiguration in 100% of applications tested.
 posture gap that makes other findings worse rather than a compromise path of its own. Impact steps
 on the asset's highest CIA rating, and the level fits OWASP A02:2025's moderate average weighted
 impact of 3.97.
-
-**References.** CWE-16 (Configuration); CWE-1188 (Initialization of a Resource with an Insecure
-Default); MITRE ATT&CK T1190 (Exploit Public-Facing Application); MITRE ATT&CK T1068 (Exploitation
-for Privilege Escalation); OWASP Top 10:2025 A02 (Security Misconfiguration); NIST SP 800-53 CM-6,
-CM-7
 
 ### Mixed Targets on Shared Runtime
 
@@ -976,9 +816,6 @@ pivot to the most valuable co-hosted asset, a compartmentalization gap rather th
 compromise. Impact therefore steps on the highest rating among the hosted assets. The weakness
 corresponds to CWE-653 Insufficient Compartmentalization under OWASP A06:2025.
 
-**References.** CWE-653 (Improper Isolation or Compartmentalization); MITRE ATT&CK T1611 (Escape to
-Host); MITRE ATT&CK TA0008 (Lateral Movement); NIST SP 800-53 SC-2, SC-39; NIST SP 800-190
-
 ### Container Platform Escape
 
 *Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
@@ -995,10 +832,6 @@ Doki, Siloscape).
 platform means privileged control of every container scheduled on it. CAPEC-480 rates Typical
 Severity Very High because escaping gives the attacker host privileges (CWE-250, CWE-269, NIST SP
 800-190).
-
-**References.** CWE-250 (Execution with Unnecessary Privileges); CWE-269 (Improper Privilege
-Management); MITRE ATT&CK T1611 (Escape to Host); MITRE ATT&CK T1610 (Deploy Container); NIST SP
-800-190; DISA Kubernetes STIG
 
 ### Code Backdooring
 
@@ -1019,11 +852,6 @@ Typical Severity High, and OWASP A03:2025 cites SolarWinds, where one compromise
 a backdoored update to up to 18,000 organizations. Impact steps down one level on a code-inspection
 platform, and OWASP A08:2025 maps CWE-494 and CWE-506.
 
-**References.** CWE-506 (Embedded Malicious Code); CWE-494 (Download of Code Without Integrity
-Check); CAPEC-444 (Development Alteration); MITRE ATT&CK T1195.002 (Compromise Software Supply
-Chain); OWASP Top 10:2025 A03 (Software Supply Chain Failures); NIST SP 800-218 (SSDF 1.1) PS.1,
-PS.2; SLSA v1.0 Build Track
-
 ### Service Registry Poisoning
 
 *Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
@@ -1039,10 +867,6 @@ is found, but its prerequisite is the ability to write to the registry or redire
 requests to malicious endpoints or cause denial of service. Redirecting service endpoints is broad
 compromise that needs one further step, which keeps it below Very High. CAPEC-51 rates Typical
 Severity Very High, and OWASP A08:2025 maps CWE-345 Insufficient Verification of Data Authenticity.
-
-**References.** CWE-923 (Improper Restriction of Communication Channel to Intended Endpoints);
-CWE-345 (Insufficient Verification of Data Authenticity); MITRE ATT&CK T1557
-(Adversary-in-the-Middle); NIST SP 800-53 SC-23, AC-3; NIST SP 800-204A
 
 ### Dangerous Container Linux Capabilities
 
@@ -1062,9 +886,6 @@ That is broad compromise needing one further step. Each is a CAT II STIG finding
 rates the escape outcome Typical Severity Very High. Impact steps on the asset's highest CIA rating,
 and OWASP A02:2025 Security Misconfiguration covers the class.
 
-**References.** DISA Kubernetes STIG (K8S-00-000150); NIST SP 800-53 CM-7 (Least Functionality); CIS
-Kubernetes Benchmark
-
 ### Endpoint Security Management Console Fleet-Wide Compromise Path
 
 *Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
@@ -1078,9 +899,6 @@ explicitly lists HBSS among abused tools and records APT32 compromising McAfee e
 gives fleet-wide code execution. In the 2021 Kaseya VSA attack, REvil abused one remote-management
 platform to hit about 60 MSPs and 800 to 1,500 downstream businesses, which shows the blast radius
 when a centrally trusted push channel is turned against its users.
-
-**References.** NIST SP 800-53 AC-6 (Least Privilege) and CM-5 (Access Restrictions for Change); DoD
-Endpoint Security Solutions (ESS) implementation guidance
 
 ### Mutable Container Filesystem
 
@@ -1096,9 +914,6 @@ root filesystems are adopted was found.
 gives no access by itself. It lets an attacker persist and tamper with binaries, which worsens other
 code-execution findings. Impact steps on the asset's integrity rating, and no external data grounds
 the level further.
-
-**References.** DISA Kubernetes STIG; NIST SP 800-53 CM-6 (Configuration Settings) and SC-39
-(Process Isolation)
 
 ### Missing Endpoint Security Agents
 
@@ -1116,10 +931,6 @@ anchor for Medium. Mandiant's M-Trends 2025 reports a global median dwell time o
 26 days when an outside party discovers the breach, and OWASP A09:2025 (CWE-778) has the lowest
 average weighted impact (2.65) of the categories cited here.
 
-**References.** CWE-778 (Insufficient Logging); NIST SP 800-53 SI-4 (System Monitoring) and SI-3
-(Malicious Code Protection); MITRE ATT&CK TA0005 (Defense Evasion); DoD Zero Trust Reference
-Architecture (the Device pillar)
-
 ### Space Vehicle Onboard Command Authentication and Bus Segmentation Gap
 
 *Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
@@ -1135,10 +946,6 @@ CAPEC or ATT&CK Enterprise entry rates this threat.
 can mean total loss of the vehicle, which cannot be re-hardened after launch. After a ground or
 user-segment attack, Viasat could still recover by shipping tens of thousands of replacement modems,
 while an onboard compromise offers no equivalent recovery path.
-
-**References.** MITRE SPARTA (Space Attack Research and Tactic Analysis) for the space segment's
-command and data handling techniques; NIST IR 8401 (Satellite Ground Segment Security, including its
-space segment considerations); NIST SP 800-53 SC-7 (Boundary Protection)
 
 ### Unhardened OS / Missing Patch Management
 
@@ -1158,10 +965,6 @@ accumulate into privilege-escalation paths to full host control, which still nee
 steps on the asset's highest CIA rating. OWASP A02:2025 found misconfiguration in 100% of tested
 applications, and A03:2025 maps CWE-1395 Dependency on Vulnerable Third-Party Component.
 
-**References.** CWE-1104 (Use of Unmaintained Third Party Components); NIST SP 800-53 SI-2 (Flaw
-Remediation) and CM-6 (Configuration Settings); MITRE ATT&CK T1068 (Exploitation for Privilege
-Escalation); DISA OS STIGs
-
 ### Untrusted Container Image Supply Chain
 
 *Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
@@ -1178,10 +981,6 @@ vulnerable image whose flaws still need exploiting, while a deliberately malicio
 worst case. OWASP A03:2025 has an average weighted impact of 5.23 and cites SolarWinds (up to 18,000
 organizations) as the model case of a trusted but compromised dependency, and A08:2025 maps CWE-494.
 
-**References.** DISA Kubernetes STIG; NIST SP 800-53 SA-12 (Supply Chain Protection) and SR-3
-(Supply Chain Controls and Processes); NIST SP 800-218 (SSDF 1.1) PW.4, PS.2; SLSA (Supply-chain
-Levels for Software Artifacts)
-
 ### Vulnerability Scanner Privileged Credential Exposure
 
 *Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
@@ -1196,9 +995,6 @@ consistently among the most-used techniques for lateral movement once a foothold
 **Impact.** High at the baseline, and Very High on a typical IL5 asset, since the scanner holds
 enclave-wide privileged access plus a live map of every asset's weaknesses. Compromising it hands an
 attacker both access and a target list at once. CAPEC-560 rates Typical Severity High.
-
-**References.** NIST SP 800-53 IA-5 (Authenticator Management) and AC-6 (Least Privilege); DoD ACAS
-implementation guidance
 
 ### Container Runs as Root (Policy Exception)
 
@@ -1215,9 +1011,6 @@ makes it easier to abuse host mounts and escape, as ATT&CK T1611's examples (Tea
 The escape is one further step, which keeps it below Very High, the same rating as dangerous
 container capabilities. CAPEC-480 rates a successful escape Typical Severity Very High.
 
-**References.** DISA Kubernetes STIG; NIST SP 800-53 AC-6 (Least Privilege); DoD Container Hardening
-Guide
-
 ### Policy Exception: Direct Admin Access
 
 *Model weakness. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
@@ -1233,8 +1026,6 @@ at Likely because the typical asset is not internet-reachable.
 **Impact.** High at the baseline, and Very High on a typical IL5 asset, since one successful login
 on an exposed admin port gives direct interactive administrative control of the machine (CWE-668).
 CAPEC-49 rates Typical Severity High.
-
-**References.** NIST SP 800-53 AC-17 (Remote Access); DISA OS STIGs; DoD Cloud Computing SRG
 
 ### Self-Managed Out-of-Band Management Controller Compromise
 
@@ -1253,9 +1044,6 @@ controller gives remote control invisible to the host. Advisories on CVE-2024-54
 compromise allows remote reboot or shutdown, firmware overwrite, and persistent rootkits the host OS
 cannot see. CAPEC-70 rates Typical Severity High, and OWASP A01:2025 maps CWE-284.
 
-**References.** NIST SP 800-53 CM-6 (Configuration Settings); NIST SP 800-53 SC-7 (Boundary
-Protection); CIS Benchmarks (Server/BMC hardening)
-
 ### Self-Managed Below-OS Firmware Persistence Gap
 
 *Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
@@ -1271,9 +1059,6 @@ Mebromi), consistent with a rare, highly resourced technique.
 an OS reinstall and evade OS-level detection. The persistence follows a separate privileged
 compromise, which keeps it below Very High. CAPEC-532 rates Typical Severity High (CWE-1395).
 
-**References.** NIST SP 800-53 SI-7 (Software, Firmware, and Information Integrity); NIST SP 800-193
-(Platform Firmware Resiliency Guidelines)
-
 ### Self-Managed Boot Integrity Bypass
 
 *Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
@@ -1288,9 +1073,6 @@ in-the-wild UEFI bootkit able to bypass Secure Boot, found it was sold on hackin
 OS defenses before they start. ESET found BlackLotus could disable BitLocker, HVCI, and Windows
 Defender. The bootkit follows a prior privileged compromise, which keeps it below Very High.
 CAPEC-552 rates Typical Severity High.
-
-**References.** NIST SP 800-53 SI-7 (Software, Firmware, and Information Integrity); NIST SP 800-155
-(BIOS Integrity Measurement Guidelines)
 
 ## Network and Environment
 
@@ -1313,11 +1095,6 @@ CAPEC-125 rates Typical Severity Medium (CWE-400, CWE-770, OWASP API4:2023). Imp
 asset's availability rating, and it steps down one level for a VPN-protected, IP-filtered, or
 redundant target, where an outage can be absorbed.
 
-**References.** CWE-400 (Uncontrolled Resource Consumption); CWE-770 (Allocation of Resources
-Without Limits or Throttling); CAPEC-125 (Flooding); MITRE ATT&CK T1498 (Network Denial of Service);
-MITRE ATT&CK T1499 (Endpoint Denial of Service); OWASP API Security Top 10:2023 API4 (Unrestricted
-Resource Consumption); NIST SP 800-53 SC-5
-
 ### Missing Network Segmentation
 
 *Model weakness. Starts at Unlikely / Low, and on a typical IL5 asset it is Possible / Medium
@@ -1335,10 +1112,6 @@ widens the blast radius of a compromise rather than causing one. Segmentation is
 the rubric's anchor for Medium. OWASP Top 10:2025 A06 maps CWE-653 (Improper Isolation or
 Compartmentalization).
 
-**References.** CWE-653 (Improper Isolation or Compartmentalization); MITRE ATT&CK TA0008 (Lateral
-Movement); MITRE ATT&CK T1210 (Exploitation of Remote Services); NIST SP 800-53 SC-7, SC-7(5), AC-4;
-NIST SP 800-207
-
 ### Missing Web Application Firewall (WAF)
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -1355,9 +1128,6 @@ filtering does little to stop.
 whatever an unfiltered payload achieves, chiefly OWASP Top 10:2025 A05 (Injection) classes, and
 those payloads are scored by their own rules. A missing WAF is the rubric's own example of Medium
 impact. Impact steps on the asset's highest CIA rating.
-
-**References.** CWE-693 (Protection Mechanism Failure); MITRE ATT&CK T1190 (Exploit Public-Facing
-Application); MITRE ATT&CK T1595.002 (Vulnerability Scanning); NIST SP 800-53 SC-7, SI-4
 
 ### Unguarded Access From Internet
 
@@ -1377,10 +1147,6 @@ otherwise typical IL5 asset (severity High).
 exposure while the real damage is bounded by what the asset holds. The missing guard is defense in
 depth, the rubric's anchor for Medium, and impact steps on the asset's own CIA rating.
 
-**References.** CWE-668 (Exposure of Resource to Wrong Sphere); MITRE ATT&CK T1190 (Exploit
-Public-Facing Application); MITRE ATT&CK T1133 (External Remote Services); NIST SP 800-53 SC-7,
-SC-7(5), AC-17; DISA Cloud Computing SRG (SCCA)
-
 ### Unguarded Direct Datastore Access
 
 *Model weakness. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -1395,10 +1161,6 @@ within weeks using nothing beyond network reach.
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since bypassing the application
 tier skips its authorization logic (OWASP Top 10:2025 A01, Broken Access Control), while the store's
 own access controls still apply. The application tier as a guard is defense in depth.
-
-**References.** CWE-668 (Exposure of Resource to Wrong Sphere); CWE-284 (Improper Access Control);
-MITRE ATT&CK T1213 (Data from Information Repositories); MITRE ATT&CK T1078 (Valid Accounts); NIST
-SP 800-53 AC-3, AC-4, SC-7
 
 ### Unencrypted Communication
 
@@ -1416,12 +1178,6 @@ link's sensitive data or captures credentials that enable further access. CAPEC-
 Severity Very High. Impact steps on the higher of the link data's confidentiality and integrity
 ratings, since the rule fires on either, and CWE-319 maps to OWASP Top 10:2025 A04.
 
-**ASVS.** V12 - Secure Communication
-
-**References.** CWE-319 (Cleartext Transmission of Sensitive Information); CAPEC-94 (Adversary in
-the Middle); MITRE ATT&CK T1040 (Network Sniffing); MITRE ATT&CK T1557 (Adversary-in-the-Middle);
-OWASP Top 10:2025 A04 (Cryptographic Failures); NIST SP 800-53 SC-8, SC-8(1); NIST SP 800-52 Rev. 2
-
 ### Air Ground Station Command-Link Hijack and Unencrypted Telemetry/Video Downlink
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -1438,10 +1194,6 @@ is exposure of mission video and telemetry on the downlink. A hijacked command l
 loss of control of the aircraft, is the worst case, which the rule's risk assessment covers once the
 condition is confirmed.
 
-**References.** CWE-306 (Missing Authentication for Critical Function); CWE-319 (Cleartext
-Transmission of Sensitive Information); NIST SP 800-53 SC-8 (Transmission Confidentiality and
-Integrity) and IA-3 (Device Identification and Authentication); DoD UAS cybersecurity guidance
-
 ### Air Vehicle GPS/PNT Spoofing-Induced Navigation Hijack and Physical Capture Data Exposure
 
 *Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
@@ -1456,11 +1208,6 @@ signal-generation equipment. Field data has overtaken that rating: OPSGROUP and 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since the typical consequence
 is a navigation error or redirection. CAPEC-627 and CAPEC-628 rate Typical Severity High. A crash,
 or a captured airframe that exposes keys and mission data, is the worst case.
-
-**References.** CWE-290 (Authentication Bypass by Spoofing); Executive Order 13905 (Strengthening
-National Resilience through Responsible Use of PNT Services); NIST IR 8323 (Foundational PNT
-Profile); DHS Resilient PNT Conformance Framework; NIST SP 800-53 SR-9 (Tamper Resistance and
-Detection); DoD anti-tamper policy for unmanned systems
 
 ### CDS Data Diode Unidirectionality Verification and Feed Integrity Gap
 
@@ -1477,9 +1224,6 @@ engineering judgment.
 device's sole security property. A hidden return channel or an uninspected corrupt forward feed is
 therefore a total failure of the boundary.
 
-**References.** NIST SP 800-53 SC-7 (Boundary Protection) and SI-7 (Software, Firmware, and
-Information Integrity); DoD Raise-the-Bar Cross Domain Solution requirements
-
 ### CDS Guard Filter Rule-Set Staleness and Undocumented Bypass Path
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -1494,9 +1238,6 @@ rests on operational judgment.
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a stale rule or bypass
 fails silently and lets prohibited content in the affected format cross classification levels
 undetected. It is not a wholesale collapse of the boundary, which keeps it below Very High.
-
-**References.** NIST SP 800-53 SI-7 (Software, Firmware, and Information Integrity) and CM-3
-(Configuration Change Control); DoD Raise-the-Bar Cross Domain Solution requirements
 
 ### ICS/PACS Controller Unauthenticated Industrial Protocol Command Injection
 
@@ -1518,10 +1259,6 @@ rather than merely unseen.
 logic change physical processes and physical access control. Impact steps on the asset's integrity
 rating.
 
-**References.** CWE-306 (Missing Authentication for Critical Function); MITRE ATT&CK for ICS T0855
-(Unauthorized Command Message) and T0836 (Modify Parameter); UFC 4-010-06 (Cybersecurity of
-Facility-Related Control Systems); NIST SP 800-82 (Guide to Operational Technology Security)
-
 ### Missing Network Micro-Segmentation
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -1538,9 +1275,6 @@ widens rather than causes a breach. Segmentation is defense in depth, and impact
 highest of the asset's CIA ratings, like the built-in and custom segmentation rules. OWASP Top
 10:2025 A06 maps CWE-653 (Improper Isolation or Compartmentalization).
 
-**References.** NIST SP 800-53 SC-7 (Boundary Protection); NIST SP 800-207 (Zero Trust
-Architecture); CIS Kubernetes Benchmark
-
 ### CSfC Network Encryptor Common-Mode Failure
 
 *Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
@@ -1555,9 +1289,6 @@ collapse was found, so the rating rests on the accreditation assumption.
 together, red-side classified or CUI plaintext crosses to the black network, exposing everything the
 encryptor protects.
 
-**References.** NSA Commercial Solutions for Classified (CSfC) Customer Handbook; NIST SP 800-53
-SC-8 (Transmission Confidentiality and Integrity) and SC-13 (Cryptographic Protection)
-
 ### Rogue Ground Station Impersonation
 
 *Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
@@ -1570,10 +1301,6 @@ transmitter, and attribution was never confirmed.
 
 **Impact.** High at the baseline, and Very High on a typical IL5 asset, since a spacecraft that
 accepts a rogue station's commands has lost command authority entirely, potentially irrecoverably.
-
-**References.** MITRE SPARTA (Space Attack Research and Tactic Analysis) for Rogue Ground Station
-and Unauthorized Uplink; NIST IR 8401 (Satellite Ground Segment Security); NIST SP 800-53 IA-3
-(Device Identification and Authentication)
 
 ### No Macro or Micro-Segmentation of Self-Managed Network
 
@@ -1592,8 +1319,6 @@ depth, the same rating as the built-in network segmentation rule. Without deny-b
 one compromise reaches every trust level, which the rule's risk assessment rates Critical once
 confirmed. OWASP Top 10:2025 A06 maps CWE-653.
 
-**References.** NIST SP 800-53 SC-7 (Boundary Protection); NIST SP 800-207 (Zero Trust Architecture)
-
 ### Rogue Access Point and Evil-Twin Credential Harvesting on Self-Managed Wireless
 
 *Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
@@ -1609,9 +1334,6 @@ credentials. The finding is raised once per network trust boundary.
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since harvested credentials
 give broad compromise with one further step (CWE-300). CAPEC-615 rates Typical Severity Low, which
 understates the value of credentials harvested from an enterprise network.
-
-**References.** NIST SP 800-53 SC-40 (Wireless Link Protection); NIST SP 800-153 (Guidelines for
-Securing WLANs)
 
 ### Missing Route Origin Validation on Self-Managed External Routing
 
@@ -1630,9 +1352,6 @@ mostly limits a silent redirect to denial of service. Origin-validation failure 
 redirect traffic, which the rule's risk assessment rates High once confirmed for unauthenticated
 traffic.
 
-**References.** NIST SP 800-53 SC-7 (Boundary Protection); RFC 6480 (RPKI); NIST SP 800-189
-(Resilient Interdomain Traffic Exchange)
-
 ### CDS: Classification Marking Validation Bypass
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -1649,9 +1368,6 @@ the rating takes the usual step below the weakness.
 low-to-high transfer path spills the mismarked content. The rule's risk assessment rates it Critical
 once confirmed for any such path. OWASP Top 10:2025 A08 maps CWE-345.
 
-**References.** DoD CUI Registry; NIST SP 800-53 SI-10 (Information Input Validation); ICD 710
-(Classification Management)
-
 ### CDS: Misclassification and Insufficient Transfer Audit Trail
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -1666,9 +1382,6 @@ tamperable audit trail (CWE-778, Insufficient Logging) then leaves such errors u
 spill rather than causing it, a detection and audit gap. An unreconstructable spill blocks damage
 assessment, which the rule's risk assessment rates High once confirmed. OWASP Top 10:2025 A09 maps
 CWE-778.
-
-**References.** NIST SP 800-53 AU-2 (Event Logging); NIST SP 800-53 AU-9 (Protection of Audit
-Information); DoD Insider Threat Program; ICD 710
 
 ### CDS: Unsafe Processing of CDS-Sourced Inbound Content
 
@@ -1685,9 +1398,6 @@ parser exploits. The 2025 Verizon DBIR found vulnerability exploitation was the 
 yield code execution on the receiving side, though it needs a working exploit for that format. OWASP
 Top 10:2025 A05 maps CWE-20.
 
-**References.** NIST SP 800-53 SI-3 (Malicious Code Protection); NIST SP 800-53 SI-10 (Information
-Input Validation); DoD CDS implementation guidance
-
 ### CDS: Transfer Broker Unauthorized Write and Queue Injection
 
 *Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
@@ -1700,9 +1410,6 @@ deployment restricts. No CDS-specific incident data was found.
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a direct write bypasses
 marking checks and leaves no audit record, so prohibited content can cross undetected. The rule's
 risk assessment rates it Critical once confirmed. OWASP Top 10:2025 A01 maps CWE-284.
-
-**References.** NIST SP 800-53 SC-8 (Transmission Integrity); NIST SP 800-53 AC-3 (Access
-Enforcement); NIST SP 800-53 AU-2 (Event Logging)
 
 ### CDS: Inadvertent Above-Releasable Content Inclusion in Downward Release
 
@@ -1720,9 +1427,6 @@ viewing.
 hidden above-releasable content downward is a classified spill of that content. The rule's risk
 assessment rates it Critical once confirmed for automated or partly automated release.
 
-**References.** DoD CDS implementation guidance; ICD 710 (Classification Management); NIST SP 800-53
-SI-12 (Information Management and Retention); DoD Manual 5200.01 (Information Security Program)
-
 ### CDS: Release Authority Bypass on High-Side Downward Transfer
 
 *Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
@@ -1735,9 +1439,6 @@ constrained in an accredited CDS. No CDS-specific incident data was found.
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since an unapproved downward
 release is a formal spill of classified content. The rule's risk assessment rates it Critical once
 confirmed. OWASP Top 10:2025 A06 maps CWE-841.
-
-**References.** DoD CDS implementation guidance; NIST SP 800-53 AC-3 (Access Enforcement); NIST SP
-800-53 AU-2 (Event Logging); ICD 710 (Classification Management)
 
 ### CDS: Malicious Insider Abuse of Authorized Release Privileges
 
@@ -1754,11 +1455,6 @@ applies where one releaser's judgment is the only gate.
 evades every technical control. Teixeira was sentenced to 15 years for what prosecutors called one
 of the most consequential Espionage Act violations.
 
-**References.** DoDD 5205.16 (The DoD Insider Threat Program); National Insider Threat Policy and
-Minimum Standards (implementing EO 13587); NIST SP 800-53 AC-5 (Separation of Duties); NIST SP
-800-53 PM-12 (Insider Threat Program); NIST SP 800-53 AU-6 (Audit Record Review, Analysis, and
-Reporting)
-
 ### CDS: Low-to-High Content Integrity and Influence Risk
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -1773,9 +1469,6 @@ cheaply upstream sources can be corrupted.
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since corrupted inputs drive
 flawed high-side decisions. OWASP Top 10:2025 A08 maps CWE-345.
 
-**References.** NIST SP 800-53 SI-7 (Software, Firmware, and Information Integrity); NIST SP 800-53
-AU-10 (Non-Repudiation); DoD CDS implementation guidance
-
 ### CDS: High-Side Transfer Broker Unauthorized Access and Queue Tampering
 
 *Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
@@ -1789,9 +1482,6 @@ cleared users and accredited. No CDS-specific incident data was found.
 bypass release approval and sanitization, so classified content can leave undetected. The rule's
 risk assessment rates it Critical once confirmed. OWASP Top 10:2025 A01 maps CWE-284.
 
-**References.** NIST SP 800-53 SC-8 (Transmission Integrity); NIST SP 800-53 AC-3 (Access
-Enforcement); NIST SP 800-53 AU-2 (Event Logging); DoD CDS implementation guidance
-
 ### CDS: Transfer Interface Covert Channel Exposure
 
 *Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
@@ -1804,9 +1494,6 @@ Likelihood rating or public incident data for CDS covert channels was found.
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since content inspection cannot
 see covert channels, but their low bandwidth limits the volume of data exposed. Because they are
 persistent, the rule's risk assessment rates them High once confirmed.
-
-**References.** NIST SP 800-53 SC-31 (Covert Channel Analysis); DoD CDS implementation guidance;
-UCDMO CDS baseline requirements
 
 ### Deprecated TLS Versions and Weak Cipher Suites
 
@@ -1822,11 +1509,6 @@ publishes no Likelihood rating (CWE-327).
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since decryption is practically
 difficult. It is a Category II STIG finding. CAPEC-620 rates Typical Severity High, and CWE-327 maps
 to OWASP Top 10:2025 A04.
-
-**ASVS.** V12 - Secure Communication
-
-**References.** DISA Application Security and Development STIG V5R3 (APSC-DV-002010,
-APSC-DV-002030); NIST SP 800-52r2 (Guidelines for TLS); NSA/CISA TLS Best Practices
 
 ## Application
 
@@ -1847,12 +1529,6 @@ one forged action performed as the victim, a limited direct harm. CAPEC-62's Ver
 severity assumes a consequential state-changing action, which is the worst case. CWE-352 maps to
 OWASP A01:2025 Broken Access Control.
 
-**ASVS.** V3 - Web Frontend Security
-
-**References.** CWE-352 (Cross-Site Request Forgery); CWE-1275 (Sensitive Cookie with Improper
-SameSite Attribute); CAPEC-62 (Cross Site Request Forgery); OWASP Top 10:2025 A01 (Broken Access
-Control); NIST SP 800-53 SC-23 (Session Authenticity)
-
 ### Cross-Site Scripting (XSS)
 
 *Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
@@ -1871,12 +1547,6 @@ example of High impact. CAPEC-63 rates Typical Severity Very High, though OWASP 
 volume of lower-impact XSS findings pulls A05's average impact down. Impact steps on the higher of
 the asset's confidentiality and integrity ratings.
 
-**ASVS.** V1 - Encoding and Sanitization
-
-**References.** CWE-79 (Improper Neutralization of Input During Web Page Generation); CAPEC-63
-(Cross-Site Scripting); CAPEC-588 (DOM-Based XSS); CAPEC-592 (Stored XSS); MITRE ATT&CK T1189
-(Drive-by Compromise); OWASP Top 10:2025 A05 (Injection)
-
 ### LDAP-Injection
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -1893,12 +1563,6 @@ read or modify directory objects beyond the caller's rights. CAPEC-136 rates Typ
 Impact steps on the higher of the confidentiality and integrity ratings, and CWE-90 maps to OWASP
 A05:2025 Injection.
 
-**ASVS.** V1 - Encoding and Sanitization
-
-**References.** CWE-90 (Improper Neutralization of Special Elements used in an LDAP Query);
-CAPEC-136 (LDAP Injection); MITRE ATT&CK T1190 (Exploit Public-Facing Application); MITRE ATT&CK
-T1087 (Account Discovery); OWASP Top 10:2025 A05 (Injection); NIST SP 800-53 SI-10
-
 ### Missing Build Infrastructure
 
 *Control verification. Starts at Unlikely / Low, which is also its rating on a typical IL5 asset
@@ -1914,9 +1578,6 @@ judgment.
 asset it reports is only a placeholder whose rating should not move it. The real consequence is
 unexamined supply-chain exposure, since OWASP A03:2025 warns that CI/CD pipelines often have weaker
 security than the systems they build and deploy.
-
-**References.** NIST SP 800-218 (SSDF 1.1) PO.3, PO.5; NIST SP 800-53 SA-15, SR-3, PL-8; MITRE
-ATT&CK T1195.002 (Compromise Software Supply Chain)
 
 ### Missing File Validation
 
@@ -1935,12 +1596,6 @@ becomes code execution or malware delivery once it is served or executed, one fu
 non-executable stores, the exposure is malware delivery and parser abuse such as decompression bombs
 (CWE-409). CAPEC-17 rates Typical Severity Very High, and CWE-434 maps to OWASP A06:2025.
 
-**ASVS.** V5 - File Handling
-
-**References.** CWE-434 (Unrestricted Upload of File with Dangerous Type); CWE-409 (Improper
-Handling of Highly Compressed Data); CAPEC-17 (Using Malicious Files); MITRE ATT&CK T1505.003 (Web
-Shell); OWASP Top 10:2025 A06 (Insecure Design)
-
 ### Path-Traversal
 
 *Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
@@ -1958,13 +1613,6 @@ configuration, credential, or business files (ATT&CK T1083 File and Directory Di
 modification. CAPEC-126's Very High typical severity covers write-capable traversal, the worst case.
 Impact steps on the confidentiality rating, and CWE-22 maps to OWASP A01:2025.
 
-**ASVS.** V5 - File Handling
-
-**References.** CWE-22 (Improper Limitation of a Pathname to a Restricted Directory); CWE-98 (PHP
-Remote File Inclusion); CAPEC-126 (Path Traversal); MITRE ATT&CK T1083 (File and Directory
-Discovery); MITRE ATT&CK T1005 (Data from Local System); OWASP Top 10:2025 A01 (Broken Access
-Control)
-
 ### Push instead of Pull Deployment
 
 *Model weakness. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
@@ -1979,11 +1627,6 @@ the rating is analyst judgment. Each deployment target is rated on its own.
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the finding is added
 attack surface rather than a compromise. NIST SP 800-204D emphasizes protecting CI/CD deployment
 credentials for the same reason.
-
-**References.** CWE-668 (Exposure of Resource to Wrong Sphere); MITRE ATT&CK T1072 (Software
-Deployment Tools); MITRE ATT&CK T1195.002 (Compromise Software Supply Chain); OWASP Top 10:2025 A03
-(Software Supply Chain Failures); NIST SP 800-53 CM-5, AC-17; NIST SP 800-218 (SSDF 1.1) PO.5, PS.1;
-NIST SP 800-204D
 
 ### Search-Query Injection
 
@@ -2001,12 +1644,6 @@ search-engine flaws keeps it below Very Likely.
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since the typical outcome is
 disclosure of the indexed data, escalating to tampering or code execution in the Solr cases above
 (CWE-74). Impact steps on the higher of the confidentiality and integrity ratings.
-
-**ASVS.** V1 - Encoding and Sanitization
-
-**References.** CWE-943 (Improper Neutralization of Special Elements in Data Query Logic); CWE-74
-(Injection); MITRE ATT&CK T1190 (Exploit Public-Facing Application); OWASP Top 10:2025 A05
-(Injection)
 
 ### Server-Side Request Forgery (SSRF)
 
@@ -2029,12 +1666,6 @@ Metadata API) is how the 2019 Capital One breach turned an SSRF into credential 
 enumeration and firewall bypass, which is the floor of the range. CWE-918 maps to OWASP A01:2025,
 and the rating matches server-side PDF generation injection, which reaches the same targets.
 
-**ASVS.** V1 - Encoding and Sanitization
-
-**References.** CWE-918 (Server-Side Request Forgery); CAPEC-664 (Server Side Request Forgery);
-MITRE ATT&CK T1552.005 (Cloud Instance Metadata API); OWASP Top 10:2025 A01 (Broken Access Control);
-OWASP API Security Top 10:2023 API7 (Server Side Request Forgery)
-
 ### SQL/NoSQL-Injection
 
 *Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
@@ -2054,12 +1685,6 @@ the query interpreter can read, modify, or delete all the data and sometimes exe
 and CAPEC-676 rate Typical Severity High, and impact steps on the higher of the confidentiality and
 integrity ratings.
 
-**ASVS.** V1 - Encoding and Sanitization
-
-**References.** CWE-89 (SQL Injection); CWE-943 (Improper Neutralization of Special Elements in Data
-Query Logic); CAPEC-66 (SQL Injection); CAPEC-676 (NoSQL Injection); MITRE ATT&CK T1190 (Exploit
-Public-Facing Application); OWASP Top 10:2025 A05 (Injection)
-
 ### Unchecked Deployment
 
 *Control verification. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium
@@ -2076,11 +1701,6 @@ Without those gates (NIST SSDF PW.7, PW.8, RV.1), shipping a known-vulnerable or
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a missing scan is a
 change-control gap rather than a compromise in itself. A change-control gap is the rubric's anchor
 for Medium.
-
-**References.** CWE-1395 (Dependency on Vulnerable Third-Party Component); CWE-1104 (Use of
-Unmaintained Third Party Components); MITRE ATT&CK T1195.001 (Compromise Software Dependencies and
-Development Tools); OWASP Top 10:2025 A03 (Software Supply Chain Failures); NIST SP 800-218 (SSDF
-1.1) PW.7, PW.8, RV.1; NIST SP 800-53 SA-11, RA-5
 
 ### Untrusted Deserialization
 
@@ -2100,12 +1720,6 @@ confidentiality, integrity, and availability at once. CAPEC-586 rates Typical Se
 steps on the higher of the confidentiality and integrity ratings, and CWE-502 maps to OWASP
 A08:2025.
 
-**ASVS.** V1 - Encoding and Sanitization
-
-**References.** CWE-502 (Deserialization of Untrusted Data); CAPEC-586 (Object Injection); MITRE
-ATT&CK T1190 (Exploit Public-Facing Application); OWASP Top 10:2025 A08 (Software or Data Integrity
-Failures)
-
 ### XML External Entity (XXE)
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -2121,13 +1735,6 @@ Observed exploitation is moderate: at least 8 CISA KEV entries (October 2026) ar
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since XXE typically reads local
 files or reaches internal services, and CWE-776 entity expansion degrades availability. CAPEC-201
 rates Typical Severity High, and OWASP A02:2025 maps CWE-611 and CWE-776.
-
-**ASVS.** V1 - Encoding and Sanitization
-
-**References.** CWE-611 (Improper Restriction of XML External Entity Reference); CWE-776 (Improper
-Restriction of Recursive Entity References in DTDs); CAPEC-221 (Data Serialization External Entities
-Blowup); MITRE ATT&CK T1190 (Exploit Public-Facing Application); OWASP Top 10:2025 A02 (Security
-Misconfiguration)
 
 ### CI/CD Pipeline and Admission-Policy Tampering Outside Repository Trail
 
@@ -2148,9 +1755,6 @@ is why it sits above the Medium of a typical change-control gap. CAPEC-511 and C
 (Development Alteration) both rate Typical Severity High, and OWASP A03:2025 calls out CI/CD
 pipelines that are weaker than the systems they deploy.
 
-**References.** NIST SP 800-218 (SSDF 1.1) PO.3, PS.1; NIST SP 800-53 CM-3 (Configuration Change
-Control)
-
 ### Dependency Confusion via Unclaimed Internal Package Namespace
 
 *Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
@@ -2169,11 +1773,6 @@ have since become common, so the control cannot be assumed absent.
 inside the build with its credentials and can be shipped in released artifacts. CAPEC-538 rates
 Typical Severity High, and OWASP A03:2025 (Software Supply Chain Failures) covers the class.
 
-**ASVS.** V15 - Secure Coding and Architecture
-
-**References.** NIST SP 800-53 SR-4 (Provenance); NIST SP 800-218 (SSDF 1.1) PW.4; OWASP Dependency
-Confusion guidance
-
 ### Malicious Package Install-Script Execution on CI Runner
 
 *Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
@@ -2190,11 +1789,6 @@ Action (CVE-2025-30066), a related CI-runner compromise that dumped secrets, to 
 **Impact.** High at the baseline, and Very High on a typical IL5 asset, since code execution on the
 runner at fetch time exposes pipeline secrets and lets the attacker alter build outputs. CAPEC-538
 rates Typical Severity High, and OWASP A03:2025 covers the class.
-
-**ASVS.** V15 - Secure Coding and Architecture
-
-**References.** NIST SP 800-218 (SSDF 1.1) PO.5, PW.4; NIST SP 800-53 SI-3 (Malicious Code
-Protection); OWASP Software Component Verification Standard
 
 ### Mishandling of Exceptional Conditions
 
@@ -2213,11 +1807,6 @@ leakage (CWE-209), which aids follow-on attacks. When an authorization or valida
 and the code fails open, the attacker gets exactly the access the check was meant to deny, which is
 the worst case. Impact steps on the asset's highest CIA rating.
 
-**ASVS.** V16 - Security Logging and Error Handling
-
-**References.** OWASP Top 10:2025 A10 (Mishandling of Exceptional Conditions); NIST SP 800-53 SI-11
-(Error Handling); CWE-755
-
 ### OS Command Injection
 
 *Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
@@ -2234,11 +1823,6 @@ The rule skips external entities.
 **Impact.** High at the baseline, and Very High on a typical IL5 asset, since injected commands run
 with the application's privileges, typically yielding full host compromise. CAPEC-88 rates Typical
 Severity High, and OWASP A05:2025 maps CWE-78.
-
-**ASVS.** V1 - Encoding and Sanitization
-
-**References.** CWE-78; CAPEC-88 (OS Command Injection); MITRE ATT&CK T1059 (Command and Scripting
-Interpreter); OWASP Top 10:2025 A05 (Injection)
 
 ### Vulnerable and Outdated Third-Party Dependency
 
@@ -2257,12 +1841,6 @@ on the specific CVE and typically needs exploitation. Remote code execution, as 
 Log4Shell (CVE-2021-44228), is the worst case. Impact steps on the integrity rating, and OWASP
 A03:2025 maps CWE-1035, CWE-1104, and CWE-1395.
 
-**ASVS.** V15 - Secure Coding and Architecture
-
-**References.** CWE-1104 (Use of Unmaintained Third Party Components); OWASP Top 10:2025 A03
-(Software Supply Chain Failures); NIST SP 800-53 RA-5 (Vulnerability Monitoring and Scanning); NIST
-SP 800-218 (SSDF 1.1) PW.4, RV.1, RV.2; MITRE ATT&CK T1190 (Exploit Public-Facing Application)
-
 ### Server-Side Template Injection and RCE
 
 *Control verification. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
@@ -2279,10 +1857,6 @@ flaws exploited in the wild, CVE-2022-26134 (OGNL) and CVE-2023-22527, both thro
 evaluate code server-side, so success is remote code execution with application privileges.
 CAPEC-242 rates Typical Severity High, and OWASP A05:2025 maps CWE-94 (CWE-1336 itself is not mapped
 to a 2025 category).
-
-**ASVS.** V1 - Encoding and Sanitization
-
-**References.** DoD DevSecOps Reference Architecture
 
 ### Malicious Archive Processing (Zip Slip and Decompression Bombs)
 
@@ -2301,11 +1875,6 @@ write files outside the extraction directory or exhaust resources. Outcomes rang
 exhaustion (CAPEC-197 Typical Severity Medium) to file overwrite outside the extraction directory
 (CAPEC-126 Very High), and the typical case sits between them.
 
-**ASVS.** V5 - File Handling
-
-**References.** CWE-22 (Path Traversal, zip slip); CWE-409 (Improper Handling of Highly Compressed
-Data); NIST SP 800-53 SI-10 (Information Input Validation)
-
 ### Server-Side PDF Generation Injection
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -2321,11 +1890,6 @@ sanitization to each application.
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since typical outcomes are
 local file reads and cloud metadata access (ATT&CK T1552.005), meaning credential exposure. OWASP
 API7:2023 rates technical impact Moderate, and OWASP A01:2025 maps CWE-918.
-
-**ASVS.** V1 - Encoding and Sanitization
-
-**References.** NIST SP 800-53 SC-7 (Boundary Protection); NIST SP 800-53 SI-10 (Information Input
-Validation); Azure IMDS security guidance
 
 ### Email Header Injection and Sending Abuse
 
@@ -2344,11 +1908,6 @@ redirection and spam or phishing relayed under the organization's trusted domain
 and deliverability rather than core data. CAPEC-134 rates Typical Severity Medium, and OWASP
 A05:2025 maps CWE-93.
 
-**ASVS.** V1 - Encoding and Sanitization
-
-**References.** NIST SP 800-53 SI-10 (Information Input Validation); NIST SP 800-53 SC-7; CWE-93
-(CRLF Injection)
-
 ### Webhook Signature Verification Bypass
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -2365,11 +1924,6 @@ specific to webhooks was found.
 one handler action. Where webhooks drive data changes, payments, or account management, the
 consequence is greater, and CAPEC-475 rates Typical Severity High. OWASP A08:2025 maps CWE-345.
 
-**ASVS.** V4 - API and Web Service
-
-**References.** NIST SP 800-53 SC-8 (Transmission Confidentiality and Integrity); NIST SP 800-53
-SI-10 (Information Input Validation)
-
 ### Bulk Import/Export Data Abuse
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -2384,11 +1938,6 @@ Repositories). CSV and formula injection on import (OWASP CSV Injection) adds a 
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since the harm is volume: one
 request discloses or overwrites many records. OWASP A01:2025 maps CWE-862.
-
-**ASVS.** V5 - File Handling / V8 - Authorization
-
-**References.** OWASP CSV Injection; NIST SP 800-53 AC-3 (Access Enforcement); NIST SP 800-53 SC-5
-(DoS Protection)
 
 ### GraphQL Introspection, Query Depth, and Authorization Gaps
 
@@ -2407,11 +1956,6 @@ reconnaissance (CAPEC-54 Typical Severity Low), while unbounded query depth enab
 exhaustion (OWASP API4:2023 technical impact Severe). Missing field-level authorization that leaks
 data is the worst case.
 
-**ASVS.** V4 - API and Web Service
-
-**References.** OWASP GraphQL Cheat Sheet; NIST SP 800-53 SC-5 (DoS Protection); NIST SP 800-53 AC-3
-(Access Enforcement)
-
 ### Search Index Abuse and Data Exposure
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -2427,10 +1971,6 @@ lands on the modeled search engine, or on an application tagged as hosting a sea
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since one crafted query can
 harvest across the whole index or exhaust cluster resources, the same rating as the built-in
 search-query injection rule. OWASP A01:2025 maps CWE-285.
-
-**ASVS.** V8 - Authorization
-
-**References.** NIST SP 800-53 SC-5 (Denial of Service Protection)
 
 ### WebSocket Origin Validation and Authentication Gaps
 
@@ -2450,11 +1990,6 @@ sends messages as the victim for the socket's lifetime, a CSRF-class consequence
 rating as the built-in CSRF rule. The consequence grows where the socket carries state-changing
 commands (OWASP HTML5 Security Cheat Sheet).
 
-**ASVS.** V4 - API and Web Service
-
-**References.** NIST SP 800-53 SC-8 (Transmission Integrity); OWASP HTML5 Security Cheat Sheet;
-CWE-346 (Origin Validation Error)
-
 ### Permissive CORS and Missing Browser Framing/Content Policy
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -2473,10 +2008,6 @@ CORS lets a hostile site read authenticated responses and missing framing protec
 clickjacked actions, but both depend on victim interaction. CAPEC-103 and CAPEC-111 rate Typical
 Severity High. OWASP A02:2025 maps CWE-942, and A06:2025 maps CWE-1021.
 
-**ASVS.** V3 - Web Frontend Security
-
-**References.** OWASP Top 10:2025 A02; CWE-942; CWE-1021; MITRE CAPEC-103, CAPEC-111
-
 ### Background Job Parameter Injection and Authorization Bypass
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -2493,11 +2024,6 @@ background jobs was found.
 rights or tampered queue parameters can act on data the requester can no longer access. The
 consequence is greater where jobs touch CUI. OWASP A01:2025 maps CWE-863.
 
-**ASVS.** V8 - Authorization / V2 - Validation and Business Logic
-
-**References.** NIST SP 800-53 AC-3 (Access Enforcement); CWE-367 (TOCTOU Race Condition); NIST SP
-800-53 AU-3 (Audit Record Content)
-
 ### Application Cache Poisoning and Sensitive Data Persistence
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -2512,11 +2038,6 @@ path-confused caching, but CWE gives CWE-524 no Likelihood of Exploit rating.
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since mis-keyed caches serve
 one user's data to another and poisoned entries feed bad data to every consumer. CAPEC-141 rates
 Typical Severity High.
-
-**ASVS.** V14 - Data Protection
-
-**References.** NIST SP 800-53 SC-28 (Protection of Information at Rest); NIST SP 800-53 AC-3
-(Access Enforcement); OWASP Cache Poisoning
 
 ### Unauthorized Marketplace Plugin
 
@@ -2536,11 +2057,6 @@ vulnerable add-on whose flaw still needs exploiting. Add-ons run with the host a
 privileges, so a malicious one exposes everything the application can reach, which is the worst
 case. CAPEC-698 rates Typical Severity High, and OWASP A08:2025 maps CWE-829.
 
-**ASVS.** V15 - Secure Coding and Architecture
-
-**References.** DoD DevSecOps Reference Architecture; NIST SP 800-53 CM-7 (Least Functionality);
-NIST SP 800-53 SA-12 (Supply Chain Protection); NIST SP 800-218 (SSDF 1.1) PW.4
-
 ### VDI Clipboard Data Exfiltration
 
 *Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
@@ -2556,9 +2072,6 @@ exfiltration was found.
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since data leaves the controlled
 desktop without any network DLP alert, so exfiltration may go entirely undetected. A detection
 bypass is the rubric's anchor for Medium.
-
-**References.** NIST SP 800-53 AC-19 (Access Control for Mobile Devices); NIST SP 800-53 AC-3
-(Access Enforcement); DoD Zero Trust Reference Architecture
 
 ### Public API Abuse and Asymmetric DoS
 
@@ -2577,10 +2090,6 @@ traffic targeting APIs (ATT&CK T1499.003 Application Exhaustion Flood).
 API4:2023 rates technical impact Severe (resource starvation plus cloud cost inflation), while
 CAPEC-125 rates Typical Severity Medium. Impact steps on the asset's availability rating.
 
-**ASVS.** V2 - Validation and Business Logic
-
-**References.** NIST SP 800-53 SC-5 (Denial of Service Protection)
-
 ### Improper API Inventory Management
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -2598,9 +2107,6 @@ customers.
 governance gap. OWASP API9:2023 rates technical impact Moderate, though the consequence grows
 sharply when an old version shares the production database but lacks a current protection.
 
-**References.** OWASP API Security Top 10: API9:2023 (Improper Inventory Management); NIST SP 800-53
-CM-8 (System Component Inventory); NIST SP 800-53 CA-7 (Continuous Monitoring)
-
 ### Unrestricted Access to Sensitive Business Flows
 
 *Control verification. Starts at Likely / Medium, which is also its rating on a typical IL5 asset
@@ -2616,12 +2122,6 @@ first time in 2024 (51%), with bad bots at 37% and business-logic abuse a growin
 **Impact.** Medium, since the harm is to the business (scalping, inventory denial, fraud) rather
 than to the system. OWASP API6:2023 states "in general technical impact is not expected". CWE-799
 maps to OWASP A06:2025.
-
-**ASVS.** V2 - Validation and Business Logic
-
-**References.** OWASP API Security Top 10: API6:2023 (Unrestricted Access to Sensitive Business
-Flows); OWASP Automated Threats to Web Applications (OAT); NIST SP 800-53 SC-5 (Denial of Service
-Protection)
 
 ### Unsafe Consumption of APIs
 
@@ -2641,11 +2141,6 @@ drive injection, data exposure, or denial of service depending on what is done w
 API10:2023 rates technical impact Severe, especially where the vendor's integrity cannot be
 verified.
 
-**ASVS.** V4 - API and Web Service
-
-**References.** OWASP API Security Top 10: API10:2023 (Unsafe Consumption of APIs); NIST SP 800-53
-SI-10 (Information Input Validation)
-
 ### Dangling DNS Record and Subdomain Takeover
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -2664,9 +2159,6 @@ every finding takes the internet step and lands at Likely / Medium on an otherwi
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since content served under the
 organization's trusted name enables phishing, theft of cookies scoped to the parent domain, and
 abuse of email reputation. The consequence is greater for unreconciled internet-facing records.
-
-**References.** NIST SP 800-53 SC-20 (Secure Name/Address Resolution Service); OWASP Testing Guide
-(Subdomain Takeover)
 
 ## Artificial Intelligence
 
@@ -2692,9 +2184,6 @@ fraud or malware is a further step, which keeps it below Very High. The ID.me an
 tax-office facial-recognition (AML.CS0004) incidents show evasion converting into fraud where model
 output gates access or security decisions.
 
-**References.** MITRE ATLAS AML.T0015 (Evade AI Model) and AML.T0043 (Craft Adversarial Data); NIST
-AI RMF MANAGE 2.3; NIST SP 800-53 SI-10 (Information Input Validation)
-
 ### Agent Identity and Privilege Abuse
 
 *Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
@@ -2716,14 +2205,6 @@ Impact takes the highest rating across the agent and everything it reaches under
 credentials or client-certificate link also raises Hardcoded Credentials and Secrets Sprawl, which
 covers where the secret is stored, while this row covers the privilege the agent acts with.
 
-**ASVS.** V8 - Authorization
-
-**References.** OWASP Top 10 for Agentic Applications 2026 ASI03 (Identity and Privilege Abuse);
-OWASP GenAI Data Security 2026 DSGAI02 (Agent Identity and Credential Exposure); MITRE ATLAS
-AML.T0012 (Valid Accounts); MAESTRO layers 6 and 7; CWE-441; CWE-250; CWE-522; NIST SP 800-53 AC-3,
-AC-6, IA-2, and IA-9; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
-(https://github.com/GenAI-Security-Project/crosswalk)
-
 ### Cascading Agent Failures
 
 *Model weakness. Starts at Possible / Medium, which is also its rating on a typical IL5 asset
@@ -2739,11 +2220,6 @@ maps to CWE-400 (Uncontrolled Resource Consumption) and CWE-674 (Uncontrolled Re
 Impact steps on the highest availability rating among the agents in the chain. The category covers
 the availability side of ASI08 only, since manipulated output spreading between agents is an
 integrity risk covered by the indirect prompt injection and insecure inter-agent communication rows.
-
-**References.** OWASP Top 10 for Agentic Applications 2026 ASI08 (Cascading Agent Failures); MITRE
-ATLAS AML.T0029 (Denial of AI Service) and AML.T0034 (Cost Harvesting); MAESTRO layers 4, 5, and 7;
-CWE-400; CWE-674; CWE-703; CWE-755; NIST SP 800-53 SC-5, SC-7, SI-4, and IR-4; Mappings from the
-OWASP GenAI Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Content Provenance Watermark Stripping and Forged Credential Insertion
 
@@ -2765,9 +2241,6 @@ inverts the service's purpose, which is the worst case. CAPEC-476 (Signature Spo
 Misrepresentation) rates Typical Severity High, though its Likelihood Low applies to the
 cryptographic-forgery path rather than to stripping.
 
-**References.** NIST SP 800-53 SI-7 (Software, Firmware, and Information Integrity); NIST AI RMF
-MANAGE 4.1; C2PA Technical Specification (Content Credentials)
-
 ### Cross-Context Bleed and Over-Broad Context
 
 *Model weakness. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -2782,14 +2255,6 @@ users' conversations. With one known incident, the rating is analyst judgment.
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since another user's
 confidential data is exposed (CWE-488, Exposure of Data Element to Wrong Session). Impact steps on
 the most sensitive data in the context.
-
-**ASVS.** V8 - Authorization
-
-**References.** OWASP GenAI Data Security 2026 DSGAI11 (Cross-Context Conversation Bleed) and
-DSGAI15 (Over-Broad Context Windows); MITRE ATLAS AML.T0024 (Exfiltration via AI Inference API);
-MAESTRO layers 2 and 6; CWE-488; CWE-200; CWE-285; NIST SP 800-53 AC-3, AC-4, and SC-4; Mappings
-from the OWASP GenAI Security Crosswalk 2026-Q3
-(https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Excessive Agency and Tool Misuse
 
@@ -2811,13 +2276,6 @@ WhatsApp messages (April 2025) showed the pattern, and OWASP LLM Top 10 2026 LLM
 Agency) names excessive functionality, permissions, and autonomy as what turns manipulation into
 damage.
 
-**References.** OWASP LLM Top 10 2026 LLM03 (Excessive Agency); OWASP Top 10 for Agentic
-Applications 2026 ASI02 (Tool Misuse and Exploitation); OWASP Agentic Skills Top 10 2026 AST03
-(Over-Privileged Skills); OWASP GenAI Data Security 2026 DSGAI06 (Tool, Plugin and Agent Data
-Exchange); MITRE ATLAS AML.T0053 (AI Agent Tool Invocation) and AML.T0126; MAESTRO layers 3, 6, and
-7; CWE-269; CWE-272; CWE-284; CWE-862; NIST SP 800-53 AC-3, AC-6, CM-7, and AU-2; Mappings from the
-OWASP GenAI Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
-
 ### Hidden Context Exposure
 
 *Model weakness. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium (severity
@@ -2838,13 +2296,6 @@ arises only when credentials, internal tool details, or authorization logic are 
 context, which the rule's risk assessment rates higher once confirmed. Impact steps on the asset's
 confidentiality rating.
 
-**ASVS.** V8 - Authorization
-
-**References.** OWASP LLM Top 10 2026 LLM08 (Hidden Context Exposure, formerly LLM07:2025 System
-Prompt Leakage); MITRE ATLAS AML.T0056 (Extract LLM System Prompt) and AML.T0051.000; MAESTRO layers
-1 and 6; CWE-200; CWE-312; CWE-215; NIST SP 800-53 AC-3 and SC-28; Mappings from the OWASP GenAI
-Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
-
 ### Improper Output Handling
 
 *Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
@@ -2863,14 +2314,6 @@ case. OWASP's Improper Output Handling entry (LLM10 in the 2026 list) states exp
 in XSS and CSRF in browsers and SSRF, privilege escalation, or remote code execution on backend
 systems. Impact takes the highest rating across the asset and its downstream consumers.
 
-**ASVS.** V1 - Encoding and Sanitization
-
-**References.** OWASP LLM Top 10 2026 LLM10 (Improper Output Handling, widened to cover generated
-code); OWASP GenAI Data Security 2026 DSGAI05 (Data Integrity and Validation Failures); MITRE ATLAS
-AML.T0037, AML.T0040, and AML.T0077 (LLM Response Rendering); MAESTRO layers 1, 3, and 4; CWE-74;
-CWE-79; CWE-89; CWE-78; CWE-94; NIST SP 800-53 SI-10 and SI-15; Mappings from the OWASP GenAI
-Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
-
 ### Inference and Training-Data Reconstruction
 
 *Model weakness. Starts at Very Likely / Low, and on a typical IL5 asset it is Very Likely / Medium
@@ -2888,14 +2331,6 @@ IP or partial membership information, a limited direct harm. Impact steps on the
 rating, so sensitive training data raises it, as Nasr et al. (2023) showed by making production
 ChatGPT emit memorized training data 150x more often through a divergence attack (AML.T0024.000).
 Cost harvesting belongs to the unbounded-consumption row.
-
-**ASVS.** V8 - Authorization
-
-**References.** OWASP GenAI Data Security 2026 DSGAI18 (Inference and Data Reconstruction); MITRE
-ATLAS AML.T0024 (Exfiltration via AI Inference API, covering Infer Training Data Membership, Invert
-AI Model, and Extract AI Model); MAESTRO layers 1, 2, and 5; CWE-200; CWE-327; NIST SP 800-53 AC-3,
-SI-4, and RA-3; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
-(https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Insecure Inter-Agent Communication
 
@@ -2918,13 +2353,6 @@ misused. CAPEC-151 rates Typical Severity Medium for generic spoofing, and the h
 reflects agents' delegated authority to act (OWASP LLM Top 10 2026 LLM03, Excessive Agency). Impact
 takes the highest integrity rating of the agents on the link.
 
-**ASVS.** V12 - Secure Communication
-
-**References.** OWASP Top 10 for Agentic Applications 2026 ASI07 (Insecure Inter-Agent
-Communications); MAESTRO layer 7 (Agent Ecosystem); MITRE ATLAS AML.T0012 (Valid Accounts); CWE-287;
-CWE-294; CWE-319; CWE-346; NIST SP 800-53 IA-9, SC-8, and AC-3; Mappings from the OWASP GenAI
-Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
-
 ### Model Exfiltration and IP Replication
 
 *Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
@@ -2943,13 +2371,6 @@ TFLite models, including encrypted ones.
 mean loss of a meaningful part of the asset's data, its intellectual property (AML.T0048.004), with
 no revocation possible. They also give white-box access for further attacks, but not control of the
 system. Sun et al. estimated leaked commercial models could cost stakeholders millions.
-
-**ASVS.** V14 - Data Protection
-
-**References.** OWASP GenAI Data Security 2026 DSGAI20 (Model Exfiltration and IP Replication);
-MITRE ATLAS AML.T0024.002 (Extract AI Model) and AML.T0025 (Exfiltration via Cyber Means); MAESTRO
-layers 1, 5, and 6; CWE-200; CWE-284; NIST SP 800-53 AC-3, SC-7, SC-28, and CM-3; Mappings from the
-OWASP GenAI Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
 
 ### AI Operational Control Gap
 
@@ -2972,13 +2393,6 @@ switch the bad behavior continues for a full redeployment cycle. No kill switch 
 rollback are the rubric's own examples of Medium impact. Impact steps on the integrity rating, and
 the Amazon Q case shows it can be much higher for agents holding destructive tools.
 
-**References.** OWASP Agentic Skills Top 10 2026 AST07 (Update Drift); OWASP Top 10 for Agentic
-Applications 2026 ASI10 (Rogue Agents); OWASP LLM Top 10 2026 LLM05 (Data and Model Poisoning,
-covering fine-tuning subversion) and LLM08 (Hidden Context Exposure); MITRE ATLAS AML.T0053 and
-AML.T0054; MAESTRO layers 1, 4, 5, and 6; CWE-693; CWE-284; NIST SP 800-53 CM-3, SI-4, SI-6, IR-4,
-and CP-10; NIST AI RMF GOVERN 1.5, MEASURE 2.4, MANAGE 2.4, and MANAGE 4.1; Mappings from the OWASP
-GenAI Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
-
 ### RAG Corpus Poisoning
 
 *Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
@@ -2997,13 +2411,6 @@ are persistent answer redirection and exfiltration of retrieved data through ren
 steps on the integrity rating, and a corpus that drives payments or operational decisions carries
 the most consequence, as in Zenity's M365 Copilot financial-hijack exercise (AML.CS0026).
 
-**References.** OWASP LLM Top 10 2026 LLM09 (Vector and Embedding Weaknesses); OWASP Top 10 for
-Agentic Applications 2026 ASI06 (Memory and Context Poisoning); OWASP GenAI Data Security 2026
-DSGAI04 (Data, Model and Artifact Poisoning); MITRE ATLAS AML.T0070 (RAG Poisoning), AML.T0071
-(False RAG Entry Injection), and AML.T0059 (Erode Dataset Integrity); MAESTRO layers 2 and 4;
-CWE-349; CWE-345; NIST SP 800-53 SI-7, SI-10, and SR-3; Mappings from the OWASP GenAI Security
-Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
-
 ### AI Retrieval and Index Resilience Gap
 
 *Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
@@ -3020,12 +2427,6 @@ depends on them.
 recovery gap, the rubric's anchor for Medium. Failing open is CWE-636 (Not Failing Securely), and an
 ungrounded answer that looks grounded can be worse than an outage because users cannot tell. Impact
 steps on the availability rating.
-
-**References.** OWASP GenAI Data Security 2026 DSGAI17 (Data Availability and Resilience Failures);
-MITRE ATLAS AML.T0029 (Denial of AI Service), AML.T0034, and AML.T0036; MAESTRO layers 4, 5, and 7;
-CWE-636; CWE-400; CWE-770; NIST SP 800-53 CP-9, CP-10, SI-4, and CA-7; NIST CSF 2.0 PR.IR-01 and
-RC.RP-01; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
-(https://github.com/GenAI-Security-Project/crosswalk)
 
 ### AI-Powered Security Tooling Compromise
 
@@ -3045,12 +2446,6 @@ agent sits in a trusted position. It can suppress real alerts (T1562.001), flood
 (ATLAS AML.T0046), and pivot using its own broad permissions, defeating detection for everything it
 watches while giving the attacker privileged access.
 
-**References.** MAESTRO L6 (Security and Compliance, the vertical layer), covering Security Agent
-Data Poisoning, Evasion of Security AI Agents, and Compromised Security AI Agents; OWASP Top 10 for
-Agentic Applications 2026 ASI10 (Rogue Agents); OWASP LLM Top 10 2026 LLM01 (Prompt Injection) as
-they apply to security AI, since no OWASP GenAI entry is specific to it; NIST SP 800-53 SI-3 and
-SI-7
-
 ### Sensitive Information Disclosure via Model Output
 
 *Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
@@ -3066,14 +2461,6 @@ Studio (AML.CS0037) and EchoLeak (AML.CS0059).
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since confidential data is
 disclosed in responses. The rule fires only with confidential data in reach, so that data sets the
 floor for the confidentiality step, and strictly confidential data raises it further.
-
-**ASVS.** V8 - Authorization
-
-**References.** OWASP LLM Top 10 2026 LLM02 (Sensitive Information Disclosure); OWASP GenAI Data
-Security 2026 DSGAI01 (Sensitive Data Leakage) and DSGAI09 (Multimodal Cross-Channel Leakage); MITRE
-ATLAS AML.T0057 and AML.T0024; MAESTRO layers 1, 2, and 5; CWE-200; CWE-201; CWE-359; NIST SP 800-53
-AC-3, AC-4, SC-28, and SI-4; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
-(https://github.com/GenAI-Security-Project/crosswalk)
 
 ### AI Supply Chain Compromise
 
@@ -3097,15 +2484,6 @@ reverse shells on load and evaded Picklescan, Pillar Security's poisoned GGUF ch
 (AML.CS0064) altered behavior without touching weights, and a compromised framework runs inside
 every agent built on it with full agent privileges.
 
-**ASVS.** V15 - Secure Coding and Architecture
-
-**References.** OWASP LLM Top 10 2026 LLM04 (Supply Chain); OWASP Top 10 for Agentic Applications
-2026 ASI04 (Agentic Supply Chain); OWASP Agentic Skills Top 10 2026 AST02 (Supply Chain Compromise);
-MITRE ATLAS AML.T0010 (AI Supply Chain Compromise) and AML.T0011.000 (Unsafe AI Artifacts); MAESTRO
-layers 3 and 4; CWE-1357; CWE-494; CWE-829; NIST SP 800-53 SR-3, SR-4, SA-9, and SI-7; NIST SP
-800-218A PW.4; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
-(https://github.com/GenAI-Security-Project/crosswalk)
-
 ### Synthetic Data and Anonymization Pitfalls
 
 *Model weakness. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -3122,13 +2500,6 @@ exposed even under explicit privacy protection.
 probabilistic, a limited direct harm. Impact steps on the confidentiality rating, and Stadler found
 outliers most exposed, which matters because CUI or classified records are often exactly those
 outliers.
-
-**ASVS.** V14 - Data Protection
-
-**References.** OWASP GenAI Data Security 2026 DSGAI10 (Synthetic Data and Anonymization Pitfalls);
-MITRE ATLAS AML.T0024.000 (Infer Training Data Membership) and AML.T0025; MAESTRO layers 1 and 2;
-CWE-359; CWE-330; NIST SP 800-53 SI-4, RA-5, and CA-7; Mappings from the OWASP GenAI Security
-Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
 
 ### AI Telemetry and Prompt-Log Leakage
 
@@ -3148,13 +2519,6 @@ chat history and API keys.
 hold a full, often weaker-protected copy of the confidential prompts and responses the application
 protects (OWASP LLM02, CWE-532). Strictly confidential data raises it further. Tampering with the
 observability stack to destroy evidence is covered by the security-control tamper-resistance row.
-
-**ASVS.** V16 - Security Logging and Error Handling
-
-**References.** OWASP GenAI Data Security 2026 DSGAI14 (Excessive Telemetry and Monitoring Leakage);
-MITRE ATLAS AML.T0024, AML.T0025, and AML.T0036; MAESTRO layers 2, 5, and 6; CWE-532; CWE-312;
-CWE-200; NIST SP 800-53 AU-9, AU-11, AC-3, and SI-12; Mappings from the OWASP GenAI Security
-Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Training and Fine-Tuning Data and Model Poisoning
 
@@ -3177,13 +2541,6 @@ fine-tuning, RL, and adversarial training, and that backdoored models can pass s
 evaluation, so a poisoned evaluation removes the last assurance before production. Impact steps on
 the integrity rating.
 
-**References.** OWASP LLM Top 10 2026 LLM05 (Data and Model Poisoning); OWASP GenAI Data Security
-2026 DSGAI04 (Data, Model and Artifact Poisoning), DSGAI05 (Data Integrity and Validation Failures),
-and DSGAI21 (Disinformation via Data Poisoning); MITRE ATLAS AML.T0020 (Poison Training Data),
-AML.T0018.000 (Poison AI Model), and AML.T0043.004 (Insert Backdoor Trigger); MAESTRO layers 1, 2,
-and 5; CWE-345; CWE-346; CWE-20; NIST SP 800-53 SI-7, SR-3, and CM-3; Mappings from the OWASP GenAI
-Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
-
 ### Unbounded Consumption
 
 *Model weakness. Starts at Likely / Medium, which is also its rating on a typical IL5 asset
@@ -3198,15 +2555,6 @@ Likelihood High, and cost harvesting (AML.T0034) is realized in LLMjacking (AML.
 **Impact.** Medium, since the typical harm is outage and spend (Sysdig estimated up to $46,000 a day
 for one model), or chaff that floods human-in-the-loop queues and hides real activity (AML.T0046),
 rather than data loss. Impact steps on the availability rating.
-
-**ASVS.** V2 - Validation and Business Logic
-
-**References.** OWASP LLM Top 10 2026 LLM06 (Unbounded Consumption); OWASP GenAI Data Security 2026
-DSGAI17 (Data Availability and Resilience Failures); OWASP API Security Top 10 API4:2023
-(Unrestricted Resource Consumption); MITRE ATLAS AML.T0029 (Denial of AI Service), AML.T0034 (Cost
-Harvesting), and AML.T0046 (Spamming AI System with Chaff Data); MAESTRO layers 3, 4, and 5;
-CWE-400; CWE-770; CWE-799; NIST SP 800-53 SC-5, SC-7, and SI-4; Mappings from the OWASP GenAI
-Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Unsafe Natural-Language Data Gateway
 
@@ -3225,13 +2573,6 @@ query reaches whatever the model's connection can read, bounded by the model's o
 Impact steps on the most sensitive datastore the asset can query. Write-capable links are also
 covered by the Excessive Agency row.
 
-**ASVS.** V8 - Authorization
-
-**References.** OWASP GenAI Data Security 2026 DSGAI12 (Unsafe Natural Language Data Gateways);
-MITRE ATLAS AML.T0049, AML.T0036 (Data from Information Repositories), and AML.T0024; MAESTRO layers
-2, 3, and 6; CWE-89; CWE-20; CWE-284; NIST SP 800-53 AC-3, AC-6, and AU-2; Mappings from the OWASP
-GenAI Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
-
 ### Vector Store Exposure and Embedding Inversion
 
 *Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
@@ -3248,14 +2589,6 @@ AML.CS0037, and EchoLeak, AML.CS0059).
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since Morris et al. conclude
 embeddings should be protected like the raw text they encode. Impact therefore equals disclosure of
 the underlying corpus, and it steps on the confidentiality rating of the store and its content.
-
-**ASVS.** V14 - Data Protection
-
-**References.** OWASP LLM Top 10 2026 LLM09 (Vector and Embedding Weaknesses); OWASP GenAI Data
-Security 2026 DSGAI13 (Vector Store Platform Security); MITRE ATLAS AML.T0025 (Exfiltration via
-Cyber Means) and AML.T0024 (Exfiltration via AI Inference API); MAESTRO layers 2, 4, and 6; CWE-200;
-CWE-284; CWE-327; NIST SP 800-53 AC-3, SC-28, and AU-2; Mappings from the OWASP GenAI Security
-Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Direct Prompt Injection and Jailbreak
 
@@ -3275,11 +2608,6 @@ other non-monitoring caller is a guardrail too, so nothing bypasses it.
 leaking secrets and system prompts (AML.T0056, AML.T0057, OWASP LLM02:2025) to unauthorized tool
 actions. Code execution through tools or plug-ins is the worst case, as MathGPT's
 prompt-to-code-execution path and LangChain CVE-2023-29374 (CVSS 9.8) show.
-
-**References.** OWASP LLM Top 10 2026 LLM01 (Prompt Injection); MITRE ATLAS AML.T0051.000 (Direct
-Prompt Injection), AML.T0054 (LLM Jailbreak), AML.T0056 (Extract LLM System Prompt), AML.T0057 (LLM
-Data Leakage), AML.T0062 (Discover LLM Hallucinations), AML.T0065 (LLM Prompt Crafting), AML.T0068
-(LLM Prompt Obfuscation), AML.T0069 (Discover LLM System Information); OWASP LLM01:2025, LLM02:2025
 
 ### Indirect Prompt Injection and Goal Hijack
 
@@ -3302,14 +2630,6 @@ could exfiltrate chat logs, OneDrive, SharePoint, and Teams content without a cl
 actions by tool-using or data-writing agents are the worst case, as AML.CS0046 shows. OWASP's 2026
 lists file this under LLM01 and ASI01 (Agent Goal Hijack).
 
-**References.** OWASP LLM Top 10 2026 LLM01 (Prompt Injection); OWASP Top 10 for Agentic
-Applications 2026 ASI01 (Agent Goal Hijack); OWASP Agentic Skills Top 10 2026 AST05 (Untrusted
-External Instructions); OWASP GenAI Data Security 2026 DSGAI09 (Multimodal Cross-Channel Leakage,
-for cross-modal payloads); MITRE ATLAS AML.T0051.001 (Indirect Prompt Injection), AML.T0051.002
-(Triggered), AML.T0066 (Retrieval Content Crafting), AML.T0067 (Trusted Output Components
-Manipulation), AML.T0073 (Impersonation), AML.T0074 (Masquerading), AML.T0093 (Prompt Infiltration
-via Public-Facing App), AML.T0094 (Delay Execution); OWASP LLM01:2025
-
 ### Agent Memory and Context Poisoning
 
 *Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -3329,10 +2649,6 @@ persistently manipulates every later session until found, the same rating as RAG
 AML.CS0072's prompts targeting health and financial advice show biased recommendations can cause
 real harm. OWASP's 2026 agentic list files this as ASI06 (Memory and Context Poisoning).
 
-**References.** MITRE ATLAS AML.T0080 (AI Agent Context Poisoning — T0080.000 Memory, T0080.001
-Thread), AML.T0081 (Modify AI Agent Configuration), AML.T0092 (Manipulate User LLM Chat History);
-OWASP Top 10 for Agentic Applications 2026 ASI06 (Memory and Context Poisoning)
-
 ### AI Output Path to OT or Safety-Critical Actuation Without Human Gate
 
 *Model weakness. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very High
@@ -3350,9 +2666,6 @@ irreversible and can endanger life. Without an unbypassable human gate, the impa
 of the controlled process. OWASP LLM06:2025 (Excessive Agency) calls for human approval of
 high-impact actions.
 
-**References.** NIST AI RMF (GOVERN 1.2, MANAGE 2.3); MAESTRO L6 (Security and Compliance); IEC
-61508 (Functional Safety) where applicable to the actuated process
-
 ### Offline or Air-Gapped Model Package Integrity Gap
 
 *Control verification. Starts at Unlikely / High, and on a typical IL5 asset it is Unlikely / Very
@@ -3369,9 +2682,6 @@ execute code on load (AML.CS0031), so one substitution compromises the enclave's
 systems. Without per-load verification against a key held outside the enclave, a tampered model
 persists undetected. OWASP A08:2025 maps CWE-494 and calls for digital-signature verification,
 consistent with OWASP LLM03:2025.
-
-**References.** NIST SP 800-53 SR-4 (Provenance); NIST SP 800-218 (SSDF 1.1) PS.2, PW.4; NIST SP
-800-218A PW.4; NIST AI RMF (MANAGE 2.3)
 
 ### Ungoverned Third-Party Foundation Model API Dependency
 
@@ -3391,9 +2701,6 @@ a governance disclosure rather than an attacker compromise (OWASP LLM02:2025, A0
 CUI sent without limits or an opt-out is a reportable spill, which the rule's risk assessment rates
 Critical once confirmed.
 
-**References.** NIST AI RMF (GOVERN 6.1, MAP 4.1); NIST SP 800-53 SA-9 (External System Services);
-DoD Cloud Computing SRG (for vendor authorization level)
-
 ### Overreliance and Human-Agent Trust Exploitation
 
 *Control verification. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium
@@ -3412,11 +2719,6 @@ the core harm. Classification, compliance, or operational decisions made without
 most consequence. OWASP's 2026 lists file this as LLM07 (Misinformation) and ASI09 (Human-Agent
 Trust Exploitation).
 
-**References.** OWASP LLM Top 10 2026 LLM07 (Misinformation; LLM09 in the 2025 list); OWASP Top 10
-for Agentic Applications 2026 ASI09 (Human-Agent Trust Exploitation); OWASP GenAI Data Security 2026
-DSGAI21 (Disinformation via Data Poisoning); NIST AI RMF (MEASURE 2.7, MANAGE 2.3); MAESTRO L6
-(Security and Compliance)
-
 ### Unexpected Code Execution and Weak Sandbox
 
 *Model weakness. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
@@ -3432,13 +2734,6 @@ gets no step.
 **Impact.** High at the baseline, and Very High on a typical IL5 asset, since running
 attacker-chosen code with the asset's own privileges is remote code execution (CWE-94). CAPEC-242
 (Code Injection) rates Typical Severity High.
-
-**ASVS.** V15 - Secure Coding and Architecture
-
-**References.** OWASP Top 10 for Agentic Applications 2026 ASI05 (Unexpected Code Execution); OWASP
-Agentic Skills Top 10 2026 AST06 (Weak Isolation); MITRE ATLAS AML.T0040, AML.T0054, AML.T0037;
-CWE-94, CWE-78, CWE-77; NIST SP 800-53 CM-7, SC-7, SC-39 (mappings via the OWASP GenAI Security
-Crosswalk 2026-Q3, https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Unvetted Agent Skills and Instructions
 
@@ -3456,14 +2751,6 @@ agent uses its tools, so a malicious one acts with the agent's permissions in ev
 loads it. The rating covers skills that act through the agent's existing tools. A skill that bundles
 executable scripts is also a code component, and the AI supply chain row rates that path.
 
-**ASVS.** V15 - Secure Coding and Architecture
-
-**References.** OWASP Agentic Skills Top 10 2026 AST01 (Malicious Skills), AST04 (Insecure
-Metadata), AST05 (Untrusted External Instructions), AST08 (Poor Scanning), AST10 (Cross-Platform
-Reuse); MITRE ATLAS AML.T0115 (Publish Poisoned AI Artifacts); MAESTRO layers 3, 4, 6 and 7;
-CWE-829, CWE-494 (mappings via the OWASP GenAI Security Crosswalk 2026-Q3,
-https://github.com/GenAI-Security-Project/crosswalk)
-
 ### Labeler and Human-in-the-Loop Overexposure
 
 *Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
@@ -3477,13 +2764,6 @@ posted to private social-media groups by gig workers labeling the data for Scale
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the exposure is limited to
 the uncleared reviewers who see the data. Impact steps on the confidentiality rating, and for CUI,
 exposure to uncleared labelers is itself a spill.
-
-**ASVS.** V14 - Data Protection
-
-**References.** OWASP GenAI Data Security 2026 DSGAI19 (Human-in-Loop and Labeler Overexposure);
-MITRE ATLAS AML.T0036 (Data from Information Repositories); MAESTRO layers 2, 6 and 7; CWE-285,
-CWE-359; NIST SP 800-53 PS-3, AC-21, SA-9 (mappings via the OWASP GenAI Security Crosswalk 2026-Q3,
-https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Endpoint and Browser AI Overreach
 
@@ -3501,13 +2781,6 @@ model API row covers it.
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a broad-access assistant
 can send anything on the device to a service outside the boundary, a limited, device-scoped
 disclosure. Impact steps on the confidentiality rating of the data the endpoint handles.
-
-**ASVS.** V14 - Data Protection
-
-**References.** OWASP GenAI Data Security 2026 DSGAI16 (Endpoint and Browser Overreach); MITRE ATLAS
-AML.T0036, AML.T0024; MAESTRO layers 2, 4 and 6; CWE-668, CWE-272; NIST SP 800-53 CM-7, AC-6, SC-7
-(mappings via the OWASP GenAI Security Crosswalk 2026-Q3,
-https://github.com/GenAI-Security-Project/crosswalk)
 
 ## Data
 
@@ -3529,12 +2802,6 @@ scored by the hardcoded-credentials rule, a weakness-shown finding. Toyota's T-C
 key sat on public GitHub for nearly five years, exposing 296,019 customers' email addresses. CWE-540
 maps to OWASP Top 10:2025 A01.
 
-**ASVS.** V13 - Configuration
-
-**References.** CWE-798 (Use of Hard-coded Credentials); CWE-540 (Inclusion of Sensitive Information
-in Source Code); MITRE ATT&CK T1552.001 (Credentials In Files); MITRE ATT&CK T1213.003 (Code
-Repositories); NIST SP 800-53 IA-5(7)
-
 ### Missing Vault (Secret Storage)
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -3552,12 +2819,6 @@ missing control that enables secret theft rather than a theft itself (CWE-798, C
 Impact steps on the most confidential data in the model. CWE-798 maps to OWASP Top 10:2025 A07
 (Authentication Failures).
 
-**ASVS.** V13 - Configuration
-
-**References.** CWE-798 (Use of Hard-coded Credentials); CWE-522 (Insufficiently Protected
-Credentials); CWE-312 (Cleartext Storage of Sensitive Information); MITRE ATT&CK T1552.001
-(Credentials In Files); MITRE ATT&CK T1552.004 (Private Keys); NIST SP 800-53 IA-5, SC-12, SC-28
-
 ### Missing Vault Isolation
 
 *Model weakness. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
@@ -3574,10 +2835,6 @@ co-location was found.
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a vault breach yields
 every secret it holds, a broad compromise that still needs one further step.
 
-**References.** CWE-653 (Improper Isolation or Compartmentalization); MITRE ATT&CK T1555
-(Credentials from Password Stores); MITRE ATT&CK T1552 (Unsecured Credentials); NIST SP 800-53 SC-7,
-SC-12, AC-6
-
 ### Unencrypted Technical Assets
 
 *Model weakness. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
@@ -3593,13 +2850,6 @@ integrity.
 defense in depth behind storage access control. Impact steps on the higher of the confidentiality
 and integrity ratings, and the class falls under OWASP Top 10:2025 A04 (Cryptographic Failures, data
 at rest).
-
-**ASVS.** V14 - Data Protection
-
-**References.** CWE-311 (Missing Encryption of Sensitive Data); CWE-312 (Cleartext Storage of
-Sensitive Information); MITRE ATT&CK T1005 (Data from Local System); MITRE ATT&CK T1530 (Data from
-Cloud Storage); OWASP Top 10:2025 A04 (Cryptographic Failures); NIST SP 800-53 SC-28, SC-28(1); NIST
-SP 800-171 3.13.16
 
 ### CUI Telemetry Spillage
 
@@ -3620,11 +2870,6 @@ incidental fragments seen by internal staff, a limited direct harm. A CUI spill 
 reportable and requires cleanup of every replicated log store. Impact steps on the asset's
 confidentiality rating, and CWE-532 maps to OWASP Top 10:2025 A09.
 
-**ASVS.** V16 - Security Logging and Error Handling
-
-**References.** NIST SP 800-53 AU-3 (Content of Audit Records) and AU-9 (Protection of Audit
-Information); DoD CUI Registry's spillage handling requirements
-
 ### Hardcoded Credentials and Secrets Sprawl
 
 *Model weakness. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High (severity
@@ -3643,13 +2888,6 @@ credentials in a script handing an intruder AWS, GCP, and Slack. CAPEC-37 rates 
 Very High. Cleartext credentials are a weakness at any asset value, so the rule keeps a floor rather
 than scaling it, and CWE-798 maps to OWASP Top 10:2025 A07.
 
-**ASVS.** V13 - Configuration
-
-**References.** CWE-798 (Use of Hard-Coded Credentials); MITRE ATT&CK T1552.001 (Unsecured
-Credentials: Credentials In Files); CAPEC-191 (Read Sensitive Constants Within an Executable); NIST
-SP 800-53 IA-5 (Authenticator Management) and CM-6 (Configuration Settings); DoD DevSecOps Reference
-Architecture
-
 ### Key Management Separation-of-Duties Violation
 
 *Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
@@ -3663,11 +2901,6 @@ separation-of-duties failures was found.
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the core harm is that key
 misuse can be hidden from audit, a governance and detection gap. Impact steps on the asset's highest
 CIA rating.
-
-**ASVS.** V11 - Cryptography
-
-**References.** NIST SP 800-53 AC-5 (Separation of Duties) and SC-12 (Cryptographic Key
-Establishment and Management)
 
 ### Key Rotation and Escrow Neglect
 
@@ -3684,11 +2917,6 @@ another attack rather than causing one, and untested escrow risks permanent loss
 Impact steps on the asset's confidentiality rating. OWASP Top 10:2025 A04 explicitly lists missing
 key management and rotation.
 
-**ASVS.** V11 - Cryptography
-
-**References.** NIST SP 800-53 SC-12 (Cryptographic Key Establishment and Management); NIST SP
-800-57 Part 1 (Key Management, General)
-
 ### Key Storage and Ownership Hardening Gap
 
 *Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
@@ -3702,11 +2930,6 @@ still could not determine how or when its signing key was stolen.
 defense in depth behind host security, though a stolen key decrypts or forges everything it
 protects. Impact steps on the asset's confidentiality rating, and OWASP Top 10:2025 A04 recommends
 HSM-backed key storage.
-
-**ASVS.** V11 - Cryptography
-
-**References.** NIST SP 800-53 SC-12 (Cryptographic Key Establishment and Management); NIST SP
-800-57 (Recommendation for Key Management); FIPS 140-3
 
 ### Media Sanitization Procedure Gap
 
@@ -3724,9 +2947,6 @@ with unencrypted customer PII were resold.
 governance gap, consistent with CAPEC-675's Typical Severity Medium. Impact steps on the asset's
 confidentiality rating.
 
-**References.** NIST SP 800-53 MP-6 (Media Sanitization); NIST SP 800-88 (Guidelines for Media
-Sanitization); DoD 5200.01
-
 ### Missing Data Retention and Disposition Schedule
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -3741,11 +2961,6 @@ found.
 what a breach exposes rather than causing one, a governance gap that worsens another attack. Impact
 steps on the asset's confidentiality rating.
 
-**ASVS.** V14 - Data Protection
-
-**References.** NIST SP 800-53 SI-12 (Information Management and Retention) and AU-11 (Audit Record
-Retention); NARA General Records Schedules
-
 ### Unclassified or Unscanned Data Store
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -3758,9 +2973,6 @@ data, which took 26.2% longer to identify and 20.2% longer to contain.
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since default controls may
 under-protect sensitive data, a governance gap. Impact steps on the asset's confidentiality rating.
 IBM found shadow-data breaches cost 16% more.
-
-**References.** NIST SP 800-53 RA-2 (Security Categorization); DoDI 5200.48 (Controlled Unclassified
-Information); CNSSI 1253 (Security Categorization for National Security Systems)
 
 ### Missing Privacy Impact Assessment
 
@@ -3778,9 +2990,6 @@ Unassessed PII handling violates E-Government Act Section 208 and can block auth
 rule's risk assessment rates High once confirmed. Impact takes the highest CIA step among the assets
 that process PII.
 
-**References.** E-Government Act of 2002, Section 208 (Privacy Impact Assessments); OMB Circular
-A-130; DoD Instruction 5400.16 (DoD Privacy Impact Assessment Guidance)
-
 ### Missing Data Provenance and Lineage Chain-of-Custody
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -3797,9 +3006,6 @@ governance and detection gap. Poisoned data corrupts downstream decisions or mod
 rule's risk assessment rates High once confirmed. CWE-345 maps to OWASP Top 10:2025 A08 (Software or
 Data Integrity Failures).
 
-**References.** NIST SP 800-53 SR-4 (Provenance); NIST SP 800-53 SI-7 (Software, Firmware, and
-Information Integrity); NIST SP 800-161 (Cybersecurity Supply Chain Risk Management Practices)
-
 ### Data Loss Prevention Egress Path Blind Spot
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -3815,9 +3021,6 @@ in 35% of breaches, though most were errors rather than theft. An uninspected pa
 detection gap. CUI leaving organizational control undetected is the worst case, which the rule's
 risk assessment rates High once confirmed. CWE-200 maps to OWASP Top 10:2025 A01.
 
-**References.** NIST SP 800-53 AC-4 (Information Flow Enforcement); NIST SP 800-53 SC-7(10)
-(Boundary Protection — Prevent Exfiltration); DoDI 8500.01 (Cybersecurity)
-
 ### Media Downgrading Procedure Gap
 
 *Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
@@ -3830,9 +3033,6 @@ as the 2009 TSA manual released with recoverable text under black-box redactions
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since the procedure is the
 primary control against a downgrade spill, and leftover classified content on downgraded media is a
 classified spill. The rule's risk assessment rates it Critical once confirmed.
-
-**References.** NIST SP 800-53 MP-8 (Media Downgrading); NIST SP 800-53 MP-6 (Media Sanitization);
-CNSSI 1253; DoD 5200.01 (DoD Information Security Program)
 
 ### Released Dataset Re-Identification Risk
 
@@ -3847,9 +3047,6 @@ dataset using 15 demographic attributes.
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since re-identification
 irreversibly exposes individuals once data is released.
 
-**References.** NIST SP 800-188 (De-Identification of Government Datasets); NIST SP 800-53 SI-12
-(Information Management and Retention)
-
 ### Missing Data Rights Management on Released Files
 
 *Control verification. Starts at Likely / Low, and on a typical IL5 asset it is Likely / Medium
@@ -3862,9 +3059,6 @@ release is near-certain. No public statistic specific to rights management was f
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since access cannot be revoked
 after release, a governance gap. The consequence is lower where released files are already approved
 for their full audience.
-
-**References.** NIST SP 800-53 AC-21 (Information Sharing); NIST SP 800-53 SC-28 (Protection of
-Information at Rest); DoD Enterprise Rights Management guidance
 
 ### FIPS Non-Compliant Cryptography
 
@@ -3879,11 +3073,6 @@ modern algorithms are used. No exploitation statistic applies.
 there is no direct security consequence, while an unvalidated module still blocks IL5 authorization
 regardless of strength. The rubric accepts Medium on a typical asset for this rule. CWE-1240 maps to
 OWASP Top 10:2025 A04.
-
-**ASVS.** V11 - Cryptography
-
-**References.** DoD Cloud Computing SRG IL5; NIST CMVP
-(https://csrc.nist.gov/projects/cryptographic-module-validation-program); FIPS 140-3
 
 ## Detection
 
@@ -3906,9 +3095,6 @@ dwell time rather than causing loss directly, a detection gap. The same Red Hat 
 suffered revenue or customer loss from such incidents, but that loss flows from the intrusion
 itself. Impact steps on the integrity rating, and the class falls under OWASP Top 10:2025 A09.
 
-**References.** CWE-778 (Insufficient Logging); NIST SP 800-53 AU-2 and AU-12; CIS Kubernetes
-Benchmark (Control Plane Logging); MITRE ATT&CK T1609 (Container Administration Command)
-
 ### Data Store Audit Logging and Anomalous Access Detection Gap
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -3928,11 +3114,6 @@ of detection and attribution alone, a detection gap. The confidentiality loss of
 scored by the access-control findings on the same asset, so it is not counted twice. The class falls
 under OWASP Top 10:2025 A09.
 
-**ASVS.** V16 - Security Logging and Error Handling
-
-**References.** NIST SP 800-53 AU-2 (Event Logging), AU-6 (Audit Record Review, Analysis, and
-Reporting), and SI-4 (System Monitoring)
-
 ### Insufficient Security Event Logging (AU-2 / AU-6 Gap)
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -3947,12 +3128,6 @@ audit trail is a detection gap. CWE-778 lists "hide activities" as its consequen
 no trail for forensic analysis"), and for a DFARS 252.204-7012 contractor it also undermines the
 clause's paragraph (e) duty to preserve monitoring data for 90 days after a reported incident.
 CWE-778 maps to OWASP Top 10:2025 A09.
-
-**ASVS.** V16 - Security Logging and Error Handling
-
-**References.** NIST SP 800-53 AU-2 (Event Logging), AU-6 (Audit Record Review, Analysis, and
-Reporting), AU-12 (Audit Record Generation), and SI-4 (System Monitoring); DoD RMF Process Guide;
-DISA Application Security STIG
 
 ### Security Control Tamper Resistance Gap
 
@@ -3971,10 +3146,6 @@ tamper-evidence and detection gap, while the attack it hides is scored by its ow
 disabled WAF, SIEM, or vault audit trail blinds every other detective control at once, which is why
 the rule's risk assessment rates it higher once confirmed.
 
-**References.** CWE-778 (Insufficient Logging); MITRE ATT&CK T1562 (Impair Defenses) and T1070
-(Indicator Removal); NIST SP 800-53 AU-9 (Protection of Audit Information) and SI-7 (Software,
-Firmware, and Information Integrity)
-
 ### API Abuse and Enumeration Logging Gap
 
 *Control verification. Starts at Possible / Low, and on a typical IL5 asset it is Possible / Medium
@@ -3992,12 +3163,6 @@ cites CWE-778 (Likelihood of Exploit Medium), OWASP API4:2023, and API1:2023.
 gap, and separate authorization controls should keep enumeration from yielding data. Where they do
 not, six weeks of unlogged enumeration translates into mass record loss, which the rule's risk
 assessment rates High once confirmed. CWE-778 maps to OWASP Top 10:2025 A09.
-
-**ASVS.** V16 - Security Logging and Error Handling
-
-**References.** NIST SP 800-53 AU-2 (Event Logging); NIST SP 800-53 SI-4 (System Monitoring); OWASP
-API Security Top 10 (API4:2023 Unrestricted Resource Consumption, API1:2023 Broken Object Level
-Authorization)
 
 ### Network Intrusion Detection and Traffic Anomaly Blind Spot
 
@@ -4019,9 +3184,6 @@ reported a global median dwell time of 11 days with only 43% of intrusions detec
 rating assumes host or SIEM detection still covers the component, and the rule's risk assessment
 rates it High once confirmed that nothing does. CWE-778 maps to OWASP Top 10:2025 A09.
 
-**References.** NIST SP 800-53 SI-4 (System Monitoring); NIST SP 800-53 AU-2 (Event Logging); DoD
-Zero Trust Reference Architecture (Network and Environment pillar)
-
 ## Response
 
 ### Undocumented Incident Containment Disposition
@@ -4041,9 +3203,6 @@ Global Threat Report measured average eCrime breakout time (initial host to late
 minutes in 2024, with the fastest at 51 seconds, so time spent working out who may isolate a host is
 exploitable dwell time. That is why the rule's risk assessment rates it High once confirmed.
 
-**References.** NIST SP 800-53 IR-4 (Incident Handling); NIST SP 800-61r2 (Computer Security
-Incident Handling Guide)
-
 ### Undocumented Credential Blast Radius for Incident-Driven Rotation
 
 *Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
@@ -4061,9 +3220,6 @@ any vector to identify and contain (292 days on average), so an adversary who ke
 credential after remediation is likely to persist, which the rule's risk assessment rates High once
 confirmed.
 
-**References.** NIST SP 800-53 IR-4 (Incident Handling); NIST SP 800-53 IA-5 (Authenticator
-Management); NIST SP 800-61r2 (Computer Security Incident Handling Guide)
-
 ### Untested Incident Response Plan
 
 *Control verification. Starts at Possible / Medium, which is also its rating on a typical IL5 asset
@@ -4079,9 +3235,6 @@ raised once for the system in a mission-essential model, so its Likelihood takes
 rollback" example. IBM's Cost of a Data Breach 2023 found organizations with high levels of IR
 planning and plan testing had breach costs $1.49M lower on average and resolved incidents 54 days
 faster, which is why the rule's risk assessment rates it High once confirmed.
-
-**References.** NIST SP 800-53 IR-3 (Incident Response Testing); NIST SP 800-61r2 (Computer Security
-Incident Handling Guide)
 
 ### DFARS 252.204-7012 72-Hour Cyber Incident Reporting Gap
 
@@ -4100,9 +3253,6 @@ Claims Act against contractors over cybersecurity-clause noncompliance (for exam
 Rocketdyne's $9M settlement in 2022), which is why the rule's risk assessment rates it High once
 confirmed.
 
-**References.** DFARS 252.204-7012 (Safeguarding Covered Defense Information and Cyber Incident
-Reporting); NIST SP 800-53 IR-6 (Incident Reporting); NIST SP 800-171
-
 ### Forensic Evidence Chain-of-Custody Gap
 
 *Control verification. Starts at Unlikely / Low, and on a typical IL5 asset it is Unlikely / Medium
@@ -4119,9 +3269,6 @@ the response and the after-action record. DFARS 252.204-7012(e) requires preserv
 affected systems and relevant monitoring data for at least 90 days after the incident report, and
 (f) requires giving DoD access for forensic analysis, so defective handling is also a contractual
 failure, which the rule's risk assessment rates High once confirmed.
-
-**References.** NIST SP 800-53 IR-4 (Incident Handling); NIST SP 800-86 (Guide to Integrating
-Forensic Techniques into Incident Response)
 
 ## Recovery
 
@@ -4142,9 +3289,6 @@ privilege-separation rows. Sophos found victims with compromised backups faced m
 of $2.3M against $1M, and only 26% fully recovered within a week against 46% of those with intact
 backups, which is why untested CUI backups rate High once confirmed.
 
-**References.** NIST SP 800-53 CP-9 (Information System Backup); NIST SP 800-53 CP-10 (Information
-System Recovery); DoD COOP requirements; Azure Backup security baseline
-
 ### Backup Administrative Privilege Separation Gap
 
 *Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
@@ -4162,9 +3306,6 @@ production and its recovery path together. Veeam's 2024 report found successful 
 average 37% of backup repositories and one in three organizations could not recover their data even
 after paying the ransom.
 
-**References.** NIST SP 800-53 AC-6(1) (Least Privilege — Authorize Access to Security Functions);
-NIST SP 800-53 CP-9(7) (Dual Authorization for Deletion)
-
 ### Backup Immutability Not Enforced
 
 *Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
@@ -4180,9 +3321,6 @@ likely to be removed (CWE-284).
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a removable lock gives no
 protection against the privileged attacker it exists to stop. Sophos found that compromised backups
 raised total recovery costs about eightfold.
-
-**References.** NIST SP 800-53 CP-9 (Information System Backup); NIST SP 800-53 SI-4(24) (Indicators
-of Compromise); CISA Ransomware Guide (Immutable Backup Storage)
 
 ### Backup Encryption Key Rotation and Retention Mismatch
 
@@ -4200,9 +3338,6 @@ rather than a compromise. AWS states that deleting a KMS key is irreversible and
 under it becomes unrecoverable (hence its mandatory 7 to 30 day waiting period), so if it happens,
 every backup under that key is lost, which the rule's risk assessment rates High once confirmed.
 
-**References.** NIST SP 800-53 SC-12 (Cryptographic Key Establishment and Management); NIST SP
-800-57 Part 1 (Key Management — General); NIST SP 800-53 CP-9 (Information System Backup)
-
 ### Recovery Objective Definition Gap
 
 *Control verification. Starts at Possible / Medium, which is also its rating on a typical IL5 asset
@@ -4218,9 +3353,6 @@ found.
 **Impact.** Medium, since an undefined objective does not cause the outage itself but leaves
 recovery unplanned, a recovery gap. The cases above show actual recovery times running to weeks,
 which is why the rule's risk assessment rates it up to High once confirmed for mission systems.
-
-**References.** NIST SP 800-53 CP-2 (Contingency Plan); NIST SP 800-53 CP-10 (Information System
-Recovery and Reconstitution); DoD COOP requirements
 
 ### Untested Restoration Procedure
 
@@ -4238,9 +3370,6 @@ script) took up to 14 days to restore because the bulk-restore process had not b
 rehearsed at that scale, showing that untested restore paths turn into long outages even when no
 data is lost. The consequence is greater where backups are the only copy.
 
-**References.** NIST SP 800-53 CP-4 (Contingency Plan Testing); NIST SP 800-53 CP-9 (Information
-System Backup)
-
 ### Unsupported or SaaS Service Backup Gap
 
 *Control verification. Starts at Unlikely / High, which is also its rating on a typical IL5 asset
@@ -4254,9 +3383,6 @@ entire private cloud in May 2024. No measured rate was found.
 **Impact.** High, since with no organization-controlled export the data is permanently lost.
 UniSuper's recovery was possible only because it held backups with a separate provider, according to
 its joint statement with Google Cloud.
-
-**References.** NIST SP 800-53 CP-9 (Information System Backup); NIST SP 800-53 SA-9 (External
-System Services)
 
 ## Governance
 
@@ -4279,11 +3405,6 @@ escalation path that needs one exploitation step, the same rating as an unharden
 consequence depends on what the component does inside the boundary, and CISA's directive response
 (disconnection, not just monitoring) shows the weight given to internet-reachable cases. CWE-1104
 maps to OWASP Top 10:2025 A03 (Software Supply Chain Failures).
-
-**ASVS.** V15 - Secure Coding and Architecture
-
-**References.** DISA Application Security and Development STIG; NIST SP 800-53 SI-2 (Flaw
-Remediation); NIST SP 800-218 (SSDF 1.1) PW.4, RV.2; DoD RMF Process Guide
 
 ## Appendix: Technology / Attribute / Behavior Glossary
 
@@ -4327,7 +3448,7 @@ which source produced it.
 | Administrative Interface | A UI or API surface on an asset used specifically for privileged administrative configuration, distinct from its ordinary user-facing surface. | Organization-specific category |
 | AI Agent Memory | Tag `ai:agent-memory`: the persistent memory or session state an AI agent maintains across turns or sessions. | Organization-specific category |
 | AI Agent Orchestrator | Native attribute `ai-agent-orchestrator`: the component that sequences an AI agent's calls to tools, memory, and sub-models. | Extension rule, Organization-specific category |
-| AI Agent Skills | Tag `ai:skills-enabled`: the agent loads skills (packaged instructions, manifests or scripts that tell it how to use its tools). `ai:skills-vetted` confirms they load only from an approved, pinned, scanned catalogue. | Organization-specific category |
+| AI Agent Skills | Tag `ai:skills-enabled`: the agent loads skills (packaged instructions, manifests or scripts that tell it how to use its tools). `ai:skills-vetted` confirms they load only from an approved, pinned, scanned catalog. | Organization-specific category |
 | AI Code Execution | Tag `ai:code-execution`: the agent or tool server runs code the model writes, code a tool returns, or commands built from model output. | Organization-specific category |
 | AI Endpoint Assistant | Tag `ai:endpoint-assistant`: an AI assistant on user endpoints or in the browser with access to local files, pages or the screen. | Organization-specific category |
 | AI Gateway | Native attribute `ai-gateway`: a proxy fronting multiple AI/model provider backends behind one interface, typically holding all their credentials. | Extension rule |
