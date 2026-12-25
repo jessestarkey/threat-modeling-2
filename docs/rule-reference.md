@@ -58,10 +58,11 @@ attractiveness and internet reachability. Once the condition is confirmed, the f
 any self-managed asset whose break-glass access depends on the primary identity platform, or whose
 break-glass procedure has not been exercised within the current ATO period.
 
-**False positives.** The asset is tagged mgmt:self-managed-pam-hardened, which confirms two things:
-(1) the break-glass credentials have an access path independent of the primary identity platform,
-and (2) the procedure has been exercised within the current ATO period. Additionally, this finding
-does not apply if the asset relies on the enterprise PAM and break-glass program.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once two things are confirmed: (1) the break-glass credentials have an access path
+independent of the primary identity platform, and (2) the procedure has been exercised within the
+current ATO period. Additionally, this finding does not apply if the asset relies on the enterprise
+PAM and break-glass program.
 
 **Cheat sheet.** https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access
 
@@ -646,8 +647,9 @@ for any asset issuing bearer session or refresh tokens with no proof-of-possessi
 applies particularly where the asset also enforces phishing-resistant primary authentication, which
 a bearer-token replay would otherwise bypass.
 
-**False positives.** The asset is tagged ops:token-binding-enforced, which confirms that its session
-and refresh tokens are bound to the issuing client through DPoP or mutual TLS.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that its session and refresh tokens are bound to the issuing client
+through DPoP or mutual TLS.
 
 **ASVS.** V10 - OAuth and OIDC
 
@@ -844,9 +846,9 @@ attractiveness and internet reachability. Once the condition is confirmed, the f
 for any authorization server or IdP that permits unrestricted user self-service consent to
 high-privilege scopes with no administrator review.
 
-**False positives.** The asset is tagged ops:oauth-consent-governed, which confirms two things: (1)
-high-privilege scope requests require administrator consent, and (2) user self-service consent is
-restricted to a verified-publisher allow-list.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once two things are confirmed: (1) high-privilege scope requests require administrator
+consent, and (2) user self-service consent is restricted to a verified-publisher allow-list.
 
 **ASVS.** V10 - OAuth and OIDC
 
@@ -897,10 +899,11 @@ confirmed, the finding is Critical for any workload identity that holds subscrip
 resource-group-wide, or wildcard data-plane roles with no documented least-privilege review. The
 same applies to one whose credential endpoint is reachable from code outside its own trust boundary.
 
-**False positives.** The asset is tagged mgmt:workload-identity-least-privilege, which confirms two
-things: (1) its role assignments are scoped to only the specific resources and actions its function
-requires, with no subscription-wide, resource-group-wide, or wildcard data-plane roles, and (2) its
-credential or token endpoint is not reachable from code outside this asset's own trust boundary.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once two things are confirmed: (1) its role assignments are scoped to only the specific
+resources and actions its function requires, with no subscription-wide, resource-group-wide, or
+wildcard data-plane roles, and (2) its credential or token endpoint is not reachable from code
+outside this asset's own trust boundary.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
 
@@ -968,10 +971,10 @@ likelihood moves with the asset's attractiveness and internet reachability. Once
 confirmed, the finding is High for any self-managed asset where shared administrative credentials
 are disclosed directly rather than brokered through a vaulted session.
 
-**False positives.** The asset is tagged mgmt:self-managed-pam-hardened, which confirms that
-administrative access to shared credentials is brokered through a vaulted session with no direct
-disclosure. Additionally, this finding does not apply if privileged access to this asset is governed
-by the enterprise PAM program.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that administrative access to shared credentials is brokered through
+a vaulted session with no direct disclosure. Additionally, this finding does not apply if privileged
+access to this asset is governed by the enterprise PAM program.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
 
@@ -1055,9 +1058,10 @@ attractiveness and internet reachability. Once the condition is confirmed, the f
 for any self-managed CA with at least one enrollment template that combines enrollee-controlled
 subject names with broad enrollment rights.
 
-**False positives.** The asset is tagged mgmt:self-managed-identity-hardened, which confirms that
-every enrollment template has been audited against ESC1-class misconfiguration. Additionally, this
-finding does not apply if the asset relies exclusively on the enterprise-managed PKI.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that every enrollment template has been audited against ESC1-class
+misconfiguration. Additionally, this finding does not apply if the asset relies exclusively on the
+enterprise-managed PKI.
 
 **Cheat sheet.** https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
 
@@ -1097,11 +1101,11 @@ for any self-managed directory instance where these controls have not been audit
 framework's enterprise identity Tier-0 hardening does not extend to infrastructure that the app team
 operates itself.
 
-**False positives.** The asset is tagged mgmt:self-managed-identity-hardened, which confirms that
-unconstrained delegation, AdminSDHolder tampering, trust SID filtering, and LDAP signing have been
-audited, and that krbtgt rotation follows the required two-pass procedure. Additionally, this
-finding does not apply if the asset authenticates exclusively through the enterprise-managed
-identity tenant.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that unconstrained delegation, AdminSDHolder tampering, trust SID
+filtering, and LDAP signing have been audited, and that krbtgt rotation follows the required
+two-pass procedure. Additionally, this finding does not apply if the asset authenticates exclusively
+through the enterprise-managed identity tenant.
 
 **Cheat sheet.** https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
 
@@ -1139,9 +1143,10 @@ likelihood moves with the asset's attractiveness and internet reachability. Once
 confirmed, the finding is Critical for any hybrid identity sync server that is administered without
 Tier-0-equivalent access restriction and network isolation.
 
-**False positives.** The asset is tagged mgmt:self-managed-identity-hardened, which confirms that
-this server is (1) administered with Tier-0 rigor, (2) network-isolated from general application
-infrastructure, and (3) monitored for credential extraction.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that this server is (1) administered with Tier-0 rigor, (2)
+network-isolated from general application infrastructure, and (3) monitored for credential
+extraction.
 
 **Cheat sheet.** https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
 
@@ -1178,9 +1183,10 @@ likelihood moves with the asset's attractiveness and internet reachability. Once
 confirmed, the finding is Critical for any self-managed asset with a standing (non-JIT)
 high-privilege role assignment and no administrative tiering.
 
-**False positives.** The asset is tagged mgmt:self-managed-pam-hardened, which confirms that
-just-in-time privilege activation and administrative tiering are both enforced. Additionally, this
-finding does not apply if privileged access to this asset is governed by the enterprise PAM program.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that just-in-time privilege activation and administrative tiering are
+both enforced. Additionally, this finding does not apply if privileged access to this asset is
+governed by the enterprise PAM program.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Access_Control_Cheat_Sheet.html
 
@@ -1216,8 +1222,9 @@ Additionally, likelihood moves with the asset's attractiveness and internet reac
 condition is confirmed, the finding is High for any asset that grants vendor remote support access
 with no case-bound scope or automatic expiry.
 
-**False positives.** The asset is tagged ops:vendor-access-case-bound, which confirms that vendor
-remote support access is scoped to a specific support case with automatic expiry.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that vendor remote support access is scoped to a specific support
+case with automatic expiry.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Access_Control_Cheat_Sheet.html
 
@@ -1702,10 +1709,10 @@ attractiveness and internet reachability. Once the condition is confirmed, the f
 for any self-managed physical host with no firmware patch tracking independent of OS patch
 management.
 
-**False positives.** The asset is tagged mgmt:self-managed-hardware-hardened, which confirms that
-the firmware across UEFI/BIOS, the TPM, the BMC, and the option ROMs is inventoried and patched on a
-defined cadence. Additionally, this finding does not apply to virtual or cloud-provisioned compute,
-where firmware is the cloud provider's responsibility.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that the firmware across UEFI/BIOS, the TPM, the BMC, and the option
+ROMs is inventoried and patched on a defined cadence. Additionally, this finding does not apply to
+virtual or cloud-provisioned compute, where firmware is the cloud provider's responsibility.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Infrastructure_as_Code_Security_Cheat_Sheet.html
 
@@ -1742,10 +1749,10 @@ attractiveness and internet reachability. Once the condition is confirmed, the f
 any self-managed physical host with secure boot disabled or with no TPM-backed measured-boot
 attestation.
 
-**False positives.** The asset is tagged mgmt:self-managed-hardware-hardened, which confirms that
-secure boot is enabled and that TPM-backed measured-boot attestation is verified. Additionally, this
-finding does not apply to virtual or cloud-provisioned compute, where boot-chain integrity is the
-cloud provider's responsibility.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that secure boot is enabled and that TPM-backed measured-boot
+attestation is verified. Additionally, this finding does not apply to virtual or cloud-provisioned
+compute, where boot-chain integrity is the cloud provider's responsibility.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Infrastructure_as_Code_Security_Cheat_Sheet.html
 
@@ -1781,10 +1788,11 @@ likelihood moves with the asset's attractiveness and internet reachability. Once
 confirmed, the finding is Critical for any self-managed physical host whose BMC has not been
 confirmed to use non-default credentials and an isolated network placement.
 
-**False positives.** The asset is tagged mgmt:self-managed-hardware-hardened, which confirms that
-(1) the BMC credentials are non-default and rotated, (2) unused services are disabled, and (3)
-network access is isolated to a dedicated management segment. Additionally, this finding does not
-apply to virtual or cloud-provisioned compute with no accessible BMC layer.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that (1) the BMC credentials are non-default and rotated, (2) unused
+services are disabled, and (3) network access is isolated to a dedicated management segment.
+Additionally, this finding does not apply to virtual or cloud-provisioned compute with no accessible
+BMC layer.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Infrastructure_as_Code_Security_Cheat_Sheet.html
 
@@ -2997,13 +3005,13 @@ down at Internal/Operational or below. Additionally, likelihood moves with the a
 attractiveness and internet reachability. Once the condition is confirmed, the finding is High for
 any self-managed asset with an external routing adjacency and no RPKI route origin validation.
 
-**False positives.** The asset is tagged mgmt:self-managed-network-hardened, which confirms that
-RPKI route origin validation and ROA registration are in place for this asset's routing adjacencies.
-Additionally, this finding does not apply to assets with no self-managed external routing, or where
-routing is provided by the enterprise-managed landing zone. The finding is raised once per network
-trust boundary that holds unhardened self-managed assets. Specifically, it lands on that boundary's
-edge asset (a gateway, load balancer, reverse proxy, WAF, network encryptor, or IDS/IPS) where one
-is modeled, and otherwise on the first such asset by id.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that RPKI route origin validation and ROA registration are in place
+for this asset's routing adjacencies. Additionally, this finding does not apply to assets with no
+self-managed external routing, or where routing is provided by the enterprise-managed landing zone.
+The finding is raised once per network trust boundary that holds self-managed assets. Specifically,
+it lands on that boundary's edge asset (a gateway, load balancer, reverse proxy, WAF, network
+encryptor, or IDS/IPS) where one is modeled, and otherwise on the first such asset by id.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Infrastructure_as_Code_Security_Cheat_Sheet.html
 
@@ -3090,10 +3098,10 @@ likelihood moves with the asset's attractiveness and internet reachability. Once
 confirmed, the finding is Critical for any self-managed network with no mapped, default-deny
 segmentation between trust tiers.
 
-**False positives.** The asset is tagged mgmt:self-managed-network-hardened, which confirms that
-default-deny macro- and micro-segmentation is implemented against a documented communication
-baseline. Additionally, this finding does not apply to assets in the enterprise-managed landing
-zone, where segmentation is a platform-inherited control.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that default-deny macro- and micro-segmentation is implemented
+against a documented communication baseline. Additionally, this finding does not apply to assets in
+the enterprise-managed landing zone, where segmentation is a platform-inherited control.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html
 
@@ -3128,13 +3136,13 @@ attractiveness and internet reachability. Once the condition is confirmed, the f
 any self-managed wireless network with no rogue access point detection and a wireless authentication
 method that an impersonating access point can harvest credentials from.
 
-**False positives.** The asset is tagged mgmt:self-managed-network-hardened, which confirms that
-rogue access point detection is active and that wireless authentication resists credential
-harvesting. Additionally, this finding does not apply to assets with no self-managed wireless
-network, or where wireless is provided by the enterprise-managed landing zone. The finding is raised
-once per network trust boundary that holds unhardened self-managed assets. Specifically, it lands on
-that boundary's edge asset (a gateway, load balancer, reverse proxy, WAF, network encryptor, or
-IDS/IPS) where one is modeled, and otherwise on the first such asset by id.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that rogue access point detection is active and that wireless
+authentication resists credential harvesting. Additionally, this finding does not apply to assets
+with no self-managed wireless network, or where wireless is provided by the enterprise-managed
+landing zone. The finding is raised once per network trust boundary that holds self-managed assets.
+Specifically, it lands on that boundary's edge asset (a gateway, load balancer, reverse proxy, WAF,
+network encryptor, or IDS/IPS) where one is modeled, and otherwise on the first such asset by id.
 
 **Cheat sheet.** https://csrc.nist.gov/pubs/sp/800/153/final
 
@@ -3744,8 +3752,9 @@ attractiveness and internet reachability. Once the condition is confirmed, the f
 any internet-facing asset whose DNS records are not reconciled against the live state of their
 resources on a recurring schedule.
 
-**False positives.** The asset is tagged ops:dns-record-reconciled, which confirms that its DNS
-records are reconciled against the live state of their resources on a recurring schedule.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that its DNS records are reconciled against the live state of their
+resources on a recurring schedule.
 
 **Cheat sheet.** https://learn.microsoft.com/en-us/azure/security/fundamentals/subdomain-takeover
 
@@ -4393,9 +4402,10 @@ any browser-facing asset with a permissive CORS policy, or with no frame-ancesto
 X-Frame-Options directive. However, it rises to High where a privileged, state-changing action is
 reachable from a framed page or a page readable cross-origin.
 
-**False positives.** The asset is tagged ops:cors-csp-hardened, which confirms two things: (1) CORS
-is restricted to an explicit allow-list, with credentials disabled for cross-origin requests, and
-(2) a restrictive frame-ancestors or X-Frame-Options directive is enforced on every rendered page.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once two things are confirmed: (1) CORS is restricted to an explicit allow-list, with
+credentials disabled for cross-origin requests, and (2) a restrictive frame-ancestors or
+X-Frame-Options directive is enforced on every rendered page.
 
 **ASVS.** V3 - Web Frontend Security
 
@@ -6531,8 +6541,9 @@ attractiveness and internet reachability. Once the condition is confirmed, the f
 for any model delivered into a disconnected or air-gapped enclave without per-load signature
 verification against an externally held key.
 
-**False positives.** The asset is tagged ai:model-package-signed, which confirms that the model
-package is signed with an externally held key and verified at every load, not only at transfer time.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that the model package is signed with an externally held key and
+verified at every load, not only at transfer time.
 
 **AISVS.** C3.1 - Model Authorization & Integrity
 
@@ -6576,9 +6587,9 @@ directly informs a consequential decision (such as a classification, a complianc
 operational action) with no citation or confidence signal. However, it is Medium where the output is
 advisory in a low-stakes context, or is already paired with partial provenance.
 
-**False positives.** The asset is tagged ai:output-confidence-disclosed, which confirms that
-AI-generated output feeding decisions carries citations, confidence indicators, or a mandatory human
-verification step before the decision is finalized.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that AI-generated output feeding decisions carries citations,
+confidence indicators, or a mandatory human verification step before the decision is finalized.
 
 **AISVS.** C7.2 - Hallucination Detection & Mitigation / C7.4 - Source Attribution & Citation
 Integrity
@@ -6975,10 +6986,10 @@ for any asset that transmits CUI-adjacent or classification-sensitive content, d
 RAG context, to a vendor model API with no data-transmission restriction or confirmed training-use
 opt-out.
 
-**False positives.** The asset is tagged ai:vendor-model-governed, which confirms four things: (1) a
-classification restriction on data transmission is enforced, (2) a training-use opt-out is on file,
-(3) the API key is vaulted and rotated as an internal secret, and (4) the vendor's security posture
-is reviewed on a recurring cadence.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once four things are confirmed: (1) a classification restriction on data transmission is
+enforced, (2) a training-use opt-out is on file, (3) the API key is vaulted and rotated as an
+internal secret, and (4) the vendor's security posture is reviewed on a recurring cadence.
 
 **AISVS.** C5.2 - AI Resource Authorization & Classification / C3.2 - Model Validation & Testing
 
@@ -7080,9 +7091,10 @@ attractiveness and internet reachability. Once the condition is confirmed, the f
 any agent that loads skills from public or unvetted sources, or that updates skills automatically,
 especially when it has write-capable tools.
 
-**False positives.** This finding fires on any asset tagged ai:skills-enabled, unless the asset is
-also tagged ai:skills-vetted. That second tag confirms that skills load only from an approved,
-pinned, and scanned catalog, with a review before each is enabled.
+**False positives.** This finding fires on any asset tagged ai:skills-enabled. Dispose of a
+confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that
+skills load only from an approved, pinned, and scanned catalog, with a review before each is
+enabled.
 
 **ASVS.** V15 - Secure Coding and Architecture
 
@@ -7770,9 +7782,10 @@ one level down at Internal/Operational or below. Once the condition is confirmed
 High for a system that processes PII with no current PIA on file, or with a PIA that predates a
 material change to what PII is collected or how it is used.
 
-**False positives.** An in-scope asset is tagged data:pia-documented, which confirms that a current
-Privacy Impact Assessment covers the system's actual collection, use, and sharing of PII, and that
-it has been reviewed since the last material change.
+**False positives.** Dispose of this finding through risk_tracking, under the bare category ID,
+logging it as mitigated once it is confirmed that a current Privacy Impact Assessment covers the
+system's actual collection, use, and sharing of PII, and that it has been reviewed since the last
+material change.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html
 
@@ -8232,7 +8245,6 @@ detection.
 - Tune it with signatures and behavioral baselines that suit the protocols this asset actually
   serves.
 - Forward its alerts to the SIEM, and define an escalation path to the SOC.
-- Tag the asset net:ids-monitored once coverage is confirmed and actively alerting.
 
 **Detection logic.** Confirm that the NIDS or NDR sensor placement covers every ingress and egress
 path of the asset, with no unmonitored network segment. Then, validate that alerting is live by
@@ -8245,9 +8257,9 @@ attractiveness and internet reachability. Once the condition is confirmed, the f
 any internet-facing or internet-reachable asset with no network-based detection observing its
 ingress and egress traffic.
 
-**False positives.** The asset is tagged net:ids-monitored, which confirms that network-based
-intrusion detection or NDR coverage is deployed and actively alerting on the traffic path to and
-from this asset.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that network-based intrusion detection or NDR coverage is deployed
+and actively alerting on the traffic path to and from this asset.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html
 
@@ -8338,9 +8350,10 @@ Confidential/Critical or above and one level down at Internal/Operational or bel
 condition is confirmed, the finding is High for a mission-essential or mission-critical system that
 is covered by a DFARS 252.204-7012 clause and has no documented reporting procedure or owner.
 
-**False positives.** An in-scope asset is tagged ir:breach-notification-procedure-documented, which
-confirms two things: (1) a documented reporting procedure identifies the contract-mandated timeline
-and the responsible party, and (2) the procedure has been rehearsed.
+**False positives.** Dispose of this finding through risk_tracking, under the bare category ID,
+logging it as mitigated once two things are confirmed: (1) a documented reporting procedure
+identifies the contract-mandated timeline and the responsible party, and (2) the procedure has been
+rehearsed.
 
 **Cheat sheet.** https://csrc.nist.gov/pubs/sp/800/61/r2/final
 
@@ -8377,9 +8390,9 @@ above and one level down at Internal/Operational or below. Once the condition is
 finding is High for a mission-essential or mission-critical system with no documented forensic
 evidence-handling procedure.
 
-**False positives.** An in-scope asset is tagged ir:evidence-handling-documented, which confirms
-that a documented forensic evidence-handling procedure (covering acquisition, the custody log,
-storage, and transfer) exists and names a responsible role.
+**False positives.** Dispose of this finding through risk_tracking, under the bare category ID,
+logging it as mitigated once it is confirmed that a documented forensic evidence-handling procedure
+(covering acquisition, the custody log, storage, and transfer) exists and names a responsible role.
 
 **Cheat sheet.** https://csrc.nist.gov/pubs/sp/800/61/r2/final
 
@@ -8495,9 +8508,9 @@ Confidential/Critical or above and one level down at Internal/Operational or bel
 condition is confirmed, the finding is High for a mission-essential or mission-critical system whose
 incident response plan has not been exercised within the current ATO period.
 
-**False positives.** An in-scope asset is tagged ir:plan-tested, which confirms that a tabletop or
-live-fire incident response exercise covering this system has been conducted within the current ATO
-period.
+**False positives.** Dispose of this finding through risk_tracking, under the bare category ID,
+logging it as mitigated once it is confirmed that a tabletop or live-fire incident response exercise
+covering this system has been conducted within the current ATO period.
 
 **Cheat sheet.** https://csrc.nist.gov/pubs/sp/800/61/r2/final
 
@@ -8724,9 +8737,10 @@ down at Internal/Operational or below. Additionally, likelihood moves with the a
 attractiveness and internet reachability. Once the condition is confirmed, the finding is High for
 any SaaS or vendor-hosted asset with no independent, enterprise-controlled backup export configured.
 
-**False positives.** The asset is tagged ops:saas-export-configured, which confirms that a native or
-purpose-built export job routes its data into enterprise-controlled backup storage on a recurring
-schedule, independent of the vendor's own in-tenant retention.
+**False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that a native or purpose-built export job routes its data into
+enterprise-controlled backup storage on a recurring schedule, independent of the vendor's own
+in-tenant retention.
 
 **Cheat sheet.** https://www.cisa.gov/stopransomware/ransomware-guide
 

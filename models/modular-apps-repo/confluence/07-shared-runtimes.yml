@@ -15,12 +15,6 @@ shared_runtimes:
     tags:
       - scope:ato-boundary
       - zone:restricted
-      - net:micro-segmented
-      - compliance:fips-validated
-      - ops:host-agents-installed
-      - ops:stig-baseline
-      - ops:disk-encrypted
-      - ops:trusted-base-image
     technical_assets_running:
       - nginx-ingress-pod
       - confluence

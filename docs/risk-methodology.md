@@ -293,13 +293,22 @@ and the report omits an empty line.
 
 **Custom engine.** `inject_risks.py` matches each technical asset against its categories
 and writes each match into the model's `custom_risk_categories`, with Likelihood, Impact, and
-Severity computed for that asset. A category that a tag alone decides states its trigger and
-suppression tags in its `triggers` list in `09-custom-risks-lib.yml`, while a category that reads a
-native field, a link, or a trust boundary is a branch in the engine. Each category's baseline is grounded in CWE's "Likelihood of
-Exploit" or the matching OWASP Top 10 entry where a real mapping exists, and in expert judgment
-where none does. The baseline carries most of the signal, while the steps are small and bounded.
-Some categories also take a one-level rule-specific step from a model fact, such as a guardrail
-on a prompt-injection asset's request path.
+Severity computed for that asset. A category that a tag alone decides states its trigger tags in
+its `triggers` list in `09-custom-risks-lib.yml`, while a category that reads a native field, a
+link, or a trust boundary is a branch in the engine. Each category's baseline is grounded in CWE's
+"Likelihood of Exploit" or the matching OWASP Top 10 entry where a real mapping exists, and in
+expert judgment where none does. The baseline carries most of the signal, while the steps are small
+and bounded. Some categories also take a one-level rule-specific step from a model fact, such as a
+guardrail on a prompt-injection asset's request path.
+
+**No tag stops a finding.** A tag records what an asset is or does, and no tag records that a
+control is in place. A custom finding therefore stays open until a reviewer disposes of it in
+`risk_tracking`, as mitigated where the control is confirmed, which is the same route the script
+rules use. On one hand, a tag that confirms a control keeps a first report shorter. On the other
+hand, such a tag carries no justification, ticket, reviewer, or date, it never expires, and the
+finding it stops leaves no trace in the report. Thus, the framework keeps one mechanism, and a
+confirmed control appears under Closed Risks with its evidence. A wildcard entry (see
+`08-risk-tracking-lib.yml`) covers a control that holds for every asset.
 
 ## Why the layers stay separate
 

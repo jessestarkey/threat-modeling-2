@@ -48,10 +48,9 @@
 #   asking a developer the same plain-language question twice under two
 #   different headings would be a worse conversation, not a more thorough
 #   one. These questions cover the tags actually used as a
-#   trigger somewhere across those two files; tags that only ever appear
-#   as a *suppression* tag (confirming a mitigation already in place,
-#   e.g. ops:backup-immutable, ai:skills-vetted) aren't discovery questions
-#   and aren't included here.
+#   trigger somewhere across those two files. No tag records that a
+#   mitigation is in place, since a confirmed control is recorded in
+#   risk_tracking instead (see 08-risk-tracking-lib.yml).
 #
 #   Most questions are a plain "question": "-> tag" pair. A handful cover
 #   two tags at once with "-> tag_a OR tag_b" instead, wherever the two
@@ -214,7 +213,7 @@ categories:
 
           "Does the agent or one of its tools run code that the model writes, that a tool returns, or that is built from model output?": "-> ai:code-execution"
 
-          "Does the agent load skills, such as packaged instructions or manifests that tell it how to use its tools?": "-> ai:skills-enabled (add ai:skills-vetted if they load only from an approved, pinned, scanned catalogue)"
+          "Does the agent load skills, such as packaged instructions or manifests that tell it how to use its tools?": "-> ai:skills-enabled"
 
           "Do multiple agents interact here across identity domains, an A2A gateway, an MCP server, or an agent registry?": "-> technology:ai-multi-agent-gateway"
 

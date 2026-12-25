@@ -217,14 +217,9 @@ technical_assets:
     size: service
     technology: identity-provider
     tags:
-      - compliance:fips-validated
       - sec:secrets-broker
       - ops:requires-backup
-      - ops:trusted-base-image
-      - ops:read-only-fs
-      - net:micro-segmented
       - net:tls-terminator
-      - app:backend-api
       - feature:oauth-oidc-provider
       - feature:saml-sp
       - feature:password-reset
@@ -295,9 +290,6 @@ technical_assets:
     technology: identity-store-database
     tags:
       - ops:requires-backup
-      - ops:trusted-base-image
-      - ops:read-only-fs
-      - net:micro-segmented
       - icon:postgresql
     internet: false
     machine: container
@@ -351,7 +343,6 @@ technical_assets:
     size: service
     technology: identity-provider
     tags:
-      - compliance:fips-validated
       - sec:secrets-broker
       - feature:oauth-oidc-provider
       - feature:saml-sp
@@ -416,7 +407,6 @@ technical_assets:
       - net:tls-terminator
       - icon:azure-waf
       - icon:azure-app-gateway
-      - compliance:fips-validated
       - zone:dmz
     internet: true
     machine: serverless 
@@ -511,7 +501,6 @@ technical_assets:
       - net:tls-terminator
       - icon:azure-waf
       - icon:azure-app-gateway
-      - compliance:fips-validated
       - zone:dmz
     internet: true
     machine: serverless
@@ -594,7 +583,6 @@ technical_assets:
     tags:
       - net:ingress-path
       - net:egress-path
-      - compliance:fips-validated
       - icon:azure-ngfw
       - net:tls-terminator
     internet: true
@@ -697,11 +685,8 @@ technical_assets:
     size: service
     technology: web-application
     tags:
-      - app:backend-api
       - feature:third-party-plugins
       - feature:dynamic-code-execution
-      - ops:trusted-base-image
-      - net:micro-segmented
       - feature:search-index
       - feature:file-upload-processing
       - feature:public-api-endpoint
@@ -838,7 +823,6 @@ technical_assets:
     technology: database
     tags:
       - ops:requires-backup
-      - compliance:fips-validated
       - icon:azure-database
     internet: false
     machine: serverless
@@ -973,7 +957,6 @@ technical_assets:
     technology: file-server
     tags:
       - ops:requires-backup
-      - compliance:fips-validated
       - icon:azure-storage
     internet: false
     machine: serverless
@@ -1111,7 +1094,6 @@ technical_assets:
     technology: vault
     tags:
       - sec:secrets-broker
-      - compliance:fips-validated
       - icon:azure-key-vault
     internet: false
     machine: serverless 
@@ -1182,7 +1164,6 @@ technical_assets:
     technology: monitoring
     tags:
       - ops:requires-backup
-      - compliance:fips-validated
       - icon:azure-monitor
     internet: false
     machine: serverless
@@ -1243,10 +1224,6 @@ technical_assets:
     tags:
       - net:ingress-path
       - net:tls-terminator
-      - ops:trusted-base-image
-      - net:micro-segmented
-      - ops:read-only-fs
-      - ops:container-capabilities-restricted
       - icon:nginx
     internet: false
     machine: container
@@ -1353,10 +1330,6 @@ technical_assets:
     technology: local-file-system
     tags:
       - sec:secrets-broker
-      - ops:trusted-base-image
-      - net:micro-segmented
-      - ops:read-only-fs
-      - ops:container-capabilities-restricted
     internet: false
     machine: container 
     encryption: transparent
@@ -1450,7 +1423,6 @@ technical_assets:
     technology: database
     tags:
       - sec:secrets-broker
-      - compliance:fips-validated
       - icon:azure-database
     internet: false
     machine: serverless
@@ -1523,10 +1495,7 @@ technical_assets:
     technology: desktop
     tags:
       - feature:vdi-path
-      - ops:host-agents-installed
       - icon:azure-avd
-      - ops:stig-baseline
-      - ops:disk-encrypted
     internet: false
     machine: virtual 
     encryption: transparent

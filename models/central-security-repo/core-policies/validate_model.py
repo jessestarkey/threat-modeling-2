@@ -18,8 +18,8 @@ Checks per app folder:
      (generate_report.py only warns about this).
   7. No two communication_links share a (source, target) pair, since the diagram filter bar cannot
      tell them apart.
-  8. No asset uses a retired tag, such as net:internet-reachable, which the internet_reachable
-     field replaced.
+  8. Every tag used is in 03-tags-lib.yml. A tag outside the library does nothing, since no rule
+     reads it, so a retired or misspelled tag fails here.
 
 It also warns, without failing, about two kinds of problem. First, an asset that receives a link
 from an internet-facing asset (internet: true) but sets neither internet nor internet_reachable.
@@ -71,9 +71,10 @@ def deep_merge(a: dict, b: dict) -> dict:
     return a
 
 
-RETIRED_TAGS = {
-    "net:internet-reachable": "set the technical asset's internet_reachable field instead",
-}
+def library_tags() -> set:
+    """Every tag that 03-tags-lib.yml documents."""
+    with open(os.path.join(LIBRARIES_DIR, "03-tags-lib.yml"), encoding="utf-8") as f:
+        return set(yaml.safe_load(f)["tags_available"])
 
 
 def design_library() -> tuple:
@@ -315,9 +316,12 @@ def validate_app(app_dir: str) -> tuple:
                            f"communication_links to '{target}' ({', '.join(names)}) -- the "
                            f"filter-links bar can't tell them apart")
 
-    # 8. No retired tags.
-    for tag in sorted(used & set(RETIRED_TAGS)):
-        errors.append(f"tag '{tag}' is retired: {RETIRED_TAGS[tag]}")
+    # 8. Every tag used is in the tag library.
+    unknown = sorted(used - library_tags())
+    if unknown:
+        errors.append(f"tag(s) not in 03-tags-lib.yml, so no rule or report reads them: {unknown}. Remove "
+                      f"each one, or add it to the library if it is new. A control that is in place is "
+                      f"recorded in risk_tracking, not as a tag.")
 
     areas, elements = design_library()
     return errors, internet_reachable_warnings(technical_assets) + security_design_warnings(model, areas, elements)

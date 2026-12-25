@@ -288,18 +288,16 @@ def compute_impact(definition: dict, asset_data: dict) -> str:
     return IMPACT_ORDER[_clamp(baseline + cia_delta)]
 
 
-# The program-level checks, each raised once against the system: (category, risk title, the tag
-# that records the fact, and when the check applies). MISSION_ESSENTIAL applies in a
-# mission-essential or mission-critical model, and a tag applies where any in-scope asset carries it,
-# such as a PIA wherever the system processes PII (E-Gov Act Sec. 208 requires one per system).
+# The program-level checks, each raised once against the system: (category, risk title, and when
+# the check applies). MISSION_ESSENTIAL applies in a mission-essential or mission-critical model,
+# and a tag applies where any in-scope asset carries it, such as a PIA wherever the system
+# processes PII (E-Gov Act Sec. 208 requires one per system).
 MISSION_ESSENTIAL = "mission-essential"
 SYSTEM_CHECKS = (
-    ("Untested Incident Response Plan", "Untested IR Plan Risk", "ir:plan-tested", MISSION_ESSENTIAL),
-    ("DFARS 252.204-7012 72-Hour Cyber Incident Reporting Gap", "Breach Notification Gap Risk",
-     "ir:breach-notification-procedure-documented", MISSION_ESSENTIAL),
-    ("Forensic Evidence Chain-of-Custody Gap", "Chain-of-Custody Gap Risk", "ir:evidence-handling-documented",
-     MISSION_ESSENTIAL),
-    ("Missing Privacy Impact Assessment", "Missing PIA Risk", "data:pia-documented", "data:pii"),
+    ("Untested Incident Response Plan", "Untested IR Plan Risk", MISSION_ESSENTIAL),
+    ("DFARS 252.204-7012 72-Hour Cyber Incident Reporting Gap", "Breach Notification Gap Risk", MISSION_ESSENTIAL),
+    ("Forensic Evidence Chain-of-Custody Gap", "Chain-of-Custody Gap Risk", MISSION_ESSENTIAL),
+    ("Missing Privacy Impact Assessment", "Missing PIA Risk", "data:pii"),
 )
 
 
@@ -322,7 +320,7 @@ def compute_severity(likelihood: str, impact: str) -> str:
 
 
 def load_risk_definitions(path=RISK_DEFS_PATH) -> dict:
-    """The library's categories by title, with each trigger's tag lists as sets. A malformed
+    """The library's categories by title, with each trigger's tags as a set. A malformed
     entry stops the run, since a category that cannot be scored or matched would otherwise drop
     out of every report without a trace."""
     with open(path, 'r', encoding='utf-8') as file:
@@ -338,11 +336,10 @@ def load_risk_definitions(path=RISK_DEFS_PATH) -> dict:
         if definition.get('data_breach_probability', 'possible') not in DATA_BREACH_PROBABILITIES:
             sys.exit(f"FATAL: Risk definition '{key}' has an unknown 'data_breach_probability'.")
         for trigger in definition.get('triggers') or []:
-            if not trigger.get('title') or not trigger.get('tags') or set(trigger) - {'title', 'tags', 'suppressed_by'}:
+            if not trigger.get('title') or not trigger.get('tags') or set(trigger) - {'title', 'tags'}:
                 sys.exit(f"FATAL: Risk definition '{key}' has a trigger without a 'title' and 'tags', "
                          f"or with an unknown key.")
             trigger['tags'] = set(trigger['tags'])
-            trigger['suppressed_by'] = set(trigger.get('suppressed_by') or [])
     return risk_defs
 
 
@@ -361,7 +358,7 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
 
     # 3. Load the Baseline IL5 Risk Categories from the central risk library
     risk_defs = load_risk_definitions()
-    # A trigger fires on an asset that carries any of its tags and none of its suppressed_by tags.
+    # A trigger fires on an asset that carries any of its tags.
     tag_triggers = [(cid, trigger) for cid, definition in risk_defs.items()
                     for trigger in definition.get('triggers') or []]
 
@@ -421,16 +418,14 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
 
     # Rogue access points and missing route origin validation are properties of a self-managed
     # network, not of each workload on it. Thus, they are raised once per network trust boundary
-    # that holds unhardened self-managed assets, on its edge asset where one is modeled.
-    def self_managed_unhardened(asset):
-        tags = set(asset.get('tags') or [])
-        return (not asset.get('out_of_scope') and 'mgmt:self-managed-network' in tags
-                and 'mgmt:self-managed-network-hardened' not in tags)
+    # that holds self-managed assets, on its edge asset where one is modeled.
+    def on_self_managed_network(asset):
+        return not asset.get('out_of_scope') and 'mgmt:self-managed-network' in (asset.get('tags') or [])
 
     network_edge_holder = {}
     for asset in sorted(tech_assets.values(),
                         key=lambda a: (not (asset_technologies(a) & NETWORK_EDGE_TECHNOLOGIES), a.get('id') or '')):
-        if self_managed_unhardened(asset):
+        if on_self_managed_network(asset):
             network_edge_holder.setdefault(network_boundary(asset.get('id')), asset.get('id'))
 
     def record(cid, name, asset_id, likelihood, impact):
@@ -452,8 +447,8 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
         risks_dict[name] = finding
 
     for asset_name, asset_data in tech_assets.items():
-        # Every custom category asks whether this organization documented or hardened something,
-        # which does not apply to an out-of-scope asset that it neither owns nor controls.
+        # Every custom category asks about a control that this organization owns, which does not
+        # apply to an out-of-scope asset that it neither owns nor controls.
         if asset_data.get('out_of_scope'): continue
         tags = asset_data.get('tags', [])
         asset_techs = technologies_by_id.get(asset_data.get('id'), set())
@@ -494,7 +489,7 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
         # a native field, a link, or a trust boundary.
         asset_tags = set(tags or [])
         for cid, trigger in tag_triggers:
-            if asset_tags & trigger["tags"] and not asset_tags & trigger["suppressed_by"]:
+            if asset_tags & trigger["tags"]:
                 inject(cid, trigger["title"])
 
         # --- 1b. SOFTWARE BEHAVIORAL FEATURES ---
@@ -511,7 +506,7 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
         if accepts_websocket or 'feature:websocket' in tags:
             inject("WebSocket Origin Validation and Authentication Gaps", "WebSocket Security Risk")
         browser_facing = any('browser' in technologies_by_id.get(source, set()) for source, _ in incoming)
-        if browser_facing and 'ops:cors-csp-hardened' not in tags:
+        if browser_facing:
             inject("Permissive CORS and Missing Browser Framing/Content Policy", "CORS/Framing Policy Gap Risk")
 
         # --- 2. AI THREAT VECTORS ---
@@ -583,24 +578,23 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
             (assets_by_id.get(source) or {}).get('out_of_scope')
             or (assets_by_id.get(source) or {}).get('type', 'external-entity') == 'external-entity'
             for source, _ in incoming)
-        if public_endpoint and 'ops:dns-record-reconciled' not in tags:
+        if public_endpoint:
             inject("Dangling DNS Record and Subdomain Takeover", "Dangling DNS Risk")
 
         # Network detection gap, on the public endpoint or an asset that sets internet_reachable,
         # since a sensor at the edge does not cover traffic to the application a few hops behind.
-        if (public_endpoint or asset_is_internet_reachable) and 'net:ids-monitored' not in tags:
+        if public_endpoint or asset_is_internet_reachable:
             inject("Network Intrusion Detection and Traffic Anomaly Blind Spot", "Network IDS Blind Spot Risk")
 
         # Physical host hardening applies only to self-managed bare metal, since a cloud provider
         # owns the hypervisor host under a VM.
-        if asset_data.get('machine') == 'physical' \
-                and 'mgmt:self-managed-hardware' in tags and 'mgmt:self-managed-hardware-hardened' not in tags:
+        if asset_data.get('machine') == 'physical' and 'mgmt:self-managed-hardware' in tags:
             inject("Self-Managed Out-of-Band Management Controller Compromise", "BMC Compromise Risk")
             inject("Self-Managed Below-OS Firmware Persistence Gap", "Firmware Persistence Risk")
             inject("Self-Managed Boot Integrity Bypass", "Boot Integrity Risk")
 
         # --- 5. DATA GOVERNANCE AND LIFECYCLE ---
-        if ('data:external-feed-ingest' in tags or asset_techs & DATASET_STORE_TECHNOLOGIES) and 'data:provenance-tracked' not in tags:
+        if 'data:external-feed-ingest' in tags or asset_techs & DATASET_STORE_TECHNOLOGIES:
             inject("Missing Data Provenance and Lineage Chain-of-Custody", "Data Provenance Gap Risk")
 
         # --- 6. INCIDENT-RESPONSE READINESS ---
@@ -609,15 +603,14 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
         # assets, and on every asset in a mission-essential model. It reads internet_reachable
         # rather than zone:dmz, since the likely compromise target is usually the application behind
         # the edge.
-        if 'ir:containment-disposition-documented' not in tags and (
-                model_is_mission_essential
+        if (model_is_mission_essential
                 or asset_is_internet_reachable
                 or any(tag.startswith('exception:') for tag in tags)
                 or any(tag.startswith('cds:') for tag in tags)):
             inject("Undocumented Incident Containment Disposition", "Containment Disposition Gap Risk")
 
         # --- 7. NETWORK SEGMENTATION AND PERIMETER (SELF-MANAGED) ---
-        if 'mgmt:self-managed-network' in tags and 'mgmt:self-managed-network-hardened' not in tags:
+        if 'mgmt:self-managed-network' in tags:
             # Containers are left to the fork's missing-network-micro-segmentation, which also
             # honors a modeled namespace-isolation boundary.
             if asset_data.get('machine') != 'container':
@@ -630,15 +623,14 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
     # one asset (its risk_tracking key is the bare category id). Likelihood stays at the baseline,
     # as in the fork's whole-model checks, since no one asset's attractiveness or exposure says
     # anything about the program. Impact takes the highest CIA step among the assets the check
-    # covers, which is what the gap puts at stake. The tag on any in-scope asset records the fact.
+    # covers, which is what the gap puts at stake.
     in_scope = [a for a in tech_assets.values() if not a.get('out_of_scope')]
-    recorded = {tag for a in in_scope for tag in (a.get('tags') or [])}
-    for cid, title, tag, applies in SYSTEM_CHECKS:
+    for cid, title, applies in SYSTEM_CHECKS:
         if applies == MISSION_ESSENTIAL:
             covered = in_scope if model_is_mission_essential else []
         else:
             covered = [a for a in in_scope if applies in (a.get('tags') or [])]
-        if not covered or tag in recorded:
+        if not covered:
             continue
         definition = risk_defs[cid]
         impact = max((compute_impact(definition, a) for a in covered), key=IMPACT_ORDER.index)

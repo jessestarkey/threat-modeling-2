@@ -3448,7 +3448,7 @@ Thus, the table a value lands in depends on whether it names a *what*, a *proper
 | Administrative Interface | A UI or API surface on an asset used specifically for privileged administrative configuration, distinct from its ordinary user-facing surface. | Organization-specific category |
 | AI Agent Memory | Tag `ai:agent-memory`: the persistent memory or session state an AI agent maintains across turns or sessions. | Organization-specific category |
 | AI Agent Orchestrator | Native attribute `ai-agent-orchestrator`: the component that sequences an AI agent's calls to tools, memory, and sub-models. | Extension rule, Organization-specific category |
-| AI Agent Skills | Tag `ai:skills-enabled`: the agent loads skills (packaged instructions, manifests or scripts that tell it how to use its tools). `ai:skills-vetted` confirms they load only from an approved, pinned, scanned catalog. | Organization-specific category |
+| AI Agent Skills | Tag `ai:skills-enabled`: the agent loads skills (packaged instructions, manifests or scripts that tell it how to use its tools). | Organization-specific category |
 | AI Code Execution | Tag `ai:code-execution`: the agent or tool server runs code the model writes, code a tool returns, or commands built from model output. | Organization-specific category |
 | AI Endpoint Assistant | Tag `ai:endpoint-assistant`: an AI assistant on user endpoints or in the browser with access to local files, pages or the screen. | Organization-specific category |
 | AI Gateway | Native attribute `ai-gateway`: a proxy fronting multiple AI/model provider backends behind one interface, typically holding all their credentials. | Extension rule |

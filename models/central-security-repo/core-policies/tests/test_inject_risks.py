@@ -7,7 +7,7 @@ also discovers and runs these as-is. Run from the repo root:
 
 Most checks here are generic, derived from the library's `triggers` and the engine's own source, so
 a new tag-triggered rule is covered the moment it is wired in:
-  * every trigger tag fires something on its own, and every suppression tag suppresses something;
+  * every trigger tag fires something on its own, and no tag stops a finding;
   * every injected key has a library definition, and every definition is injected somewhere;
   * every tag the engine reads is documented.
 RULE_BEHAVIOUR at the bottom holds explicit per-rule cases; add a row when a rule's trigger is
@@ -44,25 +44,18 @@ DOCUMENTED_TAGS = set(
 LIBRARY_TRIGGERS = [(key, trigger) for key, definition in DEFINITIONS.items()
                     for trigger in definition.get("triggers") or []]
 LIBRARY_TRIGGER_TAGS = {tag for _, trigger in LIBRARY_TRIGGERS for tag in trigger["tags"]}
-LIBRARY_SUPPRESSION_TAGS = {tag for _, trigger in LIBRARY_TRIGGERS for tag in trigger.get("suppressed_by") or []}
 
 TAG_LITERAL = r"'([a-z0-9]+:[a-z0-9.-]+)'"
-ENGINE_TAGS = set(re.findall(TAG_LITERAL, ENGINE_SOURCE)) | LIBRARY_TRIGGER_TAGS | LIBRARY_SUPPRESSION_TAGS
+ENGINE_TAGS = set(re.findall(TAG_LITERAL, ENGINE_SOURCE)) | LIBRARY_TRIGGER_TAGS
 # The system-wide checks are a table rather than inject() calls, so they are read from it.
-PROGRAM_TAGS = {tag for _, _, tag, _ in inject_risks.SYSTEM_CHECKS}
-ENGINE_TAGS |= PROGRAM_TAGS | {applies for _, _, _, applies in inject_risks.SYSTEM_CHECKS
-                               if applies != inject_risks.MISSION_ESSENTIAL}
-# A suppression tag is only ever checked for absence. A tag checked both ways (e.g.
-# ai:indirect-prompt-input, whose absence also stops a second branch injecting the same finding)
-# is a trigger.
-POSITIVE_TAGS = set(re.findall(TAG_LITERAL + r" in tags", ENGINE_SOURCE)) | LIBRARY_TRIGGER_TAGS
-SUPPRESSION_TAGS = (set(re.findall(TAG_LITERAL + r" not in tags", ENGINE_SOURCE)) | PROGRAM_TAGS
-                    | LIBRARY_SUPPRESSION_TAGS) - POSITIVE_TAGS
-TRIGGER_TAGS = ENGINE_TAGS - SUPPRESSION_TAGS
+ENGINE_TAGS |= {applies for _, _, applies in inject_risks.SYSTEM_CHECKS if applies != inject_risks.MISSION_ESSENTIAL}
+# Every tag the engine reads is a trigger. No tag stops a finding, since a confirmed control is
+# recorded in risk_tracking instead (see test_no_tag_stops_a_finding).
+TRIGGER_TAGS = ENGINE_TAGS
 ENGINE_TAG_PREFIXES = set(re.findall(r"startswith\('([a-z0-9]+:)'\)", ENGINE_SOURCE))
-SYSTEM_CHECK_TITLES = {cid for cid, _, _, _ in inject_risks.SYSTEM_CHECKS}
-INJECTED_KEYS = set(re.findall(r'inject\(\s*"([^"]+)"', ENGINE_SOURCE)) | {
-    cid for cid, _, _, _ in inject_risks.SYSTEM_CHECKS} | {key for key, _ in LIBRARY_TRIGGERS}
+SYSTEM_CHECK_TITLES = {cid for cid, _, _ in inject_risks.SYSTEM_CHECKS}
+INJECTED_KEYS = set(re.findall(r'inject\(\s*"([^"]+)"', ENGINE_SOURCE)) | SYSTEM_CHECK_TITLES | {
+    key for key, _ in LIBRARY_TRIGGERS}
 
 REQUIRED_FIELDS = (
     "id", "baseline_likelihood", "baseline_impact", "description", "impact",
@@ -187,9 +180,6 @@ class LibraryIntegrity(unittest.TestCase):
         self.assertEqual(sum(len(d.get("triggers") or []) for d in loaded.values()), len(LIBRARY_TRIGGERS))
         titles = [trigger["title"] for _, trigger in LIBRARY_TRIGGERS]
         self.assertEqual(sorted({t for t in titles if titles.count(t) > 1}), [])
-        for key, trigger in LIBRARY_TRIGGERS:
-            with self.subTest(definition=key, trigger=trigger["title"]):
-                self.assertFalse(set(trigger["tags"]) & set(trigger.get("suppressed_by") or []))
 
     def test_engine_only_fields_stay_out_of_the_model(self):
         # Threagile ignores unknown category keys, so a leaked field would not fail there.
@@ -262,24 +252,27 @@ class TagBehaviour(unittest.TestCase):
                     "it needs more context (add a RULE_BEHAVIOUR row and exempt it here)",
                 )
 
-    def test_every_suppression_tag_suppresses_something(self):
-        # Mission-critical, so the model-level incident-response branches (gated on business
-        # criticality, not a tag) are live for their suppression tags to act on.
-        critical = "mission-critical"
-        # Some branches trigger on native fields rather than a tag (internet-facing, a browser
-        # caller), so the probe sets those too for their suppression tags to act on.
+    def test_no_tag_stops_a_finding(self):
+        # A confirmed control is recorded in risk_tracking, which carries its evidence, so adding a
+        # tag to an asset can only add findings. The exception is ai:indirect-prompt-input, which
+        # renames the indirect-injection finding that a RAG pipeline's technology already raises.
+        # The model is mission-critical with a browser caller, so the branches that read native
+        # fields are live as well.
         browser = probe_asset([], id="browser", technology="browser", type="external-entity", out_of_scope=True,
                               communication_links={"Use": link("probe")})
 
         def run(tags):
-            return findings(run_engine(probe_asset(tags, internet=True), browser, mission_criticality=critical))
+            return findings(run_engine(probe_asset(tags, internet=True, technology="ai-rag-pipeline"), browser,
+                                       mission_criticality="mission-critical"))
 
-        everything = run(TRIGGER_TAGS)
+        documented = {tag for tag in DOCUMENTED_TAGS if not tag.startswith(("icon:", "path:"))}
+        everything = run(documented)
         self.assertTrue(everything)
-        for tag in sorted(SUPPRESSION_TAGS):
+        for tag in sorted(documented - {"ai:indirect-prompt-input"}):
             with self.subTest(tag=tag):
-                suppressed = everything - run(TRIGGER_TAGS | {tag})
-                self.assertTrue(suppressed, f"{tag!r} is read as a suppression tag but suppresses nothing")
+                self.assertEqual(sorted(run(documented - {tag}) - everything), [], f"{tag!r} stops a finding")
+        self.assertNotIn(" not in tags", ENGINE_SOURCE.replace("'ai:indirect-prompt-input' not in tags", ""))
+        self.assertFalse([key for key, trigger in LIBRARY_TRIGGERS if set(trigger) - {"title", "tags"}])
 
     def test_out_of_scope_asset_gets_nothing(self):
         self.assertEqual(run_engine(probe_asset(ENGINE_TAGS, out_of_scope=True)), {})
@@ -303,14 +296,9 @@ RULE_BEHAVIOUR = [
      ["data:credential"], {}, "Undocumented Credential Blast Radius for Incident-Driven Rotation", True),
     ("credential blast radius fires on a secrets broker",
      ["sec:secrets-broker"], {}, "Undocumented Credential Blast Radius for Incident-Driven Rotation", True),
-    ("credential blast radius suppressed by a documented inventory",
-     ["data:credential", "ir:credential-inventory-documented"], {},
-     "Undocumented Credential Blast Radius for Incident-Driven Rotation", False),
     ("RAG technology alone triggers indirect prompt injection",
      [], {"technology": "ai-rag-pipeline"},
      "Indirect Prompt Injection and Goal Hijack", True),
-    ("vetted skills suppress the unvetted-skills risk",
-     ["ai:skills-enabled", "ai:skills-vetted"], {}, "Unvetted Agent Skills and Instructions", False),
     ("self-managed hardware needs a physical machine",
      ["mgmt:self-managed-hardware"], {"machine": "virtual"},
      "Self-Managed Boot Integrity Bypass", False),
@@ -547,9 +535,6 @@ class ReviewRegressions(unittest.TestCase):
                          "the baseline, with no RAA or internet step, as in the fork's whole-model checks")
         self.assertEqual(risks[0]["exploitation_impact"], "high",
                          "Medium plus the highest availability step in the system (the mission-critical db)")
-        tagged = [probe_asset(["ir:plan-tested"], id="app")] + assets[:2]
-        self.assertNotIn(title, run_engine(*tagged, mission_criticality="mission-essential"),
-                         "the tag on any in-scope asset records the program fact")
 
     def test_one_pia_for_the_system_wherever_it_processes_pii(self):
         title = "Missing Privacy Impact Assessment"
@@ -562,19 +547,16 @@ class ReviewRegressions(unittest.TestCase):
         self.assertEqual(risks[0]["exploitation_impact"], "medium",
                          "the Low baseline plus the highest confidentiality step among the PII assets (db)")
         self.assertNotIn(title, run_engine(probe_asset([]), probe_asset([], id="db")), "no PII, no PIA")
-        tagged = [probe_asset(["data:pia-documented"], id="cache")] + assets[:2]
-        self.assertNotIn(title, run_engine(*tagged), "the tag on any in-scope asset records the PIA")
 
     def test_wireless_and_routing_findings_land_once_per_network(self):
         # 2026-11-18 review: rogue AP and RPKI are properties of the network, not of each workload.
         tags = ["mgmt:self-managed-network"]
         boundaries = {"Core": {"id": "core", "type": "network-on-prem", "technical_assets_inside": ["app", "db", "proxy"]},
-                      "Branch": {"id": "branch", "type": "network-on-prem", "technical_assets_inside": ["b-app", "b-svc", "b-hard"]}}
+                      "Branch": {"id": "branch", "type": "network-on-prem", "technical_assets_inside": ["b-app", "b-svc"]}}
         result = run_engine(
             probe_asset(tags, id="app"), probe_asset(tags, id="db"),
             probe_asset(tags, id="proxy", technology="reverse-proxy"),
             probe_asset(tags, id="b-svc"), probe_asset(tags, id="b-app"),
-            probe_asset(tags + ["mgmt:self-managed-network-hardened"], id="b-hard"),
             trust_boundaries=boundaries)
         for title in ("Rogue Access Point and Evil-Twin Credential Harvesting on Self-Managed Wireless",
                       "Missing Route Origin Validation on Self-Managed External Routing"):
@@ -585,7 +567,7 @@ class ReviewRegressions(unittest.TestCase):
                 ]), "core: on its edge asset (the reverse proxy); branch: no edge asset, so the first tagged asset by id")
                 self.assertEqual(len(result[title]), 2)
         self.assertEqual(len(result["No Macro or Micro-Segmentation of Self-Managed Network"]), 5,
-                         "segmentation stays per workload (every unhardened, non-container asset)")
+                         "segmentation stays per workload (every non-container asset)")
 
     def test_agent_indirect_injection_needs_a_content_source(self):
         # 2026-11-18 noise review: an agent inherits indirect injection only when it reads content
