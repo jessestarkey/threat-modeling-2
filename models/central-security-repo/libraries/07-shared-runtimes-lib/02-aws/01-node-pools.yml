@@ -16,9 +16,8 @@
 # 3. SELECT the specific shared compute environments utilized by your
 #    architecture and COPY their YAML definitions into your local
 #    '07-shared-runtimes.yml'.
-# 4. Do NOT modify the core security tags (for example, ops:stig-baseline) or the
-#    descriptions of the platform compute nodes, as these are required to
-#    prove host-level hardening to the pipeline risk engine.
+# 4. Do NOT modify the descriptions of the platform compute nodes, since they
+#    state the host-level hardening that every application on them inherits.
 # ==============================================================================
 
 shared_runtimes: {}

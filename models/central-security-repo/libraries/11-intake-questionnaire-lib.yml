@@ -13,7 +13,7 @@
 # actually determines which 01-metadata-lib.yml and 02-abuse-and-reqs-
 # lib.yml domain blocks get copied in later. This file exists because that
 # discovery step previously had no tooling of its own -- a security
-# engineer or app author had to read all ~150 tags in 03-tags-lib.yml
+# engineer or app author had to read every tag in 03-tags-lib.yml
 # directly and self-assess, which is a much harder task than answering a
 # guided set of plain-language questions about what the application
 # actually does.
@@ -47,10 +47,10 @@
 #   under whichever domain it's asked first in this file's own order --
 #   asking a developer the same plain-language question twice under two
 #   different headings would be a worse conversation, not a more thorough
-#   one. These questions cover the 63 unique tags actually used as a
+#   one. These questions cover the tags actually used as a
 #   trigger somewhere across those two files; tags that only ever appear
 #   as a *suppression* tag (confirming a mitigation already in place,
-#   e.g. ops:stig-baseline, crypto:hsm-backed) aren't discovery questions
+#   e.g. ops:backup-immutable, ai:skills-vetted) aren't discovery questions
 #   and aren't included here.
 #
 #   Most questions are a plain "question": "-> tag" pair. A handful cover

@@ -5,11 +5,22 @@
 # to a model, triggered by the tags documented in 03-tags-lib.yml.
 #
 # USAGE:
-#   inject_risks.py loads this file, checks each technical asset's tags in its
-#   own code, and adds a copy of each matching entry to the model's
+#   inject_risks.py loads this file, matches each technical asset against
+#   every entry, and adds a copy of each matching entry to the model's
 #   custom_risk_categories, with one risks_identified entry per matching
 #   asset. Each entry must include an empty `risks_identified: {}` map, since
 #   the loader fails at startup without it.
+#
+# TRIGGERS:
+#   An entry whose only condition is a tag states it here, in `triggers`.
+#   Each trigger has (1) a `title`, the short risk name that the finding
+#   carries ("<title> at <asset>"), (2) `tags`, where any one of them on an
+#   in-scope asset fires the trigger, and (3) an optional `suppressed_by`,
+#   where any one of them on the same asset records that the control is in
+#   place and stops the finding. An entry has two triggers when two tags
+#   raise it under different names. An entry with no `triggers` reads a
+#   native field, a link, or a trust boundary, so its condition is a branch
+#   in inject_risks.py instead, or a row of its SYSTEM_CHECKS table.
 #
 # ADDING A NEW RISK:
 #   1. Add an entry with id, baseline_likelihood, baseline_impact,
@@ -21,10 +32,13 @@
 #      cheat_sheet, action, mitigation, references,
 #      risk_assessment (opening with the calibrated scoring sentence, see
 #      test_calibration.py), false_positives, function, stride, cwe,
-#      detection_logic, and risks_identified: {}.
-#   2. Document any new trigger tag in 03-tags-lib.yml.
-#   3. Add an `if 'tag:name' in tags: inject("<entry key>", "<short title>")`
-#      line to inject_risks.py's tag loop. inject()'s optional third argument
+#      detection_logic, and risks_identified: {}. Optionally, set
+#      data_breach_probability (improbable, possible, or probable), which
+#      defaults to possible.
+#   2. Document any new trigger or suppression tag in 03-tags-lib.yml.
+#   3. Give the entry a `triggers` list when a tag alone decides it.
+#      Otherwise, add a branch to inject_risks.py that calls
+#      inject("<entry key>", "<short title>"), whose optional third argument
 #      is a one-level likelihood step, not a severity.
 #   4. Add the category to the calibration table in docs/risk-methodology.md
 #      and to test_calibration.py's APPROVED and APPROVED_DIMENSION maps.
@@ -72,6 +86,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: weakness-shown
+    triggers:
+      - title: Local Auth Waiver
+        tags: [exception:local-auth-fallback]
     description: 'This application keeps a local credential store, such as a vendor break-glass account, that bypasses the enterprise identity provider, so conditional access, central deprovisioning, and session controls do not apply to it. Missing MFA on it is a separate finding.'
     impact: 'If this risk remains unmitigated, the local store becomes a backdoor that an attacker can brute-force or credential-stuff outside enterprise conditional access. Additionally, an account removed from the identity provider can still sign in here.'
     asvs: V6 - Authentication
@@ -94,6 +111,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Password Reset Risk
+        tags: [feature:password-reset]
     description: 'The asset''s self-service password reset flow has at least one of three weaknesses: (1) predictable or reusable reset tokens, (2) excessive token lifetimes, or (3) responses that reveal whether an email address is registered.'
     impact: 'If this risk remains unmitigated, an attacker can take over accounts without knowing the current password. Furthermore, an attacker can enumerate valid accounts to target with further attacks.'
     asvs: V6 - Authentication
@@ -127,6 +147,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: OAuth/OIDC Risk
+        tags: [feature:oauth-oidc-provider]
     description: 'The asset issues or validates OAuth 2.0/OIDC tokens with implementation weaknesses, such as unvalidated redirect URIs, a missing or unchecked state parameter, or improper handling of the JWT signature algorithm.'
     impact: 'If this risk remains unmitigated, an attacker can intercept authorization codes, replay tokens, or forge arbitrary tokens to gain authenticated access as another user.'
     asvs: V10 - OAuth and OIDC
@@ -160,6 +183,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: SAML Security Risk
+        tags: [feature:saml-sp]
     description: 'The asset processes SAML assertions from an external identity provider with XML-parsing weaknesses. These weaknesses can allow a submitted assertion to be altered, replayed, or misattributed to a different user.'
     impact: 'If this risk remains unmitigated, an attacker can forge or replay a SAML assertion to authenticate as any user, including administrators, without valid credentials.'
     asvs: V6 - Authentication
@@ -192,6 +218,10 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Token Binding Gap Risk
+        tags: [feature:oauth-oidc-provider]
+        suppressed_by: [ops:token-binding-enforced]
     description: 'This asset issues session or refresh tokens as bearer artifacts, which means whoever holds a token can use it. In other words, the asset does not bind its tokens to the client that obtained them through proof-of-possession.'
     impact: 'If this risk remains unmitigated, a captured token can be replayed from any host with no further credential. Thus, it defeats even phishing-resistant authentication performed before the token was stolen.'
     asvs: V10 - OAuth and OIDC
@@ -220,6 +250,10 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: OAuth Consent Grant Risk
+        tags: [feature:oauth-oidc-provider]
+        suppressed_by: [ops:oauth-consent-governed]
     description: 'This asset''s OAuth authorization server allows a user to grant a third-party application delegated API access without an admin-consent gate or a scope review.'
     impact: 'If this risk remains unmitigated, an attacker can register a malicious application and phish a user into granting it persistent API access. Furthermore, that access survives a password reset.'
     asvs: V10 - OAuth and OIDC
@@ -250,6 +284,10 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Directory Tier-0 Compromise Risk
+        tags: [mgmt:self-managed-identity]
+        suppressed_by: [mgmt:self-managed-identity-hardened]
     description: 'This asset relies on a self-managed directory that does not inherit the enterprise Tier-0 hardening. Thus, it is exposed to attacks such as unconstrained delegation abuse, AdminSDHolder tampering, or use of an unrotated krbtgt credential.'
     impact: 'If this risk remains unmitigated, compromise of the directory''s Tier-0 infrastructure lets an attacker forge authentication for any identity that the directory manages. Additionally, that persistence survives ordinary password resets.'
     cheat_sheet: https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
@@ -279,6 +317,10 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: CA Template Escalation Risk
+        tags: [mgmt:self-managed-identity]
+        suppressed_by: [mgmt:self-managed-identity-hardened]
     description: 'This asset relies on a self-managed certificate authority with an enrollment template that lets a low-privileged requester supply its own subject name.'
     impact: 'If this risk remains unmitigated, a low-privileged requester can obtain a certificate that asserts a privileged identity. Thus, the requester bypasses authentication for every system that trusts this CA.'
     cheat_sheet: https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
@@ -306,6 +348,10 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Hybrid Sync Compromise Risk
+        tags: [mgmt:self-managed-identity]
+        suppressed_by: [mgmt:self-managed-identity-hardened]
     description: 'This asset runs a self-managed hybrid identity synchronization server, which holds working credentials for both the on-premises directory and the cloud identity tenant that it bridges.'
     impact: 'If this risk remains unmitigated, compromising the sync server lets an attacker pivot between the on-premises directory and the cloud tenant, bypassing the tier separation designed for each side.'
     cheat_sheet: https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
@@ -337,6 +383,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Admin Panel Exposure Risk
+        tags: [feature:admin-panel]
     description: 'The asset exposes an administrative interface reachable with standard application authentication alone, with no added barrier such as an IP restriction or a separate elevated factor. Server-side role checks on admin functions belong to the broken-function-level-authorization rule.'
     impact: 'If this risk remains unmitigated, the compromise of an admin session yields control over all application data, user accounts, and configuration.'
     asvs: V8 - Authorization
@@ -369,6 +418,10 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Vendor Remote Support Risk
+        tags: [feature:vendor-remote-support]
+        suppressed_by: [ops:vendor-access-case-bound]
     description: 'This asset grants a third-party vendor''s support engineer remote access that is not scoped to a specific support case and does not deactivate automatically when the case closes.'
     impact: 'If this risk remains unmitigated, vendor access can remain active long after the support engagement ends. It then becomes a standing external access path that an attacker who compromises the vendor could reuse.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Access_Control_Cheat_Sheet.html
@@ -395,6 +448,10 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Standing Privilege Risk
+        tags: [mgmt:self-managed-pam]
+        suppressed_by: [mgmt:self-managed-pam-hardened]
     description: 'Privileged roles on this self-managed asset are held continuously rather than activated just in time. Additionally, no administrative tiering prevents a high-privilege credential from authenticating from a general-purpose workstation.'
     impact: 'If this risk remains unmitigated, the compromise of any ordinary endpoint that an administrator uses is enough to capture a standing high-privilege credential.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Access_Control_Cheat_Sheet.html
@@ -422,6 +479,10 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Credential Disclosure Risk
+        tags: [mgmt:self-managed-pam]
+        suppressed_by: [mgmt:self-managed-pam-hardened]
     description: 'Shared administrative credentials for this self-managed asset are disclosed directly to administrators. They are not checked out from a vault and brokered through a session that never reveals the secret.'
     impact: 'If this risk remains unmitigated, a disclosed shared credential can be retained or reused outside any brokered session. Furthermore, rotating it after personnel turnover requires identifying every system it was ever used against.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
@@ -448,6 +509,10 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Break-Glass Gap Risk
+        tags: [mgmt:self-managed-pam]
+        suppressed_by: [mgmt:self-managed-pam-hardened]
     description: 'Break-glass emergency access for this self-managed asset has one of two problems: either (1) it depends on the same primary identity platform that it is meant to provide emergency access around, or (2) it has never actually been exercised.'
     impact: 'If this risk remains unmitigated, the break-glass procedure can fail during the exact outage or compromise of the primary platform that it was designed for.'
     cheat_sheet: https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access
@@ -472,6 +537,10 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Workload Identity Overprivilege Risk
+        tags: [mgmt:workload-identity-assigned]
+        suppressed_by: [mgmt:workload-identity-least-privilege]
     description: 'This asset''s managed identity, service principal, or service account is over-privileged in one of two ways. First, it holds roles wider than its function needs, such as Contributor or Owner at a broad scope. Second, its token is reachable through the metadata service or an automounted token.'
     impact: 'If this risk remains unmitigated, compromising the workload turns directly into control-plane access. The attacker can create credentials, assign roles, or read every vault and store the identity reaches, whether or not the application was the target.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
@@ -511,6 +580,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: weakness-shown
+    triggers:
+      - title: Root Waiver
+        tags: [exception:runs-as-root]
     description: 'This container runs as the root user (UID 0), rather than with the least privilege that its function requires. Elevated Linux capabilities, however, are covered separately by the dangerous-container-capabilities rule.'
     impact: 'If this risk remains unmitigated, an attacker who compromises the container has a substantially easier path to escalating privileges on the underlying node.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html
@@ -733,6 +805,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Marking Validation Risk
+        tags: [cds:low-side-submitter]
     description: 'Before submitting content to the CDS for low-to-high transfer, the application validates that classification markings exist. However, it cannot verify that those markings are correct.'
     impact: 'If this risk remains unmitigated, incorrectly classified content can reach the CDS and result in a formal data spill.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
@@ -763,6 +838,11 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Audit Trail Risk
+        tags: [cds:low-side-submitter]
+      - title: CDS High-Side Audit Trail Risk
+        tags: [cds:high-side-submitter]
     description: 'Classification correctness on the low-to-high transfer path is a human judgment that the application cannot enforce technically. Thus, the application''s main contribution to spillage prevention is the completeness of the audit trail it produces.'
     impact: 'If this risk remains unmitigated, an incomplete or tampered audit trail prevents a spillage event from being reconstructed or attributed after the fact.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html
@@ -795,6 +875,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Inbound Content Risk
+        tags: [cds:low-side-receiver]
     description: 'The receiving application processes CDS-approved content from the high side with less rigorous validation than it applies to data supplied directly by users. However, CDS approval reflects releasability, not whether the content is safe to parse.'
     impact: 'If this risk remains unmitigated, an approved document can still exploit a parser vulnerability or poison the receiving application''s data store.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
@@ -827,6 +910,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Broker Injection Risk
+        tags: [cds:low-side-broker]
     description: 'The message broker that stages content between the application and the CDS interface is a critical security boundary. Direct write access to it bypasses the application''s own classification marking validation.'
     impact: 'If this risk remains unmitigated, injected content reaches the CDS or the receiving application without any application audit record of it.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html
@@ -860,6 +946,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Above-Releasable Content Risk
+        tags: [cds:high-side-submitter]
     description: 'Content proposed for downward release through the CDS relies primarily on human review. However, human review can miss above-releasable material embedded in file metadata, revision history, or embedded objects.'
     impact: 'If this risk remains unmitigated, above-releasable content that passes the CDS filter constitutes a formal downward spill that requires incident response.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
@@ -890,6 +979,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Release Authority Bypass Risk
+        tags: [cds:high-side-submitter]
     description: 'The high-side submission workflow requires approval from the release authority before content is queued for downward transfer. However, this approval gate can potentially be bypassed through flaws in the workflow logic, direct broker writes, or privilege escalation.'
     impact: 'If this risk remains unmitigated, unreviewed content can reach the CDS without ever passing the mandatory human judgment of the release authority.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
@@ -922,6 +1014,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Insider Release Abuse Risk
+        tags: [cds:high-side-submitter]
     description: 'A cleared individual who legitimately holds submitter access or release authority can knowingly use that access to move content that they know is not authorized for release. In this case, no technical control is bypassed.'
     impact: 'If this risk remains unmitigated, an authorized insider can cause an unauthorized disclosure that is identical in consequence to any other downward spill, with no compensating technical control available afterward.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
@@ -957,6 +1052,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Inbound Integrity Risk
+        tags: [cds:high-side-receiver]
     description: 'The high-side receiver processes content from the low side that the CDS validates as authorized for ingestion, but not as accurate. Thus, a compromised low-side system could send subtly manipulated data that appears legitimate.'
     impact: 'If this risk remains unmitigated, corrupted data ingested into the high-side environment can compromise the integrity of the analysis or decisions that depend on it, without triggering any content-inspection alert.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
@@ -988,6 +1086,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS High-Side Broker Risk
+        tags: [cds:high-side-broker]
     description: 'The high-side message broker that stages content for the CDS interface is a critical security boundary. Unauthorized write access to its outbound queue bypasses the release authority and sanitization gates.'
     impact: 'If this risk remains unmitigated, injected content can reach the CDS for downward release without ever passing through the controls that are meant to review it.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html
@@ -1021,6 +1122,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Covert Channel Exposure Risk
+        tags: [cds:low-side-submitter, cds:low-side-receiver, cds:high-side-submitter, cds:high-side-receiver]
     description: 'A covert channel, whether timing-based, storage-based, or feedback-based, can carry information across a CDS transfer interface without passing through the CDS content filter or being authorized by the transfer policy.'
     impact: 'If this risk remains unmitigated, a low-bandwidth but persistent exfiltration or signaling path exists that content inspection alone cannot detect.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
@@ -1052,6 +1156,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Weak TLS Configuration Risk
+        tags: [net:tls-terminator]
     description: 'This TLS termination asset supports deprecated protocol versions or weak cipher suites that known attacks, such as POODLE or SWEET32, can exploit.'
     impact: 'If this risk remains unmitigated, a network-positioned adversary can decrypt protected traffic or perform a protocol downgrade attack.'
     asvs: V12 - Secure Communication
@@ -1089,6 +1196,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: RCE Risk
+        tags: [feature:dynamic-code-execution]
     description: 'The application executes dynamic code, expressions, or templates built from user-supplied input, which creates a server-side template injection vector.'
     impact: 'If this risk remains unmitigated, an attacker can achieve remote code execution and fully compromise the container running the application.'
     asvs: V1 - Encoding and Sanitization
@@ -1113,6 +1223,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Archive Processing Risk
+        tags: [feature:file-upload-processing]
     description: 'The application extracts or decompresses user-supplied archives (for example, ZIP, TAR, or GZIP). Such archives can carry entries whose paths escape the extraction directory (zip slip), or entries that expand to exhaust disk and memory (decompression bombs).'
     impact: 'If this risk remains unmitigated, a crafted archive can overwrite files outside the extraction directory, including code or configuration the application later loads, or take the service down by exhausting disk or memory.'
     asvs: V5 - File Handling
@@ -1141,6 +1254,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: PDF Generation Injection Risk
+        tags: [feature:pdf-generation]
     description: 'The asset generates PDFs on the server by rendering HTML templates with a headless browser or an HTML-to-PDF library. During rendering, that library can resolve attacker-supplied URLs or file paths.'
     impact: 'If this risk remains unmitigated, an attacker can use injected HTML or CSS to read local files, or to reach the cloud metadata endpoint, from the rendering process.'
     asvs: V1 - Encoding and Sanitization
@@ -1174,6 +1290,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Email Header Injection Risk
+        tags: [feature:email-sending]
     description: 'The asset constructs outbound email from user-supplied input without sanitizing the recipient or header fields. As a result, it allows CRLF-based header injection.'
     impact: 'If this risk remains unmitigated, an attacker can redirect mail to unintended recipients, or turn the application into an open relay for spam and phishing.'
     asvs: V1 - Encoding and Sanitization
@@ -1206,6 +1325,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Webhook Signature Risk
+        tags: [feature:webhook-receiver]
     description: 'The asset receives inbound webhook callbacks and acts on their payloads without verifying a cryptographic signature on the request.'
     impact: 'If this risk remains unmitigated, anyone who knows the endpoint URL can send a fabricated payload and trigger business logic with attacker-controlled data.'
     asvs: V4 - API and Web Service
@@ -1238,6 +1360,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Import/Export Abuse Risk
+        tags: [feature:import-export]
     description: 'The asset supports bulk data import or export without per-record authorization checks or a bounded scope. Thus, it is exposed to formula injection, mass overwrites, and unbounded data exposure.'
     impact: 'If this risk remains unmitigated, a low-privilege user can export an entire dataset, well beyond what individual record access would allow. Alternatively, the user can overwrite authoritative records at scale.'
     asvs: V5 - File Handling / V8 - Authorization
@@ -1270,6 +1395,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: GraphQL Security Risk
+        tags: [feature:graphql-endpoint]
     description: 'The asset exposes a GraphQL API with three gaps: (1) introspection is enabled in production, (2) query depth is not limited, and (3) authorization checks may not extend to individual fields or mutations.'
     impact: 'If this risk remains unmitigated, introspection reveals the full schema, which accelerates further attacks. Additionally, a single deeply nested query can exhaust backend resources.'
     asvs: V4 - API and Web Service
@@ -1392,6 +1520,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Background Job Security Risk
+        tags: [feature:background-jobs]
     description: 'The asset processes background jobs whose parameters originate from earlier user input, without re-validating the user''s authorization when the job executes.'
     impact: 'If this risk remains unmitigated, a job can execute with permissions that the user no longer holds, or with parameters altered by anyone who has access to the queue.'
     asvs: V8 - Authorization / V2 - Validation and Business Logic
@@ -1425,6 +1556,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Cache Poisoning Risk
+        tags: [feature:caching-layer]
     description: 'The asset serves responses from an application-level cache with one of two weaknesses. Either (1) its cache keys may not include every parameter that affects the response, or (2) its cache server is reachable without authentication.'
     impact: 'If this risk remains unmitigated, one user''s cached response, including sensitive data, can be served to a different user. Alternatively, anyone on the internal network can read or write the cache server directly.'
     asvs: V14 - Data Protection
@@ -1457,6 +1591,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Plugin Risk
+        tags: [feature:third-party-plugins]
     description: 'The application allows the installation of third-party marketplace plugins that execute code directly within the application''s core process.'
     impact: 'If this risk remains unmitigated, a malicious or supply-chain-compromised plugin runs with the full privileges of the application, which enables a complete compromise.'
     asvs: V15 - Secure Coding and Architecture
@@ -1490,6 +1627,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: VDI Risk
+        tags: [feature:vdi-path]
     description: 'This asset''s VDI session allows clipboard redirection between the remote session and the local endpoint. However, most network-layer DLP controls do not inspect that channel.'
     impact: 'If this risk remains unmitigated, a malicious insider can exfiltrate data through the clipboard without generating any network-layer alert.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
@@ -1517,6 +1657,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: API Abuse Risk
+        tags: [feature:public-api-endpoint]
     description: 'The application exposes an internet-facing API without rate limiting, pagination, or computational throttling.'
     impact: 'If this risk remains unmitigated, an attacker can degrade the service, exhaust database resources, or drive up cloud consumption costs.'
     asvs: V2 - Validation and Business Logic
@@ -1542,6 +1685,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: API Inventory Risk
+        tags: [feature:public-api-endpoint]
     description: 'The API surface includes endpoints or versions that remain reachable but fall outside the organization''s current inventory, documentation, and patching and monitoring scope. Specifically, these are undocumented, deprecated, or non-production (beta, staging, or debug) endpoints or versions.'
     impact: 'If this risk remains unmitigated, an old API version keeps the vulnerabilities and weaker controls it was frozen with, and gets none of the current version''s monitoring, patching, or rate limiting. Because it is not inventoried, nobody notices it is still reachable.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Attack_Surface_Analysis_Cheat_Sheet.html
@@ -1573,6 +1719,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Business Flow Abuse Risk
+        tags: [feature:sensitive-business-flow]
     description: 'This asset implements a multi-step business process worth automating at scale, such as bulk account creation, scalping, claim submission, or coupon redemption, with no control that tells human use from automated abuse. Unlike Public API Abuse, this concerns the flow''s business value, even at ordinary request rates.'
     impact: 'If this risk remains unmitigated, an adversary can automate a legitimate business process at a volume no human could reach, and extract value (such as inventory, credentials, or approved applications) the flow was never designed to yield at scale.'
     asvs: V2 - Validation and Business Logic
@@ -1605,6 +1754,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Unsafe API Consumption Risk
+        tags: [net:external-api-consumer]
     description: 'This asset calls an external, third-party API and trusts the response''s content and schema without validation. Unlike Server-Side Request Forgery, where the request is hijacked, this concerns trusting a response from the intended, legitimate target.'
     impact: 'If this risk remains unmitigated, a compromised, misconfigured, or buggy upstream API can push unexpected data shapes, oversized payloads, or malicious content straight into this asset''s processing logic.'
     asvs: V4 - API and Web Service
@@ -1781,6 +1933,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: high
     finding_class: weakness-shown
+    triggers:
+      - title: OT Actuation Boundary Risk
+        tags: [ai:ot-adjacent-output]
     description: 'This AI system''s output has a path to an operational technology actuator or a safety-critical process, with no technical human authorization gate in between that the AI cannot bypass.'
     impact: 'If this risk remains unmitigated, a model failure, whether a hallucination, a prompt injection, or adversarial manipulation, can directly trigger a physical-world safety incident with no human decision point to catch it.'
     aisvs: "C9.2 - High-Impact Action Approval and Irreversibility Controls / C9.6 - Shutdown and Graceful Degradation"
@@ -1809,6 +1964,10 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Air-Gapped Model Integrity Risk
+        tags: [ai:air-gapped-model-delivery]
+        suppressed_by: [ai:model-package-signed]
     description: 'A model destined for a disconnected enclave is verified as a single signed package only at the point of initial transfer, rather than at every load.'
     impact: 'If this risk remains unmitigated, a substituted or tampered model artifact inside the enclave has no external signal to catch it. In other words, nothing short of per-load cryptographic verification can detect it.'
     aisvs: "C3.1 - Model Authorization & Integrity"
@@ -1839,6 +1998,10 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Third-Party Model API Risk
+        tags: [ai:third-party-model-api]
+        suppressed_by: [ai:vendor-model-governed]
     description: 'This asset sends requests to a vendor-hosted foundation model API with three gaps: (1) no restriction on which data classifications may be transmitted, (2) no confirmed opt-out from training use, and (3) no recurring review of the vendor''s security posture.'
     impact: 'If this risk remains unmitigated, sending CUI to the vendor API can constitute a disclosure of data to a third party that the organization does not control.'
     aisvs: "C5.2 - AI Resource Authorization & Classification / C3.2 - Model Validation & Testing"
@@ -1870,6 +2033,10 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: AI Overreliance Risk
+        tags: [ai:decision-support-output]
+        suppressed_by: [ai:output-confidence-disclosed]
     description: 'This asset presents AI-generated output to a human as input to a consequential decision. However, it provides no confidence indicator, citation or provenance, or mandatory verification step to help the human catch a confidently wrong (hallucinated) answer.'
     impact: 'If this risk remains unmitigated, a decision-maker can act on fluent but wrong AI output, such as misclassifying data or authorizing an action based on a fabricated summary of CUI. Nothing distinguishes a grounded answer from a hallucinated one.'
     aisvs: "C7.2 - Hallucination Detection & Mitigation / C7.4 - Source Attribution & Citation Integrity"
@@ -1934,6 +2101,10 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Agent Skills Risk
+        tags: [ai:skills-enabled]
+        suppressed_by: [ai:skills-vetted]
     description: 'This agent loads skills (packaged instructions, manifests, and scripts that direct its tools) from sources that are not vetted, pinned, or scanned. Thus, a malicious, tampered, or drifted skill becomes part of how the agent behaves.'
     impact: 'If this risk remains unmitigated, a malicious skill can direct the agent to exfiltrate data, misuse its tools, or follow an attacker''s instructions with the agent''s permissions, across every deployment that loads it.'
     asvs: V15 - Secure Coding and Architecture
@@ -1963,6 +2134,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Labeler Overexposure Risk
+        tags: [ai:human-labeling]
     description: 'People outside the system''s normal access, such as data labelers, annotation contractors, red-teamers, or human reviewers, see raw training data, prompts, or outputs from this asset, often through third-party platforms and without the clearance or handling controls the data requires.'
     impact: 'If this risk remains unmitigated, a workforce that the system''s owners do not control views, copies, or leaks sensitive records, CUI, or personal data outside the boundary the data was confined to.'
     asvs: V14 - Data Protection
@@ -1993,6 +2167,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Endpoint AI Overreach Risk
+        tags: [ai:endpoint-assistant]
     description: 'An AI assistant, such as a desktop copilot, a browser extension, or an AI-enabled IDE, runs on user endpoints with broad access to local files, open pages, the clipboard, or the screen, and sends what it sees to a model service.'
     impact: 'If this risk remains unmitigated, endpoint data never meant for an AI service (documents, credentials, or other applications'' screens) leaves the boundary, and a malicious page or file can steer the assistant into acting for the user.'
     asvs: V14 - Data Protection
@@ -2085,6 +2262,10 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: DLP Egress Gap Risk
+        tags: [feature:import-export]
+        suppressed_by: [ops:dlp-egress-inspected]
     description: 'At least one of this asset''s data egress paths, namely bulk export, attachments, or file transfer, is not inspected against data classification labels before content leaves.'
     impact: 'If this risk remains unmitigated, a malicious insider or a compromised account can move CUI out through a legitimate export feature without triggering any control.'
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/60/v1/r1/final
@@ -2112,6 +2293,10 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Media Downgrade Gap Risk
+        tags: [cds:high-side-submitter, cds:high-side-broker]
+        suppressed_by: [data:downgrade-procedure-documented]
     description: 'Media moved from a higher-classification enclave to a lower one is handled under a generic sanitization procedure, rather than a distinct, verified downgrading process.'
     impact: 'If this risk remains unmitigated, residual higher-classification content that survives an incomplete downgrade is disclosed directly into a lower-classification environment.'
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/60/v1/r1/final
@@ -2138,6 +2323,10 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Re-Identification Risk
+        tags: [data:release-candidate]
+        suppressed_by: [data:reidentification-tested]
     description: 'A dataset slated for release has been de-identified. However, it has never been tested against a motivated-intruder re-identification attempt that uses auxiliary data an adversary could reasonably access.'
     impact: 'If this risk remains unmitigated, a dataset believed to be anonymized can be re-identified after release, which constitutes a privacy disclosure.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html
@@ -2164,6 +2353,10 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Missing DRM Risk
+        tags: [data:release-candidate]
+        suppressed_by: [data:rights-managed]
     description: 'A file released beyond its originating boundary carries no persistent rights binding that travels with the copy.'
     impact: 'If this risk remains unmitigated, the releasing organization has no technical means to restrict, expire, or revoke access to a released copy after the fact.'
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/60/v1/r1/final
@@ -2183,6 +2376,10 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: FIPS Compliance Check
+        tags: [net:tls-terminator]
+        suppressed_by: [compliance:fips-validated]
     description: 'This asset performs cryptographic operations without confirmed use of a FIPS-validated module.'
     impact: 'If this risk remains unmitigated, the finding independently blocks IL5 authorization, regardless of the underlying algorithm''s strength.'
     asvs: V11 - Cryptography
@@ -2219,6 +2416,10 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: API Abuse Logging Gap Risk
+        tags: [feature:public-api-endpoint]
+        suppressed_by: [ops:api-abuse-logging-enabled]
     description: 'This public API endpoint does not log the request patterns that indicate enumeration or abuse, such as sequential probing of object IDs or repeated authorization failures from one caller.'
     impact: 'If this risk remains unmitigated, an attacker who paces requests below the rate limit produces no throttling event and remains invisible to the SOC.'
     asvs: V16 - Security Logging and Error Handling
@@ -2311,6 +2512,10 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Credential Blast Radius Risk
+        tags: [sec:secrets-broker, data:credential]
+        suppressed_by: [ir:credential-inventory-documented]
     description: 'If this asset''s credentials were compromised, no inventory exists that could identify and rotate every consumer of them without an improvised discovery effort during the response itself.'
     impact: 'If this risk remains unmitigated, a credential that is missed during rotation, because it was never inventoried, gives an adversary a way back in after the incident is declared contained.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
@@ -2421,6 +2626,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Backup Integrity Risk
+        tags: [ops:requires-backup]
     description: 'The asset is flagged as requiring backup for DR and COOP. However, the backups'' integrity, encryption, access control, and recovery testing have not been verified.'
     impact: 'If this risk remains unmitigated, a ransomware attack or an infrastructure failure can result in permanent data loss, because the backups'' actual recoverability was never confirmed.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
@@ -2453,6 +2661,10 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Backup Admin Separation Risk
+        tags: [ops:requires-backup]
+        suppressed_by: [ops:backup-admin-segregated]
     description: 'Either (1) backup platform administrators share an identity with production administrators, or (2) destructive backup operations are not protected by dual authorization.'
     impact: 'If this risk remains unmitigated, a single compromised production admin account can delete the very backups meant to recover from that compromise.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
@@ -2481,6 +2693,10 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Backup Immutability Risk
+        tags: [ops:requires-backup]
+        suppressed_by: [ops:backup-immutable]
     description: 'The backup store uses a retention lock that a sufficiently privileged account can shorten or remove. In other words, it is not a compliance-mode lock, which no account can alter before the retention period expires.'
     impact: 'If this risk remains unmitigated, a privileged account, including one obtained by an attacker, can delete backups within the stated retention window.'
     cheat_sheet: https://www.cisa.gov/stopransomware/ransomware-guide
@@ -2506,6 +2722,10 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Backup Key Rotation Risk
+        tags: [ops:requires-backup]
+        suppressed_by: [ops:backup-key-rotation-aligned]
     description: 'This asset''s backup encryption keys have no documented rotation cadence tied to the longest retention period of any backup copy.'
     impact: 'If this risk remains unmitigated, a key that is rotated without regard to retention leaves older backups permanently undecryptable. Furthermore, the problem stays invisible until someone attempts a restore from those backups.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html
@@ -2530,6 +2750,10 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: RTO/RPO Gap Risk
+        tags: [ops:requires-backup]
+        suppressed_by: [ops:recovery-objectives-defined]
     description: 'This asset has no documented RTO and RPO derived from its criticality tier, or its declared figures have never been validated against an actual restore test.'
     impact: 'If this risk remains unmitigated, an actual incident reveals the asset''s true recovery time and data-loss window for the first time, when the gap can no longer be closed quietly.'
     cheat_sheet: https://www.cisa.gov/stopransomware/ransomware-guide
@@ -2557,6 +2781,10 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Untested Restore Risk
+        tags: [ops:requires-backup]
+        suppressed_by: [ops:backup-recovery-tested]
     description: 'Backups for this asset pass integrity checks. However, no one has actually performed a restoration using only the written procedure, rather than institutional knowledge.'
     impact: 'If this risk remains unmitigated, an incomplete or outdated restoration procedure is discovered during an actual incident, which is the worst possible time to discover it.'
     cheat_sheet: https://www.cisa.gov/stopransomware/ransomware-guide
@@ -2584,6 +2812,10 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: SaaS Backup Gap Risk
+        tags: [ops:vendor-hosted-service]
+        suppressed_by: [ops:saas-export-configured]
     description: 'This asset is a SaaS tenant or a vendor-hosted service that the enterprise backup platform cannot enroll, and no export job routes its data into enterprise-controlled storage.'
     impact: 'If this risk remains unmitigated, the asset has no recovery path at all if the vendor tenant is deleted, compromised, or becomes unavailable.'
     cheat_sheet: https://www.cisa.gov/stopransomware/ransomware-guide
@@ -2615,6 +2847,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: weakness-shown
+    triggers:
+      - title: EOL Component Waiver
+        tags: [exception:eol-component]
     description: 'A software component within the ATO boundary has reached end of life, and its vendor no longer provides security patches for it.'
     impact: 'If this risk remains unmitigated, the component accumulates unpatched CVEs indefinitely. Thus, any newly discovered vulnerability in it is effectively a zero-day for as long as it remains in the boundary.'
     asvs: V15 - Secure Coding and Architecture

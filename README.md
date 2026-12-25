@@ -20,7 +20,8 @@ The repository has two parts: the shared framework, and the application models t
 | `.github/workflows/` | The analysis pipeline, the custom engine's unit tests, and artifact cleanup. |
 
 The built-in and script rules run inside a fork of Threagile (`jessestarkey/threagile`), which
-the pipeline builds as a Docker image.
+the pipeline builds as a Docker image from a pinned commit (`THREAGILE_FORK_REF` in the
+workflows).
 
 ## Pipeline
 

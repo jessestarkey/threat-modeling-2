@@ -5,8 +5,8 @@ also discovers and runs these as-is. Run from the repo root:
 
     python -m unittest discover -s models/central-security-repo/core-policies/tests -v
 
-Most checks here are generic, derived from the engine's own source, so a new tag-triggered rule
-is covered the moment it is wired in:
+Most checks here are generic, derived from the library's `triggers` and the engine's own source, so
+a new tag-triggered rule is covered the moment it is wired in:
   * every trigger tag fires something on its own, and every suppression tag suppresses something;
   * every injected key has a library definition, and every definition is injected somewhere;
   * every tag the engine reads is documented.
@@ -39,8 +39,15 @@ DOCUMENTED_TAGS = set(
     yaml.safe_load((LIBRARIES / "03-tags-lib.yml").read_text(encoding="utf-8"))["tags_available"]
 )
 
+# Tag-only categories state their tags in the library, while the rest are branches in the engine,
+# so the tag sets below are the union of both.
+LIBRARY_TRIGGERS = [(key, trigger) for key, definition in DEFINITIONS.items()
+                    for trigger in definition.get("triggers") or []]
+LIBRARY_TRIGGER_TAGS = {tag for _, trigger in LIBRARY_TRIGGERS for tag in trigger["tags"]}
+LIBRARY_SUPPRESSION_TAGS = {tag for _, trigger in LIBRARY_TRIGGERS for tag in trigger.get("suppressed_by") or []}
+
 TAG_LITERAL = r"'([a-z0-9]+:[a-z0-9.-]+)'"
-ENGINE_TAGS = set(re.findall(TAG_LITERAL, ENGINE_SOURCE))
+ENGINE_TAGS = set(re.findall(TAG_LITERAL, ENGINE_SOURCE)) | LIBRARY_TRIGGER_TAGS | LIBRARY_SUPPRESSION_TAGS
 # The system-wide checks are a table rather than inject() calls, so they are read from it.
 PROGRAM_TAGS = {tag for _, _, tag, _ in inject_risks.SYSTEM_CHECKS}
 ENGINE_TAGS |= PROGRAM_TAGS | {applies for _, _, _, applies in inject_risks.SYSTEM_CHECKS
@@ -48,13 +55,14 @@ ENGINE_TAGS |= PROGRAM_TAGS | {applies for _, _, _, applies in inject_risks.SYST
 # A suppression tag is only ever checked for absence. A tag checked both ways (e.g.
 # ai:indirect-prompt-input, whose absence also stops a second branch injecting the same finding)
 # is a trigger.
-POSITIVE_TAGS = set(re.findall(TAG_LITERAL + r" in tags", ENGINE_SOURCE))
-SUPPRESSION_TAGS = (set(re.findall(TAG_LITERAL + r" not in tags", ENGINE_SOURCE)) | PROGRAM_TAGS) - POSITIVE_TAGS
+POSITIVE_TAGS = set(re.findall(TAG_LITERAL + r" in tags", ENGINE_SOURCE)) | LIBRARY_TRIGGER_TAGS
+SUPPRESSION_TAGS = (set(re.findall(TAG_LITERAL + r" not in tags", ENGINE_SOURCE)) | PROGRAM_TAGS
+                    | LIBRARY_SUPPRESSION_TAGS) - POSITIVE_TAGS
 TRIGGER_TAGS = ENGINE_TAGS - SUPPRESSION_TAGS
 ENGINE_TAG_PREFIXES = set(re.findall(r"startswith\('([a-z0-9]+:)'\)", ENGINE_SOURCE))
 SYSTEM_CHECK_TITLES = {cid for cid, _, _, _ in inject_risks.SYSTEM_CHECKS}
 INJECTED_KEYS = set(re.findall(r'inject\(\s*"([^"]+)"', ENGINE_SOURCE)) | {
-    cid for cid, _, _, _ in inject_risks.SYSTEM_CHECKS}
+    cid for cid, _, _, _ in inject_risks.SYSTEM_CHECKS} | {key for key, _ in LIBRARY_TRIGGERS}
 
 REQUIRED_FIELDS = (
     "id", "baseline_likelihood", "baseline_impact", "description", "impact",
@@ -106,11 +114,13 @@ def probe_asset(tags, **fields):
     return asset
 
 
-def run_engine(*assets, mission_criticality="mission-support", trust_boundaries=None, criticality_key="mission_criticality"):
+def run_engine(*assets, mission_criticality="mission-support", trust_boundaries=None,
+               criticality_key="mission_criticality", raw=False):
     """Run inject_risks on a model of the given assets.
 
     Returns {category title: {risk name: risk entry}}, i.e. every finding keyed by its category
-    and its per-call-site risk name ("<title> at <asset>").
+    and its per-call-site risk name ("<title> at <asset>"). With raw, returns the injected
+    categories as written to the model.
     """
     model = {
         "title": "harness",
@@ -127,6 +137,8 @@ def run_engine(*assets, mission_criticality="mission-support", trust_boundaries=
         with contextlib.redirect_stdout(io.StringIO()):
             inject_risks.inject_risks(str(source), str(output))
         result = yaml.safe_load(output.read_text(encoding="utf-8"))
+    if raw:
+        return result.get("custom_risk_categories") or []
     return {
         category["title"]: dict(category.get("risks_identified") or {})
         for category in result.get("custom_risk_categories") or []
@@ -166,6 +178,36 @@ class LibraryIntegrity(unittest.TestCase):
             if definition.get("asvs"):
                 with self.subTest(definition=key):
                     self.assertLessEqual(set(definition["asvs"].split(" / ")), ASVS_CHAPTERS)
+
+    def test_triggers_are_well_formed(self):
+        # The engine's loader stops on a malformed trigger, so loading the library is the check.
+        # Risk names must also be unique, since two triggers sharing one would overwrite each
+        # other's finding on an asset that matches both.
+        loaded = inject_risks.load_risk_definitions()
+        self.assertEqual(sum(len(d.get("triggers") or []) for d in loaded.values()), len(LIBRARY_TRIGGERS))
+        titles = [trigger["title"] for _, trigger in LIBRARY_TRIGGERS]
+        self.assertEqual(sorted({t for t in titles if titles.count(t) > 1}), [])
+        for key, trigger in LIBRARY_TRIGGERS:
+            with self.subTest(definition=key, trigger=trigger["title"]):
+                self.assertFalse(set(trigger["tags"]) & set(trigger.get("suppressed_by") or []))
+
+    def test_engine_only_fields_stay_out_of_the_model(self):
+        # Threagile ignores unknown category keys, so a leaked field would not fail there.
+        result = run_engine(probe_asset(TRIGGER_TAGS), raw=True)
+        self.assertTrue(result)
+        for category in result:
+            with self.subTest(category=category["title"]):
+                self.assertFalse(set(category) & set(inject_risks.ENGINE_ONLY_FIELDS))
+
+    def test_a_category_can_set_its_data_breach_probability(self):
+        key = "Unauthorized Marketplace Plugin"
+        definitions = inject_risks.load_risk_definitions()
+        definitions[key]["data_breach_probability"] = "probable"
+        with mock.patch.object(inject_risks, "load_risk_definitions", lambda: definitions):
+            result = run_engine(probe_asset(["feature:third-party-plugins", "feature:vdi-path"]))
+        self.assertEqual({r["data_breach_probability"] for r in result[key].values()}, {"probable"})
+        self.assertEqual({r["data_breach_probability"] for r in result["VDI Clipboard Data Exfiltration"].values()},
+                         {"possible"})
 
     def test_definition_ids_are_unique(self):
         ids = [definition["id"] for definition in DEFINITIONS.values()]

@@ -291,9 +291,11 @@ Malicious Code chapters for that reason, since their requirements were either ou
 verifiable in an application. Those rules rely on their NIST SP 800-53 or other references instead,
 and the report omits an empty line.
 
-**Custom engine.** `inject_risks.py` matches each technical asset's tags against its categories
+**Custom engine.** `inject_risks.py` matches each technical asset against its categories
 and writes each match into the model's `custom_risk_categories`, with Likelihood, Impact, and
-Severity computed for that asset. Each category's baseline is grounded in CWE's "Likelihood of
+Severity computed for that asset. A category that a tag alone decides states its trigger and
+suppression tags in its `triggers` list in `09-custom-risks-lib.yml`, while a category that reads a
+native field, a link, or a trust boundary is a branch in the engine. Each category's baseline is grounded in CWE's "Likelihood of
 Exploit" or the matching OWASP Top 10 entry where a real mapping exists, and in expert judgment
 where none does. The baseline carries most of the signal, while the steps are small and bounded.
 Some categories also take a one-level rule-specific step from a model fact, such as a guardrail

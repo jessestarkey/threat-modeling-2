@@ -3434,12 +3434,12 @@ a named technology, the entry says so.
 
 However, no source is tied to one table, since each can produce a Technology, an Attribute, or a
 Behavior. A tag, in particular, is only this organization's general-purpose labeling mechanism,
-read by `inject_risks.py`'s trigger logic. For example, `ai:agent-framework` names a kind of
-component (the Technology "AI Agent Framework"), `mgmt:self-managed-identity` names a state a
-component is in (the Attribute "Self-Managed Identity Infrastructure"), and `ai:user-prompt-input`
-names something a component does (the Behavior "Free-Form Prompt Input"). Thus, the table a value
-lands in depends on whether it names a *what*, a *property of a what*, or *what it does*, not on
-which source produced it.
+read by `inject_risks.py`'s trigger logic. For example, `ai:third-party-model-api` names a kind of
+component (the Technology "Third-Party Foundation Model API"), `mgmt:self-managed-identity` names a
+state a component is in (the Attribute "Self-Managed Identity Infrastructure"), and
+`ai:user-prompt-input` names something a component does (the Behavior "Free-Form Prompt Input").
+Thus, the table a value lands in depends on whether it names a *what*, a *property of a what*, or
+*what it does*, not on which source produced it.
 
 ## Technologies
 
@@ -3568,7 +3568,6 @@ which source produced it.
 | Policy Exception: Container Runs as Root | Tag `exception:runs-as-root`: the container executes as UID 0 or with elevated Linux capabilities, requiring an AO waiver. | Organization-specific category |
 | Policy Exception: Direct Admin Access | Tag `exception:direct-admin-access`: the VM has SSH/RDP exposed directly rather than routed through a bastion host or JIT access, requiring an AO waiver. | Organization-specific category |
 | Policy Exception: EOL Software | Tag `exception:eol-component`: the asset includes a software component that has reached end-of-life and no longer receives security patches, requiring an AO waiver. | Organization-specific category |
-| Policy Exception: Internal Cleartext Transit | Tag `exception:cleartext-internal`: the asset transmits or receives data in plaintext over the internal network, requiring an AO waiver. | Organization-specific category |
 | Policy Exception: Local Authentication | Tag `exception:local-auth-fallback`: the asset maintains a local credential store that bypasses the enterprise identity provider and mandatory MFA/CAC, requiring an AO (Authorizing Official) waiver. | Organization-specific category |
 | Privacy Impact Assessment (Missing) | The absence of a current Privacy Impact Assessment (PIA), the documentation required by the E-Government Act Section 208 wherever PII is handled. | Organization-specific category |
 | Public API (No Abuse-Pattern Logging) | A Public API with no logging of enumeration attempts or repeated authorization failures. | Organization-specific category |

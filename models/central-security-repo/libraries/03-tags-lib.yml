@@ -4,7 +4,8 @@
 # This library lists every tag available for technical assets, communication
 # links, trust boundaries, shared runtimes, and data assets: the classification
 # tags and the feature:, ops:, net:, cds:, exception:, ai:, and icon:
-# namespaces. Every tag that inject_risks.py checks for is documented here.
+# namespaces. Every tag that the custom risk engine checks for is documented
+# here.
 #
 # USAGE:
 #   1. Review your system's technical asset tags and machine types.
@@ -13,12 +14,14 @@
 #      referenced tag in overall tag list") if an asset uses a tag that is not
 #      declared there.
 #   3. Each tag's trailing comment gives its meaning and, where relevant, the
-#      inject_risks.py trigger it feeds.
+#      risk it triggers or suppresses.
 #
 # KEEPING IN STEP:
-#   inject_risks.py never opens this file, since its tag checks are literal
-#   strings in its own code. Thus, keeping a tag's description here in step
-#   with the rule that reads it is a convention that nothing enforces.
+#   The engine never opens this file. It reads its tags from the `triggers` of
+#   09-custom-risks-lib.yml and from the branches of inject_risks.py. A test
+#   (test_inject_risks.py) fails when the engine reads a tag that is missing
+#   here. However, nothing checks a tag's description against the rule that
+#   reads it, so the two are kept in step by hand.
 # ==============================================================================
 
 tags_available:
@@ -198,13 +201,9 @@ tags_available:
   # component. Tags are grouped by the ATLAS/MAESTRO attack surface they map to.
   # =============================================================================
 
-  # --- Inference and Access Surface ---
-
   # --- Prompt and Input Attack Surface ---
   - ai:user-prompt-input     # Asset accepts free-form natural language input directly from end-users fed to an LLM
   - ai:indirect-prompt-input # Asset processes content from third-party/external/user-controlled sources interpreted by an LLM (such as emails, web pages, documents, search results, calendar events)
-
-  # --- RAG and Knowledge Base Surface ---
 
   # --- Agentic and Tool-Use Surface ---
   # Tool reach is modeled as links from the agent (or the tool server) to the asset a tool acts on,
@@ -216,15 +215,8 @@ tags_available:
   - ai:human-labeling      # Labelers, annotators, red-teamers or human reviewers see this asset's data, prompts or outputs. Trigger for the ai-labeler-overexposure risk
   - ai:endpoint-assistant  # AI assistant on user endpoints or in the browser with local file/page/screen access. Trigger for the ai-endpoint-assistant-overreach risk
 
-  # --- Training and Data Pipeline Surface ---
-
-  # --- Supply Chain Surface ---
-
-  # --- Evaluation and Observability Surface (MAESTRO L5) ---
-
-  # --- Security AI as Target (MAESTRO L6) ---
-
-  # --- Agent Ecosystem and Identity (MAESTRO L7) ---
+  # The retrieval, training, supply chain, evaluation, and agent identity surfaces carry no tags,
+  # since their rules read the asset's ai-* technology instead.
 
   # --- Operational and Deployment Hardening Surface ---
   # Trigger tags that mark an exposure, with the matching confirmation tags that suppress it.
@@ -233,8 +225,8 @@ tags_available:
   - ai:model-package-signed      # Model package (weights, tokenizer, config, manifest) is signed with an externally-held key and verified at every load. Suppresses the air-gapped-model-package-integrity-gap risk
   - ai:third-party-model-api     # Asset sends requests to a vendor-hosted foundation model API. Trigger for the ungoverned-third-party-model-api risk
   - ai:vendor-model-governed     # Data-transmission classification restriction, training-use opt-out, credential vaulting, and recurring vendor security-posture review are all confirmed for this vendor model API. Suppresses the ungoverned-third-party-model-api risk
-  - ai:decision-support-output   # Asset's AI-generated output is presented to a human as input to a consequential decision (not just casual/low-stakes chat). Trigger for the ai-overreliance-misinformation risk
-  - ai:output-confidence-disclosed # AI-generated output feeding decisions carries citations, confidence indicators, or a mandatory human-verification step before the decision is finalized. Suppresses the ai-overreliance-misinformation risk
+  - ai:decision-support-output   # Asset's AI-generated output is presented to a human as input to a consequential decision (not just casual/low-stakes chat). Trigger for the ai-overreliance-trust-exploitation risk
+  - ai:output-confidence-disclosed # AI-generated output feeding decisions carries citations, confidence indicators, or a mandatory human-verification step before the decision is finalized. Suppresses the ai-overreliance-trust-exploitation risk
 
   # =============================================================================
   # DIAGRAM ICON TAGS
