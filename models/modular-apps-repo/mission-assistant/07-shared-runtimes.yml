@@ -1,0 +1,19 @@
+# ==============================================================================
+# MISSION ASSISTANT: 07-shared-runtimes.yml
+# The node pool that the containerized workloads share.
+# ==============================================================================
+
+shared_runtimes:
+  Assistant Node Pool:
+    id: assistant-node-pool
+    description: The cluster node pool that runs the assistant's containers.
+    tags:
+    - scope:ato-boundary
+    technical_assets_running:
+    - chat-ui
+    - agent-orchestrator
+    - guardrails
+    - ai-gateway
+    - rag-pipeline
+    - rag-ingest-pipeline
+    - tool-server

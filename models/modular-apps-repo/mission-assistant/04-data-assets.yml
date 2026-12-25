@@ -1,0 +1,114 @@
+# ==============================================================================
+# MISSION ASSISTANT: 04-data-assets.yml
+# The data the assistant handles.
+# ==============================================================================
+
+data_assets:
+  Prompts and Responses:
+    id: prompts-and-responses
+    description: User prompts and the assistant's answers, which can quote CUI.
+    usage: business
+    tags:
+    - data:payload
+    - auth:human
+    origin: Mission users
+    owner: Mission Assistant Team
+    quantity: many
+    confidentiality: confidential
+    integrity: important
+    availability: operational
+    justification_cia_rating: Rated for the mission content it carries, which is CUI at most.
+  Knowledge Corpus:
+    id: knowledge-corpus
+    description: Mission documents that the ingest pipeline indexes for retrieval.
+    usage: business
+    tags:
+    - data:payload
+    origin: Program document repository
+    owner: Mission Assistant Team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Rated for the mission content it carries, which is CUI at most.
+  Document Embeddings:
+    id: document-embeddings
+    description: Vector embeddings of the knowledge corpus, with source text chunks.
+    usage: business
+    tags:
+    - data:payload
+    origin: RAG ingest pipeline
+    owner: Mission Assistant Team
+    quantity: very-many
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: Rated for the mission content it carries, which is CUI at most.
+  Agent Memory Records:
+    id: agent-memory-records
+    description: Conversation history and facts the agent keeps across sessions.
+    usage: business
+    tags:
+    - data:payload
+    origin: Agent orchestrator
+    owner: Mission Assistant Team
+    quantity: many
+    confidentiality: confidential
+    integrity: critical
+    availability: operational
+    justification_cia_rating: Rated for the mission content it carries, which is CUI at most.
+  Tool Requests and Results:
+    id: tool-requests-and-results
+    description: Tool calls the agent issues, such as ticket updates, and their results.
+    usage: business
+    tags:
+    - data:payload
+    - auth:npe
+    origin: Agent orchestrator
+    owner: Mission Assistant Team
+    quantity: many
+    confidentiality: restricted
+    integrity: critical
+    availability: important
+    justification_cia_rating: Rated for the mission content it carries, which is CUI at most.
+  Model API Credentials:
+    id: model-api-credentials
+    description: Keys the AI gateway uses to call the model endpoint.
+    usage: business
+    tags:
+    - data:credential
+    - auth:npe
+    origin: Secrets store
+    owner: Mission Assistant Team
+    quantity: very-few
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Rated for the mission content it carries, which is CUI at most.
+  User Session Tokens:
+    id: user-session-tokens
+    description: OIDC tokens that identify the signed-in user.
+    usage: business
+    tags:
+    - data:credential
+    - auth:human
+    origin: Entra ID
+    owner: Mission Assistant Team
+    quantity: many
+    confidentiality: confidential
+    integrity: critical
+    availability: operational
+    justification_cia_rating: Rated for the mission content it carries, which is CUI at most.
+  AI Telemetry:
+    id: ai-telemetry
+    description: Traces of prompts, responses, and tool calls kept for monitoring.
+    usage: business
+    tags:
+    - data:payload
+    origin: AI workloads
+    owner: Mission Assistant Team
+    quantity: many
+    confidentiality: confidential
+    integrity: operational
+    availability: operational
+    justification_cia_rating: Rated for the mission content it carries, which is CUI at most.

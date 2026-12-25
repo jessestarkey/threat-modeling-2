@@ -26,10 +26,48 @@ threat_landscape:
 
 technical_overview:
   description: >
-    Confluence is deployed as a containerized application within an Azure Kubernetes Service (AKS) cluster, utilizing an Nginx Ingress Controller
-    for traffic routing and TLS termination. The architecture relies on an externalized managed database for persistence and integrates with Entra ID
-    via OIDC/SAML for centralized identity management. Security is enforced through Kubernetes network policies to isolate namespace traffic and a
-    dedicated secret store for managing sensitive integration credentials.
+    Deployment: Confluence runs as a container in its own namespace on the Prod AKS cluster
+    in Azure Government. It keeps page content in an Azure Database for PostgreSQL instance
+    and attachments in an Azure file store, and it takes its secrets from Azure Key Vault.
+    Users reach it from the internet, either through a web browser or through Azure Virtual
+    Desktop.
+
+    Identity: Web users authenticate against Keycloak, the federated identity provider.
+    First, the End User Web Client sends the user's credentials to the Keycloak Application
+    Gateway, which forwards them through the Azure Firewall and the Nginx Ingress Pod to
+    Keycloak. Second, Keycloak verifies them against the Keycloak Identity Store, a
+    PostgreSQL pod in the same namespace, and issues the session token. Third, Confluence
+    calls Keycloak directly, pod to pod, to exchange the authorization code for that token
+    and to fetch the keys that validate it. Users of Azure Virtual Desktop authenticate
+    against Entra ID instead, directly from the End User AVD Client.
+
+    Network: Every request from outside the system passes one inspection chain. A web
+    request enters at the Confluence Application Gateway, or at the Keycloak Application
+    Gateway for a sign-in, where the web application firewall inspects it and TLS
+    terminates. It then crosses the Azure Firewall in the hub VNet and reaches the Nginx
+    Ingress Pod, which routes it to the Confluence or the Keycloak namespace. A virtual
+    desktop session takes a second route. The End User AVD Client connects to the AVD
+    Session Host over an encrypted desktop stream, and the session host's traffic joins the
+    chain at the Azure Firewall.
+
+    Mission, page and attachment access: The Nginx Ingress Pod forwards an authenticated
+    request to Confluence. Confluence reads and writes page content, metadata, and user
+    profiles in the Postgres Database over an encrypted SQL connection. It reads and writes
+    attachments over encrypted SMB, through the Azure File Store Private Endpoint to the
+    Azure File Store, so that traffic stays off the public internet.
+
+    Mission, secret retrieval: Confluence does not call the vault itself. The AKS CSI Driver
+    retrieves the database connection strings from Azure Key Vault through the Azure Key
+    Vault Private Endpoint, using a managed identity, and it retrieves the file store keys
+    from the AKS Etcd Datastore. It mounts both as files, and Confluence reads them from
+    that local mount.
+
+    Telemetry: Every component that the platform team runs or configures forwards its logs
+    and audit trails to the Azure Log Analytics Workspace over HTTPS. This covers the two
+    application gateways, the Azure Firewall, the Nginx Ingress Pod, Confluence, Keycloak,
+    the Keycloak Identity Store, the AKS CSI Driver, the AKS Etcd Datastore, the AVD Session
+    Host, and the managed stores. The two private endpoints only forward traffic, and Entra
+    ID keeps its own logs, so those three have no log link.
   images:
 
 questions:

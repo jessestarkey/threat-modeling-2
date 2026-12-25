@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="64px" height="64px" viewBox="0 0 64 64" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <title>Mission Assistant</title>
+    <rect x="0" y="0" width="64" height="64" fill="#1F4E5F"/>
+    <!-- A chat bubble that holds an agent and the three things it reaches. -->
+    <path d="M14 13h36a5 5 0 0 1 5 5v22a5 5 0 0 1-5 5H31l-10 9v-9h-7a5 5 0 0 1-5-5V18a5 5 0 0 1 5-5z"
+          fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+    <g stroke="#FFFFFF" stroke-width="2" stroke-linecap="round">
+        <line x1="32" y1="29" x2="20" y2="22"/>
+        <line x1="32" y1="29" x2="44" y2="22"/>
+        <line x1="32" y1="29" x2="32" y2="38"/>
+    </g>
+    <g fill="#FFFFFF">
+        <circle cx="20" cy="22" r="3"/>
+        <circle cx="44" cy="22" r="3"/>
+        <circle cx="32" cy="38" r="3"/>
+    </g>
+    <circle cx="32" cy="29" r="4.5" fill="#7FD1C7"/>
+</svg>

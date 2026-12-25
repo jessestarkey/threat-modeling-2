@@ -277,7 +277,8 @@ tags_available:
   # Placed on a communication_links entry, not the asset, to put the link in a
   # category of the HTML diagrams' filter bar (threagile_dfd_to_html.py's
   # classify_edge()). They are navigational only, never an inject_risks.py
-  # trigger. A link can carry several, since a shared perimeter hop can be both
+  # trigger. A link tagged path:telemetry and not path:mission is also drawn
+  # dashed, the way a usage: devops link is. A link can carry several, since a shared perimeter hop can be both
   # path:identity and path:network. Mission Flows and Log/Telemetry follow from a
   # link's usage (business or devops), and Network Path is inferred when a link
   # crosses two VPC or VNet boundaries (see compute_vpc_by_asset_id in

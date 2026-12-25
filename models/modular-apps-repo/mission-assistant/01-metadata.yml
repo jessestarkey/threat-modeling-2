@@ -1,0 +1,101 @@
+# ==============================================================================
+# MISSION ASSISTANT: 01-metadata.yml
+# Model metadata and the feature checklist answers (see 01-metadata-lib.yml).
+# This is a sample model for the framework's AI rules. It describes no real system.
+# ==============================================================================
+
+threagile_version: 1.0.0
+title: Mission Assistant Threat Model
+date: '2026-12-25'
+author:
+  name: Threat Modeling Framework
+  role: Sample model
+management_summary_comment: >-
+  The Mission Assistant answers users' questions from the program's documents and can act on the ticketing
+  system for them. It is a sample model that exercises the framework's AI rules, and it describes
+  no real system.
+mission_criticality: mission-support
+threat_landscape:
+  description: >-
+    The assistant reads documents and tool results that its users did not write, reaches CUI in the
+    knowledge corpus, and can write to another system through its tools. Thus, prompt injection through
+    retrieved or tool-supplied content is the leading threat, followed by disclosure through model
+    output and telemetry.
+  images: []
+technical_overview:
+  description: >
+    Deployment: The assistant's workloads run as containers in one cluster namespace in
+    Azure Government. Its stores sit in a data subnet with no route to the internet, and its
+    model is a vendor-hosted managed service that is reached over a private endpoint. This
+    is a sample model, so it describes no real system.
+
+    Identity: A user signs in from the Mission User Browser through the Chat UI, which
+    completes an OIDC sign-in with Entra ID. The Chat UI then forwards the user's token with
+    each prompt to the Agent Orchestrator, so the agent knows which user it is acting for.
+    Beyond the agent, every call uses a service credential. Thus, the AI Gateway, the RAG
+    Pipeline, both tool servers, and the stores do not receive the user's identity.
+
+    Network: The users are internal, and the Chat UI is the only component they connect to.
+    The workloads call one another directly inside the Assistant Namespace, and they reach
+    the Vector Store, the Agent Memory Store, and AI Observability in the Assistant Data
+    Subnet. Three links leave the system. The first goes to the Vendor Tool Server, which
+    the vendor operates on the internet. The second and third go to the Ticketing System and
+    the Document Repository, which are separately authorized program systems.
+
+    Mission, question answering: The Chat UI passes a prompt to the Agent Orchestrator,
+    which runs three steps before it answers. First, it sends the prompt to Guardrails for
+    screening. Second, it asks the RAG Pipeline for relevant passages, which the pipeline
+    finds with a read-only similarity search over the Vector Store. Third, it sends the
+    assembled prompt to the AI Gateway, which holds the model keys and forwards the request
+    to the Model Endpoint. The answer returns along the same path to the Chat UI.
+
+    Mission, tool use: When the model's answer calls for a tool, the Agent Orchestrator
+    invokes it. The Tool Server is the team's own, and it can create and update tickets in
+    the Ticketing System on the agent's behalf. The Vendor Tool Server offers search tools
+    over a read-only link, while its results still enter the agent's context. The agent also
+    has skills and code execution enabled.
+
+    Mission, memory: The Agent Orchestrator loads and saves conversation memory in the Agent
+    Memory Store over an encrypted SQL connection. That memory persists across sessions, so
+    content from one conversation can shape a later one.
+
+    Mission, corpus ingestion: The RAG Ingest Pipeline runs apart from any user request. It
+    pulls new and changed documents from the Document Repository over a read-only link,
+    chunks and embeds them, and writes the embeddings and text chunks to the Vector Store.
+    As a result, this flow is how content that the users did not write reaches the model.
+
+    Telemetry: Every workload in the Assistant Namespace sends traces to AI Observability in
+    the Assistant Data Subnet. The Agent Orchestrator and the AI Gateway send prompts,
+    responses, tool calls, and usage, while the Chat UI, Guardrails, the RAG Pipeline, the
+    RAG Ingest Pipeline, and the Tool Server send traces of their own requests. The two
+    stores send none, and the Model Endpoint's logging is the vendor's.
+  images: []
+questions:
+  'Feature: Authentication mechanisms': Enterprise IdP, MFA
+  'Feature: Session model': IdP-issued tokens, Federated login
+  'Feature: OAuth, OIDC, and SAML roles': OIDC client
+  'Feature: Administrative and support access': None
+  'Feature: Multi-tenancy': None
+  'Feature: Compute and workload identity': >-
+    Containers, Managed or serverless platform services, Workload identity for cloud or platform APIs
+  'Feature: Users and exposure': Internal users
+  'Feature: Authorization boundary crossings': Exchanges data with systems outside the program
+  'Feature: Cross-domain solution roles': None
+  'Feature: Browser and VDI access': Rendered in a browser, Sets cookies
+  'Feature: Code execution and deserialization': None
+  'Feature: Interfaces exposed': Internal or service-to-service API
+  'Feature: Content handling': None
+  'Feature: Platform features': None
+  'Feature: User-facing flows that could be automated at scale': 'No'
+  'Feature: Development and delivery': Custom-developed code
+  'Feature: AI use and model sourcing': Vendor-hosted model, Model served in production
+  'Feature: AI deployment': None
+  'Feature: Agent capabilities': >-
+    Memory or RAG index, Tool calls, MCP servers, Code execution by the agent, Agent skills, Source
+    citation in output
+  'Feature: AI inputs and outputs': Prompts from end users, Output used for consequential decisions
+  'Feature: In-use and client-side data': Sensitive data reaches a client
+  'Feature: Sensitive data handled': >-
+    Credentials or keys, Credentials brokered for other services, Ongoing external data feeds
+  'Feature: Vendor-hosted or SaaS components': 'Yes'
+  'Feature: Data that requires backup': 'Yes'

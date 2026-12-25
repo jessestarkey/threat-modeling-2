@@ -1,0 +1,7 @@
+# ==============================================================================
+# MISSION ASSISTANT: 08-risk-tracking.yml
+# Decisions on findings (see 08-risk-tracking-lib.yml). None is recorded yet, so every
+# finding in this sample is open.
+# ==============================================================================
+
+risk_tracking: {}

@@ -250,6 +250,7 @@ technical_assets:
     data_assets_processed:
       - user-credentials
       - human-session-credentials
+      - system-telemetry-logs
     data_assets_stored:
       - human-session-credentials
     data_formats_accepted:
@@ -274,6 +275,20 @@ technical_assets:
           - user-credentials
         #diagram_tweak_weight: 1
         #diagram_tweak_constraint: true
+      Log Forwarding:
+        target: log-analytics-workspace
+        description: Asynchronous forwarding of stdout/stderr and audit trails.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags:
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: devops
+        data_assets_sent:
+          - system-telemetry-logs
+        data_assets_received:
 
   Keycloak Identity Store:
     id: keycloak-id-store
@@ -317,11 +332,27 @@ technical_assets:
     custom_developed_parts: false
     data_assets_processed:
       - user-credentials
+      - system-telemetry-logs
     data_assets_stored: 
       - user-credentials
     data_formats_accepted:
       - json
       - serialization
+    communication_links:
+      Log Forwarding:
+        target: log-analytics-workspace
+        description: Asynchronous forwarding of stdout/stderr and audit trails.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags:
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: devops
+        data_assets_sent:
+          - system-telemetry-logs
+        data_assets_received:
 
   Entra ID:
     id: entra-id
@@ -731,6 +762,25 @@ technical_assets:
       - serialization
       - file
     communication_links:
+      Keycloak Token Validation:
+        target: keycloak-authentication
+        description: >
+          OIDC back-channel call, pod to pod inside the cluster. Confluence exchanges the
+          authorization code for the user's tokens and fetches the signing keys that it
+          validates them with.
+        protocol: https
+        authentication: credentials
+        authorization: technical-user
+        tags:
+          - path:identity
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+          - human-session-credentials
+        data_assets_received:
+          - human-session-credentials
       AKS CSI Driver:
         target: aks-csi-driver
         description: Local file mount provided by the CSI driver to read injected vault secrets.
