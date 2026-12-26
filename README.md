@@ -45,7 +45,8 @@ paged document), `report.md`, the data-flow and data-asset diagrams, and Threagi
 A new application starts from the modular templates. First, copy the eight files from
 `app-templates/modular/` into `models/modular-apps-repo/<app>/`, dropping `-template` from each
 name. Second, complete the feature checklist in `01-metadata.yml`, which decides the requirement
-sections and tags that apply. Third, describe the assets, links, and boundaries, drawing on
+sections and tags that apply. The form in `docs/intake-form.html` asks the checklist's questions
+and writes that block. Third, describe the assets, links, and boundaries, drawing on
 libraries 03 to 07, and record the security design in `02-abuse-and-reqs.yml`. Finally, record
 decisions on findings in `08-risk-tracking.yml` once the first report is out. The pipeline picks up
 the new folder with no workflow change, and each template's header explains its fields.

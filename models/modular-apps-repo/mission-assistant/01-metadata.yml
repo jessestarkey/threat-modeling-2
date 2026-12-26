@@ -76,11 +76,14 @@ questions:
   'Feature: OAuth, OIDC, and SAML roles': OIDC client
   'Feature: Administrative and support access': None
   'Feature: Multi-tenancy': None
+  'Feature: Self-managed identity infrastructure': None
   'Feature: Compute and workload identity': >-
     Containers, Managed or serverless platform services, Workload identity for cloud or platform APIs
+  'Feature: Self-managed hardware': 'No'
   'Feature: Users and exposure': Internal users
   'Feature: Authorization boundary crossings': Exchanges data with systems outside the program
-  'Feature: Cross-domain solution roles': None
+  'Feature: Cross-domain solution use': 'No'
+  'Feature: Network position and ownership': Terminates TLS
   'Feature: Browser and VDI access': Rendered in a browser, Sets cookies
   'Feature: Code execution and deserialization': None
   'Feature: Interfaces exposed': Internal or service-to-service API
@@ -88,14 +91,19 @@ questions:
   'Feature: Platform features': None
   'Feature: User-facing flows that could be automated at scale': 'No'
   'Feature: Development and delivery': Custom-developed code
+  'Feature: AI or machine learning use': 'Yes'
   'Feature: AI use and model sourcing': Vendor-hosted model, Model served in production
+  'Feature: AI components': >-
+    LLM or inference API, Agent orchestrator, RAG pipeline, RAG ingestion pipeline, AI observability
+    stack
   'Feature: AI deployment': None
   'Feature: Agent capabilities': >-
-    Memory or RAG index, Tool calls, MCP servers, Code execution by the agent, Agent skills, Source
-    citation in output
+    Memory or RAG index, Tool calls, MCP servers, Tool server that another party operates, Code
+    execution by the agent, Agent skills, Source citation in output
   'Feature: AI inputs and outputs': Prompts from end users, Output used for consequential decisions
   'Feature: In-use and client-side data': Sensitive data reaches a client
   'Feature: Sensitive data handled': >-
     Credentials or keys, Credentials brokered for other services, Ongoing external data feeds
   'Feature: Vendor-hosted or SaaS components': 'Yes'
   'Feature: Data that requires backup': 'Yes'
+  'Feature: Vendor-hosted data outside enterprise backup': 'No'

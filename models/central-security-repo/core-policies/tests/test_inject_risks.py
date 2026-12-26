@@ -218,10 +218,10 @@ class EngineMatchesLibrary(unittest.TestCase):
         self.assertEqual(sorted(dead), [], "library entries no engine branch injects")
 
     def test_every_tag_the_reference_libraries_name_is_documented_or_native(self):
-        # 01-metadata-lib.yml / 02-abuse-and-reqs-lib.yml trigger lists and the intake questionnaire
-        # name tags for authors to apply; a retired tag there silently stops matching anything.
+        # The trigger lists and the feature checklist name tags for authors to apply, and a retired
+        # tag there silently stops matching anything.
         native_prefixes = ("technology:", "type:", "machine:", "multi_tenant:")
-        for name in ("01-metadata-lib.yml", "02-abuse-and-reqs-lib.yml", "11-intake-questionnaire-lib.yml"):
+        for name in ("01-metadata-lib.yml", "02-abuse-and-reqs-lib.yml"):
             lines = (LIBRARIES / name).read_text(encoding="utf-8").split("\n")
             body = "\n".join(line for line in lines if not line.lstrip().startswith("#"))
             named = set(re.findall(r"(?<![\w/.-])([a-z0-9]+:[a-z0-9][a-z0-9.-]*)", body))

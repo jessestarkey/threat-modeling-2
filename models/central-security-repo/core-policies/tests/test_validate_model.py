@@ -91,3 +91,114 @@ class TagsOutsideTheLibrary(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChecklistWarnings(unittest.TestCase):
+    ITEMS = [
+        {"feature": "Content handling", "options": [
+            {"option": "File uploads", "tags": ["feature:file-upload-processing"], "asset_fields": []},
+            {"option": "None", "tags": [], "asset_fields": []}]},
+        {"feature": "Compute", "options": [
+            {"option": "Containers", "tags": [], "asset_fields": [{"machine": "container"}]},
+            {"option": "Secrets vault", "tags": [], "asset_fields": [{"technology": "vault"}]},
+            {"option": "Virtual machines", "tags": [], "asset_fields": [{"machine": "virtual"}]}]},
+    ]
+
+    def warnings(self, answers, assets):
+        model = {"questions": {f"Feature: {k}": v for k, v in answers.items()},
+                 "technical_assets": assets}
+        return validate_model.checklist_warnings(model, self.ITEMS)
+
+    def test_answers_that_match_the_model_pass(self):
+        assets = {"App": {"machine": "container", "tags": ["feature:file-upload-processing"]},
+                  "Vault": {"machine": "container", "technologies": ["vault"]}}
+        self.assertEqual([], self.warnings(
+            {"Content handling": "File uploads", "Compute": "containers, Secrets vault [ANSWER REQUIRED]"},
+            assets))
+
+    def test_a_selected_option_must_show_in_the_model(self):
+        found = self.warnings({"Content handling": "File uploads", "Compute": "Containers"},
+                              {"App": {"machine": "virtual"}})
+        self.assertEqual(3, len(found))
+        self.assertIn("nothing in the model carries the tag feature:file-upload-processing", found[0])
+        self.assertIn("no asset has machine: container", found[1])
+        self.assertIn("'Virtual machines' under 'Compute'", found[2])
+
+    def test_a_tag_or_field_in_the_model_must_be_selected(self):
+        assets = {"App": {"machine": "virtual", "technology": "vault",
+                          "communication_links": {"x": {"tags": ["feature:file-upload-processing"]}}}}
+        found = self.warnings({"Content handling": "None", "Compute": "Virtual machines"}, assets)
+        self.assertEqual(2, len(found))
+        self.assertIn("the model carries the tag feature:file-upload-processing", found[0])
+        self.assertIn("an in-scope asset has technology: vault", found[1])
+
+    def test_an_out_of_scope_asset_does_not_require_a_selection(self):
+        assets = {"Partner": {"machine": "container", "out_of_scope": True},
+                  "App": {"machine": "virtual"}}
+        self.assertEqual([], self.warnings({"Content handling": "None", "Compute": "Virtual machines"},
+                                           assets))
+
+    def test_an_unanswered_item_is_reported_once(self):
+        found = self.warnings({"Compute": "Virtual machines"},
+                              {"App": {"machine": "virtual", "tags": ["feature:file-upload-processing"]}})
+        self.assertEqual(["01-metadata.yml: checklist item 'Content handling' is not answered"], found)
+
+
+class ChecklistLibrary(unittest.TestCase):
+    ASSET_FIELDS = {"machine", "technology", "multi_tenant", "internet", "custom_developed_parts"}
+
+    def setUp(self):
+        with open(os.path.join(validate_model.LIBRARIES_DIR, "01-metadata-lib.yml"), encoding="utf-8") as f:
+            self.features = [item for c in yaml.safe_load(f)["categories"] for item in c.get("features") or []]
+
+    def test_option_keys_and_asset_fields_are_known(self):
+        for item in self.features:
+            self.assertIn(item.get("answered_by", "security-engineer"), {"security-engineer"}, item["feature"])
+            for option in item["options"]:
+                if isinstance(option, str):
+                    continue
+                with self.subTest(feature=item["feature"], option=option["option"]):
+                    self.assertLessEqual(set(option), {"option", "ask", "tags", "fields", "asset_fields"})
+                    for predicate in option.get("asset_fields") or []:
+                        self.assertLessEqual(set(predicate), self.ASSET_FIELDS)
+                    if "ask" in option:
+                        self.assertTrue(option["ask"].rstrip(".").count("?") >= 1, "ask is a question")
+
+    def test_the_fixtures_agree_with_their_checklists(self):
+        for app in sorted(os.listdir(validate_model.APPS_ROOT)):
+            with self.subTest(app=app):
+                _, warnings = validate_model.validate_app(os.path.join(validate_model.APPS_ROOT, app))
+                self.assertEqual([], [w for w in warnings if "checklist" in w or "the model carries" in w
+                                      or "an in-scope asset has" in w])
+
+
+class ChecklistGate(unittest.TestCase):
+    ITEMS = [
+        {"feature": "Uses AI", "gated_by": None, "options": [
+            {"option": "Yes", "tags": [], "asset_fields": []}, {"option": "No", "tags": [], "asset_fields": []}]},
+        {"feature": "AI inputs", "gated_by": "Uses AI", "options": [
+            {"option": "Prompts", "tags": ["ai:user-prompt-input"], "asset_fields": []},
+            {"option": "None", "tags": [], "asset_fields": []}]},
+    ]
+
+    def warnings(self, answers, tags=()):
+        model = {"questions": {f"Feature: {k}": v for k, v in answers.items()},
+                 "technical_assets": {"App": {"tags": list(tags)}}}
+        return validate_model.checklist_warnings(model, self.ITEMS)
+
+    def test_a_closed_gate_answers_the_items_behind_it(self):
+        self.assertEqual([], self.warnings({"Uses AI": "No"}))
+        self.assertEqual([], self.warnings({"Uses AI": False}), "an unquoted No is a YAML boolean")
+        self.assertEqual([], self.warnings({"Uses AI": "No", "AI inputs": "None"}))
+
+    def test_an_open_gate_still_needs_each_answer(self):
+        self.assertEqual(["01-metadata.yml: checklist item 'AI inputs' is not answered"],
+                         self.warnings({"Uses AI": "Yes"}))
+
+    def test_a_closed_gate_conflicts_with_a_selection_or_a_tag(self):
+        found = self.warnings({"Uses AI": "No", "AI inputs": "Prompts"}, tags=["ai:user-prompt-input"])
+        self.assertEqual(1, len(found))
+        self.assertIn("has selections, but 'Uses AI' is answered No", found[0])
+        found = self.warnings({"Uses AI": "No"}, tags=["ai:user-prompt-input"])
+        self.assertEqual(1, len(found))
+        self.assertIn("the model carries the tag ai:user-prompt-input", found[0])

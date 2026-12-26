@@ -181,7 +181,7 @@
     {% for row in feature_checklist %}
     <tr>
       <td>{{ row.domain }}</td>
-      <td>{{ row.feature }}{% if not row.multiple %} <span class="select-note">(select one)</span>{% endif %}</td>
+      <td>{{ row.feature }}{% if not row.multiple %} <span class="select-note">(select one)</span>{% endif %}{% if row.security_engineer %} <span class="select-note">(security engineer)</span>{% endif %}</td>
       <td>
         {% set answers = (row.options | selectattr('selected') | map(attribute='label') | list) + (row.unknown | list) %}
         {% if answers %}<ul class="answers">{% for answer in answers %}<li>{{ answer }}</li>{% endfor %}</ul>{% endif %}

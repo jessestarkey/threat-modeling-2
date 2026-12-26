@@ -82,7 +82,7 @@ class Scoping(unittest.TestCase):
         elements = [e for block in blocks for e in (block.get("design_elements") or [])]
         features = [f for block in blocks for f in (block.get("features") or [])]
         self.assertEqual(len(elements), 30)
-        self.assertEqual(len(features), 24)
+        self.assertEqual(len(features), 31)
         self.assertFalse(any("questions" in block for block in blocks), "the prose questions are retired")
         for element in elements:
             with self.subTest(element=element["name"]):

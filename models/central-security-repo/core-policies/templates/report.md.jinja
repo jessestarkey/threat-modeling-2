@@ -228,7 +228,7 @@ justification.
 {% for row in feature_checklist %}
 {% set answers = (row.options | selectattr('selected') | map(attribute='label') | list) + (row.unknown | list) %}
 {% set flags = ([] if row.answered else ['**Not answered**']) + (['**To be confirmed**'] if row.confirm else []) %}
-| {{ row.domain }} | {{ row.feature | cell }}{% if not row.multiple %} *(select one)*{% endif %} | {{ (answers | map('cell') | list + flags) | join('<br>') or '—' }} | {{ ([(row.affects or '—') | cell] + (row.tags | map('code') | list) + (row.fields | map('code') | list)) | join('<br>') }} |
+| {{ row.domain }} | {{ row.feature | cell }}{% if not row.multiple %} *(select one)*{% endif %}{% if row.security_engineer %} *(security engineer)*{% endif %} | {{ (answers | map('cell') | list + flags) | join('<br>') or '—' }} | {{ ([(row.affects or '—') | cell] + (row.tags | map('code') | list) + (row.fields | map('code') | list)) | join('<br>') }} |
 {% endfor %}
 
 {% endif %}

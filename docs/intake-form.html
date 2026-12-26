@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application Scoping Intake</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1c2430; --muted: #5d6877; --line: #d9dee5;
+    --accent: #0f5c63; --accent-soft: #e3f1f2; --warn: #8a5a00; --warn-soft: #fff4d6; --code: #eef1f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181d; --panel: #1c2229; --text: #e4e8ed; --muted: #9aa5b3; --line: #313a45;
+      --accent: #5cc0c8; --accent-soft: #1d3336; --warn: #e6b450; --warn-soft: #3a2f14; --code: #262e37;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+  header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 20px 24px; }
+  header h1 { margin: 0 0 6px; font-size: 22px; }
+  header p { margin: 0; color: var(--muted); max-width: 78ch; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 24px;
+            max-width: 1320px; margin: 0 auto; padding: 24px; align-items: start; }
+  @media (max-width: 980px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  section.area { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+                 margin-bottom: 20px; }
+  section.area > h2 { margin: 0; padding: 12px 18px; font-size: 16px; border-bottom: 1px solid var(--line);
+                      display: flex; justify-content: space-between; gap: 12px; }
+  section.area > h2 span { font-weight: 400; font-size: 13px; color: var(--muted); }
+  fieldset { border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 14px 18px; min-width: 0; }
+  fieldset:last-child { border-bottom: 0; }
+  fieldset.gated { margin-left: 18px; border-left: 3px solid var(--accent-soft); }
+  fieldset.unanswered legend::after { content: "needs an answer"; margin-left: 8px; font-weight: 400;
+                                      font-size: 12px; color: var(--warn); background: var(--warn-soft);
+                                      padding: 1px 7px; border-radius: 10px; }
+  legend { padding: 0; font-weight: 600; float: left; width: 100%; margin-bottom: 4px; }
+  .note { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 6px; }
+  .affects { clear: both; color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  label.option { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 6px; padding: 5px 6px;
+                 border-radius: 6px; cursor: pointer; }
+  label.option:hover { background: var(--accent-soft); }
+  label.option input { margin: 4px 0 0; accent-color: var(--accent); }
+  label.option .ask, label.option .implies { grid-column: 2; font-size: 13px; color: var(--muted); }
+  code { background: var(--code); padding: 0 4px; border-radius: 3px; font: 12px/1.5 Consolas, monospace;
+         overflow-wrap: anywhere; }
+  aside { position: sticky; top: 16px; background: var(--panel); border: 1px solid var(--line);
+          border-radius: 8px; padding: 16px 18px; }
+  aside h2 { margin: 0 0 8px; font-size: 16px; }
+  aside p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+  #progress { font-weight: 600; color: var(--text); }
+  textarea { width: 100%; height: 46vh; min-height: 240px; resize: vertical; background: var(--code);
+             color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px;
+             font: 12px/1.5 Consolas, monospace; white-space: pre; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--accent);
+           background: var(--accent); color: var(--panel); cursor: pointer; }
+  button.secondary { background: transparent; color: var(--accent); }
+  label.toggle { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted);
+                 margin-bottom: 10px; }
+  @media print { aside .buttons, label.toggle { display: none; } aside { position: static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Application Scoping Intake</h1>
+  <p>Select what the application has. The answers decide which requirement sections and findings
+     apply. Nothing leaves this page: the answers stay in this browser, and the block on the
+     right is pasted into the <code>questions:</code> section of the application's
+     <code>01-metadata.yml</code>.</p>
+</header>
+<div class="layout">
+  <main id="form"></main>
+  <aside>
+    <h2>Answers for 01-metadata.yml</h2>
+    <p><span id="progress"></span> An item with no answer is written as
+       <code>[ANSWER REQUIRED]</code>, which the report flags for follow-up.</p>
+    <label class="toggle"><input type="checkbox" id="showImplied"> Show the tags and fields each option implies</label>
+    <textarea id="output" readonly spellcheck="false" aria-label="Answers as YAML"></textarea>
+    <div class="buttons">
+      <button type="button" id="copy">Copy</button>
+      <button type="button" id="download" class="secondary">Download</button>
+      <button type="button" id="reset" class="secondary">Clear all</button>
+    </div>
+  </aside>
+</div>
+<script>
+const CHECKLIST = [
+ {
+  "name": "Identity",
+  "items": [
+   {
+    "feature": "Authentication mechanisms",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "ASVS V6.2, V6.4, V6.6, V6.7",
+    "options": [
+     {
+      "name": "Enterprise IdP",
+      "ask": "Do users sign in through the enterprise identity provider, such as Entra ID or a federated Keycloak?",
+      "implies": []
+     },
+     {
+      "name": "Local accounts (including break-glass)",
+      "ask": "Does the application keep any accounts of its own with a password, including a break-glass or built-in admin account?",
+      "implies": []
+     },
+     {
+      "name": "MFA",
+      "ask": "Does the application itself prompt for or enforce a second authentication factor?",
+      "implies": []
+     },
+     {
+      "name": "Out-of-band codes",
+      "ask": "Does the application send one-time codes by SMS, email, voice, or push notification?",
+      "implies": []
+     },
+     {
+      "name": "Certificates or hardware keys",
+      "ask": "Do users or services authenticate with a certificate or a hardware key, such as CAC/PIV, mutual TLS, or FIDO2?",
+      "implies": []
+     },
+     {
+      "name": "Self-service password reset",
+      "ask": "Does the application have its own password-reset or credential-recovery flow, separate from the enterprise IdP?",
+      "implies": [
+       "feature:password-reset"
+      ]
+     }
+    ]
+   },
+   {
+    "feature": "Session model",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "ASVS V7.6",
+    "options": [
+     {
+      "name": "Application sessions",
+      "ask": "Does the application create and track its own sessions, such as with a session cookie or a server-side session store?",
+      "implies": []
+     },
+     {
+      "name": "IdP-issued tokens",
+      "ask": "Does the application rely on tokens that the identity provider issues, such as a JWT access token, to carry the user's session?",
+      "implies": []
+     },
+     {
+      "name": "Federated login",
+      "ask": "Does the user's session begin with a single sign-on at an identity provider outside the application?",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "OAuth, OIDC, and SAML roles",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "ASVS V10.2-V10.7",
+    "options": [
+     {
+      "name": "OAuth client",
+      "ask": "Does the application obtain OAuth 2.0 tokens from an identity provider, such as Entra ID or Keycloak, to call other services?",
+      "implies": [
+       "feature:oauth-oidc-provider"
+      ]
+     },
+     {
+      "name": "OAuth resource server",
+      "ask": "Does the application validate OAuth 2.0 access tokens that callers present?",
+      "implies": [
+       "feature:oauth-oidc-provider"
+      ]
+     },
+     {
+      "name": "OAuth authorization server",
+      "ask": "Does the application issue OAuth 2.0 tokens itself?",
+      "implies": [
+       "feature:oauth-oidc-provider"
+      ]
+     },
+     {
+      "name": "OIDC client",
+      "ask": "Does the application sign users in through OpenID Connect with an identity provider, such as Entra ID or Keycloak?",
+      "implies": [
+       "feature:oauth-oidc-provider"
+      ]
+     },
+     {
+      "name": "OpenID provider",
+      "ask": "Does the application act as an OpenID Connect identity provider for other applications?",
+      "implies": [
+       "feature:oauth-oidc-provider"
+      ]
+     },
+     {
+      "name": "SAML service provider",
+      "ask": "Does the application accept SAML sign-in assertions from an outside identity provider, such as CAC/PIV federation through ADFS, Okta, or Shibboleth?",
+      "implies": [
+       "feature:saml-sp"
+      ]
+     },
+     {
+      "name": "Consent management",
+      "ask": "Does the application ask users to grant or revoke consent for clients to access their data?",
+      "implies": []
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Administrative and support access",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "ASVS V8.3, and the Identity block",
+    "options": [
+     {
+      "name": "Administrative interface",
+      "ask": "Is there an admin panel or back-office interface for managing users, configuration, or audit logs?",
+      "implies": [
+       "feature:admin-panel"
+      ]
+     },
+     {
+      "name": "Vendor remote support",
+      "ask": "Can a vendor or outside support team connect remotely to administer or troubleshoot the application?",
+      "implies": [
+       "feature:vendor-remote-support"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Multi-tenancy",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "ASVS V8, AISVS C5.3, and the Identity focus area",
+    "options": [
+     {
+      "name": "Application serves multiple tenants",
+      "ask": "Does one deployment of the application serve more than one organization or customer group?",
+      "implies": [
+       "multi_tenant: true on the assets that tenants share"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Self-managed identity infrastructure",
+    "select": "multiple",
+    "answered_by": "security-engineer",
+    "gated_by": null,
+    "affects": "The Identity focus area, and the self-managed identity and privileged access findings",
+    "options": [
+     {
+      "name": "Own directory or certificate authority",
+      "ask": "Does the application run its own directory service, certificate authority, or identity hybrid-sync service, in place of the enterprise-managed platform?",
+      "implies": [
+       "mgmt:self-managed-identity"
+      ]
+     },
+     {
+      "name": "Own privileged access management",
+      "ask": "Does the application decide who gets admin rights and when, in place of the enterprise PAM or just-in-time program?",
+      "implies": [
+       "mgmt:self-managed-pam"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Device and Infrastructure",
+  "items": [
+   {
+    "feature": "Compute and workload identity",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "AC-6, and the Device and Infrastructure focus area",
+    "options": [
+     {
+      "name": "Containers",
+      "ask": "Does any part of the application run as a container, stand-alone or orchestrated on Kubernetes, AKS, or EKS?",
+      "implies": [
+       "machine: container on each containerized asset"
+      ]
+     },
+     {
+      "name": "Virtual machines",
+      "ask": "Does any part of the application run on a virtual machine?",
+      "implies": [
+       "machine: virtual on each virtual machine"
+      ]
+     },
+     {
+      "name": "Managed or serverless platform services",
+      "ask": "Does any part of the application run on a managed or serverless platform service, such as a managed database, a function, or an app service?",
+      "implies": [
+       "machine: serverless on each managed service"
+      ]
+     },
+     {
+      "name": "Workload identity for cloud or platform APIs",
+      "ask": "Does any workload hold an identity that it uses to call cloud or platform APIs, such as a managed identity or a Kubernetes service account?",
+      "implies": [
+       "mgmt:workload-identity-assigned"
+      ]
+     }
+    ]
+   },
+   {
+    "feature": "Self-managed hardware",
+    "select": "one",
+    "answered_by": "security-engineer",
+    "gated_by": null,
+    "affects": "The Device and Infrastructure focus area, and the firmware, boot integrity, and BMC findings",
+    "options": [
+     {
+      "name": "Yes",
+      "ask": "Does the application team administer any physical server hardware directly, including out-of-band management such as BMC, iDRAC, or iLO?",
+      "implies": [
+       "mgmt:self-managed-hardware",
+       "machine: physical on each host the team administers"
+      ]
+     },
+     {
+      "name": "No",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Network and Environment",
+  "items": [
+   {
+    "feature": "Users and exposure",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "The internet-exposure findings, such as unguarded access from internet, and the Network and Environment focus area",
+    "options": [
+     {
+      "name": "Internal users",
+      "ask": "Do people inside the organization use the application?",
+      "implies": [
+       "an out-of-scope external-entity asset for each user population"
+      ]
+     },
+     {
+      "name": "Mission partners",
+      "ask": "Do partner organizations or their systems use or connect to the application?",
+      "implies": [
+       "an external-entity asset for each partner system"
+      ]
+     },
+     {
+      "name": "Public users",
+      "ask": "Can members of the public use the application?",
+      "implies": [
+       "internet: true on a public client asset, and on each asset it reaches directly"
+      ]
+     },
+     {
+      "name": "Internet-facing endpoints",
+      "ask": "Is any endpoint of the application reachable from the internet?",
+      "implies": [
+       "internet: true on each internet-facing asset",
+       "internet_reachable: true on each asset behind it that internet traffic reaches"
+      ]
+     }
+    ]
+   },
+   {
+    "feature": "Authorization boundary crossings",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "AU-9, AC-3, SC-31, MP-8, CA-3",
+    "options": [
+     {
+      "name": "Exchanges data with systems outside the program",
+      "ask": "Does the application send data to, or receive data from, a system outside the program's authorization boundary?",
+      "implies": []
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Cross-domain solution use",
+    "select": "one",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "AC-4(19), AC-4(8) / SI-3, AC-3, AC-4(25) / AC-4(9), SI-7",
+    "options": [
+     {
+      "name": "Yes",
+      "ask": "Does the application send or receive content through a cross-domain solution?",
+      "implies": []
+     },
+     {
+      "name": "No",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Cross-domain solution roles",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": "Cross-domain solution use",
+    "affects": "AC-4(19), AC-4(8) / SI-3, AC-3, AC-4(25) / AC-4(9), SI-7",
+    "options": [
+     {
+      "name": "Low-side submitter",
+      "ask": "Does an asset on the low side submit content into a cross-domain solution, going up to a higher classification?",
+      "implies": [
+       "cds:low-side-submitter"
+      ]
+     },
+     {
+      "name": "Low-side receiver",
+      "ask": "Does an asset on the low side receive content from a cross-domain solution, coming down from a higher classification?",
+      "implies": [
+       "cds:low-side-receiver"
+      ]
+     },
+     {
+      "name": "Low-side broker",
+      "ask": "Does a broker or queue on the low side stage cross-domain traffic?",
+      "implies": [
+       "cds:low-side-broker"
+      ]
+     },
+     {
+      "name": "High-side submitter",
+      "ask": "Does an asset on the high side submit content into a cross-domain solution, going down to a lower classification?",
+      "implies": [
+       "cds:high-side-submitter"
+      ]
+     },
+     {
+      "name": "High-side receiver",
+      "ask": "Does an asset on the high side receive content from a cross-domain solution, coming up from a lower classification?",
+      "implies": [
+       "cds:high-side-receiver"
+      ]
+     },
+     {
+      "name": "High-side broker",
+      "ask": "Does a broker or queue on the high side stage cross-domain traffic?",
+      "implies": [
+       "cds:high-side-broker"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Network position and ownership",
+    "select": "multiple",
+    "answered_by": "security-engineer",
+    "gated_by": null,
+    "affects": "The Network and Environment focus area, and the TLS termination and segmentation findings",
+    "options": [
+     {
+      "name": "Terminates TLS",
+      "ask": "Does any asset decrypt TLS traffic, so that plaintext exists in its memory?",
+      "implies": [
+       "net:tls-terminator"
+      ]
+     },
+     {
+      "name": "Sits in a zone that takes hostile traffic",
+      "ask": "Is any asset positioned in a zone that is expected to handle hostile traffic, such as a DMZ?",
+      "implies": [
+       "zone:dmz"
+      ]
+     },
+     {
+      "name": "Own segmentation or external routing",
+      "ask": "Does the application have its own network segmentation, wireless, or external routing, in place of what the platform provides?",
+      "implies": [
+       "mgmt:self-managed-network"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Application",
+  "items": [
+   {
+    "feature": "Browser and VDI access",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "ASVS V3, V3.3, V3.6",
+    "options": [
+     {
+      "name": "Rendered in a browser",
+      "ask": "Do users reach the application through a web browser?",
+      "implies": []
+     },
+     {
+      "name": "Sets cookies",
+      "ask": "Does the application set cookies in the user's browser?",
+      "implies": []
+     },
+     {
+      "name": "Loads external resources",
+      "ask": "Do the application's pages load scripts, styles, fonts, or frames from another origin, such as a CDN?",
+      "implies": []
+     },
+     {
+      "name": "Accessed through VDI",
+      "ask": "Do users reach the application through a virtual desktop, such as Azure Virtual Desktop or Citrix?",
+      "implies": [
+       "feature:vdi-path"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Code execution and deserialization",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "ASVS V1.4, V1.5",
+    "options": [
+     {
+      "name": "Dynamic code or template execution",
+      "ask": "Does the application execute dynamic or user-influenced code, such as templates, expressions, macros, or an eval()-style construct?",
+      "implies": [
+       "feature:dynamic-code-execution"
+      ]
+     },
+     {
+      "name": "Unmanaged or memory-unsafe code",
+      "ask": "Does the application include code in a memory-unsafe language, such as C or C++, or call native libraries directly?",
+      "implies": []
+     },
+     {
+      "name": "Object deserialization",
+      "ask": "Does the application deserialize objects from user-supplied or externally sourced data, outside of loading an AI model?",
+      "implies": [
+       "feature:deserialization"
+      ]
+     },
+     {
+      "name": "XML deserialization",
+      "ask": "Does the application parse XML from user-supplied or externally sourced data?",
+      "implies": [
+       "feature:deserialization"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Interfaces exposed",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "ASVS V4.3, V4.4, V17, and the Application focus area",
+    "options": [
+     {
+      "name": "Public or B2B API",
+      "ask": "Is there an API that is deliberately open to the public internet for third-party or partner integration?",
+      "implies": [
+       "feature:public-api-endpoint"
+      ]
+     },
+     {
+      "name": "Internal or service-to-service API",
+      "ask": "Does the application expose an API that only other internal services call?",
+      "implies": []
+     },
+     {
+      "name": "GraphQL",
+      "ask": "Does the application expose a GraphQL API?",
+      "implies": [
+       "feature:graphql-endpoint"
+      ]
+     },
+     {
+      "name": "WebSockets",
+      "ask": "Does the application use WebSocket connections for real-time, persistent communication?",
+      "implies": [
+       "feature:websocket"
+      ]
+     },
+     {
+      "name": "Webhook receiver",
+      "ask": "Does the application receive inbound webhooks or callbacks from other systems and act on what the payload holds?",
+      "implies": [
+       "feature:webhook-receiver"
+      ]
+     },
+     {
+      "name": "Search over an index",
+      "ask": "Is there search functionality backed by an index, such as Elasticsearch, Solr, or Azure AI Search?",
+      "implies": [
+       "feature:search-index"
+      ]
+     },
+     {
+      "name": "WebRTC",
+      "ask": "Does the application use WebRTC for real-time audio, video, or data?",
+      "implies": []
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Content handling",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "ASVS V5, and the Application block",
+    "options": [
+     {
+      "name": "File uploads",
+      "ask": "Can users upload files to the application, such as documents, images, or attachments, which can carry malware?",
+      "implies": [
+       "feature:file-upload-processing",
+       "risk:malware-vector"
+      ]
+     },
+     {
+      "name": "Bulk import or export",
+      "ask": "Can users bulk-import or bulk-export data, such as a CSV or Excel upload, a full dataset download, or a generated report?",
+      "implies": [
+       "feature:import-export"
+      ]
+     },
+     {
+      "name": "Server-side PDF generation",
+      "ask": "Does the application generate PDFs from content that a user supplied or influenced?",
+      "implies": [
+       "feature:pdf-generation"
+      ]
+     },
+     {
+      "name": "Rendering one user's content to others",
+      "ask": "Does content that one user creates, such as comments, posts, or wiki pages, get shown to other users?",
+      "implies": [
+       "feature:ugc-rendering"
+      ]
+     },
+     {
+      "name": "Email built from user input",
+      "ask": "Does the application send email where the recipient, subject, or body is built from user input?",
+      "implies": [
+       "feature:email-sending"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Platform features",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "ASVS V15.2, and the Application block",
+    "options": [
+     {
+      "name": "Background jobs built from user input",
+      "ask": "Are there background jobs pulled from a queue or scheduler whose parameters trace back to earlier user input?",
+      "implies": [
+       "feature:background-jobs"
+      ]
+     },
+     {
+      "name": "Application cache",
+      "ask": "Does the application cache responses or data in a shared cache, such as Redis, Memcached, or a CDN?",
+      "implies": [
+       "feature:caching-layer"
+      ]
+     },
+     {
+      "name": "Third-party plugins",
+      "ask": "Can admins or end users install third-party plugins that run code inside the application?",
+      "implies": [
+       "feature:third-party-plugins"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "User-facing flows that could be automated at scale",
+    "select": "one",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "ASVS V2.4",
+    "options": [
+     {
+      "name": "Yes",
+      "ask": "Is there a user-facing flow that would cause harm if a script repeated it at scale, such as sign-up, checkout, search, or messaging?",
+      "implies": [
+       "feature:sensitive-business-flow"
+      ]
+     },
+     {
+      "name": "No",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Development and delivery",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "The supply-chain findings, such as code backdooring, unchecked deployment, and missing build infrastructure",
+    "options": [
+     {
+      "name": "Custom-developed code",
+      "ask": "Does the team write any of the application's code?",
+      "implies": [
+       "custom_developed_parts: true on each asset with custom code"
+      ]
+     },
+     {
+      "name": "CI/CD pipeline the team runs",
+      "ask": "Does the team run its own build and deployment pipeline for the application?",
+      "implies": [
+       "a build-pipeline and a sourcecode-repository asset, with links to their deployment targets"
+      ]
+     },
+     {
+      "name": "Container images the team builds",
+      "ask": "Does the team build its own container images?",
+      "implies": [
+       "an artifact-registry asset, and links from the pipeline to it"
+      ]
+     },
+     {
+      "name": "AI coding agent with access to source or build",
+      "ask": "Does an AI coding agent work in this application's delivery workflow, such as a coding assistant, an agentic IDE or command-line tool, or an automated pull-request agent?",
+      "implies": [
+       "an ai-coding-agent asset, with a link to each repository, pipeline, or registry it reaches, and readonly: true where it cannot write"
+      ]
+     },
+     {
+      "name": "Commercial or open-source software only",
+      "ask": "Is the application made up only of commercial or open-source software that the team configures and does not modify?",
+      "implies": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Artificial Intelligence",
+  "items": [
+   {
+    "feature": "AI or machine learning use",
+    "select": "one",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "The Artificial Intelligence focus area",
+    "options": [
+     {
+      "name": "Yes",
+      "ask": "Does the application use AI or machine learning in any form, such as calling a model, serving one, training one, or running an agent?",
+      "implies": []
+     },
+     {
+      "name": "No",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "AI use and model sourcing",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": "AI or machine learning use",
+    "affects": "AISVS C1, C3, C6, C11.2, C11.3, C11.4, C12",
+    "options": [
+     {
+      "name": "Vendor-hosted model",
+      "ask": "Does the application send requests to a vendor-hosted foundation model or a commercial LLM provider?",
+      "implies": [
+       "ai:third-party-model-api"
+      ]
+     },
+     {
+      "name": "Self-hosted model",
+      "ask": "Does the application host and serve a trained model itself, such as with Triton, TorchServe, vLLM, or Ollama?",
+      "implies": [
+       "an ai-model-serving asset for each model server"
+      ]
+     },
+     {
+      "name": "Training or fine-tuning",
+      "ask": "Does the application train, fine-tune, or continually update any model itself?",
+      "implies": [
+       "an ai-training-pipeline asset for each training or fine-tuning workflow"
+      ]
+     },
+     {
+      "name": "Data labeling",
+      "ask": "Do people label or annotate data that is used to train or evaluate a model?",
+      "implies": [
+       "ai:human-labeling"
+      ]
+     },
+     {
+      "name": "Model served in production",
+      "ask": "Does a model answer live requests in production, as opposed to being used only in development or experiments?",
+      "implies": []
+     },
+     {
+      "name": "Model delivered into an air-gapped enclave",
+      "ask": "Is any model delivered into a disconnected or air-gapped enclave?",
+      "implies": [
+       "ai:air-gapped-model-delivery"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "AI components",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": "AI or machine learning use",
+    "affects": "The AI findings, which are raised on these technologies",
+    "options": [
+     {
+      "name": "LLM or inference API",
+      "ask": "Does the application expose an LLM or ML inference API, either internal or external?",
+      "implies": [
+       "an ai-llm-endpoint asset"
+      ]
+     },
+     {
+      "name": "Model registry",
+      "ask": "Is there a model registry or artifact store for model weights and configurations, such as MLflow or a Hugging Face Hub mirror?",
+      "implies": [
+       "an ai-model-registry asset"
+      ]
+     },
+     {
+      "name": "Training or evaluation dataset store",
+      "ask": "Is the application the system of record for training, evaluation, or fine-tuning data?",
+      "implies": [
+       "an ai-dataset-store asset"
+      ]
+     },
+     {
+      "name": "Evaluation pipeline",
+      "ask": "Is there an evaluation, red-teaming, or benchmark pipeline that must sign off before a model is promoted?",
+      "implies": [
+       "an ai-eval-pipeline asset"
+      ]
+     },
+     {
+      "name": "Agent orchestrator",
+      "ask": "Does the application run an AI agent that plans tasks and dispatches tool calls on its own, such as with LangChain, AutoGen, CrewAI, or a custom agent loop?",
+      "implies": [
+       "an ai-agent-orchestrator asset"
+      ]
+     },
+     {
+      "name": "Multi-agent gateway",
+      "ask": "Do multiple agents interact across identity domains, through an A2A gateway, an MCP server, or an agent registry?",
+      "implies": [
+       "an ai-multi-agent-gateway asset"
+      ]
+     },
+     {
+      "name": "RAG pipeline",
+      "ask": "Does the application run a retrieval-augmented generation pipeline, or a vector database with retrieval and LLM grounding?",
+      "implies": [
+       "an ai-rag-pipeline asset"
+      ]
+     },
+     {
+      "name": "RAG ingestion pipeline",
+      "ask": "Is there a separate ingestion step that chunks, embeds, and writes documents into the vector store?",
+      "implies": [
+       "an ai-rag-ingest-pipeline asset"
+      ]
+     },
+     {
+      "name": "AI observability stack",
+      "ask": "Does the application have its own AI-specific monitoring or logging layer, such as LLM tracing, inference telemetry, or drift detection?",
+      "implies": [
+       "an ai-observability-stack asset"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "AI deployment",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": "AI or machine learning use",
+    "affects": "AISVS C4.2, C4.3, C5.3",
+    "options": [
+     {
+      "name": "Accelerators the application controls",
+      "ask": "Does the team allocate or administer the GPUs or other accelerators that the models run on?",
+      "implies": []
+     },
+     {
+      "name": "Edge or distributed devices",
+      "ask": "Is any model deployed on edge, mobile, or embedded hardware that an adversary could physically reach?",
+      "implies": [
+       "machine: physical on the ai-model-serving or ai-llm-endpoint asset that runs on the device"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Agent capabilities",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": "AI or machine learning use",
+    "affects": "AISVS C7.4, C8, C9, C10",
+    "options": [
+     {
+      "name": "Memory or RAG index",
+      "ask": "Does the agent keep persistent memory or session state across turns or sessions?",
+      "implies": [
+       "ai:agent-memory"
+      ]
+     },
+     {
+      "name": "Tool calls",
+      "ask": "Can the agent call tools, plugins, or functions that invoke external APIs or take real actions?",
+      "implies": [
+       "a communication link for each tool, from the agent (or from the ai-tool-server asset that hosts it) to the asset it acts on, with readonly: true only where the tool cannot change anything"
+      ]
+     },
+     {
+      "name": "MCP servers",
+      "ask": "Does the agent reach its tools through Model Context Protocol (MCP) servers?",
+      "implies": []
+     },
+     {
+      "name": "Code execution by the agent",
+      "ask": "Does the agent or one of its tools run code that the model writes, that a tool returns, or that is built from model output?",
+      "implies": [
+       "ai:code-execution"
+      ]
+     },
+     {
+      "name": "Agent skills",
+      "ask": "Does the agent load skills, such as packaged instructions or manifests that tell it how to use its tools?",
+      "implies": [
+       "ai:skills-enabled"
+      ]
+     },
+     {
+      "name": "Browser or desktop operated by the agent",
+      "ask": "Does the agent operate a browser or a desktop itself, by reading the screen and then clicking, typing, or navigating?",
+      "implies": [
+       "ai:computer-use"
+      ]
+     },
+     {
+      "name": "Source citation in output",
+      "ask": "Does the application cite the sources behind the model's answers?",
+      "implies": []
+     },
+     {
+      "name": "Tool server that another party operates",
+      "ask": "Does the agent connect to a tool server that another party operates, such as a vendor's MCP server?",
+      "implies": [
+       "an ai-tool-server asset with out_of_scope: true, and a communication link from the agent to it"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "AI inputs and outputs",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": "AI or machine learning use",
+    "affects": "AISVS C2, C7, and the AI block",
+    "options": [
+     {
+      "name": "Prompts from end users",
+      "ask": "Does the application take free-form natural-language input from users and pass it to an LLM?",
+      "implies": [
+       "ai:user-prompt-input"
+      ]
+     },
+     {
+      "name": "External content read by the model",
+      "ask": "Does content from outside sources, such as emails, web pages, documents, or search results, ever end up in an LLM's context?",
+      "implies": [
+       "ai:indirect-prompt-input"
+      ]
+     },
+     {
+      "name": "Output used for consequential decisions",
+      "ask": "Do people rely on the AI output to make decisions with operational, legal, financial, or safety consequences?",
+      "implies": [
+       "ai:decision-support-output"
+      ]
+     },
+     {
+      "name": "Output that can reach OT or safety-critical processes",
+      "ask": "Could any output from the AI system reach an OT actuator or a safety-critical process?",
+      "implies": [
+       "ai:ot-adjacent-output"
+      ]
+     },
+     {
+      "name": "AI assistant on user endpoints",
+      "ask": "Does an AI assistant run on users' workstations or devices, where it can read local files or screen content?",
+      "implies": [
+       "ai:endpoint-assistant"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Data",
+  "items": [
+   {
+    "feature": "In-use and client-side data",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "ASVS V11.7, V14.3",
+    "options": [
+     {
+      "name": "Data protected while in use",
+      "ask": "Must any data stay protected while it is being processed, such as with confidential computing or an enclave?",
+      "implies": []
+     },
+     {
+      "name": "Sensitive data reaches a client",
+      "ask": "Does sensitive data reach a browser, mobile app, or desktop client, where it could be cached or stored?",
+      "implies": []
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Sensitive data handled",
+    "select": "multiple",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "ASVS V14, and the Data block",
+    "options": [
+     {
+      "name": "Personal information",
+      "ask": "Does the application process or store personally identifiable information about individuals?",
+      "implies": [
+       "data:pii"
+      ]
+     },
+     {
+      "name": "Credentials or keys",
+      "ask": "Does the application store or process credentials, API keys, tokens, or cryptographic keys?",
+      "implies": [
+       "data:credential"
+      ]
+     },
+     {
+      "name": "Credentials brokered for other services",
+      "ask": "Does the application fetch, cache, or hand out credentials on behalf of other services, acting as a secrets broker?",
+      "implies": [
+       "sec:secrets-broker"
+      ]
+     },
+     {
+      "name": "Ongoing external data feeds",
+      "ask": "Does the application pull in data from an external feed on an ongoing basis, such as a partner feed or an upstream integration?",
+      "implies": [
+       "data:external-feed-ingest"
+      ]
+     },
+     {
+      "name": "Files or datasets released outside the boundary",
+      "ask": "Does the application produce files or datasets meant to be released or shared outside the boundary they came from?",
+      "implies": [
+       "data:release-candidate"
+      ]
+     },
+     {
+      "name": "Secrets kept in a dedicated vault",
+      "ask": "Does the application store secrets or keys in a dedicated secrets manager or vault?",
+      "implies": [
+       "a vault asset, and a link from each asset that reads secrets from it"
+      ]
+     },
+     {
+      "name": "None",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "Recovery",
+  "items": [
+   {
+    "feature": "Vendor-hosted or SaaS components",
+    "select": "one",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "SA-9",
+    "options": [
+     {
+      "name": "Yes",
+      "ask": "Is any part of the application hosted or operated by a vendor, such as a SaaS product or a managed external service?",
+      "implies": []
+     },
+     {
+      "name": "No",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Data that requires backup",
+    "select": "one",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "CP-9 / AC-5, CP-2, CP-4, SC-12, and the Recovery block",
+    "options": [
+     {
+      "name": "Yes",
+      "ask": "Does the application need to be backed up for disaster recovery or continuity of operations?",
+      "implies": [
+       "ops:requires-backup"
+      ]
+     },
+     {
+      "name": "No",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   },
+   {
+    "feature": "Vendor-hosted data outside enterprise backup",
+    "select": "one",
+    "answered_by": null,
+    "gated_by": null,
+    "affects": "The unsupported SaaS backup gap finding",
+    "options": [
+     {
+      "name": "Yes",
+      "ask": "Is any part of the application a SaaS tenant, a vendor-hosted appliance, or a managed service that the enterprise backup platform cannot enroll?",
+      "implies": [
+       "ops:vendor-hosted-service"
+      ]
+     },
+     {
+      "name": "No",
+      "ask": "",
+      "implies": []
+     }
+    ]
+   }
+  ]
+ }
+];
+const STORE = "application-scoping-intake";
+const EXCLUSIVE = new Set(["none", "no"]);
+const items = CHECKLIST.flatMap(area => area.items);
+const byName = new Map(items.map(item => [item.feature, item]));
+let state = {};
+try { state = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) { state = {}; }
+
+const selected = feature => (state[feature] || []).filter(name => byName.get(feature).options.some(o => o.name === name));
+const gateOpen = item => !item.gated_by || selected(item.gated_by).some(name => name.toLowerCase() === "yes");
+
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (key === "class") node.className = value; else node.setAttribute(key, value);
+  }
+  for (const child of children) node.append(child);
+  return node;
+}
+
+function choose(item, name, checked) {
+  let chosen = selected(item.feature);
+  if (item.select === "one") {
+    chosen = checked ? [name] : [];
+  } else if (checked && EXCLUSIVE.has(name.toLowerCase())) {
+    chosen = [name];
+  } else if (checked) {
+    chosen = chosen.filter(other => !EXCLUSIVE.has(other.toLowerCase())).concat(name);
+  } else {
+    chosen = chosen.filter(other => other !== name);
+  }
+  state[item.feature] = item.options.map(o => o.name).filter(n => chosen.includes(n));
+  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* storage is optional */ }
+  update();
+}
+
+function build() {
+  const form = document.getElementById("form");
+  CHECKLIST.forEach(area => {
+    const section = el("section", {class: "area"}, el("h2", {}, area.name, el("span", {})));
+    area.items.forEach((item, index) => {
+      const id = `${area.name}-${index}`.replace(/\W+/g, "-");
+      const legend = el("legend", {}, item.feature);
+      if (item.select === "one") legend.append(el("span", {class: "note"}, "select one"));
+      if (item.answered_by) legend.append(el("span", {class: "note"}, "security engineer"));
+      const field = el("fieldset", {"data-feature": item.feature, class: item.gated_by ? "gated" : ""},
+                       legend, el("p", {class: "affects"}, "Affects: " + item.affects));
+      item.options.forEach((option, n) => {
+        const input = el("input", {type: item.select === "one" ? "radio" : "checkbox", name: id, id: `${id}-${n}`});
+        input.addEventListener("change", () => choose(item, option.name, input.checked));
+        const label = el("label", {class: "option", for: `${id}-${n}`}, input, el("span", {}, option.name));
+        if (option.ask) label.append(el("span", {class: "ask"}, option.ask));
+        if (option.implies.length) {
+          const implies = el("span", {class: "implies"}, "Implies: ");
+          option.implies.forEach((text, i) => implies.append(i ? ", " : "", el("code", {}, text)));
+          label.append(implies);
+        }
+        field.append(label);
+      });
+      section.append(field);
+    });
+    form.append(section);
+  });
+  document.getElementById("showImplied").addEventListener("change", update);
+  document.getElementById("copy").addEventListener("click", () => {
+    const output = document.getElementById("output");
+    output.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(output.value) : Promise.reject())
+      .catch(() => document.execCommand("copy"));
+  });
+  document.getElementById("download").addEventListener("click", () => {
+    const link = el("a", {download: "questions.yml",
+                          href: URL.createObjectURL(new Blob([document.getElementById("output").value], {type: "text/yaml"}))});
+    link.click();
+  });
+  document.getElementById("reset").addEventListener("click", () => {
+    if (confirm("Clear every answer on this page?")) { state = {}; try { localStorage.removeItem(STORE); } catch (e) {} update(); }
+  });
+}
+
+function yaml() {
+  const quote = text => '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+  const lines = ["questions:"];
+  items.filter(gateOpen).forEach(item => {
+    const chosen = selected(item.feature);
+    lines.push(`  ${quote("Feature: " + item.feature)}: ${quote(chosen.length ? chosen.join(", ") : "[ANSWER REQUIRED]")}`);
+  });
+  return lines.join("\n") + "\n";
+}
+
+function update() {
+  const showImplied = document.getElementById("showImplied").checked;
+  let open = 0, answered = 0;
+  document.querySelectorAll("fieldset").forEach(field => {
+    const item = byName.get(field.dataset.feature), chosen = selected(item.feature), visible = gateOpen(item);
+    field.hidden = !visible;
+    field.classList.toggle("unanswered", visible && !chosen.length);
+    if (visible) { open += 1; answered += chosen.length ? 1 : 0; }
+    field.querySelectorAll("input").forEach((input, n) => { input.checked = chosen.includes(item.options[n].name); });
+    field.querySelectorAll(".implies").forEach(node => { node.hidden = !showImplied; });
+  });
+  document.querySelectorAll("section.area").forEach(section => {
+    const fields = [...section.querySelectorAll("fieldset")].filter(f => !f.hidden);
+    section.querySelector("h2 span").textContent =
+      `${fields.filter(f => !f.classList.contains("unanswered")).length} of ${fields.length} answered`;
+  });
+  document.getElementById("progress").textContent = `${answered} of ${open} items answered.`;
+  document.getElementById("output").value = yaml();
+}
+
+build();
+update();
+</script>
+</body>
+</html>
