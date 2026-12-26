@@ -1,3 +1,71 @@
+# Operating notes for this repository
+
+These notes cover what a change must respect and how to check it. The methodology itself is in
+`README.md` and `docs/risk-methodology.md`, and the writing style follows in the next section.
+
+## Design rules
+
+This framework has five rules that the code does not state in one place.
+
+- The Threagile fork (`jessestarkey/threagile`, expected as a sibling checkout named `threagile`)
+  reads no tags. A rule that reads a tag belongs in `09-custom-risks-lib.yml` and
+  `inject_risks.py`, while a rule that reads only native model fields can be a fork script rule.
+- No tag stops a finding. A control that is in place is recorded in `08-risk-tracking.yml` as
+  mitigated, and the validator rejects any tag that `03-tags-lib.yml` does not document.
+- The applications under `models/modular-apps-repo/` are test fixtures. Rule design follows the
+  methodology and the cited standards, not what the fixtures happen to contain.
+- Nothing in the analysis path needs network access, since the image and the pipeline are meant
+  to run in a disconnected environment. Generated pages load no external resources.
+- The output is deterministic. The same model gives the same findings, so no step in the
+  pipeline calls a language model.
+
+## Checking a change
+
+All commands run from `models/central-security-repo/core-policies/`.
+
+- `python -m unittest discover -s tests` runs the unit tests, which take about 90 seconds. Some
+  tests read the fork and are skipped when it is not checked out.
+- `python validate_model.py` validates every fixture. An error fails the pipeline, while a
+  warning is for a reviewer to judge.
+- `python run_local.py <app>` runs the whole pipeline for one fixture, as the workflow does, and
+  needs Docker. With `--fork PATH`, it builds the image from a local fork checkout, so that a
+  fork change can be tried before it is pushed. A change to a rule should be checked this way,
+  and the finding count compared with the count before the change.
+
+## Generated files
+
+Two files under `docs/` are built by scripts, and a test fails when either is stale. Edit the
+source, then rebuild.
+
+- `docs/rule-reference.md` comes from `build_rule_reference.py`, which reads libraries 09 and 10
+  and the fork.
+- `docs/intake-form.html` comes from `build_intake_form.py`, which reads the feature checklist
+  in `01-metadata-lib.yml` and the page template in `templates/intake.html`.
+
+## What changes together
+
+- A custom rule needs its entry in `09-custom-risks-lib.yml`, its branch in `inject_risks.py`,
+  its rows in `tests/test_calibration.py`, any new tag in `03-tags-lib.yml`, the rule counts in
+  `docs/threat-catalog.md`, and a rebuilt rule reference.
+- A fork rule needs its script under `pkg/risks/scripts/` and its rows in the fork's calibration,
+  dimension, and finding-class tests. In this repository it then needs the catalog counts, a
+  rebuilt rule reference, and the new fork commit in `THREAGILE_FORK_REF`.
+- `THREAGILE_FORK_REF` is set in both `threagile-modular.yml` and `threagile-monolithic.yml`,
+  and the two values stay equal. It names a commit that is on the fork's `master`.
+- A checklist item or option needs a plain-language `ask`, answers in both fixtures, the item
+  counts in the tests and the methodology, and a rebuilt intake form.
+- An ATLAS citation uses the ID and name from the release in `ATLAS_RELEASE`
+  (`check_atlas_citations.py`), and the whole set moves to a new release together.
+
+## Git and GitHub
+
+- Commit and push only when asked, and work on a branch, not on `main`.
+- In the fork checkout, `gh pr create` targets upstream `Threagile/threagile` by default. Always
+  pass `--repo jessestarkey/threagile --base master`, and never open a pull request upstream.
+- The fork's checks run on pull requests and on `master`, not on a pushed branch alone.
+- Merge with a merge commit or a fast-forward wherever a commit hash is pinned, since a squash
+  or a rebase creates a new hash.
+
 # Writing style for this repository
 
 All prose in this repository (documentation, library text that appears in reports, report
