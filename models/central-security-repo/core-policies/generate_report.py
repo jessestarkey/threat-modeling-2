@@ -465,7 +465,8 @@ def load_checklist_library() -> dict:
                              for o in item.get("options") or []}
             features[item["feature"]] = {"domain": block["name"], "affects": item.get("affects", ""),
                                          "options": options, "option_tags": option_tags, "option_fields": option_fields,
-                                         "multiple": item.get("select", "multiple") == "multiple"}
+                                         "multiple": item.get("select", "multiple") == "multiple",
+                                         "security_engineer": item.get("answered_by") == "security-engineer"}
     return features
 
 
@@ -490,6 +491,9 @@ def feature_checklist(questions: dict) -> list:
             continue
         name = key[len(FEATURE_PREFIX):].strip()
         known = FEATURE_INDEX.get(name, {})
+        # An unquoted Yes or No is a YAML boolean, so it is read back as the option it names.
+        if isinstance(answer, bool):
+            answer = "Yes" if answer else "No"
         raw = " ".join(str(answer or "").split())
         confirm = ANSWER_REQUIRED.lower() in raw.lower()
         raw = raw.replace(ANSWER_REQUIRED, "").replace(ANSWER_REQUIRED.lower(), "")
@@ -504,6 +508,7 @@ def feature_checklist(questions: dict) -> list:
             "tags": sorted({tag for o in selected for tag in known.get("option_tags", {}).get(o, [])}),
             "fields": [f for o in known.get("options", []) if o in selected for f in known.get("option_fields", {}).get(o, [])],
             "multiple": known.get("multiple", True), "answered": bool(chosen), "confirm": confirm,
+            "security_engineer": known.get("security_engineer", False),
         })
     rows.sort(key=lambda r: (order.get(r["domain"], len(DOMAIN_ORDER)), library_order.get(r["feature"], 10 ** 6)))
     return rows

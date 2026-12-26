@@ -8,7 +8,12 @@
 # USAGE:
 #   1. Review your system's technical asset tags and machine types.
 #   2. Answer the whole feature checklist first, for every focus area, since it
-#      is the intake for a new model and decides which focus areas apply.
+#      is the only intake for a new model and decides which focus areas apply.
+#      Every option other than None and No has an `ask`, the question to put
+#      to whoever knows the application. An item marked `answered_by: security-engineer` is for the
+#      security engineer, since developers rarely know it. An item with
+#      `gated_by` names a yes-or-no item that is answered first: when that
+#      gate is answered No, leave the gated item out of the model.
 #      Copy each item into the `questions:` section of your 01-metadata.yml as
 #      "Feature: <item>", and answer it with the options that apply, separated
 #      by commas, for example "Enterprise IdP, Local accounts (including
@@ -61,16 +66,21 @@
 #   as a whole and cannot say which asset that is. The tags then select the
 #   focus area blocks to copy. The report prints the checklist as a table that
 #   marks each selected option, along with the sections the item affects and
-#   the tags and fields its selections imply. A reviewer checks those against
-#   the model, and nothing checks them automatically.
+#   the tags and fields its selections imply.
 #
-#   The checklist covers only what the application's developers know.
-#   Platform and authorization facts (such as the hosting environment, the
-#   impact level, self-managed identity and network infrastructure, and
-#   incident reporting duties) are not checklist items. Thus, tags that record
-#   evidence of a control (such as the -hardened, ops:, and ir: tags),
-#   topology (zone:, net:, and path:), platform ownership (such as
-#   mgmt:csp-managed and mgmt:self-managed-network), and policy waivers
+#   validate_model.py checks the answers against the model. A selected option
+#   must show in the model: each of its tags must be on something, and each
+#   entry in its `asset_fields` (a field and the value some asset must hold,
+#   such as {machine: container} or {technology: vault}) must match an asset.
+#   Conversely, a tag or field value that an option implies must not appear
+#   on an in-scope asset while every option that implies it is unselected.
+#   `fields` is the same guidance in prose for the report, and it also covers
+#   what the validator cannot check, such as a link that must exist.
+#
+#   Most items cover what the application's developers know. The hosting
+#   environment, the impact level, and incident reporting duties are not
+#   checklist items. Additionally, tags that record topology (path: and most
+#   net: tags), platform ownership (mgmt:csp-managed), and policy waivers
 #   (exception:) are placed per asset as the model is built, and the sections
 #   they affect are tailored the same way.
 #
@@ -112,12 +122,18 @@ categories:
       - feature: "Authentication mechanisms"
         select: multiple
         options:
-          - "Enterprise IdP"
-          - "Local accounts (including break-glass)"
-          - "MFA"
-          - "Out-of-band codes"
-          - "Certificates or hardware keys"
+          - option: "Enterprise IdP"
+            ask: "Do users sign in through the enterprise identity provider, such as Entra ID or a federated Keycloak?"
+          - option: "Local accounts (including break-glass)"
+            ask: "Does the application keep any accounts of its own with a password, including a break-glass or built-in admin account?"
+          - option: "MFA"
+            ask: "Does the application itself prompt for or enforce a second authentication factor?"
+          - option: "Out-of-band codes"
+            ask: "Does the application send one-time codes by SMS, email, voice, or push notification?"
+          - option: "Certificates or hardware keys"
+            ask: "Do users or services authenticate with a certificate or a hardware key, such as CAC/PIV, mutual TLS, or FIDO2?"
           - option: "Self-service password reset"
+            ask: "Does the application have its own password-reset or credential-recovery flow, separate from the enterprise IdP?"
             tags: [feature:password-reset]
         affects: "ASVS V6.2, V6.4, V6.6, V6.7"
         scoping: >
@@ -131,9 +147,12 @@ categories:
       - feature: "Session model"
         select: multiple
         options:
-          - "Application sessions"
-          - "IdP-issued tokens"
-          - "Federated login"
+          - option: "Application sessions"
+            ask: "Does the application create and track its own sessions, such as with a session cookie or a server-side session store?"
+          - option: "IdP-issued tokens"
+            ask: "Does the application rely on tokens that the identity provider issues, such as a JWT access token, to carry the user's session?"
+          - option: "Federated login"
+            ask: "Does the user's session begin with a single sign-on at an identity provider outside the application?"
         affects: "ASVS V7.6"
         scoping: >
           V7.6 (Federated Re-authentication) applies only if Federated login is selected. The
@@ -143,18 +162,25 @@ categories:
         select: multiple
         options:
           - option: "OAuth client"
+            ask: "Does the application obtain OAuth 2.0 tokens from an identity provider, such as Entra ID or Keycloak, to call other services?"
             tags: [feature:oauth-oidc-provider]
           - option: "OAuth resource server"
+            ask: "Does the application validate OAuth 2.0 access tokens that callers present?"
             tags: [feature:oauth-oidc-provider]
           - option: "OAuth authorization server"
+            ask: "Does the application issue OAuth 2.0 tokens itself?"
             tags: [feature:oauth-oidc-provider]
           - option: "OIDC client"
+            ask: "Does the application sign users in through OpenID Connect with an identity provider, such as Entra ID or Keycloak?"
             tags: [feature:oauth-oidc-provider]
           - option: "OpenID provider"
+            ask: "Does the application act as an OpenID Connect identity provider for other applications?"
             tags: [feature:oauth-oidc-provider]
           - option: "SAML service provider"
+            ask: "Does the application accept SAML sign-in assertions from an outside identity provider, such as CAC/PIV federation through ADFS, Okta, or Shibboleth?"
             tags: [feature:saml-sp]
-          - "Consent management"
+          - option: "Consent management"
+            ask: "Does the application ask users to grant or revoke consent for clients to access their data?"
           - "None"
         affects: "ASVS V10.2-V10.7"
         scoping: >
@@ -169,8 +195,10 @@ categories:
         select: multiple
         options:
           - option: "Administrative interface"
+            ask: "Is there an admin panel or back-office interface for managing users, configuration, or audit logs?"
             tags: [feature:admin-panel]
           - option: "Vendor remote support"
+            ask: "Can a vendor or outside support team connect remotely to administer or troubleshoot the application?"
             tags: [feature:vendor-remote-support]
           - "None"
         affects: "ASVS V8.3, and the Identity block"
@@ -183,14 +211,34 @@ categories:
         select: multiple
         options:
           - option: "Application serves multiple tenants"
+            ask: "Does one deployment of the application serve more than one organization or customer group?"
             fields:
               - "multi_tenant: true on the assets that tenants share"
+            asset_fields:
+              - {multi_tenant: true}
           - "None"
         affects: "ASVS V8, AISVS C5.3, and the Identity focus area"
         scoping: >
           Multi-tenancy brings in the Identity focus area and the tenant-isolation findings.
           Mark each asset that tenants share multi_tenant: true, so the findings are raised on
           those assets.
+
+      - feature: "Self-managed identity infrastructure"
+        select: multiple
+        answered_by: security-engineer
+        options:
+          - option: "Own directory or certificate authority"
+            ask: "Does the application run its own directory service, certificate authority, or identity hybrid-sync service, in place of the enterprise-managed platform?"
+            tags: [mgmt:self-managed-identity]
+          - option: "Own privileged access management"
+            ask: "Does the application decide who gets admin rights and when, in place of the enterprise PAM or just-in-time program?"
+            tags: [mgmt:self-managed-pam]
+          - "None"
+        affects: "The Identity focus area, and the self-managed identity and privileged access findings"
+        scoping: >
+          Either selection brings in the Identity focus area and the findings on identity
+          infrastructure that the application team operates. Place each tag on the asset that runs
+          the directory, the certificate authority, or the privileged access tooling.
 
     design_elements:
 
@@ -241,21 +289,48 @@ categories:
         select: multiple
         options:
           - option: "Containers"
+            ask: "Does any part of the application run as a container, stand-alone or orchestrated on Kubernetes, AKS, or EKS?"
             fields:
               - "machine: container on each containerized asset"
+            asset_fields:
+              - {machine: container}
           - option: "Virtual machines"
+            ask: "Does any part of the application run on a virtual machine?"
             fields:
               - "machine: virtual on each virtual machine"
+            asset_fields:
+              - {machine: virtual}
           - option: "Managed or serverless platform services"
+            ask: "Does any part of the application run on a managed or serverless platform service, such as a managed database, a function, or an app service?"
             fields:
               - "machine: serverless on each managed service"
+            asset_fields:
+              - {machine: serverless}
           - option: "Workload identity for cloud or platform APIs"
+            ask: "Does any workload hold an identity that it uses to call cloud or platform APIs, such as a managed identity or a Kubernetes service account?"
             tags: [mgmt:workload-identity-assigned]
         affects: "AC-6, and the Device and Infrastructure focus area"
         scoping: >
           Containers and virtual machines bring in the Device and Infrastructure focus area.
           Additionally, a workload identity brings in the over-privileged workload identity
           finding for each asset that holds one.
+
+      - feature: "Self-managed hardware"
+        select: one
+        answered_by: security-engineer
+        options:
+          - option: "Yes"
+            ask: "Does the application team administer any physical server hardware directly, including out-of-band management such as BMC, iDRAC, or iLO?"
+            tags: [mgmt:self-managed-hardware]
+            fields:
+              - "machine: physical on each host the team administers"
+            asset_fields:
+              - {machine: physical}
+          - "No"
+        affects: "The Device and Infrastructure focus area, and the firmware, boot integrity, and BMC findings"
+        scoping: >
+          Yes brings in the physical host findings, which a cloud provider otherwise covers. Place
+          the tag on each physical host that the team administers.
 
     design_elements:
 
@@ -289,18 +364,26 @@ categories:
         select: multiple
         options:
           - option: "Internal users"
+            ask: "Do people inside the organization use the application?"
             fields:
               - "an out-of-scope external-entity asset for each user population"
           - option: "Mission partners"
+            ask: "Do partner organizations or their systems use or connect to the application?"
             fields:
               - "an external-entity asset for each partner system"
           - option: "Public users"
+            ask: "Can members of the public use the application?"
             fields:
               - "internet: true on a public client asset, and on each asset it reaches directly"
+            asset_fields:
+              - {internet: true}
           - option: "Internet-facing endpoints"
+            ask: "Is any endpoint of the application reachable from the internet?"
             fields:
               - "internet: true on each internet-facing asset"
               - "internet_reachable: true on each asset behind it that internet traffic reaches"
+            asset_fields:
+              - {internet: true}
         affects: "The internet-exposure findings, such as unguarded access from internet, and the Network and Environment focus area"
         scoping: >
           Internet exposure drives many findings, so mark internet: true only on assets that
@@ -312,27 +395,46 @@ categories:
       - feature: "Authorization boundary crossings"
         select: multiple
         options:
-          - "Exchanges data with systems outside the program"
+          - option: "Exchanges data with systems outside the program"
+            ask: "Does the application send data to, or receive data from, a system outside the program's authorization boundary?"
           - "None"
         affects: "AU-9, AC-3, SC-31, MP-8, CA-3"
         scoping: >
           If None is selected, mark these sections not applicable. Otherwise, MP-8 applies only
           where media or datasets are downgraded to a lower classification.
 
+      - feature: "Cross-domain solution use"
+        select: one
+        options:
+          - option: "Yes"
+            ask: "Does the application send or receive content through a cross-domain solution?"
+          - "No"
+        affects: "AC-4(19), AC-4(8) / SI-3, AC-3, AC-4(25) / AC-4(9), SI-7"
+        scoping: >
+          This item is a gate. No answers the cross-domain solution roles item, so leave that
+          item out of the model. Yes means the roles item needs its own answer.
+
       - feature: "Cross-domain solution roles"
         select: multiple
+        gated_by: "Cross-domain solution use"
         options:
           - option: "Low-side submitter"
+            ask: "Does an asset on the low side submit content into a cross-domain solution, going up to a higher classification?"
             tags: [cds:low-side-submitter]
           - option: "Low-side receiver"
+            ask: "Does an asset on the low side receive content from a cross-domain solution, coming down from a higher classification?"
             tags: [cds:low-side-receiver]
           - option: "Low-side broker"
+            ask: "Does a broker or queue on the low side stage cross-domain traffic?"
             tags: [cds:low-side-broker]
           - option: "High-side submitter"
+            ask: "Does an asset on the high side submit content into a cross-domain solution, going down to a lower classification?"
             tags: [cds:high-side-submitter]
           - option: "High-side receiver"
+            ask: "Does an asset on the high side receive content from a cross-domain solution, coming up from a lower classification?"
             tags: [cds:high-side-receiver]
           - option: "High-side broker"
+            ask: "Does a broker or queue on the high side stage cross-domain traffic?"
             tags: [cds:high-side-broker]
           - "None"
         affects: "AC-4(19), AC-4(8) / SI-3, AC-3, AC-4(25) / AC-4(9), SI-7"
@@ -340,6 +442,26 @@ categories:
           If None is selected, mark the CDS sections not applicable. Otherwise, keep the
           sections that match the selected roles. For example, release-authority gating
           (AC-4(25) / AC-4(9)) applies only to a high-side submitter.
+
+      - feature: "Network position and ownership"
+        select: multiple
+        answered_by: security-engineer
+        options:
+          - option: "Terminates TLS"
+            ask: "Does any asset decrypt TLS traffic, so that plaintext exists in its memory?"
+            tags: [net:tls-terminator]
+          - option: "Sits in a zone that takes hostile traffic"
+            ask: "Is any asset positioned in a zone that is expected to handle hostile traffic, such as a DMZ?"
+            tags: [zone:dmz]
+          - option: "Own segmentation or external routing"
+            ask: "Does the application have its own network segmentation, wireless, or external routing, in place of what the platform provides?"
+            tags: [mgmt:self-managed-network]
+          - "None"
+        affects: "The Network and Environment focus area, and the TLS termination and segmentation findings"
+        scoping: >
+          Each selection brings in the Network and Environment focus area. Place each tag on the
+          asset it describes: the TLS terminator, the asset in the hostile zone, or the network
+          device that the team operates.
 
     design_elements:
 
@@ -389,10 +511,14 @@ categories:
       - feature: "Browser and VDI access"
         select: multiple
         options:
-          - "Rendered in a browser"
-          - "Sets cookies"
-          - "Loads external resources"
+          - option: "Rendered in a browser"
+            ask: "Do users reach the application through a web browser?"
+          - option: "Sets cookies"
+            ask: "Does the application set cookies in the user's browser?"
+          - option: "Loads external resources"
+            ask: "Do the application's pages load scripts, styles, fonts, or frames from another origin, such as a CDN?"
           - option: "Accessed through VDI"
+            ask: "Do users reach the application through a virtual desktop, such as Azure Virtual Desktop or Citrix?"
             tags: [feature:vdi-path]
           - "None"
         affects: "ASVS V3, V3.3, V3.6"
@@ -405,11 +531,15 @@ categories:
         select: multiple
         options:
           - option: "Dynamic code or template execution"
+            ask: "Does the application execute dynamic or user-influenced code, such as templates, expressions, macros, or an eval()-style construct?"
             tags: [feature:dynamic-code-execution]
-          - "Unmanaged or memory-unsafe code"
+          - option: "Unmanaged or memory-unsafe code"
+            ask: "Does the application include code in a memory-unsafe language, such as C or C++, or call native libraries directly?"
           - option: "Object deserialization"
+            ask: "Does the application deserialize objects from user-supplied or externally sourced data, outside of loading an AI model?"
             tags: [feature:deserialization]
           - option: "XML deserialization"
+            ask: "Does the application parse XML from user-supplied or externally sourced data?"
             tags: [feature:deserialization]
           - "None"
         affects: "ASVS V1.4, V1.5"
@@ -423,17 +553,24 @@ categories:
         select: multiple
         options:
           - option: "Public or B2B API"
+            ask: "Is there an API that is deliberately open to the public internet for third-party or partner integration?"
             tags: [feature:public-api-endpoint]
-          - "Internal or service-to-service API"
+          - option: "Internal or service-to-service API"
+            ask: "Does the application expose an API that only other internal services call?"
           - option: "GraphQL"
+            ask: "Does the application expose a GraphQL API?"
             tags: [feature:graphql-endpoint]
           - option: "WebSockets"
+            ask: "Does the application use WebSocket connections for real-time, persistent communication?"
             tags: [feature:websocket]
           - option: "Webhook receiver"
+            ask: "Does the application receive inbound webhooks or callbacks from other systems and act on what the payload holds?"
             tags: [feature:webhook-receiver]
           - option: "Search over an index"
+            ask: "Is there search functionality backed by an index, such as Elasticsearch, Solr, or Azure AI Search?"
             tags: [feature:search-index]
-          - "WebRTC"
+          - option: "WebRTC"
+            ask: "Does the application use WebRTC for real-time audio, video, or data?"
           - "None"
         affects: "ASVS V4.3, V4.4, V17, and the Application focus area"
         scoping: >
@@ -447,14 +584,19 @@ categories:
         select: multiple
         options:
           - option: "File uploads"
+            ask: "Can users upload files to the application, such as documents, images, or attachments, which can carry malware?"
             tags: [feature:file-upload-processing, risk:malware-vector]
           - option: "Bulk import or export"
+            ask: "Can users bulk-import or bulk-export data, such as a CSV or Excel upload, a full dataset download, or a generated report?"
             tags: [feature:import-export]
           - option: "Server-side PDF generation"
+            ask: "Does the application generate PDFs from content that a user supplied or influenced?"
             tags: [feature:pdf-generation]
           - option: "Rendering one user's content to others"
+            ask: "Does content that one user creates, such as comments, posts, or wiki pages, get shown to other users?"
             tags: [feature:ugc-rendering]
           - option: "Email built from user input"
+            ask: "Does the application send email where the recipient, subject, or body is built from user input?"
             tags: [feature:email-sending]
           - "None"
         affects: "ASVS V5, and the Application block"
@@ -466,10 +608,13 @@ categories:
         select: multiple
         options:
           - option: "Background jobs built from user input"
+            ask: "Are there background jobs pulled from a queue or scheduler whose parameters trace back to earlier user input?"
             tags: [feature:background-jobs]
           - option: "Application cache"
+            ask: "Does the application cache responses or data in a shared cache, such as Redis, Memcached, or a CDN?"
             tags: [feature:caching-layer]
           - option: "Third-party plugins"
+            ask: "Can admins or end users install third-party plugins that run code inside the application?"
             tags: [feature:third-party-plugins]
           - "None"
         affects: "ASVS V15.2, and the Application block"
@@ -481,6 +626,7 @@ categories:
         select: one
         options:
           - option: "Yes"
+            ask: "Is there a user-facing flow that would cause harm if a script repeated it at scale, such as sign-up, checkout, search, or messaging?"
             tags: [feature:sensitive-business-flow]
           - "No"
         affects: "ASVS V2.4"
@@ -491,18 +637,32 @@ categories:
         select: multiple
         options:
           - option: "Custom-developed code"
+            ask: "Does the team write any of the application's code?"
             fields:
               - "custom_developed_parts: true on each asset with custom code"
+            asset_fields:
+              - {custom_developed_parts: true}
           - option: "CI/CD pipeline the team runs"
+            ask: "Does the team run its own build and deployment pipeline for the application?"
             fields:
               - "a build-pipeline and a sourcecode-repository asset, with links to their deployment targets"
+            asset_fields:
+              - {technology: build-pipeline}
+              - {technology: sourcecode-repository}
           - option: "Container images the team builds"
+            ask: "Does the team build its own container images?"
             fields:
-              - "a container-registry asset, and links from the pipeline to it"
+              - "an artifact-registry asset, and links from the pipeline to it"
+            asset_fields:
+              - {technology: artifact-registry}
           - option: "AI coding agent with access to source or build"
+            ask: "Does an AI coding agent work in this application's delivery workflow, such as a coding assistant, an agentic IDE or command-line tool, or an automated pull-request agent?"
             fields:
               - "an ai-coding-agent asset, with a link to each repository, pipeline, or registry it reaches, and readonly: true where it cannot write"
-          - "Commercial or open-source software only"
+            asset_fields:
+              - {technology: ai-coding-agent}
+          - option: "Commercial or open-source software only"
+            ask: "Is the application made up only of commercial or open-source software that the team configures and does not modify?"
         affects: "The supply-chain findings, such as code backdooring, unchecked deployment, and missing build infrastructure"
         scoping: >
           Custom-developed code brings in the supply-chain rules, and without a modeled pipeline
@@ -587,17 +747,44 @@ categories:
 
     features:
 
+      - feature: "AI or machine learning use"
+        select: one
+        options:
+          - option: "Yes"
+            ask: "Does the application use AI or machine learning in any form, such as calling a model, serving one, training one, or running an agent?"
+          - "No"
+        affects: "The Artificial Intelligence focus area"
+        scoping: >
+          This item is a gate. No answers every other item in this focus area, so leave those
+          items out of the model, and the Artificial Intelligence focus area does not apply. Yes
+          means each of them needs its own answer.
+
       - feature: "AI use and model sourcing"
         select: multiple
+        gated_by: "AI or machine learning use"
         options:
           - option: "Vendor-hosted model"
+            ask: "Does the application send requests to a vendor-hosted foundation model or a commercial LLM provider?"
             tags: [ai:third-party-model-api]
-          - "Self-hosted model"
-          - "Training or fine-tuning"
+          - option: "Self-hosted model"
+            ask: "Does the application host and serve a trained model itself, such as with Triton, TorchServe, vLLM, or Ollama?"
+            fields:
+              - "an ai-model-serving asset for each model server"
+            asset_fields:
+              - {technology: ai-model-serving}
+          - option: "Training or fine-tuning"
+            ask: "Does the application train, fine-tune, or continually update any model itself?"
+            fields:
+              - "an ai-training-pipeline asset for each training or fine-tuning workflow"
+            asset_fields:
+              - {technology: ai-training-pipeline}
           - option: "Data labeling"
+            ask: "Do people label or annotate data that is used to train or evaluate a model?"
             tags: [ai:human-labeling]
-          - "Model served in production"
+          - option: "Model served in production"
+            ask: "Does a model answer live requests in production, as opposed to being used only in development or experiments?"
           - option: "Model delivered into an air-gapped enclave"
+            ask: "Is any model delivered into a disconnected or air-gapped enclave?"
             tags: [ai:air-gapped-model-delivery]
           - "None"
         affects: "AISVS C1, C3, C6, C11.2, C11.3, C11.4, C12"
@@ -609,11 +796,81 @@ categories:
           Training or fine-tuning is selected, and C11.4 and C12 only if Model served in
           production is selected.
 
+      - feature: "AI components"
+        select: multiple
+        gated_by: "AI or machine learning use"
+        options:
+          - option: "LLM or inference API"
+            ask: "Does the application expose an LLM or ML inference API, either internal or external?"
+            fields:
+              - "an ai-llm-endpoint asset"
+            asset_fields:
+              - {technology: ai-llm-endpoint}
+          - option: "Model registry"
+            ask: "Is there a model registry or artifact store for model weights and configurations, such as MLflow or a Hugging Face Hub mirror?"
+            fields:
+              - "an ai-model-registry asset"
+            asset_fields:
+              - {technology: ai-model-registry}
+          - option: "Training or evaluation dataset store"
+            ask: "Is the application the system of record for training, evaluation, or fine-tuning data?"
+            fields:
+              - "an ai-dataset-store asset"
+            asset_fields:
+              - {technology: ai-dataset-store}
+          - option: "Evaluation pipeline"
+            ask: "Is there an evaluation, red-teaming, or benchmark pipeline that must sign off before a model is promoted?"
+            fields:
+              - "an ai-eval-pipeline asset"
+            asset_fields:
+              - {technology: ai-eval-pipeline}
+          - option: "Agent orchestrator"
+            ask: "Does the application run an AI agent that plans tasks and dispatches tool calls on its own, such as with LangChain, AutoGen, CrewAI, or a custom agent loop?"
+            fields:
+              - "an ai-agent-orchestrator asset"
+            asset_fields:
+              - {technology: ai-agent-orchestrator}
+          - option: "Multi-agent gateway"
+            ask: "Do multiple agents interact across identity domains, through an A2A gateway, an MCP server, or an agent registry?"
+            fields:
+              - "an ai-multi-agent-gateway asset"
+            asset_fields:
+              - {technology: ai-multi-agent-gateway}
+          - option: "RAG pipeline"
+            ask: "Does the application run a retrieval-augmented generation pipeline, or a vector database with retrieval and LLM grounding?"
+            fields:
+              - "an ai-rag-pipeline asset"
+            asset_fields:
+              - {technology: ai-rag-pipeline}
+          - option: "RAG ingestion pipeline"
+            ask: "Is there a separate ingestion step that chunks, embeds, and writes documents into the vector store?"
+            fields:
+              - "an ai-rag-ingest-pipeline asset"
+            asset_fields:
+              - {technology: ai-rag-ingest-pipeline}
+          - option: "AI observability stack"
+            ask: "Does the application have its own AI-specific monitoring or logging layer, such as LLM tracing, inference telemetry, or drift detection?"
+            fields:
+              - "an ai-observability-stack asset"
+            asset_fields:
+              - {technology: ai-observability-stack}
+          - "None"
+        affects: "The AI findings, which are raised on these technologies"
+        scoping: >
+          Each selection is a component that the model must contain as a technical asset with the
+          named technology, since the AI rules read an asset's technology and not a tag. Model one
+          asset for each component the application has.
+
       - feature: "AI deployment"
         select: multiple
+        gated_by: "AI or machine learning use"
         options:
-          - "Accelerators the application controls"
-          - "Edge or distributed devices"
+          - option: "Accelerators the application controls"
+            ask: "Does the team allocate or administer the GPUs or other accelerators that the models run on?"
+          - option: "Edge or distributed devices"
+            ask: "Is any model deployed on edge, mobile, or embedded hardware that an adversary could physically reach?"
+            fields:
+              - "machine: physical on the ai-model-serving or ai-llm-endpoint asset that runs on the device"
           - "None"
         affects: "AISVS C4.2, C4.3, C5.3"
         scoping: >
@@ -623,18 +880,32 @@ categories:
 
       - feature: "Agent capabilities"
         select: multiple
+        gated_by: "AI or machine learning use"
         options:
           - option: "Memory or RAG index"
+            ask: "Does the agent keep persistent memory or session state across turns or sessions?"
             tags: [ai:agent-memory]
-          - "Tool calls"
-          - "MCP servers"
+          - option: "Tool calls"
+            ask: "Can the agent call tools, plugins, or functions that invoke external APIs or take real actions?"
+            fields:
+              - "a communication link for each tool, from the agent (or from the ai-tool-server asset that hosts it) to the asset it acts on, with readonly: true only where the tool cannot change anything"
+          - option: "MCP servers"
+            ask: "Does the agent reach its tools through Model Context Protocol (MCP) servers?"
           - option: "Code execution by the agent"
+            ask: "Does the agent or one of its tools run code that the model writes, that a tool returns, or that is built from model output?"
             tags: [ai:code-execution]
           - option: "Agent skills"
+            ask: "Does the agent load skills, such as packaged instructions or manifests that tell it how to use its tools?"
             tags: [ai:skills-enabled]
           - option: "Browser or desktop operated by the agent"
+            ask: "Does the agent operate a browser or a desktop itself, by reading the screen and then clicking, typing, or navigating?"
             tags: [ai:computer-use]
-          - "Source citation in output"
+          - option: "Source citation in output"
+            ask: "Does the application cite the sources behind the model's answers?"
+          - option: "Tool server that another party operates"
+            ask: "Does the agent connect to a tool server that another party operates, such as a vendor's MCP server?"
+            fields:
+              - "an ai-tool-server asset with out_of_scope: true, and a communication link from the agent to it"
           - "None"
         affects: "AISVS C7.4, C8, C9, C10"
         scoping: >
@@ -644,16 +915,22 @@ categories:
 
       - feature: "AI inputs and outputs"
         select: multiple
+        gated_by: "AI or machine learning use"
         options:
           - option: "Prompts from end users"
+            ask: "Does the application take free-form natural-language input from users and pass it to an LLM?"
             tags: [ai:user-prompt-input]
           - option: "External content read by the model"
+            ask: "Does content from outside sources, such as emails, web pages, documents, or search results, ever end up in an LLM's context?"
             tags: [ai:indirect-prompt-input]
           - option: "Output used for consequential decisions"
+            ask: "Do people rely on the AI output to make decisions with operational, legal, financial, or safety consequences?"
             tags: [ai:decision-support-output]
           - option: "Output that can reach OT or safety-critical processes"
+            ask: "Could any output from the AI system reach an OT actuator or a safety-critical process?"
             tags: [ai:ot-adjacent-output]
           - option: "AI assistant on user endpoints"
+            ask: "Does an AI assistant run on users' workstations or devices, where it can read local files or screen content?"
             tags: [ai:endpoint-assistant]
           - "None"
         affects: "AISVS C2, C7, and the AI block"
@@ -727,8 +1004,10 @@ categories:
       - feature: "In-use and client-side data"
         select: multiple
         options:
-          - "Data protected while in use"
-          - "Sensitive data reaches a client"
+          - option: "Data protected while in use"
+            ask: "Must any data stay protected while it is being processed, such as with confidential computing or an enclave?"
+          - option: "Sensitive data reaches a client"
+            ask: "Does sensitive data reach a browser, mobile app, or desktop client, where it could be cached or stored?"
           - "None"
         affects: "ASVS V11.7, V14.3"
         scoping: >
@@ -740,15 +1019,26 @@ categories:
         select: multiple
         options:
           - option: "Personal information"
+            ask: "Does the application process or store personally identifiable information about individuals?"
             tags: [data:pii]
           - option: "Credentials or keys"
+            ask: "Does the application store or process credentials, API keys, tokens, or cryptographic keys?"
             tags: [data:credential]
           - option: "Credentials brokered for other services"
+            ask: "Does the application fetch, cache, or hand out credentials on behalf of other services, acting as a secrets broker?"
             tags: [sec:secrets-broker]
           - option: "Ongoing external data feeds"
+            ask: "Does the application pull in data from an external feed on an ongoing basis, such as a partner feed or an upstream integration?"
             tags: [data:external-feed-ingest]
           - option: "Files or datasets released outside the boundary"
+            ask: "Does the application produce files or datasets meant to be released or shared outside the boundary they came from?"
             tags: [data:release-candidate]
+          - option: "Secrets kept in a dedicated vault"
+            ask: "Does the application store secrets or keys in a dedicated secrets manager or vault?"
+            fields:
+              - "a vault asset, and a link from each asset that reads secrets from it"
+            asset_fields:
+              - {technology: vault}
           - "None"
         affects: "ASVS V14, and the Data block"
         scoping: >
@@ -812,7 +1102,8 @@ categories:
       - feature: "Vendor-hosted or SaaS components"
         select: one
         options:
-          - "Yes"
+          - option: "Yes"
+            ask: "Is any part of the application hosted or operated by a vendor, such as a SaaS product or a managed external service?"
           - "No"
         affects: "SA-9"
         scoping: >
@@ -822,12 +1113,25 @@ categories:
         select: one
         options:
           - option: "Yes"
+            ask: "Does the application need to be backed up for disaster recovery or continuity of operations?"
             tags: [ops:requires-backup]
           - "No"
         affects: "CP-9 / AC-5, CP-2, CP-4, SC-12, and the Recovery block"
         scoping: >
           If Yes is selected, place ops:requires-backup on each asset whose data must survive
           its loss, which brings in the backup findings for that asset.
+
+      - feature: "Vendor-hosted data outside enterprise backup"
+        select: one
+        options:
+          - option: "Yes"
+            ask: "Is any part of the application a SaaS tenant, a vendor-hosted appliance, or a managed service that the enterprise backup platform cannot enroll?"
+            tags: [ops:vendor-hosted-service]
+          - "No"
+        affects: "The unsupported SaaS backup gap finding"
+        scoping: >
+          Yes brings in the finding on vendor-hosted data that the enterprise backup platform
+          cannot reach. Place the tag on the vendor-hosted asset.
 
     design_elements:
 

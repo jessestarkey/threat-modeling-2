@@ -46,6 +46,8 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 APPS_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", "modular-apps-repo"))
 LIBRARIES_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "libraries"))
 DESIGN_STATUSES = {"implemented", "inherited", "partial", "planned"}
+FEATURE_PREFIX = "Feature: "
+ANSWER_REQUIRED = "[ANSWER REQUIRED]"
 
 CANONICAL_FRAGMENTS = [
     "01-metadata.yml",
@@ -84,6 +86,99 @@ def design_library() -> tuple:
     elements = {e["name"]: " ".join(str(e["description"]).split())
                 for c in categories for e in c.get("design_elements") or []}
     return {c["name"] for c in categories}, elements
+
+
+def checklist_library() -> list:
+    """The feature checklist in 01-metadata-lib.yml, as one dict per item. gated_by names the
+    yes-or-no item that, when answered No, answers this one. Each option is
+    {"option", "tags", "asset_fields"}, where asset_fields lists the field values that some asset
+    must hold when the option is selected."""
+    with open(os.path.join(LIBRARIES_DIR, "01-metadata-lib.yml"), encoding="utf-8") as f:
+        categories = (yaml.safe_load(f) or {}).get("categories") or []
+    items = []
+    for category in categories:
+        for item in category.get("features") or []:
+            options = [o if isinstance(o, dict) else {"option": o} for o in item.get("options") or []]
+            items.append({"feature": item["feature"], "gated_by": item.get("gated_by"), "options": [
+                {"option": o["option"], "tags": list(o.get("tags") or []),
+                 "asset_fields": list(o.get("asset_fields") or [])} for o in options]})
+    return items
+
+
+def asset_matches(asset: dict, field: str, value) -> bool:
+    if field == "technology":
+        return value in (asset.get("technologies") or [asset.get("technology")])
+    return (asset.get(field) or False) == value
+
+
+def checklist_warnings(model: dict, items: list = None) -> list:
+    """Compares the feature checklist's answers with the model, in both directions.
+
+    A selected option must show in the model: each tag it implies must be on something, and each
+    of its asset_fields must hold on some asset. Conversely, a tag or field value that an option
+    implies must not appear in the model while every option that implies it is unselected. Only
+    in-scope assets count in that second direction, since an outside party's asset says nothing
+    about what this application has."""
+    items = checklist_library() if items is None else items
+    # An unquoted Yes or No is a YAML boolean, so it is read back as the option it names.
+    as_text = lambda value: {True: "Yes", False: "No"}.get(value, value) if isinstance(value, bool) else value or ""
+    answers = {key[len(FEATURE_PREFIX):].strip(): " ".join(str(as_text(value)).split())
+               for key, value in (model.get("questions") or {}).items()
+               if str(key).startswith(FEATURE_PREFIX)}
+    assets = model.get("technical_assets") or {}
+    in_scope = [a for a in assets.values() if not a.get("out_of_scope")]
+    used_tags = set()
+    for section in ("technical_assets", "data_assets", "trust_boundaries", "shared_runtimes"):
+        for node in (model.get(section) or {}).values():
+            used_tags.update(node.get("tags") or [])
+            for link in (node.get("communication_links") or {}).values():
+                used_tags.update(link.get("tags") or [])
+
+    where = "01-metadata.yml: checklist item"
+    warnings = []
+    selected_tags, selected_fields, implied_tags, implied_fields = set(), set(), {}, {}
+    def chosen_options(feature):
+        return {c.strip().lower() for c in
+                answers[feature].lower().replace(ANSWER_REQUIRED.lower(), "").split(",")} - {""}
+
+    for item in items:
+        feature, gate = item["feature"], item.get("gated_by")
+        # A gate answered No answers the item with nothing selected, so the item may be left out.
+        gate_closed = gate in answers and chosen_options(gate) == {"no"}
+        if feature not in answers and not gate_closed:
+            warnings.append(f"{where} '{feature}' is not answered")
+            continue
+        chosen = chosen_options(feature) if feature in answers else set()
+        if gate_closed and chosen - {"none", "no"}:
+            warnings.append(f"{where} '{feature}' has selections, but '{gate}' is answered No")
+        for option in item["options"]:
+            fields = [(f, v) for predicate in option["asset_fields"] for f, v in predicate.items()]
+            if option["option"].lower() in chosen:
+                selected_tags.update(option["tags"])
+                selected_fields.update(fields)
+                for tag in option["tags"]:
+                    if tag not in used_tags:
+                        warnings.append(f"{where} '{feature}' selects '{option['option']}', but nothing "
+                                        f"in the model carries the tag {tag}")
+                for field, value in fields:
+                    if not any(asset_matches(a, field, value) for a in assets.values()):
+                        warnings.append(f"{where} '{feature}' selects '{option['option']}', but no "
+                                        f"asset has {field}: {str(value).lower() if isinstance(value, bool) else value}")
+            else:
+                for tag in option["tags"]:
+                    implied_tags.setdefault(tag, []).append(f"'{option['option']}' under '{feature}'")
+                for pair in fields:
+                    implied_fields.setdefault(pair, []).append(f"'{option['option']}' under '{feature}'")
+    for tag, sources in sorted(implied_tags.items()):
+        if tag in used_tags and tag not in selected_tags:
+            warnings.append(f"the model carries the tag {tag}, but the checklist does not select "
+                            f"{' or '.join(sources)}")
+    for (field, value), sources in sorted(implied_fields.items(), key=str):
+        if (field, value) not in selected_fields and any(asset_matches(a, field, value) for a in in_scope):
+            shown = str(value).lower() if isinstance(value, bool) else value
+            warnings.append(f"an in-scope asset has {field}: {shown}, but the checklist does not select "
+                            f"{' or '.join(sources)}")
+    return warnings
 
 
 def control_ids(title: str) -> list:
@@ -324,7 +419,8 @@ def validate_app(app_dir: str) -> tuple:
                       f"recorded in risk_tracking, not as a tag.")
 
     areas, elements = design_library()
-    return errors, internet_reachable_warnings(technical_assets) + security_design_warnings(model, areas, elements)
+    return errors, (internet_reachable_warnings(technical_assets)
+                    + security_design_warnings(model, areas, elements) + checklist_warnings(model))
 
 
 def main():

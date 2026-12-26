@@ -565,18 +565,42 @@ which sections apply, since a block's triggers are broad. For example, the Ident
 any OAuth or SAML feature, while the password requirements apply only where local passwords exist.
 
 Tailoring is manual, and it rests on a feature checklist. Each focus area in `01-metadata-lib.yml`
-has a few checklist items (24 in all), and for a new model the checklist comes first, since it
-records what the application has before any tags exist. Each item has a fixed list of options, and
-the author selects the ones that apply. An option can imply tags or native model fields, such as
-File uploads implying `feature:file-upload-processing`, or an internet-facing endpoint implying
+has a few checklist items (31 in all), and for a new model the checklist comes first, since it
+records what the application has before any tags exist. The checklist is the only intake: each
+item has a fixed list of options, and an option carries the plain-language question (`ask`) to put
+to whoever knows the application. An option can imply tags or native model fields, such as File
+uploads implying `feature:file-upload-processing`, or an internet-facing endpoint implying
 `internet: true`, and the author places each one on the asset that has the feature. The report
 prints the checklist as a table, with the selected options marked and the implied tags and fields
-listed for a reviewer to check, since nothing checks them automatically.
+listed.
 
-The checklist covers only what the application's developers know. Thus, platform and
-authorization facts (such as the hosting environment, the impact level, and self-managed identity
-or network infrastructure) stay outside it, and their tags are placed per asset as the model is
-built, along with the tags that record evidence of a control, topology, or a policy waiver.
+The checklist can be filled in as a form. `docs/intake-form.html` is generated from the library by
+`build_intake_form.py`, and it is one file with no external resources, so it opens from disk
+without internet access. The page shows each item as a set of choices, reveals a gated item when
+its gate is answered Yes, and writes the answers as the `questions:` block to paste into
+`01-metadata.yml`. A test fails when the page and the library differ, so the page is rebuilt
+whenever the checklist changes.
+
+The validator checks the answers against the model in both directions
+(`checklist_warnings` in `validate_model.py`). First, a selected option must show in the model:
+each tag it implies must be on something, and each field value in its `asset_fields` must hold on
+some asset. Second, a tag or field value that an option implies must not appear on an in-scope
+asset while every option that implies it is unselected. Additionally, a checklist item with no
+answer is reported. Each mismatch is a warning and not an error, since the answer and the model
+can both be defensible, and a reviewer decides which one to change. However, the check cannot tell
+whether a tag sits on the right asset, which remains a review task.
+
+Two items are gates. "AI or machine learning use" is answered first, and when it is No, the five
+other items in the Artificial Intelligence focus area are left out of the model and count as
+answered with nothing selected. "Cross-domain solution use" does the same for the cross-domain
+solution roles item. The validator then warns if the model carries a gated tag or technology all
+the same.
+
+Most items cover what the application's developers know. Three items are marked for the security
+engineer to answer, since developers rarely know them: self-managed identity infrastructure,
+self-managed hardware, and network position and ownership. Other platform and authorization facts
+(such as the hosting environment and the impact level) stay outside the checklist, and so do the
+tags that record topology or a policy waiver, which are placed per asset as the model is built.
 
 The security design records how the application meets the requirements it keeps, in the
 `security_design` section of `02-abuse-and-reqs.yml`, grouped by focus area. Each design element

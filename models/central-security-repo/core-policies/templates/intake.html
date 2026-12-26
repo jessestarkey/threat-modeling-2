@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application Scoping Intake</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --text: #1c2430; --muted: #5d6877; --line: #d9dee5;
+    --accent: #0f5c63; --accent-soft: #e3f1f2; --warn: #8a5a00; --warn-soft: #fff4d6; --code: #eef1f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181d; --panel: #1c2229; --text: #e4e8ed; --muted: #9aa5b3; --line: #313a45;
+      --accent: #5cc0c8; --accent-soft: #1d3336; --warn: #e6b450; --warn-soft: #3a2f14; --code: #262e37;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; }
+  header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 20px 24px; }
+  header h1 { margin: 0 0 6px; font-size: 22px; }
+  header p { margin: 0; color: var(--muted); max-width: 78ch; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 24px;
+            max-width: 1320px; margin: 0 auto; padding: 24px; align-items: start; }
+  @media (max-width: 980px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  section.area { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+                 margin-bottom: 20px; }
+  section.area > h2 { margin: 0; padding: 12px 18px; font-size: 16px; border-bottom: 1px solid var(--line);
+                      display: flex; justify-content: space-between; gap: 12px; }
+  section.area > h2 span { font-weight: 400; font-size: 13px; color: var(--muted); }
+  fieldset { border: 0; border-bottom: 1px solid var(--line); margin: 0; padding: 14px 18px; min-width: 0; }
+  fieldset:last-child { border-bottom: 0; }
+  fieldset.gated { margin-left: 18px; border-left: 3px solid var(--accent-soft); }
+  fieldset.unanswered legend::after { content: "needs an answer"; margin-left: 8px; font-weight: 400;
+                                      font-size: 12px; color: var(--warn); background: var(--warn-soft);
+                                      padding: 1px 7px; border-radius: 10px; }
+  legend { padding: 0; font-weight: 600; float: left; width: 100%; margin-bottom: 4px; }
+  .note { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 6px; }
+  .affects { clear: both; color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  label.option { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 2px 6px; padding: 5px 6px;
+                 border-radius: 6px; cursor: pointer; }
+  label.option:hover { background: var(--accent-soft); }
+  label.option input { margin: 4px 0 0; accent-color: var(--accent); }
+  label.option .ask, label.option .implies { grid-column: 2; font-size: 13px; color: var(--muted); }
+  code { background: var(--code); padding: 0 4px; border-radius: 3px; font: 12px/1.5 Consolas, monospace;
+         overflow-wrap: anywhere; }
+  aside { position: sticky; top: 16px; background: var(--panel); border: 1px solid var(--line);
+          border-radius: 8px; padding: 16px 18px; }
+  aside h2 { margin: 0 0 8px; font-size: 16px; }
+  aside p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
+  #progress { font-weight: 600; color: var(--text); }
+  textarea { width: 100%; height: 46vh; min-height: 240px; resize: vertical; background: var(--code);
+             color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 10px;
+             font: 12px/1.5 Consolas, monospace; white-space: pre; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--accent);
+           background: var(--accent); color: var(--panel); cursor: pointer; }
+  button.secondary { background: transparent; color: var(--accent); }
+  label.toggle { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted);
+                 margin-bottom: 10px; }
+  @media print { aside .buttons, label.toggle { display: none; } aside { position: static; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Application Scoping Intake</h1>
+  <p>Select what the application has. The answers decide which requirement sections and findings
+     apply. Nothing leaves this page: the answers stay in this browser, and the block on the
+     right is pasted into the <code>questions:</code> section of the application's
+     <code>01-metadata.yml</code>.</p>
+</header>
+<div class="layout">
+  <main id="form"></main>
+  <aside>
+    <h2>Answers for 01-metadata.yml</h2>
+    <p><span id="progress"></span> An item with no answer is written as
+       <code>[ANSWER REQUIRED]</code>, which the report flags for follow-up.</p>
+    <label class="toggle"><input type="checkbox" id="showImplied"> Show the tags and fields each option implies</label>
+    <textarea id="output" readonly spellcheck="false" aria-label="Answers as YAML"></textarea>
+    <div class="buttons">
+      <button type="button" id="copy">Copy</button>
+      <button type="button" id="download" class="secondary">Download</button>
+      <button type="button" id="reset" class="secondary">Clear all</button>
+    </div>
+  </aside>
+</div>
+<script>
+const CHECKLIST = /*CHECKLIST_JSON*/;
+const STORE = "application-scoping-intake";
+const EXCLUSIVE = new Set(["none", "no"]);
+const items = CHECKLIST.flatMap(area => area.items);
+const byName = new Map(items.map(item => [item.feature, item]));
+let state = {};
+try { state = JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) { state = {}; }
+
+const selected = feature => (state[feature] || []).filter(name => byName.get(feature).options.some(o => o.name === name));
+const gateOpen = item => !item.gated_by || selected(item.gated_by).some(name => name.toLowerCase() === "yes");
+
+function el(tag, attrs, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (key === "class") node.className = value; else node.setAttribute(key, value);
+  }
+  for (const child of children) node.append(child);
+  return node;
+}
+
+function choose(item, name, checked) {
+  let chosen = selected(item.feature);
+  if (item.select === "one") {
+    chosen = checked ? [name] : [];
+  } else if (checked && EXCLUSIVE.has(name.toLowerCase())) {
+    chosen = [name];
+  } else if (checked) {
+    chosen = chosen.filter(other => !EXCLUSIVE.has(other.toLowerCase())).concat(name);
+  } else {
+    chosen = chosen.filter(other => other !== name);
+  }
+  state[item.feature] = item.options.map(o => o.name).filter(n => chosen.includes(n));
+  try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* storage is optional */ }
+  update();
+}
+
+function build() {
+  const form = document.getElementById("form");
+  CHECKLIST.forEach(area => {
+    const section = el("section", {class: "area"}, el("h2", {}, area.name, el("span", {})));
+    area.items.forEach((item, index) => {
+      const id = `${area.name}-${index}`.replace(/\W+/g, "-");
+      const legend = el("legend", {}, item.feature);
+      if (item.select === "one") legend.append(el("span", {class: "note"}, "select one"));
+      if (item.answered_by) legend.append(el("span", {class: "note"}, "security engineer"));
+      const field = el("fieldset", {"data-feature": item.feature, class: item.gated_by ? "gated" : ""},
+                       legend, el("p", {class: "affects"}, "Affects: " + item.affects));
+      item.options.forEach((option, n) => {
+        const input = el("input", {type: item.select === "one" ? "radio" : "checkbox", name: id, id: `${id}-${n}`});
+        input.addEventListener("change", () => choose(item, option.name, input.checked));
+        const label = el("label", {class: "option", for: `${id}-${n}`}, input, el("span", {}, option.name));
+        if (option.ask) label.append(el("span", {class: "ask"}, option.ask));
+        if (option.implies.length) {
+          const implies = el("span", {class: "implies"}, "Implies: ");
+          option.implies.forEach((text, i) => implies.append(i ? ", " : "", el("code", {}, text)));
+          label.append(implies);
+        }
+        field.append(label);
+      });
+      section.append(field);
+    });
+    form.append(section);
+  });
+  document.getElementById("showImplied").addEventListener("change", update);
+  document.getElementById("copy").addEventListener("click", () => {
+    const output = document.getElementById("output");
+    output.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(output.value) : Promise.reject())
+      .catch(() => document.execCommand("copy"));
+  });
+  document.getElementById("download").addEventListener("click", () => {
+    const link = el("a", {download: "questions.yml",
+                          href: URL.createObjectURL(new Blob([document.getElementById("output").value], {type: "text/yaml"}))});
+    link.click();
+  });
+  document.getElementById("reset").addEventListener("click", () => {
+    if (confirm("Clear every answer on this page?")) { state = {}; try { localStorage.removeItem(STORE); } catch (e) {} update(); }
+  });
+}
+
+function yaml() {
+  const quote = text => '"' + text.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+  const lines = ["questions:"];
+  items.filter(gateOpen).forEach(item => {
+    const chosen = selected(item.feature);
+    lines.push(`  ${quote("Feature: " + item.feature)}: ${quote(chosen.length ? chosen.join(", ") : "[ANSWER REQUIRED]")}`);
+  });
+  return lines.join("\n") + "\n";
+}
+
+function update() {
+  const showImplied = document.getElementById("showImplied").checked;
+  let open = 0, answered = 0;
+  document.querySelectorAll("fieldset").forEach(field => {
+    const item = byName.get(field.dataset.feature), chosen = selected(item.feature), visible = gateOpen(item);
+    field.hidden = !visible;
+    field.classList.toggle("unanswered", visible && !chosen.length);
+    if (visible) { open += 1; answered += chosen.length ? 1 : 0; }
+    field.querySelectorAll("input").forEach((input, n) => { input.checked = chosen.includes(item.options[n].name); });
+    field.querySelectorAll(".implies").forEach(node => { node.hidden = !showImplied; });
+  });
+  document.querySelectorAll("section.area").forEach(section => {
+    const fields = [...section.querySelectorAll("fieldset")].filter(f => !f.hidden);
+    section.querySelector("h2 span").textContent =
+      `${fields.filter(f => !f.classList.contains("unanswered")).length} of ${fields.length} answered`;
+  });
+  document.getElementById("progress").textContent = `${answered} of ${open} items answered.`;
+  document.getElementById("output").value = yaml();
+}
+
+build();
+update();
+</script>
+</body>
+</html>

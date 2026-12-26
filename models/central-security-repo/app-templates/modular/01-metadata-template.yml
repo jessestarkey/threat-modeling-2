@@ -160,8 +160,17 @@ technical_overview:
 #   [ANSWER REQUIRED] to a selection that still needs confirming. Answer the
 #   checklist before tagging the assets, since an option can name the tags it
 #   implies. Then, place each implied tag on the asset that has the feature.
-#   The report prints the checklist as a table that marks each selected option
-#   and lists the implied tags, so that a reviewer can check them.
+#   docs/intake-form.html presents the checklist as a form and writes the
+#   answers in the format below. Each option has an `ask` in the library,
+#   which is the question to put to whoever knows the application. An item
+#   marked `answered_by: security-engineer` is for the security engineer. An
+#   item with `gated_by` depends on a yes-or-no item: when that gate is
+#   answered No, leave the gated item out. The report prints the checklist as
+#   a table that marks each selected option and lists the implied tags.
+#   validate_model.py
+#   warns when an answer and the model disagree: a selected option whose tag
+#   or field appears nowhere, or a tag or field on an asset whose option is not
+#   selected.
 #
 # TAILORING THE REQUIREMENTS:
 #   Each checklist item in the library has a `scoping` note that names the
