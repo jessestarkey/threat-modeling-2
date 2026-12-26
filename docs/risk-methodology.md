@@ -642,6 +642,12 @@ generated from library 09, library 10, and the fork's Go and script rules by
 `test_rule_reference.py` fails until the document matches, although it runs only where the fork is
 checked out next to this repository, so CI skips it.
 
+Finally, the rules' MITRE ATLAS citations are checked against the latest ATLAS release by
+`check_atlas_citations.py`, which the `atlas-citation-check.yml` workflow runs monthly. The check
+fails when (1) a cited ID was retired, (2) a cited name changed, or (3) the release adds techniques
+that nobody has reviewed. After a review, update the citations, and set `ATLAS_RELEASE` in the
+script and the note in the Threat Catalog to the release reviewed.
+
 Beyond those, nothing ties this document to the code. Thus, when a threshold, weight, or the
 severity matrix changes, update the number here, and update the reasoning if the change reflects
 a new trade-off rather than a retuned value. A stale number is a quick fix, whereas a stale

@@ -17,7 +17,7 @@ The repository has two parts: the shared framework, and the application models t
 | `models/central-security-repo/core-policies/` | The pipeline code: `validate_model.py`, `inject_risks.py` (the custom risk engine), `generate_report.py` and its templates, the diagram builder, and the tests. |
 | `models/modular-apps-repo/<app>/` | One folder per application, holding its eight fragments (`01-metadata.yml` to `08-risk-tracking.yml`) and an optional `logo/logo.svg`. Confluence is the reference fixture for a conventional application, and Mission Assistant is the one for an AI application. |
 | `docs/` | The risk methodology, the threat catalog, and the rule reference (see below). |
-| `.github/workflows/` | The analysis pipeline, the custom engine's unit tests, and artifact cleanup. |
+| `.github/workflows/` | The analysis pipeline, the custom engine's unit tests, the monthly ATLAS citation check, and artifact cleanup. |
 
 The built-in and script rules run inside a fork of Threagile (`jessestarkey/threagile`), which
 the pipeline builds as a Docker image from a pinned commit (`THREAGILE_FORK_REF` in the
