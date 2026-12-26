@@ -1840,7 +1840,7 @@ custom_risk_definitions:
 
       Route requests through an AI guardrail that screens inputs and outputs and fails closed when
       it errors or times out, and test it against known bypass and obfuscation techniques.
-    references: OWASP LLM Top 10 2026 LLM01 (Prompt Injection); MITRE ATLAS AML.T0051.000 (Direct Prompt Injection), AML.T0054 (LLM Jailbreak), AML.T0056 (Extract LLM System Prompt), AML.T0057 (LLM Data Leakage), AML.T0062 (Discover LLM Hallucinations), AML.T0065 (LLM Prompt Crafting), AML.T0068 (LLM Prompt Obfuscation), AML.T0069 (Discover LLM System Information); OWASP LLM01:2025, LLM02:2025
+    references: OWASP LLM Top 10 2026 LLM01 (Prompt Injection); MITRE ATLAS AML.T0051.000 (Direct Prompt Injection), AML.T0054 (LLM Jailbreak), AML.T0085.003 (System Instructions), AML.T0136 (Exfiltration via AI User Interface), AML.T0062 (Discover LLM Hallucinations), AML.T0065 (LLM Prompt Crafting), AML.T0068 (LLM Prompt Obfuscation), AML.T0069 (Discover LLM System Information); OWASP LLM01:2025, LLM02:2025
     risk_assessment: 'Likelihood starts at Very Likely, and impact starts at Medium. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical when the model has tool or plugin access. However, it is High for an information-only deployment that handles CUI.'
     false_positives: 'The asset passes user input to a fully isolated, stateless model with no tool access and no system prompt containing privileged data. Additionally, likelihood is one level lower when an ai-guardrails asset is on the request path. That is the case when (1) this asset calls the guardrail to screen traffic, or (2) the guardrail calls this asset and every other non-monitoring caller is also a guardrail.'
     function: architecture
@@ -1872,13 +1872,83 @@ custom_risk_definitions:
 
       Route requests through an AI guardrail that screens inputs and outputs and fails closed when
       it errors or times out, and test it against known bypass and obfuscation techniques.
-    references: OWASP LLM Top 10 2026 LLM01 (Prompt Injection); OWASP Top 10 for Agentic Applications 2026 ASI01 (Agent Goal Hijack); OWASP Agentic Skills Top 10 2026 AST05 (Untrusted External Instructions); OWASP GenAI Data Security 2026 DSGAI09 (Multimodal Cross-Channel Leakage, for cross-modal payloads); MITRE ATLAS AML.T0051.001 (Indirect Prompt Injection), AML.T0051.002 (Triggered), AML.T0066 (Retrieval Content Crafting), AML.T0067 (Trusted Output Components Manipulation), AML.T0073 (Impersonation), AML.T0074 (Masquerading), AML.T0093 (Prompt Infiltration via Public-Facing App), AML.T0094 (Delay Execution); OWASP LLM01:2025
+    references: OWASP LLM Top 10 2026 LLM01 (Prompt Injection); OWASP Top 10 for Agentic Applications 2026 ASI01 (Agent Goal Hijack); OWASP Agentic Skills Top 10 2026 AST05 (Untrusted External Instructions); OWASP GenAI Data Security 2026 DSGAI09 (Multimodal Cross-Channel Leakage, for cross-modal payloads); MITRE ATLAS AML.T0051.001 (Indirect Prompt Injection), AML.T0157 (AI Agent Activation), AML.T0066 (Retrieval Content Crafting), AML.T0067 (LLM Response Components Manipulation), AML.T0073 (Impersonation), AML.T0074 (Masquerading), AML.T0093 (Prompt Infiltration via Public-Facing Application), AML.T0094 (Delay Execution of LLM Instructions), AML.T0099 (AI Agent Tool Data Poisoning); OWASP LLM01:2025
     risk_assessment: 'Likelihood starts at Very Likely, and impact starts at Medium. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical in any agentic or RAG deployment that processes untrusted third-party content and has tool-use or write capabilities.'
     false_positives: 'External content always passes through a fully controlled sanitization pipeline, and the LLM has neither tool access nor the ability to render active content. On an agent orchestrator, the finding fires only when the agent reads content, namely through an outgoing link to a vector store, RAG pipeline, feature store, tool server, multi-agent gateway, or anything external or out of scope. Additionally, likelihood is one level lower when an ai-guardrails asset is on the request path. That is the case when (1) this asset calls the guardrail to screen traffic, or (2) the guardrail calls this asset and every other non-monitoring caller is also a guardrail.'
     function: architecture
     stride: elevation-of-privilege
     cwe: 1427
     detection_logic: 'Trace which external documents entered each LLM context window. Additionally, flag tool calls that the human user''s turn did not explicitly initiate. Finally, alert on model outputs that contain base64 strings, external URLs outside an approved allowlist, or markdown image tags.'
+    risks_identified: {}
+
+  Agent Data Exfiltration Path:
+    id: ai-agent-exfiltration-path
+    baseline_likelihood: likely
+    baseline_impact: high
+    finding_class: weakness-shown
+    data_breach_probability: probable
+    description: >-
+      The agent orchestrator combines three things. First, it reads content that its operators did
+      not write, such as retrieved documents or tool results. Second, it handles data rated
+      confidential or above. Third, it can send data to an asset outside the system. Thus, an
+      instruction hidden in that content can make the agent send the data out, with no flaw in any
+      single component.
+    impact: >-
+      If this risk remains unmitigated, an adversary who can place text where the agent reads it
+      (a document, a ticket, a web page, or a tool result) can extract the confidential data the
+      agent reaches, through a channel that the system itself authorized.
+    aisvs: "C9.3 - Component Isolation and Tool Authorization / C9.2 - High-Impact Action Approval and Irreversibility Controls"
+    cheat_sheet: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+    action: 'Remove one of the three conditions from each agent session: untrusted content, confidential data, or an outbound channel.'
+    mitigation: >-
+      Split the work so that no single agent session holds all three conditions. For example, an
+      agent that reads untrusted content gets no confidential data, or no tool that reaches outside
+      the system.
+
+      Where all three are required, place a human approval step in front of every action that
+      sends data outside the system, and show the approver the exact data to be sent.
+
+      Restrict outbound tools to an allowlist of destinations and parameters, and treat a read-only
+      lookup as an outbound channel, since its query can carry data.
+
+      Strip or neutralize output that can carry data out without a tool call, such as links and
+      images whose addresses the model composed.
+
+      Log every outbound tool call with the content that preceded it, and alert on confidential
+      data in tool arguments.
+    references: >-
+      OWASP LLM Top 10 2026 LLM01 (Prompt Injection); OWASP Top 10 for Agentic Applications 2026
+      ASI01 (Agent Goal Hijack); MITRE ATLAS AML.T0051, AML.T0086 (Exfiltration via AI Agent Tool
+      Invocation), AML.T0136 (Exfiltration via AI User Interface), and mitigation AML.M0030
+      (Restrict AI Agent Tool Invocation on Untrusted Data);
+      S. Willison, "The lethal trifecta for AI agents" (June 2025); Meta, "Agents Rule of Two"
+      (October 2025); CWE-200; NIST SP 800-53 AC-4 and SC-7
+    risk_assessment: >-
+      Likelihood starts at Likely, and impact starts at High. Impact then steps on the asset's
+      confidentiality rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset's
+      attractiveness and internet reachability, and it is one level lower when an ai-guardrails
+      asset is on the request path. Once the condition is confirmed, the finding is Critical when
+      the outbound channel needs no human approval and the data is CUI. However, it is High when
+      every outbound action is approved by a person who sees what is sent.
+    false_positives: >-
+      This finding fires on an in-scope ai-agent-orchestrator when the model shows all three
+      conditions. The agent reads untrusted content when (1) it is tagged ai:indirect-prompt-input,
+      or (2) it has a link to a vector store, RAG pipeline, feature store, tool server, multi-agent
+      gateway, or anything external or out of scope. It handles sensitive data when it is rated
+      confidential or above, or when a data asset that it processes, stores, sends, or receives is.
+      It has an outbound channel when it, or an in-scope tool server it calls, has a link to an
+      asset that is out of scope, external, or internet-facing, where calls to the model, a
+      gateway, a guardrail, or monitoring do not count. A read-only link counts as a channel. Dispose
+      of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is
+      confirmed that no session holds all three conditions, or that a person approves every
+      outbound action.
+    function: architecture
+    stride: information-disclosure
+    cwe: 200
+    detection_logic: >-
+      List the content sources, the data, and the outbound tools of each agent session, and flag
+      any session that holds all three. Additionally, review outbound tool calls for arguments that
+      contain retrieved or confidential content, and for calls that no user turn requested.
     risks_identified: {}
 
   Agent Memory and Context Poisoning:
@@ -1902,7 +1972,7 @@ custom_risk_definitions:
       Log every memory write and modification.
 
       Expire session memory, and enforce periodic re-authentication of the memory state.
-    references: MITRE ATLAS AML.T0080 (AI Agent Context Poisoning — T0080.000 Memory, T0080.001 Thread), AML.T0081 (Modify AI Agent Configuration), AML.T0092 (Manipulate User LLM Chat History); OWASP Top 10 for Agentic Applications 2026 ASI06 (Memory and Context Poisoning)
+    references: MITRE ATLAS AML.T0080 (AI Agent Context Poisoning), AML.T0080.000 (Memory), AML.T0080.001 (Thread), AML.T0081 (Modify AI Agent Configuration), AML.T0092 (Manipulate User LLM Chat History); OWASP Top 10 for Agentic Applications 2026 ASI06 (Memory and Context Poisoning)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Medium. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for a persistent-memory agentic system with continuity across sessions. However, it is Medium for memory that lives only within a session, with no persistence across sessions.'
     false_positives: 'The agent uses only context-window memory, with no external persistence layer, and discards that memory entirely at the end of the session. Additionally, likelihood is one level higher when the memory store is written from outside its trust boundary, namely when it is internet-facing or has a non-readonly incoming link from another boundary.'
     function: architecture
@@ -2077,7 +2147,7 @@ custom_risk_definitions:
       Require human approval before code with side effects runs outside the sandbox.
 
       Log every execution together with the prompt that produced it.
-    references: OWASP Top 10 for Agentic Applications 2026 ASI05 (Unexpected Code Execution); OWASP Agentic Skills Top 10 2026 AST06 (Weak Isolation); MITRE ATLAS AML.T0040, AML.T0054, AML.T0037; CWE-94, CWE-78, CWE-77; NIST SP 800-53 CM-7, SC-7, SC-39 (mappings via the OWASP GenAI Security Crosswalk 2026-Q3, https://github.com/GenAI-Security-Project/crosswalk)
+    references: OWASP Top 10 for Agentic Applications 2026 ASI05 (Unexpected Code Execution); OWASP Agentic Skills Top 10 2026 AST06 (Weak Isolation); MITRE ATLAS AML.T0040, AML.T0054, AML.T0037, AML.T0105 (Escape to Host); CWE-94, CWE-78, CWE-77; NIST SP 800-53 CM-7, SC-7, SC-39 (mappings via the OWASP GenAI Security Crosswalk 2026-Q3, https://github.com/GenAI-Security-Project/crosswalk)
     risk_assessment: 'Likelihood starts at Likely, and impact starts at High. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical when generated code runs in the agent''s own process, or on a host with credentials or network reach. However, it is High when the code runs in a container that is not hardened or not ephemeral.'
     false_positives: 'This finding fires on any asset tagged ai:code-execution. Likelihood is one level higher when the asset''s machine is physical (that is, no VM, container, or serverless boundary), whereas a missing machine value gets no step. Once execution in an isolated, credential-free, network-restricted, ephemeral sandbox is confirmed, dispose of the asset''s finding through risk_tracking.'
     function: architecture
@@ -2182,6 +2252,69 @@ custom_risk_definitions:
     stride: information-disclosure
     cwe: 668
     detection_logic: 'Inventory the AI assistants and extensions on managed endpoints, along with their permissions and where they send data. Then, check for unapproved assistants and for broad file, screen, or clipboard access.'
+    risks_identified: {}
+
+  Computer-Use and Browser Agent Hijack:
+    id: ai-computer-use-agent-hijack
+    baseline_likelihood: likely
+    baseline_impact: high
+    finding_class: weakness-shown
+    triggers:
+      - title: Computer-Use Agent Risk
+        tags: [ai:computer-use]
+    description: >-
+      The agent operates a browser or a desktop the way a person does: it reads the screen and
+      then clicks, types, and navigates. Thus, everything on screen is input to the model, and the
+      agent acts with every session, cookie, and credential that the browser or desktop holds.
+    impact: >-
+      If this risk remains unmitigated, text on a page, in an email, or in a document can direct
+      the agent to act in any application the session is signed in to, such as sending messages,
+      changing settings, or moving data, as the user and without a tool allowlist to stop it.
+    aisvs: "C9.2 - High-Impact Action Approval and Irreversibility Controls / C9.3 - Component Isolation and Tool Authorization"
+    cheat_sheet: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+    action: 'Run the agent in an isolated browser or desktop that holds only the sessions its task needs, and require confirmation before consequential actions.'
+    mitigation: >-
+      Run the agent in a dedicated, ephemeral browser profile or virtual desktop that holds no
+      sessions, saved passwords, or files beyond what the task needs.
+
+      Restrict the sites and applications the agent may open to an allowlist, and block navigation
+      to addresses that on-screen content supplies.
+
+      Require human confirmation before the agent submits a form, sends a message, makes a
+      purchase, changes a setting, or downloads and opens a file.
+
+      Give the agent its own account with least privilege in each application, so that its actions
+      are attributable and limited, instead of the user's own session.
+
+      Record the agent's screen and actions, and alert on actions in applications outside the
+      task.
+    references: >-
+      OWASP LLM Top 10 2026 LLM01 (Prompt Injection) and LLM03 (Excessive Agency); OWASP Top 10
+      for Agentic Applications 2026 ASI01 (Agent Goal Hijack) and ASI02 (Tool Misuse and
+      Exploitation); MITRE ATLAS AML.T0100 (AI Agent Clickbait), AML.T0112.000 (Local AI Agent),
+      AML.T0051, and AML.T0053 (AI Agent Tool Invocation); CWE-441;
+      NIST SP 800-53 AC-6, CM-7, and SC-7
+    risk_assessment: >-
+      Likelihood starts at Likely, and impact starts at High. Impact then steps on the highest of
+      the asset's confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below.
+      Additionally, likelihood moves with the asset's attractiveness and internet reachability.
+      Once the condition is confirmed, the finding is Critical when the agent browses the open
+      internet from a session that is signed in to applications holding CUI. However, it is High
+      when the agent runs in an isolated profile limited to an allowlist of sites.
+    false_positives: >-
+      This finding fires on any asset tagged ai:computer-use. An agent that calls defined tools or
+      APIs and never operates a screen does not carry the tag, and the excessive agency rule covers
+      it instead. Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+      mitigated once it is confirmed that the agent runs in an isolated environment with only the
+      sessions it needs, an allowlist of destinations, and confirmation before consequential
+      actions.
+    function: architecture
+    stride: elevation-of-privilege
+    cwe: 441
+    detection_logic: >-
+      Inventory the agents that operate a browser or desktop, the sessions and credentials each
+      environment holds, and the sites each may open. Then, review the action logs for navigation
+      or input that followed on-screen content instead of the user's request.
     risks_identified: {}
 
   # #############################################################################
@@ -2387,6 +2520,65 @@ custom_risk_definitions:
     stride: information-disclosure
     cwe: 1240
     detection_logic: 'Run DISA STIG compliance scans (ACAS or Nessus) that target the cryptographic configuration checks. For AKS, verify the node pool''s FIPS status with `az aks nodepool show --query fipsEnabled`. Finally, for application cryptography, use SAST rules to flag imports of crypto libraries that are not FIPS-validated variants.'
+    risks_identified: {}
+
+  Missing Post-Quantum Cryptography Migration Plan:
+    id: missing-pqc-migration-plan
+    baseline_likelihood: unlikely
+    baseline_impact: medium
+    finding_class: control-not-evidenced
+    description: >-
+      This system terminates TLS, and its key establishment and signatures rest on RSA or
+      elliptic-curve algorithms that a quantum computer of sufficient size would break. However,
+      nothing shows an inventory of where those algorithms are used, or a plan to move them to the
+      quantum-resistant algorithms that CNSA 2.0 requires.
+    impact: >-
+      If this risk remains unmitigated, traffic recorded today can be decrypted once such a
+      computer exists, which matters for data that stays sensitive for years. Additionally, a
+      system with no inventory or plan cannot meet the CNSA 2.0 transition dates, which puts its
+      authorization at risk.
+    asvs: V11 - Cryptography
+    cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
+    action: 'Keep a cryptographic inventory for this system, and document its plan and dates for moving to CNSA 2.0 algorithms.'
+    mitigation: >-
+      Inventory every use of public-key cryptography in the system: TLS termination, service
+      meshes, VPNs, code and artifact signing, certificates, and key wrapping for data at rest.
+
+      Document a migration plan with dates that follow the CNSA 2.0 timeline, covering ML-KEM-1024
+      (FIPS 203) for key establishment and ML-DSA-87 (FIPS 204) for signatures.
+
+      Identify the data whose sensitivity outlasts the transition, and move its transport to
+      quantum-resistant or hybrid key establishment first.
+
+      Confirm with each platform and product vendor when its validated modules will support the
+      CNSA 2.0 algorithms, and record the dependency.
+
+      Build in crypto agility, so that algorithms and key sizes are configuration and not code.
+    references: >-
+      NSA, Commercial National Security Algorithm Suite 2.0 (CNSA 2.0); CNSSP 15; National
+      Security Memorandum 10; OMB M-23-02; NIST FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA); OWASP
+      ASVS 5.0 11.1.4 and 11.2.2; NIST SP 800-53 SC-12 and SC-13; CWE-327
+    risk_assessment: >-
+      Likelihood starts at Unlikely, and impact starts at Medium. Since the inventory and the plan
+      cover the whole system, the finding is raised once, against the system rather than any one
+      asset, and its likelihood stays at the baseline. Impact then steps on the highest
+      confidentiality rating among the assets that terminate TLS, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Once the
+      condition is confirmed, the finding is High for a national security system with no
+      cryptographic inventory, or with data that must stay confidential beyond the transition
+      dates.
+    false_positives: >-
+      This finding fires once for a system in which any in-scope asset is tagged
+      net:tls-terminator. Dispose of this finding through risk_tracking, under the bare category
+      ID, logging it as mitigated once it is confirmed that a current cryptographic inventory and a
+      dated migration plan exist for the system. Where the platform provides TLS termination, the
+      platform's plan can be recorded as an inherited mitigation.
+    function: operations
+    stride: information-disclosure
+    cwe: 327
+    detection_logic: >-
+      Check for a cryptographic inventory and a dated migration plan in the system's security
+      documentation. Then, scan the TLS endpoints for the key-establishment and signature
+      algorithms they offer, and compare them with the inventory.
     risks_identified: {}
 
   # #############################################################################

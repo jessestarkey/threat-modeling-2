@@ -40,7 +40,7 @@ Severity through one shared formula.
 
 | | Built-in rules | Script rules | Custom engine |
 |---|---|---|---|
-| What they are | Threagile's 42 compiled Go rules, in the fork. Seven are model-authoring checks, so 35 are cataloged as threats. | 62 YAML rules in the fork's scripting language, mostly IL5-specific (AI, CDS, container and VM hardening, mission systems) | 86 categories in `09-custom-risks-lib.yml`, injected by `inject_risks.py` |
+| What they are | Threagile's 42 compiled Go rules, in the fork. Seven are model-authoring checks, so 35 are cataloged as threats. | 65 YAML rules in the fork's scripting language, mostly IL5-specific (AI, CDS, container and VM hardening, mission systems) | 89 categories in `09-custom-risks-lib.yml`, injected by `inject_risks.py` |
 | Where they run | Inside the Threagile binary | Inside the Threagile binary | Before Threagile runs, as preprocessing |
 | Baseline | Set in each rule's code | Stated once in each rule's YAML | `baseline_likelihood` and `baseline_impact` on each category |
 | Likelihood steps | RAA step, internet step, rule-specific steps | The same | The same |
@@ -622,7 +622,7 @@ V6.2 (Password Security) remains in scope for that account.
 | The fork's shared scoring | `jessestarkey/threagile`: `pkg/types/risk_scoring.go` for the RAA thresholds, CIA steps, and clamping, `pkg/types/model.go`'s `CalculateSeverity()` for the severity thresholds, and the likelihood and impact types for the weights |
 | Built-in rules | The fork's `pkg/risks/builtin/helpers.go` for `computeLikelihood()` and the impact helpers, and each `pkg/risks/builtin/*_rule.go` for that rule's baseline, steps, and detection logic |
 | Built-in report text | `models/central-security-repo/libraries/10-threagile-builtin-risks-lib.yml` |
-| Script rules | The fork's `pkg/risks/scripts/*.yaml` (62 files), with the scoring functions in `pkg/risks/script/common/built-in-scoring.go` |
+| Script rules | The fork's `pkg/risks/scripts/*.yaml` (65 files), with the scoring functions in `pkg/risks/script/common/built-in-scoring.go` |
 | The condensed, report-facing version of this document | The Risk Methodology section of `report.html.jinja` and `report.md.jinja` in `models/central-security-repo/core-policies/templates/` |
 
 ## Keeping this in sync
@@ -702,6 +702,7 @@ catalog's appendix, with the rule's other justifications.
 | Extension (script) | `ai-adversarial-evasion` | G | Possible / Medium | Possible / High → Elevated |
 | Extension (script) | `ai-agent-identity-privilege-abuse` | W | Likely / Medium | Likely / High → High |
 | Extension (script) | `ai-cascading-agent-failures` | W | Possible / Medium | Possible / Medium → Elevated |
+| Extension (script) | `ai-coding-agent-delivery-write-access` | G | Possible / High | Possible / Very High → High |
 | Extension (script) | `ai-content-provenance-tampering` | G | Likely / Medium | Likely / High → High |
 | Extension (script) | `ai-cross-context-bleed` | W | Possible / Medium | Possible / High → Elevated |
 | Extension (script) | `ai-excessive-agency-tool-misuse` | W | Likely / Medium | Likely / High → High |
@@ -715,9 +716,11 @@ catalog's appendix, with the rule's other justifications.
 | Extension (script) | `ai-retrieval-resilience-gap` | G | Unlikely / Low | Unlikely / Medium → Medium |
 | Extension (script) | `ai-security-tooling-compromise` | G | Unlikely / High | Unlikely / Very High → Elevated |
 | Extension (script) | `ai-sensitive-information-disclosure` | W | Likely / Medium | Likely / High → High |
+| Extension (script) | `ai-shared-accelerator-isolation` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Extension (script) | `ai-supply-chain-compromise` | G | Possible / High | Possible / Very High → High |
 | Extension (script) | `ai-synthetic-data-leakage` | W | Possible / Low | Possible / Medium → Elevated |
 | Extension (script) | `ai-telemetry-prompt-log-leakage` | G | Likely / Medium | Likely / High → High |
+| Extension (script) | `ai-third-party-tool-server-trust` | G | Possible / Medium | Possible / High → Elevated |
 | Extension (script) | `ai-training-data-model-poisoning` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Extension (script) | `ai-unbounded-consumption` | W | Likely / Medium | Likely / Medium → Elevated |
 | Extension (script) | `ai-unsafe-nl-data-gateway` | W | Possible / Medium | Possible / High → Elevated |
@@ -761,7 +764,9 @@ catalog's appendix, with the rule's other justifications.
 | Extension (script) | `untrusted-container-image` | G | Likely / Medium | Likely / High → High |
 | Extension (script) | `vulnerability-scanner-credential-exposure` | G | Possible / High | Possible / Very High → High |
 | Extension (script) | `vulnerable-outdated-dependency` | G | Likely / Medium | Likely / High → High |
+| Organization-specific | `ai-agent-exfiltration-path` | W | Likely / High | Likely / Very High → High |
 | Organization-specific | `ai-agent-memory-poisoning` | G | Possible / Medium | Possible / High → Elevated |
+| Organization-specific | `ai-computer-use-agent-hijack` | W | Likely / High | Likely / Very High → High |
 | Organization-specific | `ai-direct-prompt-injection` | W | Very Likely / Medium | Very Likely / High → High |
 | Organization-specific | `ai-endpoint-assistant-overreach` | G | Unlikely / Low | Unlikely / Medium → Medium |
 | Organization-specific | `ai-indirect-prompt-injection` | W | Very Likely / Medium | Very Likely / High → High |
@@ -810,6 +815,7 @@ catalog's appendix, with the rule's other justifications.
 | Organization-specific | `media-downgrade-procedure-gap` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Organization-specific | `missing-data-provenance-chain` | G | Possible / Low | Possible / Medium → Elevated |
 | Organization-specific | `missing-data-rights-management` | G | Likely / Low | Likely / Medium → Elevated |
+| Organization-specific | `missing-pqc-migration-plan` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Organization-specific | `missing-privacy-impact-assessment` | G | Possible / Low | Possible / Medium → Elevated |
 | Organization-specific | `missing-token-binding` | G | Likely / Medium | Likely / High → High |
 | Organization-specific | `network-ids-blind-spot` | G | Possible / Low | Possible / Medium → Elevated |

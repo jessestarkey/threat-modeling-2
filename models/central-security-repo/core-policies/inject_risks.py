@@ -92,6 +92,13 @@ NETWORK_EDGE_TECHNOLOGIES = {"gateway", "load-balancer", "reverse-proxy", "waf",
 # other agents' messages. A link to one of these is what makes an agent an indirect-injection target.
 CONTENT_SOURCE_TECHNOLOGIES = {"ai-vector-store", "ai-rag-pipeline", "ai-feature-store",
                                "ai-tool-server", "ai-multi-agent-gateway"}
+# Model and operational infrastructure. A call to one of these is not a tool action, so it is not
+# a channel that an agent can be steered into sending data through.
+AGENT_INFRASTRUCTURE_TECHNOLOGIES = {"ai-llm-endpoint", "ai-model-serving", "ai-gateway", "ai-guardrails",
+                                     "ai-observability-stack", "monitoring"}
+TOOL_SERVER_TECHNOLOGIES = {"ai-tool-server"}
+# Confidential or strictly-confidential, on CIA_RANK.
+SENSITIVE_CONFIDENTIALITY_RANK = 3
 # Technologies the fork marks frontend_related (pkg/types/technologies.yaml): web front ends,
 # proxies, gateways and client devices. Used to decide whether a caller brings outside requests in.
 FRONTEND_TECHNOLOGIES = {
@@ -291,13 +298,15 @@ def compute_impact(definition: dict, asset_data: dict) -> str:
 # The program-level checks, each raised once against the system: (category, risk title, and when
 # the check applies). MISSION_ESSENTIAL applies in a mission-essential or mission-critical model,
 # and a tag applies where any in-scope asset carries it, such as a PIA wherever the system
-# processes PII (E-Gov Act Sec. 208 requires one per system).
+# processes PII (E-Gov Act Sec. 208 requires one per system), or a post-quantum migration plan
+# wherever it terminates TLS.
 MISSION_ESSENTIAL = "mission-essential"
 SYSTEM_CHECKS = (
     ("Untested Incident Response Plan", "Untested IR Plan Risk", MISSION_ESSENTIAL),
     ("DFARS 252.204-7012 72-Hour Cyber Incident Reporting Gap", "Breach Notification Gap Risk", MISSION_ESSENTIAL),
     ("Forensic Evidence Chain-of-Custody Gap", "Chain-of-Custody Gap Risk", MISSION_ESSENTIAL),
     ("Missing Privacy Impact Assessment", "Missing PIA Risk", "data:pii"),
+    ("Missing Post-Quantum Cryptography Migration Plan", "Missing PQC Migration Plan Risk", "net:tls-terminator"),
 )
 
 
@@ -401,6 +410,44 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
                 return True
             if target.get('out_of_scope') or target.get('type', 'external-entity') == 'external-entity':
                 return True
+        return False
+
+    data_assets_by_id = {d.get('id'): d for d in (model.get('data_assets') or {}).values()}
+
+    def is_sensitive(confidentiality):
+        return CIA_RANK.get(str(confidentiality or '').strip(), 0) >= SENSITIVE_CONFIDENTIALITY_RANK
+
+    def handles_sensitive_data(asset_data):
+        # The asset is rated confidential or above, or a data asset that it processes, stores,
+        # sends, or receives is.
+        data_ids = set(asset_data.get('data_assets_processed') or []) | set(asset_data.get('data_assets_stored') or [])
+        for link in (asset_data.get('communication_links') or {}).values():
+            data_ids |= set(link.get('data_assets_sent') or []) | set(link.get('data_assets_received') or [])
+        return is_sensitive(asset_data.get('confidentiality')) or any(
+            is_sensitive((data_assets_by_id.get(data_id) or {}).get('confidentiality')) for data_id in data_ids)
+
+    def is_outbound_channel(target_id):
+        # A link target that takes data outside the system: out of scope, external, or
+        # internet-facing, and not model or operational infrastructure.
+        target = assets_by_id.get(target_id) or {}
+        if technologies_by_id.get(target_id, set()) & AGENT_INFRASTRUCTURE_TECHNOLOGIES:
+            return False
+        return bool(target.get('out_of_scope') or target.get('internet')
+                    or target.get('type', 'external-entity') == 'external-entity')
+
+    def has_outbound_channel(asset_data):
+        # The agent's own links, and those of each in-scope tool server it calls, since the agent
+        # decides what those tools do. A read-only link counts, because a lookup's query can carry
+        # data out.
+        for link in (asset_data.get('communication_links') or {}).values():
+            target_id = link.get('target')
+            if is_outbound_channel(target_id):
+                return True
+            target = assets_by_id.get(target_id) or {}
+            if technologies_by_id.get(target_id, set()) & TOOL_SERVER_TECHNOLOGIES and not target.get('out_of_scope'):
+                if any(is_outbound_channel(tool_link.get('target'))
+                       for tool_link in (target.get('communication_links') or {}).values()):
+                    return True
         return False
 
     def is_outside_caller(caller_id, own_network_boundary):
@@ -531,6 +578,12 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
             # agent that talks only to its LLM and its own stores has no such path.
             if 'ai:indirect-prompt-input' not in tags and reads_content(asset_data):
                 inject("Indirect Prompt Injection and Goal Hijack", "Agent Indirect Injection Risk", injection_delta)
+            # The three conditions that together let injected content send data out: untrusted
+            # content, sensitive data, and a channel that leaves the system. Each is harmless
+            # alone, so the finding needs all three on one agent.
+            reads_untrusted = 'ai:indirect-prompt-input' in tags or reads_content(asset_data)
+            if reads_untrusted and handles_sensitive_data(asset_data) and has_outbound_channel(asset_data):
+                inject("Agent Data Exfiltration Path", "Agent Exfiltration Path Risk", injection_delta)
 
         # Agent persistent memory (memory/thread poisoning, chat history manipulation); one level
         # more likely when the memory is written from outside its trust boundary.

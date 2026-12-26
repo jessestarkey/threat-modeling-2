@@ -178,6 +178,7 @@ tags_available:
   - ai:code-execution      # Agent or tool server runs code the model writes, tools return, or commands built from model output. Trigger for the ai-unexpected-code-execution risk
   - ai:skills-enabled      # Agent loads skills (packaged instructions/manifests/scripts that orchestrate its tools). Trigger for the ai-unvetted-agent-skills risk
   - ai:human-labeling      # Labelers, annotators, red-teamers or human reviewers see this asset's data, prompts or outputs. Trigger for the ai-labeler-overexposure risk
+  - ai:computer-use        # Agent operates a browser or desktop itself (reads the screen, clicks, types, navigates). Trigger for the ai-computer-use-agent-hijack risk
   - ai:endpoint-assistant  # AI assistant on user endpoints or in the browser with local file/page/screen access. Trigger for the ai-endpoint-assistant-overreach risk
 
   # The retrieval, training, supply chain, evaluation, and agent identity surfaces carry no tags,

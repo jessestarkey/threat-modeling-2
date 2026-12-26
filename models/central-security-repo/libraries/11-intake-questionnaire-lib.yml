@@ -215,7 +215,16 @@ categories:
 
           "Does the agent load skills, such as packaged instructions or manifests that tell it how to use its tools?": "-> ai:skills-enabled"
 
+          "Does the agent operate a browser or a desktop itself, by reading the screen and then clicking, typing, or navigating?": "-> ai:computer-use"
+
           "Do multiple agents interact here across identity domains, an A2A gateway, an MCP server, or an agent registry?": "-> technology:ai-multi-agent-gateway"
+
+      "Does an AI coding agent work in this application's delivery workflow, such as a coding assistant, an agentic IDE or command-line tool, or an automated pull-request agent?":
+        tag: "-> technology:ai-coding-agent"
+        then:
+          "Can the coding agent write to a source repository, a build pipeline, or an artifact registry?": "-> model each as a communication link from the agent; readonly: true only if the agent cannot change anything there"
+
+      "Does the agent connect to a tool server that another party operates, such as a vendor's MCP server?": "-> model it as an ai-tool-server asset with out_of_scope: true, and a communication link from the agent to it"
 
       "Does the application run a Retrieval-Augmented Generation pipeline or a vector database plus retrieval plus LLM grounding?":
         tag: "-> technology:ai-rag-pipeline"

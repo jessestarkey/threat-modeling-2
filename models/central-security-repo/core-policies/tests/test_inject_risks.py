@@ -589,6 +589,45 @@ class ReviewRegressions(unittest.TestCase):
                     probe_asset([], id=source, technology=technology, **extra))
                 self.assertIn(title, result)
 
+    def test_agent_exfiltration_path_needs_sensitive_data_and_an_outbound_channel(self):
+        title = "Agent Data Exfiltration Path"
+
+        def agent(links, **fields):
+            return probe_asset([], technology="ai-agent-orchestrator", communication_links=links, **fields)
+
+        vectors = probe_asset([], id="vectors", technology="ai-vector-store")
+        web = probe_asset([], id="web", technology="web-server", out_of_scope=True)
+        both = {"Retrieve": link("vectors", readonly=True), "Search": link("web", readonly=True)}
+        self.assertIn(title, run_engine(agent(both), vectors, web), "a read-only lookup is still a channel")
+        self.assertNotIn(title, run_engine(agent(both, confidentiality="internal"), vectors, web),
+                         "nothing sensitive to send")
+        self.assertNotIn(title, run_engine(agent({"Retrieve": link("vectors", readonly=True)}), vectors),
+                         "no channel out of the system")
+
+    def test_agent_exfiltration_path_follows_an_in_scope_tool_server(self):
+        title = "Agent Data Exfiltration Path"
+        agent = probe_asset([], technology="ai-agent-orchestrator", communication_links={"Tools": link("tools")})
+        partner = probe_asset([], id="partner", technology="web-service-rest", out_of_scope=True)
+        reaching_out = probe_asset([], id="tools", technology="ai-tool-server",
+                                   communication_links={"Call": link("partner")})
+        staying_in = probe_asset([], id="tools", technology="ai-tool-server",
+                                 communication_links={"Call": link("db")})
+        database = probe_asset([], id="db", technology="database", type="datastore")
+        self.assertIn(title, run_engine(agent, reaching_out, partner))
+        self.assertNotIn(title, run_engine(agent, staying_in, database))
+
+    def test_a_call_to_the_model_is_not_an_exfiltration_channel(self):
+        # An out-of-scope model endpoint is governed by the third-party model API rule instead.
+        agent = probe_asset([], technology="ai-agent-orchestrator", communication_links={"Complete": link("llm")})
+        llm = probe_asset([], id="llm", technology="ai-llm-endpoint", out_of_scope=True)
+        self.assertNotIn("Agent Data Exfiltration Path", run_engine(agent, llm))
+
+    def test_one_pqc_migration_plan_finding_for_a_system_that_terminates_tls(self):
+        title = "Missing Post-Quantum Cryptography Migration Plan"
+        result = run_engine(probe_asset(["net:tls-terminator"]), probe_asset(["net:tls-terminator"], id="second"))
+        self.assertEqual(list(result[title]), ["Missing PQC Migration Plan Risk for harness System"])
+        self.assertNotIn(title, run_engine(probe_asset([])))
+
 
 if __name__ == "__main__":
     unittest.main()

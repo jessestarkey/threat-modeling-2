@@ -21,12 +21,13 @@ match.
 - [Device and Infrastructure](#device-and-infrastructure) (18 rules)
 - [Network and Environment](#network-and-environment) (28 rules)
 - [Application](#application) (39 rules)
-- [Artificial Intelligence](#artificial-intelligence) (34 rules)
-- [Data](#data) (19 rules)
+- [Artificial Intelligence](#artificial-intelligence) (36 rules)
+- [Data](#data) (20 rules)
 - [Detection](#detection) (6 rules)
 - [Response](#response) (5 rules)
 - [Recovery](#recovery) (7 rules)
 - [Governance](#governance) (1 rule)
+- [Uncategorized](#uncategorized) (3 rules)
 
 ## Identity
 
@@ -5330,6 +5331,69 @@ Runtime Anomaly Detection
 **References.** MITRE ATLAS AML.T0015 (Evade AI Model) and AML.T0043 (Craft Adversarial Data); NIST
 AI RMF MANAGE 2.3; NIST SP 800-53 SI-10 (Information Input Validation)
 
+### Agent Data Exfiltration Path
+
+*`ai-agent-exfiltration-path`. Custom rule. STRIDE information disclosure. CWE-200.*
+
+**Description.** The agent orchestrator combines three things. First, it reads content that its
+operators did not write, such as retrieved documents or tool results. Second, it handles data rated
+confidential or above. Third, it can send data to an asset outside the system. Thus, an instruction
+hidden in that content can make the agent send the data out, with no flaw in any single component.
+
+**Impact.** If this risk remains unmitigated, an adversary who can place text where the agent reads
+it (a document, a ticket, a web page, or a tool result) can extract the confidential data the agent
+reaches, through a channel that the system itself authorized.
+
+**Mitigation.** Remove one of the three conditions from each agent session: untrusted content,
+confidential data, or an outbound channel.
+
+- Split the work so that no single agent session holds all three conditions. For example, an agent
+  that reads untrusted content gets no confidential data, or no tool that reaches outside the
+  system.
+- Where all three are required, place a human approval step in front of every action that sends data
+  outside the system, and show the approver the exact data to be sent.
+- Restrict outbound tools to an allowlist of destinations and parameters, and treat a read-only
+  lookup as an outbound channel, since its query can carry data.
+- Strip or neutralize output that can carry data out without a tool call, such as links and images
+  whose addresses the model composed.
+- Log every outbound tool call with the content that preceded it, and alert on confidential data in
+  tool arguments.
+
+**Detection logic.** List the content sources, the data, and the outbound tools of each agent
+session, and flag any session that holds all three. Additionally, review outbound tool calls for
+arguments that contain retrieved or confidential content, and for calls that no user turn requested.
+
+**Risk assessment.** Likelihood starts at Likely, and impact starts at High. Impact then steps on
+the asset's confidentiality rating, moving one level up at Confidential/Critical or above and one
+level down at Internal/Operational or below. Additionally, likelihood moves with the asset's
+attractiveness and internet reachability, and it is one level lower when an ai-guardrails asset is
+on the request path. Once the condition is confirmed, the finding is Critical when the outbound
+channel needs no human approval and the data is CUI. However, it is High when every outbound action
+is approved by a person who sees what is sent.
+
+**False positives.** This finding fires on an in-scope ai-agent-orchestrator when the model shows
+all three conditions. The agent reads untrusted content when (1) it is tagged
+ai:indirect-prompt-input, or (2) it has a link to a vector store, RAG pipeline, feature store, tool
+server, multi-agent gateway, or anything external or out of scope. It handles sensitive data when it
+is rated confidential or above, or when a data asset that it processes, stores, sends, or receives
+is. It has an outbound channel when it, or an in-scope tool server it calls, has a link to an asset
+that is out of scope, external, or internet-facing, where calls to the model, a gateway, a
+guardrail, or monitoring do not count. A read-only link counts as a channel. Dispose of a
+confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that
+no session holds all three conditions, or that a person approves every outbound action.
+
+**AISVS.** C9.3 - Component Isolation and Tool Authorization / C9.2 - High-Impact Action Approval
+and Irreversibility Controls
+
+**Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
+**References.** OWASP LLM Top 10 2026 LLM01 (Prompt Injection); OWASP Top 10 for Agentic
+Applications 2026 ASI01 (Agent Goal Hijack); MITRE ATLAS AML.T0051, AML.T0086 (Exfiltration via AI
+Agent Tool Invocation), AML.T0136 (Exfiltration via AI User Interface), and mitigation AML.M0030
+(Restrict AI Agent Tool Invocation on Untrusted Data); S. Willison, "The lethal trifecta for AI
+agents" (June 2025); Meta, "Agents Rule of Two" (October 2025); CWE-200; NIST SP 800-53 AC-4 and
+SC-7
+
 ### Agent Identity and Privilege Abuse
 
 *`ai-agent-identity-privilege-abuse`. Script rule. STRIDE elevation of privilege. CWE-441.*
@@ -5393,8 +5457,9 @@ Orchestrator Identity
 
 **References.** OWASP Top 10 for Agentic Applications 2026 ASI03 (Identity and Privilege Abuse);
 OWASP GenAI Data Security 2026 DSGAI02 (Agent Identity and Credential Exposure); MITRE ATLAS
-AML.T0012 (Valid Accounts); MAESTRO layers 6 and 7; CWE-441; CWE-250; CWE-522; NIST SP 800-53 AC-3,
-AC-6, IA-2, and IA-9; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
+AML.T0012 (Valid Accounts), AML.T0083 (Credentials from AI Agent Configuration), and AML.T0098 (AI
+Agent Tool Credential Harvesting); MAESTRO layers 6 and 7; CWE-441; CWE-250; CWE-522; NIST SP 800-53
+AC-3, AC-6, IA-2, and IA-9; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
 (https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Agent Memory and Context Poisoning
@@ -5438,9 +5503,9 @@ internet-facing or has a non-readonly incoming link from another boundary.
 
 **Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
 
-**References.** MITRE ATLAS AML.T0080 (AI Agent Context Poisoning — T0080.000 Memory, T0080.001
-Thread), AML.T0081 (Modify AI Agent Configuration), AML.T0092 (Manipulate User LLM Chat History);
-OWASP Top 10 for Agentic Applications 2026 ASI06 (Memory and Context Poisoning)
+**References.** MITRE ATLAS AML.T0080 (AI Agent Context Poisoning), AML.T0080.000 (Memory),
+AML.T0080.001 (Thread), AML.T0081 (Modify AI Agent Configuration), AML.T0092 (Manipulate User LLM
+Chat History); OWASP Top 10 for Agentic Applications 2026 ASI06 (Memory and Context Poisoning)
 
 ### AI Operational Control Gap
 
@@ -5501,10 +5566,11 @@ C12.3 - Model, Data, and Performance Drift Detection
 
 **References.** OWASP Agentic Skills Top 10 2026 AST07 (Update Drift); OWASP Top 10 for Agentic
 Applications 2026 ASI10 (Rogue Agents); OWASP LLM Top 10 2026 LLM05 (Data and Model Poisoning,
-covering fine-tuning subversion) and LLM08 (Hidden Context Exposure); MITRE ATLAS AML.T0053 and
-AML.T0054; MAESTRO layers 1, 4, 5, and 6; CWE-693; CWE-284; NIST SP 800-53 CM-3, SI-4, SI-6, IR-4,
-and CP-10; NIST AI RMF GOVERN 1.5, MEASURE 2.4, MANAGE 2.4, and MANAGE 4.1; Mappings from the OWASP
-GenAI Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
+covering fine-tuning subversion) and LLM08 (Hidden Context Exposure); MITRE ATLAS AML.T0053,
+AML.T0054, and AML.T0154 (Tamper with AI Agent Monitoring); MAESTRO layers 1, 4, 5, and 6; CWE-693;
+CWE-284; NIST SP 800-53 CM-3, SI-4, SI-6, IR-4, and CP-10; NIST AI RMF GOVERN 1.5, MEASURE 2.4,
+MANAGE 2.4, and MANAGE 4.1; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
+(https://github.com/GenAI-Security-Project/crosswalk)
 
 ### AI Output Path to OT or Safety-Critical Actuation Without Human Gate
 
@@ -5658,10 +5724,10 @@ Component Integrity
 
 **References.** OWASP LLM Top 10 2026 LLM04 (Supply Chain); OWASP Top 10 for Agentic Applications
 2026 ASI04 (Agentic Supply Chain); OWASP Agentic Skills Top 10 2026 AST02 (Supply Chain Compromise);
-MITRE ATLAS AML.T0010 (AI Supply Chain Compromise) and AML.T0011.000 (Unsafe AI Artifacts); MAESTRO
-layers 3 and 4; CWE-1357; CWE-494; CWE-829; NIST SP 800-53 SR-3, SR-4, SA-9, and SI-7; NIST SP
-800-218A PW.4; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
-(https://github.com/GenAI-Security-Project/crosswalk)
+MITRE ATLAS AML.T0010 (Supply Chain Compromise), AML.T0011.000 (Unsafe AI Artifacts), and AML.T0109
+(AI Supply Chain Rug Pull); MAESTRO layers 3 and 4; CWE-1357; CWE-494; CWE-829; NIST SP 800-53 SR-3,
+SR-4, SA-9, and SI-7; NIST SP 800-218A PW.4; Mappings from the OWASP GenAI Security Crosswalk
+2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
 
 ### AI Telemetry and Prompt-Log Leakage
 
@@ -5822,9 +5888,63 @@ Graceful Degradation
 **Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
 
 **References.** OWASP Top 10 for Agentic Applications 2026 ASI08 (Cascading Agent Failures); MITRE
-ATLAS AML.T0029 (Denial of AI Service) and AML.T0034 (Cost Harvesting); MAESTRO layers 4, 5, and 7;
-CWE-400; CWE-674; CWE-703; CWE-755; NIST SP 800-53 SC-5, SC-7, SI-4, and IR-4; Mappings from the
-OWASP GenAI Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
+ATLAS AML.T0029 (Denial of AI Service), AML.T0034 (Cost Harvesting), AML.T0061 (LLM Prompt
+Self-Replication), and AML.T0143 (LLM Prompt Propagation); MAESTRO layers 4, 5, and 7; CWE-400;
+CWE-674; CWE-703; CWE-755; NIST SP 800-53 SC-5, SC-7, SI-4, and IR-4; Mappings from the OWASP GenAI
+Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
+
+### Computer-Use and Browser Agent Hijack
+
+*`ai-computer-use-agent-hijack`. Custom rule. STRIDE elevation of privilege. CWE-441.*
+
+**Description.** The agent operates a browser or a desktop the way a person does: it reads the
+screen and then clicks, types, and navigates. Thus, everything on screen is input to the model, and
+the agent acts with every session, cookie, and credential that the browser or desktop holds.
+
+**Impact.** If this risk remains unmitigated, text on a page, in an email, or in a document can
+direct the agent to act in any application the session is signed in to, such as sending messages,
+changing settings, or moving data, as the user and without a tool allowlist to stop it.
+
+**Mitigation.** Run the agent in an isolated browser or desktop that holds only the sessions its
+task needs, and require confirmation before consequential actions.
+
+- Run the agent in a dedicated, ephemeral browser profile or virtual desktop that holds no sessions,
+  saved passwords, or files beyond what the task needs.
+- Restrict the sites and applications the agent may open to an allowlist, and block navigation to
+  addresses that on-screen content supplies.
+- Require human confirmation before the agent submits a form, sends a message, makes a purchase,
+  changes a setting, or downloads and opens a file.
+- Give the agent its own account with least privilege in each application, so that its actions are
+  attributable and limited, instead of the user's own session.
+- Record the agent's screen and actions, and alert on actions in applications outside the task.
+
+**Detection logic.** Inventory the agents that operate a browser or desktop, the sessions and
+credentials each environment holds, and the sites each may open. Then, review the action logs for
+navigation or input that followed on-screen content instead of the user's request.
+
+**Risk assessment.** Likelihood starts at Likely, and impact starts at High. Impact then steps on
+the highest of the asset's confidentiality, integrity, and availability ratings, moving one level up
+at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally,
+likelihood moves with the asset's attractiveness and internet reachability. Once the condition is
+confirmed, the finding is Critical when the agent browses the open internet from a session that is
+signed in to applications holding CUI. However, it is High when the agent runs in an isolated
+profile limited to an allowlist of sites.
+
+**False positives.** This finding fires on any asset tagged ai:computer-use. An agent that calls
+defined tools or APIs and never operates a screen does not carry the tag, and the excessive agency
+rule covers it instead. Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that the agent runs in an isolated environment with only the sessions
+it needs, an allowlist of destinations, and confirmation before consequential actions.
+
+**AISVS.** C9.2 - High-Impact Action Approval and Irreversibility Controls / C9.3 - Component
+Isolation and Tool Authorization
+
+**Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
+**References.** OWASP LLM Top 10 2026 LLM01 (Prompt Injection) and LLM03 (Excessive Agency); OWASP
+Top 10 for Agentic Applications 2026 ASI01 (Agent Goal Hijack) and ASI02 (Tool Misuse and
+Exploitation); MITRE ATLAS AML.T0100 (AI Agent Clickbait), AML.T0112.000 (Local AI Agent),
+AML.T0051, and AML.T0053 (AI Agent Tool Invocation); CWE-441; NIST SP 800-53 AC-6, CM-7, and SC-7
 
 ### Content Provenance Watermark Stripping and Forged Credential Insertion
 
@@ -5987,9 +6107,10 @@ caller is also a guardrail.
 **Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
 
 **References.** OWASP LLM Top 10 2026 LLM01 (Prompt Injection); MITRE ATLAS AML.T0051.000 (Direct
-Prompt Injection), AML.T0054 (LLM Jailbreak), AML.T0056 (Extract LLM System Prompt), AML.T0057 (LLM
-Data Leakage), AML.T0062 (Discover LLM Hallucinations), AML.T0065 (LLM Prompt Crafting), AML.T0068
-(LLM Prompt Obfuscation), AML.T0069 (Discover LLM System Information); OWASP LLM01:2025, LLM02:2025
+Prompt Injection), AML.T0054 (LLM Jailbreak), AML.T0085.003 (System Instructions), AML.T0136
+(Exfiltration via AI User Interface), AML.T0062 (Discover LLM Hallucinations), AML.T0065 (LLM Prompt
+Crafting), AML.T0068 (LLM Prompt Obfuscation), AML.T0069 (Discover LLM System Information); OWASP
+LLM01:2025, LLM02:2025
 
 ### Endpoint and Browser AI Overreach
 
@@ -6102,9 +6223,10 @@ Authorization, Delegation, and Continuous Enforcement
 **References.** OWASP LLM Top 10 2026 LLM03 (Excessive Agency); OWASP Top 10 for Agentic
 Applications 2026 ASI02 (Tool Misuse and Exploitation); OWASP Agentic Skills Top 10 2026 AST03
 (Over-Privileged Skills); OWASP GenAI Data Security 2026 DSGAI06 (Tool, Plugin and Agent Data
-Exchange); MITRE ATLAS AML.T0053 (AI Agent Tool Invocation) and AML.T0126; MAESTRO layers 3, 6, and
-7; CWE-269; CWE-272; CWE-284; CWE-862; NIST SP 800-53 AC-3, AC-6, CM-7, and AU-2; Mappings from the
-OWASP GenAI Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
+Exchange); MITRE ATLAS AML.T0053 (AI Agent Tool Invocation), AML.T0101 (Data Destruction via AI
+Agent Tool Invocation), and AML.T0126 (Automated Collection); MAESTRO layers 3, 6, and 7; CWE-269;
+CWE-272; CWE-284; CWE-862; NIST SP 800-53 AC-3, AC-6, CM-7, and AU-2; Mappings from the OWASP GenAI
+Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Hidden Context Exposure
 
@@ -6162,8 +6284,8 @@ is active.
 **Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
 
 **References.** OWASP LLM Top 10 2026 LLM08 (Hidden Context Exposure, formerly LLM07:2025 System
-Prompt Leakage); MITRE ATLAS AML.T0056 (Extract LLM System Prompt) and AML.T0051.000; MAESTRO layers
-1 and 6; CWE-200; CWE-312; CWE-215; NIST SP 800-53 AC-3 and SC-28; Mappings from the OWASP GenAI
+Prompt Leakage); MITRE ATLAS AML.T0085.003 (System Instructions) and AML.T0051.000; MAESTRO layers 1
+and 6; CWE-200; CWE-312; CWE-215; NIST SP 800-53 AC-3 and SC-28; Mappings from the OWASP GenAI
 Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Improper Output Handling
@@ -6224,9 +6346,10 @@ confirmed to encode, validate, or sandbox the output.
 
 **References.** OWASP LLM Top 10 2026 LLM10 (Improper Output Handling, widened to cover generated
 code); OWASP GenAI Data Security 2026 DSGAI05 (Data Integrity and Validation Failures); MITRE ATLAS
-AML.T0037, AML.T0040, and AML.T0077 (LLM Response Rendering); MAESTRO layers 1, 3, and 4; CWE-74;
-CWE-79; CWE-89; CWE-78; CWE-94; NIST SP 800-53 SI-10 and SI-15; Mappings from the OWASP GenAI
-Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
+AML.T0037, AML.T0040, AML.T0077 (LLM Response Rendering), and AML.T0136 (Exfiltration via AI User
+Interface); MAESTRO layers 1, 3, and 4; CWE-74; CWE-79; CWE-89; CWE-78; CWE-94; NIST SP 800-53 SI-10
+and SI-15; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
+(https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Indirect Prompt Injection and Goal Hijack
 
@@ -6279,10 +6402,11 @@ on the request path. That is the case when (1) this asset calls the guardrail to
 **References.** OWASP LLM Top 10 2026 LLM01 (Prompt Injection); OWASP Top 10 for Agentic
 Applications 2026 ASI01 (Agent Goal Hijack); OWASP Agentic Skills Top 10 2026 AST05 (Untrusted
 External Instructions); OWASP GenAI Data Security 2026 DSGAI09 (Multimodal Cross-Channel Leakage,
-for cross-modal payloads); MITRE ATLAS AML.T0051.001 (Indirect Prompt Injection), AML.T0051.002
-(Triggered), AML.T0066 (Retrieval Content Crafting), AML.T0067 (Trusted Output Components
+for cross-modal payloads); MITRE ATLAS AML.T0051.001 (Indirect Prompt Injection), AML.T0157 (AI
+Agent Activation), AML.T0066 (Retrieval Content Crafting), AML.T0067 (LLM Response Components
 Manipulation), AML.T0073 (Impersonation), AML.T0074 (Masquerading), AML.T0093 (Prompt Infiltration
-via Public-Facing App), AML.T0094 (Delay Execution); OWASP LLM01:2025
+via Public-Facing Application), AML.T0094 (Delay Execution of LLM Instructions), AML.T0099 (AI Agent
+Tool Data Poisoning); OWASP LLM01:2025
 
 ### Inference and Training-Data Reconstruction
 
@@ -6339,10 +6463,10 @@ Defense
 **Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
 
 **References.** OWASP GenAI Data Security 2026 DSGAI18 (Inference and Data Reconstruction); MITRE
-ATLAS AML.T0024 (Exfiltration via AI Inference API, covering Infer Training Data Membership, Invert
-AI Model, and Extract AI Model); MAESTRO layers 1, 2, and 5; CWE-200; CWE-327; NIST SP 800-53 AC-3,
-SI-4, and RA-3; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
-(https://github.com/GenAI-Security-Project/crosswalk)
+ATLAS AML.T0024 (Exfiltration via AI Inference API) and AML.T0137 (Training Data Information from AI
+Models, covering Infer Membership, Infer Properties, Invert AI Model, and Extract Memorized Data);
+MAESTRO layers 1, 2, and 5; CWE-200; CWE-327; NIST SP 800-53 AC-3, SI-4, and RA-3; Mappings from the
+OWASP GenAI Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Insecure Inter-Agent Communication
 
@@ -6507,9 +6631,10 @@ and (for fielded models) hardware-backed isolation are confirmed.
 **Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
 
 **References.** OWASP GenAI Data Security 2026 DSGAI20 (Model Exfiltration and IP Replication);
-MITRE ATLAS AML.T0024.002 (Extract AI Model) and AML.T0025 (Exfiltration via Cyber Means); MAESTRO
-layers 1, 5, and 6; CWE-200; CWE-284; NIST SP 800-53 AC-3, SC-7, SC-28, and CM-3; Mappings from the
-OWASP GenAI Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
+MITRE ATLAS AML.T0144 (Recover AI Model Internals), AML.T0135 (Outputs from AI Models), and
+AML.T0025 (Exfiltration via Cyber Means); MAESTRO layers 1, 5, and 6; CWE-200; CWE-284; NIST SP
+800-53 AC-3, SC-7, SC-28, and CM-3; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
+(https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Offline or Air-Gapped Model Package Integrity Gap
 
@@ -6716,8 +6841,9 @@ authorization, input minimization, and output filtering are confirmed.
 
 **References.** OWASP LLM Top 10 2026 LLM02 (Sensitive Information Disclosure); OWASP GenAI Data
 Security 2026 DSGAI01 (Sensitive Data Leakage) and DSGAI09 (Multimodal Cross-Channel Leakage); MITRE
-ATLAS AML.T0057 and AML.T0024; MAESTRO layers 1, 2, and 5; CWE-200; CWE-201; CWE-359; NIST SP 800-53
-AC-3, AC-4, SC-28, and SI-4; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
+ATLAS AML.T0136 (Exfiltration via AI User Interface), AML.T0137.003 (Extract Memorized Data), and
+AML.T0024; MAESTRO layers 1, 2, and 5; CWE-200; CWE-201; CWE-359; NIST SP 800-53 AC-3, AC-4, SC-28,
+and SI-4; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
 (https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Synthetic Data and Anonymization Pitfalls
@@ -6769,9 +6895,9 @@ confirmed.
 **Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
 
 **References.** OWASP GenAI Data Security 2026 DSGAI10 (Synthetic Data and Anonymization Pitfalls);
-MITRE ATLAS AML.T0024.000 (Infer Training Data Membership) and AML.T0025; MAESTRO layers 1 and 2;
-CWE-359; CWE-330; NIST SP 800-53 SI-4, RA-5, and CA-7; Mappings from the OWASP GenAI Security
-Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
+MITRE ATLAS AML.T0137.000 (Infer Membership) and AML.T0025; MAESTRO layers 1 and 2; CWE-359;
+CWE-330; NIST SP 800-53 SI-4, RA-5, and CA-7; Mappings from the OWASP GenAI Security Crosswalk
+2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Training and Fine-Tuning Data and Model Poisoning
 
@@ -6832,10 +6958,11 @@ Security / C3.2 - Model Validation & Testing
 
 **References.** OWASP LLM Top 10 2026 LLM05 (Data and Model Poisoning); OWASP GenAI Data Security
 2026 DSGAI04 (Data, Model and Artifact Poisoning), DSGAI05 (Data Integrity and Validation Failures),
-and DSGAI21 (Disinformation via Data Poisoning); MITRE ATLAS AML.T0020 (Poison Training Data),
-AML.T0018.000 (Poison AI Model), and AML.T0043.004 (Insert Backdoor Trigger); MAESTRO layers 1, 2,
-and 5; CWE-345; CWE-346; CWE-20; NIST SP 800-53 SI-7, SR-3, and CM-3; Mappings from the OWASP GenAI
-Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
+and DSGAI21 (Disinformation via Data Poisoning); MITRE ATLAS AML.T0020 (Training Data Poisoning),
+AML.T0147 (Poison AI Model), AML.T0145 (Poison AI Agent Learning Environment), and AML.T0043.004
+(Craft Backdoor-Trigger Inputs); MAESTRO layers 1, 2, and 5; CWE-345; CWE-346; CWE-20; NIST SP
+800-53 SI-7, SR-3, and CM-3; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
+(https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Unbounded Consumption
 
@@ -6895,9 +7022,10 @@ Alerting
 **References.** OWASP LLM Top 10 2026 LLM06 (Unbounded Consumption); OWASP GenAI Data Security 2026
 DSGAI17 (Data Availability and Resilience Failures); OWASP API Security Top 10 API4:2023
 (Unrestricted Resource Consumption); MITRE ATLAS AML.T0029 (Denial of AI Service), AML.T0034 (Cost
-Harvesting), and AML.T0046 (Spamming AI System with Chaff Data); MAESTRO layers 3, 4, and 5;
-CWE-400; CWE-770; CWE-799; NIST SP 800-53 SC-5, SC-7, and SI-4; Mappings from the OWASP GenAI
-Security Crosswalk 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
+Harvesting), AML.T0034.002 (Agentic Resource Consumption), and AML.T0046 (Spamming AI System with
+Chaff Data); MAESTRO layers 3, 4, and 5; CWE-400; CWE-770; CWE-799; NIST SP 800-53 SC-5, SC-7, and
+SI-4; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
+(https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Unexpected Code Execution and Weak Sandbox
 
@@ -6948,9 +7076,9 @@ through risk_tracking.
 **Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
 
 **References.** OWASP Top 10 for Agentic Applications 2026 ASI05 (Unexpected Code Execution); OWASP
-Agentic Skills Top 10 2026 AST06 (Weak Isolation); MITRE ATLAS AML.T0040, AML.T0054, AML.T0037;
-CWE-94, CWE-78, CWE-77; NIST SP 800-53 CM-7, SC-7, SC-39 (mappings via the OWASP GenAI Security
-Crosswalk 2026-Q3, https://github.com/GenAI-Security-Project/crosswalk)
+Agentic Skills Top 10 2026 AST06 (Weak Isolation); MITRE ATLAS AML.T0040, AML.T0054, AML.T0037,
+AML.T0105 (Escape to Host); CWE-94, CWE-78, CWE-77; NIST SP 800-53 CM-7, SC-7, SC-39 (mappings via
+the OWASP GenAI Security Crosswalk 2026-Q3, https://github.com/GenAI-Security-Project/crosswalk)
 
 ### Ungoverned Third-Party Foundation Model API Dependency
 
@@ -7748,6 +7876,59 @@ trusted internal recipient under the same authorization boundary.
 
 **References.** NIST SP 800-53 AC-21 (Information Sharing); NIST SP 800-53 SC-28 (Protection of
 Information at Rest); DoD Enterprise Rights Management guidance
+
+### Missing Post-Quantum Cryptography Migration Plan
+
+*`missing-pqc-migration-plan`. Custom rule. STRIDE information disclosure. CWE-327.*
+
+**Description.** This system terminates TLS, and its key establishment and signatures rest on RSA or
+elliptic-curve algorithms that a quantum computer of sufficient size would break. However, nothing
+shows an inventory of where those algorithms are used, or a plan to move them to the
+quantum-resistant algorithms that CNSA 2.0 requires.
+
+**Impact.** If this risk remains unmitigated, traffic recorded today can be decrypted once such a
+computer exists, which matters for data that stays sensitive for years. Additionally, a system with
+no inventory or plan cannot meet the CNSA 2.0 transition dates, which puts its authorization at
+risk.
+
+**Mitigation.** Keep a cryptographic inventory for this system, and document its plan and dates for
+moving to CNSA 2.0 algorithms.
+
+- Inventory every use of public-key cryptography in the system: TLS termination, service meshes,
+  VPNs, code and artifact signing, certificates, and key wrapping for data at rest.
+- Document a migration plan with dates that follow the CNSA 2.0 timeline, covering ML-KEM-1024 (FIPS
+  203) for key establishment and ML-DSA-87 (FIPS 204) for signatures.
+- Identify the data whose sensitivity outlasts the transition, and move its transport to
+  quantum-resistant or hybrid key establishment first.
+- Confirm with each platform and product vendor when its validated modules will support the CNSA 2.0
+  algorithms, and record the dependency.
+- Build in crypto agility, so that algorithms and key sizes are configuration and not code.
+
+**Detection logic.** Check for a cryptographic inventory and a dated migration plan in the system's
+security documentation. Then, scan the TLS endpoints for the key-establishment and signature
+algorithms they offer, and compare them with the inventory.
+
+**Risk assessment.** Likelihood starts at Unlikely, and impact starts at Medium. Since the inventory
+and the plan cover the whole system, the finding is raised once, against the system rather than any
+one asset, and its likelihood stays at the baseline. Impact then steps on the highest
+confidentiality rating among the assets that terminate TLS, moving one level up at
+Confidential/Critical or above and one level down at Internal/Operational or below. Once the
+condition is confirmed, the finding is High for a national security system with no cryptographic
+inventory, or with data that must stay confidential beyond the transition dates.
+
+**False positives.** This finding fires once for a system in which any in-scope asset is tagged
+net:tls-terminator. Dispose of this finding through risk_tracking, under the bare category ID,
+logging it as mitigated once it is confirmed that a current cryptographic inventory and a dated
+migration plan exist for the system. Where the platform provides TLS termination, the platform's
+plan can be recorded as an inherited mitigation.
+
+**ASVS.** V11 - Cryptography
+
+**Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
+
+**References.** NSA, Commercial National Security Algorithm Suite 2.0 (CNSA 2.0); CNSSP 15; National
+Security Memorandum 10; OMB M-23-02; NIST FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA); OWASP ASVS 5.0
+11.1.4 and 11.2.2; NIST SP 800-53 SC-12 and SC-13; CWE-327
 
 ### Missing Privacy Impact Assessment
 
@@ -8829,3 +9010,178 @@ must be on file.
 
 **References.** DISA Application Security and Development STIG; NIST SP 800-53 SI-2 (Flaw
 Remediation); NIST SP 800-218 (SSDF 1.1) PW.4, RV.2; DoD RMF Process Guide
+
+## Uncategorized
+
+### AI Coding Agent Write Access to Source and Build
+
+*`ai-coding-agent-delivery-write-access`. Script rule. STRIDE tampering. CWE-269.*
+
+**Description.** An AI coding agent can write to a source repository, a build pipeline, or an
+artifact registry. The agent reads content it did not write, such as issues, dependencies, and web
+pages, and any of it can steer what the agent commits or runs. Thus, unless a person reviews each
+change before it is merged or built, injected instructions can reach the software that this system
+ships.
+
+**Impact.** If this risk remains unmitigated, an adversary who influences the agent can add a
+backdoor, weaken a check, change a build step, or publish an altered artifact under the agent's
+identity, and the change then deploys through the organization's own trusted pipeline.
+
+**Mitigation.** Limit each coding agent to proposing changes, and require human review before
+anything it writes is merged, built, or published.
+
+- Give the agent its own identity with the least access its task needs, so that it can open a pull
+  request and cannot push to a protected branch, change pipeline definitions, or publish artifacts.
+- Require review and approval by a person other than the one who started the agent before its change
+  is merged, and enforce this with branch protection.
+- Run the agent in an isolated, ephemeral environment without production credentials or long-lived
+  secrets, and restrict its network access to an allowlist.
+- Treat issues, pull-request comments, dependency content, and web pages as untrusted input to the
+  agent, and review its instruction and rules files like code.
+- Sign commits and artifacts, and record which changes an agent authored, so that its work can be
+  traced and reverted.
+
+**Detection logic.** List the identities that coding agents use and the repositories, pipelines, and
+registries each can write to. Then, check branch protection and pipeline permissions for a path that
+lets an agent merge, build, or publish without human approval, and review the history for
+agent-authored changes that were merged unreviewed.
+
+**Risk assessment.** Likelihood starts at Possible, and impact starts at High. Impact steps on the
+highest integrity rating across the agent and the repositories, pipelines, and registries it can
+write to, moving one level up at Critical or above and one level down at Operational or below.
+Additionally, likelihood moves with the asset's attractiveness (RAA) and internet exposure. Once the
+condition is confirmed, the finding is Critical when the agent can merge or publish with no human
+review. However, it is Medium when the agent can only open pull requests that a person must approve.
+
+**False positives.** This rule fires on an in-scope ai-coding-agent that has an outgoing
+communication link that is not readonly to a sourcecode-repository, a build-pipeline, or an
+artifact-registry. A coding agent whose links to those assets are all readonly does not fire.
+Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is
+confirmed that branch protection and pipeline permissions prevent the agent from merging, building,
+or publishing without human approval.
+
+**ASVS.** V15 - Secure Coding and Architecture
+
+**AISVS.** C9.2 - High-Impact Action Approval and Irreversibility Controls / C9.5 - Agent
+Authorization, Delegation, and Continuous Enforcement
+
+**Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html
+
+**References.** OWASP Top 10 for Agentic Applications 2026 ASI02 (Tool Misuse and Exploitation) and
+ASI04 (Agentic Supply Chain); OWASP LLM Top 10 2026 LLM01 (Prompt Injection) and LLM03 (Excessive
+Agency); OWASP Top 10 CI/CD Security Risks CICD-SEC-1 (Insufficient Flow Control Mechanisms) and
+CICD-SEC-4 (Poisoned Pipeline Execution); MITRE ATLAS AML.T0119 (Exploit Automated Artifact
+Processing Pipeline) and AML.T0112.000 (Local AI Agent); MITRE ATT&CK T1195.002 (Compromise Software
+Supply Chain); NIST SP 800-218 PS.1 and PW.7; CWE-269; NIST SP 800-53 CM-3, CM-5, and SA-10
+
+### Shared AI Accelerator Isolation Gap
+
+*`ai-shared-accelerator-isolation`. Script rule. STRIDE information disclosure. CWE-226.*
+
+**Description.** This asset runs model inference or training for more than one tenant on shared
+compute. Tenants then share accelerator memory, and often a prompt or key-value cache, and neither
+is cleared or partitioned by default. Thus, one tenant's workload can read what another tenant's
+workload left behind, or infer it from timing.
+
+**Impact.** If this risk remains unmitigated, one tenant can recover another tenant's prompts,
+responses, intermediate activations, or model parameters from accelerator memory, or learn from
+cache timing what another tenant submitted.
+
+**Mitigation.** Isolate each tenant on the accelerator and in every inference cache, and clear
+accelerator memory between workloads.
+
+- Give each tenant a dedicated accelerator or a hardware-enforced partition, and do not rely on time
+  slicing alone to separate tenants.
+- Clear accelerator memory between workloads, and confirm that the driver and firmware versions in
+  use zero memory on allocation.
+- Scope every prompt cache, key-value cache, and batch to one tenant, so that neither cached content
+  nor response timing crosses a tenant boundary.
+- Run workloads that process the most sensitive data on dedicated hosts or in a trusted execution
+  environment that covers the accelerator.
+- Pin and attest accelerator firmware, and restrict accelerator interconnects to approved endpoints.
+
+**Detection logic.** List the accelerators that serve more than one tenant and how each one is
+shared (dedicated, partitioned, or time sliced). Then, confirm that memory is cleared between
+workloads, and list each prompt cache, key-value cache, and batching layer with the key that scopes
+it to a tenant.
+
+**Risk assessment.** Likelihood starts at Unlikely, and impact starts at Medium. Impact steps on the
+asset's confidentiality rating, moving one level up at Confidential/Critical or above and one level
+down at Internal/Operational or below. Additionally, likelihood moves with the asset's
+attractiveness (RAA) and internet exposure. Once the condition is confirmed, the finding is High
+when tenants at different classification levels or from different organizations share an accelerator
+with no partition. However, it is Medium when tenants share only a cache that is not scoped to a
+tenant.
+
+**False positives.** This rule fires on an in-scope ai-model-serving or ai-training-pipeline asset
+that is multi_tenant, since those are the assets that run on accelerators. A managed model API that
+the provider shares among its customers is not multi_tenant in this sense. Dispose of a
+confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that
+tenants are isolated on the accelerator, that its memory is cleared between workloads, and that
+every inference cache is scoped to one tenant.
+
+**AISVS.** C4.2 - AI Hardware Security / C5.3 - Multi-Tenant Isolation
+
+**Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
+**References.** MITRE ATLAS AML.T0153 (Collect Data from Accelerator Memory) and AML.T0150 (Analyze
+AI Side Channels); OWASP GenAI Data Security 2026 DSGAI11 (Cross-Context Conversation Bleed); Trail
+of Bits, "LeftoverLocals: Listening to LLM responses through leaked GPU local memory" (January
+2024), CVE-2023-4969; Gu et al., "Auditing Prompt Caching in Language Model APIs" (2025); CWE-226;
+CWE-203; CWE-1189; NIST SP 800-53 SC-4 (Information in Shared System Resources) and SC-39 (Process
+Isolation)
+
+### Third-Party Tool Server Trust
+
+*`ai-third-party-tool-server-trust`. Script rule. STRIDE elevation of privilege. CWE-829.*
+
+**Description.** This agent calls a tool server that another party operates. The agent's model reads
+that server's tool names, descriptions, and results as trusted context, and the operator can change
+them at any time. Thus, a compromised or dishonest server can instruct the agent through its tool
+definitions, with no change to anything this organization deploys.
+
+**Impact.** If this risk remains unmitigated, whoever controls the tool server can steer the agent
+to misuse its other tools, disclose the data in its context, or act on a user's behalf, and a
+definition that was reviewed once can be replaced later without notice.
+
+**Mitigation.** Pin and review the tool definitions of every third-party tool server, and treat its
+definitions and results as untrusted input.
+
+- Record a hash of each third-party tool's full definition (name, description, and schema) at
+  review, and refuse or re-review the tool when the definition changes.
+- Connect only to tool servers on an approved list, and authenticate each one.
+- Treat tool descriptions and tool results as untrusted content: keep them out of the instruction
+  channel, and screen them like any retrieved document.
+- Keep a third-party tool server in its own session or agent, apart from tools that reach
+  confidential data or write to other systems.
+- Show the user the full tool definition and each call's arguments, since a description the model
+  reads is otherwise invisible to the person approving it.
+
+**Detection logic.** List the tool servers each agent connects to and who operates each one. Then,
+compare each tool's current definition with the reviewed one, and review the agent's logs for tool
+calls that followed a change in a definition or that no user turn requested.
+
+**Risk assessment.** Likelihood starts at Possible, and impact starts at Medium. Impact steps on the
+highest of the agent's confidentiality, integrity, and availability ratings, moving one level up at
+Confidential/Critical or above and one level down at Internal/Operational or below. Additionally,
+likelihood moves with the asset's attractiveness (RAA) and internet exposure. Once the condition is
+confirmed, the finding is High when the agent also holds tools that reach confidential data or write
+to other systems. However, it is Medium when the third-party server is the agent's only tool and the
+agent holds no sensitive data.
+
+**False positives.** This rule fires on an in-scope ai-agent-orchestrator or ai-coding-agent that
+has an outgoing communication link to an ai-tool-server marked out_of_scope, which is how a tool
+server that another party operates is modeled. A tool server that this organization runs is in scope
+and does not fire. Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that the server's tool definitions are pinned, re-reviewed on change,
+and isolated from sensitive tools.
+
+**AISVS.** C10.1 - Component Integrity / C10.4 - Schema, Message, and Input Validation
+
+**Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
+**References.** OWASP MCP Top 10 MCP03:2025 (Tool Poisoning); OWASP Top 10 for Agentic Applications
+2026 ASI04 (Agentic Supply Chain); OWASP LLM Top 10 2026 LLM01 (Prompt Injection) and LLM04 (Supply
+Chain); MITRE ATLAS AML.T0110 (AI Agent Tool Poisoning), AML.T0109 (AI Supply Chain Rug Pull), and
+AML.T0053 (AI Agent Tool Invocation); Invariant Labs, "MCP Security Notification: Tool Poisoning
+Attacks" (April 2025); CVE-2025-54136; CWE-829; NIST SP 800-53 SA-9 and SR-3
