@@ -15,7 +15,7 @@ on:
 # that a report can be regenerated identically later, and a fork change reaches the reports only
 # when this value is bumped.
 env:
-  THREAGILE_FORK_REF: b2931f5035ba493b1d8524a06382c755c9884cf8
+  THREAGILE_FORK_REF: cefcbe7a94dcf9eb0c355b072cf36c4414453b9b
 
 jobs:
   discover_apps:
