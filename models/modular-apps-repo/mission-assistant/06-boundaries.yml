@@ -1,0 +1,75 @@
+# ==============================================================================
+# MISSION ASSISTANT: 06-boundaries.yml
+# Trust boundaries, from the cloud down to the namespace and the data subnet.
+# ==============================================================================
+
+trust_boundaries:
+  Azure Gov Environment:
+    id: azure-gov
+    description: The authorized cloud boundary.
+    type: network-cloud-provider
+    tags:
+    - mgmt:csp-managed
+    - icon:azure-management-groups
+    technical_assets_inside: []
+    trust_boundaries_nested:
+    - assistant-system
+  Assistant System:
+    id: assistant-system
+    description: The accreditation boundary of the assistant.
+    type: network-cloud-provider
+    tags:
+    - scope:ato-boundary
+    - icon:azure-subscription
+    technical_assets_inside: []
+    trust_boundaries_nested:
+    - assistant-vnet
+    - model-services
+  Assistant VNet:
+    id: assistant-vnet
+    description: The virtual network that holds the workloads and their data.
+    type: network-cloud-security-group
+    tags:
+    - icon:azure-vnet
+    technical_assets_inside: []
+    trust_boundaries_nested:
+    - assistant-namespace
+    - assistant-data-subnet
+  Assistant Namespace:
+    id: assistant-namespace
+    description: >-
+      The cluster namespace for the assistant's workloads, with default-deny network policy.
+    type: network-policy-namespace-isolation
+    tags:
+    - icon:k8s-namespace
+    technical_assets_inside:
+    - chat-ui
+    - agent-orchestrator
+    - guardrails
+    - ai-gateway
+    - rag-pipeline
+    - rag-ingest-pipeline
+    - tool-server
+    trust_boundaries_nested: []
+  Assistant Data Subnet:
+    id: assistant-data-subnet
+    description: The subnet for the stores, with no route to the internet.
+    type: network-cloud-security-group
+    tags:
+    - zone:restricted
+    - icon:azure-subnet
+    technical_assets_inside:
+    - vector-store
+    - agent-memory-store
+    - ai-observability
+    trust_boundaries_nested: []
+  Model Services:
+    id: model-services
+    description: The managed model service, reached over a private endpoint.
+    type: network-cloud-security-group
+    tags:
+    - mgmt:csp-managed
+    - icon:azure-private-link
+    technical_assets_inside:
+    - model-endpoint
+    trust_boundaries_nested: []

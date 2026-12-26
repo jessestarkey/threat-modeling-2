@@ -11,6 +11,12 @@ on:
       - '.github/workflows/threagile-modular.yml'
   workflow_dispatch:
 
+# The commit of jessestarkey/threagile that the analysis image is built from. It is pinned so
+# that a report can be regenerated identically later, and a fork change reaches the reports only
+# when this value is bumped.
+env:
+  THREAGILE_FORK_REF: 386a96bfff4320aa308f375a5bcc1d25081c9edf
+
 jobs:
   discover_apps:
     # Lists models/modular-apps-repo/*/ so a new app folder is picked
@@ -115,18 +121,10 @@ jobs:
         run: python models/central-security-repo/core-policies/inject_risks.py merged_model.yml
 
       - name: Build Custom Threagile Image
-        # Builds from jessestarkey/threagile (current master, not the
-        # pinned threagile/threagile:0.9.1 the baseline threat-modeling
-        # repo still uses) so --keep-diagram-source-files is available --
-        # that flag writes data-flow-diagram.gv/data-asset-diagram.gv
-        # directly into the output directory under their own predictable
-        # names, making the dot-wrapper PATH-shadowing trick unnecessary
-        # (see git history for how that worked before this migration).
-        # Docker's remote git context builds straight from the URL --
-        # the fork's default Dockerfile builds from its own current
-        # source, so a future Go-level edit here just needs this step
-        # rerun, not a separately maintained image pin elsewhere.
-        run: docker build -t threagile-custom:latest https://github.com/jessestarkey/threagile.git
+        # Builds the fork at the pinned commit (THREAGILE_FORK_REF), through Docker's remote git
+        # context. The fork carries this framework's rules and scoring, and its
+        # --keep-diagram-source-files flag writes the .gv files that generate_report.py renders.
+        run: docker build -t threagile-custom:latest https://github.com/jessestarkey/threagile.git#${{ env.THREAGILE_FORK_REF }}
 
       - name: Run Threagile
         # Invoked directly (instead of threagile/run-threagile-action,

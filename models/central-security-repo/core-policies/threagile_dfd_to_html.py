@@ -1386,6 +1386,13 @@ def classify_edge(tail_label: str, head_label: str,
     return {"mission"}
 
 
+def is_background_edge(categories: set) -> bool:
+    """True for an edge that carries telemetry and no mission flow. Such an edge is drawn dashed
+    and muted, the way Threagile draws a usage: devops link, so a link tagged path:telemetry looks
+    the same as one that Threagile dashed itself."""
+    return "telemetry" in categories and "mission" not in categories
+
+
 # (CSS suffix, button label). "all" is handled in the filter bar itself, since no edge is
 # classified as it.
 FILTER_CATEGORIES = [
@@ -1608,6 +1615,8 @@ def build_svg(dot_source: str, title: str = "Data Flow Diagram",
             head_label = node_render_info.get(edge["head"], {}).get("label", "")
             categories = classify_edge(tail_label, head_label, vpc_by_label,
                                         devops_link_pairs, path_tags_by_pair)
+            if is_background_edge(categories) and "dashed" not in e2.get("style", "").lower():
+                e2["style"] = "dashed"
         parts.append(f'<g class="edge" data-tail="{html.escape(edge["tail"])}" '
                      f'data-head="{html.escape(edge["head"])}" data-category="{" ".join(sorted(categories))}">')
         parts.append(render_edge(e2, theme))

@@ -13,6 +13,11 @@ SEVERITY_ORDER = ["low", "medium", "elevated", "high", "critical"]
 # compute_impact(), and compute_severity()).
 LIKELIHOOD_ORDER = ["unlikely", "possible", "likely", "very-likely"]
 IMPACT_ORDER = ["low", "medium", "high", "very-high"]
+# Threagile's data breach probability enum. A category may set its own, and "possible" is the
+# default.
+DATA_BREACH_PROBABILITIES = ("improbable", "possible", "probable")
+# Library fields that only this engine reads, so they are left out of the injected model.
+ENGINE_ONLY_FIELDS = ("triggers", "data_breach_probability")
 
 # Model-level mission criticality: four values, separate from the five-value integrity and
 # availability scale. It gates the incident-response readiness checks and changes no score.
@@ -87,6 +92,13 @@ NETWORK_EDGE_TECHNOLOGIES = {"gateway", "load-balancer", "reverse-proxy", "waf",
 # other agents' messages. A link to one of these is what makes an agent an indirect-injection target.
 CONTENT_SOURCE_TECHNOLOGIES = {"ai-vector-store", "ai-rag-pipeline", "ai-feature-store",
                                "ai-tool-server", "ai-multi-agent-gateway"}
+# Model and operational infrastructure. A call to one of these is not a tool action, so it is not
+# a channel that an agent can be steered into sending data through.
+AGENT_INFRASTRUCTURE_TECHNOLOGIES = {"ai-llm-endpoint", "ai-model-serving", "ai-gateway", "ai-guardrails",
+                                     "ai-observability-stack", "monitoring"}
+TOOL_SERVER_TECHNOLOGIES = {"ai-tool-server"}
+# Confidential or strictly-confidential, on CIA_RANK.
+SENSITIVE_CONFIDENTIALITY_RANK = 3
 # Technologies the fork marks frontend_related (pkg/types/technologies.yaml): web front ends,
 # proxies, gateways and client devices. Used to decide whether a caller brings outside requests in.
 FRONTEND_TECHNOLOGIES = {
@@ -283,18 +295,18 @@ def compute_impact(definition: dict, asset_data: dict) -> str:
     return IMPACT_ORDER[_clamp(baseline + cia_delta)]
 
 
-# The program-level checks, each raised once against the system: (category, risk title, the tag
-# that records the fact, and when the check applies). MISSION_ESSENTIAL applies in a
-# mission-essential or mission-critical model, and a tag applies where any in-scope asset carries it,
-# such as a PIA wherever the system processes PII (E-Gov Act Sec. 208 requires one per system).
+# The program-level checks, each raised once against the system: (category, risk title, and when
+# the check applies). MISSION_ESSENTIAL applies in a mission-essential or mission-critical model,
+# and a tag applies where any in-scope asset carries it, such as a PIA wherever the system
+# processes PII (E-Gov Act Sec. 208 requires one per system), or a post-quantum migration plan
+# wherever it terminates TLS.
 MISSION_ESSENTIAL = "mission-essential"
 SYSTEM_CHECKS = (
-    ("Untested Incident Response Plan", "Untested IR Plan Risk", "ir:plan-tested", MISSION_ESSENTIAL),
-    ("DFARS 252.204-7012 72-Hour Cyber Incident Reporting Gap", "Breach Notification Gap Risk",
-     "ir:breach-notification-procedure-documented", MISSION_ESSENTIAL),
-    ("Forensic Evidence Chain-of-Custody Gap", "Chain-of-Custody Gap Risk", "ir:evidence-handling-documented",
-     MISSION_ESSENTIAL),
-    ("Missing Privacy Impact Assessment", "Missing PIA Risk", "data:pia-documented", "data:pii"),
+    ("Untested Incident Response Plan", "Untested IR Plan Risk", MISSION_ESSENTIAL),
+    ("DFARS 252.204-7012 72-Hour Cyber Incident Reporting Gap", "Breach Notification Gap Risk", MISSION_ESSENTIAL),
+    ("Forensic Evidence Chain-of-Custody Gap", "Chain-of-Custody Gap Risk", MISSION_ESSENTIAL),
+    ("Missing Privacy Impact Assessment", "Missing PIA Risk", "data:pii"),
+    ("Missing Post-Quantum Cryptography Migration Plan", "Missing PQC Migration Plan Risk", "net:tls-terminator"),
 )
 
 
@@ -316,6 +328,30 @@ def compute_severity(likelihood: str, impact: str) -> str:
     return "critical"
 
 
+def load_risk_definitions(path=RISK_DEFS_PATH) -> dict:
+    """The library's categories by title, with each trigger's tags as a set. A malformed
+    entry stops the run, since a category that cannot be scored or matched would otherwise drop
+    out of every report without a trace."""
+    with open(path, 'r', encoding='utf-8') as file:
+        risk_defs = yaml.safe_load(file)['custom_risk_definitions']
+
+    for key, definition in risk_defs.items():
+        if 'risks_identified' not in definition:
+            sys.exit(f"FATAL: Risk definition '{key}' is missing the required 'risks_identified' key.")
+        if definition.get('baseline_likelihood') not in LIKELIHOOD_ORDER \
+                or definition.get('baseline_impact') not in IMPACT_ORDER:
+            sys.exit(f"FATAL: Risk definition '{key}' needs a valid 'baseline_likelihood' and "
+                     f"'baseline_impact', which score every finding in the category.")
+        if definition.get('data_breach_probability', 'possible') not in DATA_BREACH_PROBABILITIES:
+            sys.exit(f"FATAL: Risk definition '{key}' has an unknown 'data_breach_probability'.")
+        for trigger in definition.get('triggers') or []:
+            if not trigger.get('title') or not trigger.get('tags') or set(trigger) - {'title', 'tags'}:
+                sys.exit(f"FATAL: Risk definition '{key}' has a trigger without a 'title' and 'tags', "
+                         f"or with an unknown key.")
+            trigger['tags'] = set(trigger['tags'])
+    return risk_defs
+
+
 def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
     # 1. Load the developer's Threagile YAML
     with open(yaml_file_path, 'r', encoding='utf-8') as file:
@@ -330,17 +366,10 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
         model['individual_risk_categories'] = {}
 
     # 3. Load the Baseline IL5 Risk Categories from the central risk library
-    with open(RISK_DEFS_PATH, 'r', encoding='utf-8') as file:
-        risk_defs = yaml.safe_load(file)['custom_risk_definitions']
-
-    for key, definition in risk_defs.items():
-        if 'risks_identified' not in definition:
-            print(f"FATAL: Risk definition '{key}' is missing the required 'risks_identified' key.")
-            sys.exit(1)
-        if 'baseline_likelihood' not in definition or 'baseline_impact' not in definition:
-            print(f"FATAL: Risk definition '{key}' is missing 'baseline_likelihood'/'baseline_impact' -- "
-                  f"required by compute_likelihood()/compute_impact() to score every finding in this category.")
-            sys.exit(1)
+    risk_defs = load_risk_definitions()
+    # A trigger fires on an asset that carries any of its tags.
+    tag_triggers = [(cid, trigger) for cid, definition in risk_defs.items()
+                    for trigger in definition.get('triggers') or []]
 
     # 4. Scan Technical Assets for trigger tags
     model_is_mission_essential = mission_criticality(model) in MISSION_ESSENTIAL_OR_ABOVE
@@ -383,6 +412,44 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
                 return True
         return False
 
+    data_assets_by_id = {d.get('id'): d for d in (model.get('data_assets') or {}).values()}
+
+    def is_sensitive(confidentiality):
+        return CIA_RANK.get(str(confidentiality or '').strip(), 0) >= SENSITIVE_CONFIDENTIALITY_RANK
+
+    def handles_sensitive_data(asset_data):
+        # The asset is rated confidential or above, or a data asset that it processes, stores,
+        # sends, or receives is.
+        data_ids = set(asset_data.get('data_assets_processed') or []) | set(asset_data.get('data_assets_stored') or [])
+        for link in (asset_data.get('communication_links') or {}).values():
+            data_ids |= set(link.get('data_assets_sent') or []) | set(link.get('data_assets_received') or [])
+        return is_sensitive(asset_data.get('confidentiality')) or any(
+            is_sensitive((data_assets_by_id.get(data_id) or {}).get('confidentiality')) for data_id in data_ids)
+
+    def is_outbound_channel(target_id):
+        # A link target that takes data outside the system: out of scope, external, or
+        # internet-facing, and not model or operational infrastructure.
+        target = assets_by_id.get(target_id) or {}
+        if technologies_by_id.get(target_id, set()) & AGENT_INFRASTRUCTURE_TECHNOLOGIES:
+            return False
+        return bool(target.get('out_of_scope') or target.get('internet')
+                    or target.get('type', 'external-entity') == 'external-entity')
+
+    def has_outbound_channel(asset_data):
+        # The agent's own links, and those of each in-scope tool server it calls, since the agent
+        # decides what those tools do. A read-only link counts, because a lookup's query can carry
+        # data out.
+        for link in (asset_data.get('communication_links') or {}).values():
+            target_id = link.get('target')
+            if is_outbound_channel(target_id):
+                return True
+            target = assets_by_id.get(target_id) or {}
+            if technologies_by_id.get(target_id, set()) & TOOL_SERVER_TECHNOLOGIES and not target.get('out_of_scope'):
+                if any(is_outbound_channel(tool_link.get('target'))
+                       for tool_link in (target.get('communication_links') or {}).values()):
+                    return True
+        return False
+
     def is_outside_caller(caller_id, own_network_boundary):
         # External (an external entity, out of scope, or internet-facing), or a frontend in a
         # different network boundary, the same test the fork's rules use.
@@ -398,37 +465,37 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
 
     # Rogue access points and missing route origin validation are properties of a self-managed
     # network, not of each workload on it. Thus, they are raised once per network trust boundary
-    # that holds unhardened self-managed assets, on its edge asset where one is modeled.
-    def self_managed_unhardened(asset):
-        tags = set(asset.get('tags') or [])
-        return (not asset.get('out_of_scope') and 'mgmt:self-managed-network' in tags
-                and 'mgmt:self-managed-network-hardened' not in tags)
+    # that holds self-managed assets, on its edge asset where one is modeled.
+    def on_self_managed_network(asset):
+        return not asset.get('out_of_scope') and 'mgmt:self-managed-network' in (asset.get('tags') or [])
 
     network_edge_holder = {}
     for asset in sorted(tech_assets.values(),
                         key=lambda a: (not (asset_technologies(a) & NETWORK_EDGE_TECHNOLOGIES), a.get('id') or '')):
-        if self_managed_unhardened(asset):
+        if on_self_managed_network(asset):
             network_edge_holder.setdefault(network_boundary(asset.get('id')), asset.get('id'))
 
     def record(cid, name, asset_id, likelihood, impact):
         """Adds one scored finding of category cid under the given risk name. A finding with no
         asset_id belongs to the system as a whole."""
         if cid not in model['individual_risk_categories']:
-            model['individual_risk_categories'][cid] = copy.deepcopy(risk_defs[cid])
+            model['individual_risk_categories'][cid] = {
+                field: copy.deepcopy(value) for field, value in risk_defs[cid].items()
+                if field not in ENGINE_ONLY_FIELDS}
         risks_dict = model['individual_risk_categories'][cid].setdefault('risks_identified', {})
         finding = {
             "severity": compute_severity(likelihood, impact),
             "exploitation_likelihood": likelihood,
             "exploitation_impact": impact,
-            "data_breach_probability": "possible",
+            "data_breach_probability": risk_defs[cid].get("data_breach_probability", "possible"),
         }
         if asset_id:
             finding["most_relevant_technical_asset"] = asset_id
         risks_dict[name] = finding
 
     for asset_name, asset_data in tech_assets.items():
-        # Every custom category asks whether this organization documented or hardened something,
-        # which does not apply to an out-of-scope asset that it neither owns nor controls.
+        # Every custom category asks about a control that this organization owns, which does not
+        # apply to an out-of-scope asset that it neither owns nor controls.
         if asset_data.get('out_of_scope'): continue
         tags = asset_data.get('tags', [])
         asset_techs = technologies_by_id.get(asset_data.get('id'), set())
@@ -463,45 +530,22 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
             likelihood = compute_likelihood(definition, asset_raa, asset_is_internet_exposed, likelihood_delta)
             record(cid, f"{title} at {asset_name}", asset_id, likelihood, compute_impact(definition, asset_data))
 
-        # --- 1. SOFTWARE BEHAVIORAL FEATURES ---
-        if 'feature:third-party-plugins' in tags: inject("Unauthorized Marketplace Plugin", "Plugin Risk")
-        if 'feature:vdi-path' in tags: inject("VDI Clipboard Data Exfiltration", "VDI Risk")
-        if 'feature:file-upload-processing' in tags: inject("Malicious Archive Processing (Zip Slip and Decompression Bombs)", "Archive Processing Risk")
-        if 'feature:public-api-endpoint' in tags:
-            inject("Public API Abuse and Asymmetric DoS", "API Abuse Risk")
-            inject("Improper API Inventory Management", "API Inventory Risk")
-            if 'ops:api-abuse-logging-enabled' not in tags:
-                inject("API Abuse and Enumeration Logging Gap", "API Abuse Logging Gap Risk")
-        # OWASP API6:2023: automated abuse of a legitimate business flow (bulk account creation,
-        # scalping), as distinct from raw request volume.
-        if 'feature:sensitive-business-flow' in tags:
-            inject("Unrestricted Access to Sensitive Business Flows", "Business Flow Abuse Risk")
-        # OWASP API10:2023: the asset trusts a legitimate external API's response without
-        # validating it, the inverse of SSRF.
-        if 'net:external-api-consumer' in tags:
-            inject("Unsafe Consumption of APIs", "Unsafe API Consumption Risk")
-        if 'feature:dynamic-code-execution' in tags: inject("Server-Side Template Injection and RCE", "RCE Risk")
+        # --- 1. TAG-TRIGGERED CATEGORIES ---
+        # A category whose only condition is a tag states it in the library (`triggers`), so the
+        # rule and its text live in one place. The branches below cover the categories that read
+        # a native field, a link, or a trust boundary.
+        asset_tags = set(tags or [])
+        for cid, trigger in tag_triggers:
+            if asset_tags & trigger["tags"]:
+                inject(cid, trigger["title"])
+
+        # --- 1b. SOFTWARE BEHAVIORAL FEATURES ---
         # Search index abuse belongs to the search engine itself, or to an app tagged
         # feature:search-index whose search is built in, rather than to every app that calls a
         # modeled search engine.
         calls_search_engine = any(technologies_by_id.get(t, set()) & SEARCH_TECHNOLOGIES for t in outgoing_targets)
         if asset_techs & SEARCH_TECHNOLOGIES or ('feature:search-index' in tags and not calls_search_engine):
             inject("Search Index Abuse and Data Exposure", "Search Index Risk")
-        if 'feature:oauth-oidc-provider' in tags:
-            inject("OAuth 2.0 and OIDC Implementation Vulnerabilities", "OAuth/OIDC Risk")
-            if 'ops:token-binding-enforced' not in tags:
-                inject("Missing Token Binding on Session and Refresh Tokens", "Token Binding Gap Risk")
-            if 'ops:oauth-consent-governed' not in tags:
-                inject("OAuth Illicit Consent Grant via Malicious Application Registration", "OAuth Consent Grant Risk")
-        if 'mgmt:self-managed-identity' in tags and 'mgmt:self-managed-identity-hardened' not in tags:
-            inject("Self-Managed Directory Tier-0 Infrastructure Compromise", "Directory Tier-0 Compromise Risk")
-            inject("Self-Managed Certificate Authority Template Privilege Escalation", "CA Template Escalation Risk")
-            inject("Self-Managed Hybrid Identity Synchronization Server Compromise", "Hybrid Sync Compromise Risk")
-        if 'feature:webhook-receiver' in tags: inject("Webhook Signature Verification Bypass", "Webhook Signature Risk")
-        if 'feature:import-export' in tags: inject("Bulk Import/Export Data Abuse", "Import/Export Abuse Risk")
-        if 'feature:pdf-generation' in tags: inject("Server-Side PDF Generation Injection", "PDF Generation Injection Risk")
-        if 'feature:email-sending' in tags: inject("Email Header Injection and Sending Abuse", "Email Header Injection Risk")
-        if 'feature:graphql-endpoint' in tags: inject("GraphQL Introspection, Query Depth, and Authorization Gaps", "GraphQL Security Risk")
         # WebSocket: an incoming ws or wss link, or the feature:websocket tag where the protocol is
         # not modeled. Browser-facing: a caller whose technology is a browser, since CORS and
         # framing policies are browser mechanisms.
@@ -509,24 +553,8 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
         if accepts_websocket or 'feature:websocket' in tags:
             inject("WebSocket Origin Validation and Authentication Gaps", "WebSocket Security Risk")
         browser_facing = any('browser' in technologies_by_id.get(source, set()) for source, _ in incoming)
-        if browser_facing and 'ops:cors-csp-hardened' not in tags:
+        if browser_facing:
             inject("Permissive CORS and Missing Browser Framing/Content Policy", "CORS/Framing Policy Gap Risk")
-        if 'feature:saml-sp' in tags: inject("SAML Assertion Vulnerabilities", "SAML Security Risk")
-        if 'feature:password-reset' in tags: inject("Insecure Password Reset and Credential Recovery", "Password Reset Risk")
-        if 'feature:admin-panel' in tags: inject("Exposed Administrative Interface Without Hardened Access Controls", "Admin Panel Exposure Risk")
-        if 'feature:background-jobs' in tags: inject("Background Job Parameter Injection and Authorization Bypass", "Background Job Security Risk")
-        if 'feature:caching-layer' in tags: inject("Application Cache Poisoning and Sensitive Data Persistence", "Cache Poisoning Risk")
-        if 'feature:vendor-remote-support' in tags and 'ops:vendor-access-case-bound' not in tags:
-            inject("Third-Party Vendor Remote Support Access Lifecycle Gap", "Vendor Remote Support Risk")
-        if 'mgmt:self-managed-pam' in tags and 'mgmt:self-managed-pam-hardened' not in tags:
-            inject("Standing Privileged Access with No Administrative Tiering", "Standing Privilege Risk")
-            inject("Privileged Session Credential Disclosure Without Vaulting or Brokering", "Credential Disclosure Risk")
-            inject("Break-Glass Emergency Access Circular Dependency or Untested Procedure", "Break-Glass Gap Risk")
-
-        # Not gated on mgmt:self-managed-*: the app team owns its workload role assignments even
-        # when the landing zone is inherited.
-        if 'mgmt:workload-identity-assigned' in tags and 'mgmt:workload-identity-least-privilege' not in tags:
-            inject("Over-Privileged Workload Identity and Cloud Control-Plane Pivot", "Workload Identity Overprivilege Risk")
 
         # --- 2. AI THREAT VECTORS ---
 
@@ -550,6 +578,12 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
             # agent that talks only to its LLM and its own stores has no such path.
             if 'ai:indirect-prompt-input' not in tags and reads_content(asset_data):
                 inject("Indirect Prompt Injection and Goal Hijack", "Agent Indirect Injection Risk", injection_delta)
+            # The three conditions that together let injected content send data out: untrusted
+            # content, sensitive data, and a channel that leaves the system. Each is harmless
+            # alone, so the finding needs all three on one agent.
+            reads_untrusted = 'ai:indirect-prompt-input' in tags or reads_content(asset_data)
+            if reads_untrusted and handles_sensitive_data(asset_data) and has_outbound_channel(asset_data):
+                inject("Agent Data Exfiltration Path", "Agent Exfiltration Path Risk", injection_delta)
 
         # Agent persistent memory (memory/thread poisoning, chat history manipulation); one level
         # more likely when the memory is written from outside its trust boundary.
@@ -566,18 +600,6 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
             unisolated = asset_data.get('machine') == 'physical'
             inject("Unexpected Code Execution and Weak Sandbox", "Code Execution Risk", 1 if unisolated else 0)
 
-        # Agent skills loaded into the agent (AST01/04/05/08/10), unless vetted.
-        if 'ai:skills-enabled' in tags and 'ai:skills-vetted' not in tags:
-            inject("Unvetted Agent Skills and Instructions", "Agent Skills Risk")
-
-        # Human labelers / reviewers seeing the data (DSGAI19).
-        if 'ai:human-labeling' in tags:
-            inject("Labeler and Human-in-the-Loop Overexposure", "Labeler Overexposure Risk")
-
-        # AI assistants on user endpoints and browsers (DSGAI16).
-        if 'ai:endpoint-assistant' in tags:
-            inject("Endpoint and Browser AI Overreach", "Endpoint AI Overreach Risk")
-
         if asset_techs & MULTI_AGENT_GATEWAY_TECHNOLOGIES:
             # A multi-agent gateway inherits indirect prompt injection, since agents treat other
             # agents' messages as instructions. The tag check avoids injecting the same category
@@ -585,57 +607,7 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
             if 'ai:indirect-prompt-input' not in tags:
                 inject("Indirect Prompt Injection and Goal Hijack", "Cross-Agent Injection Risk", injection_delta)
 
-        # --- 2b. AI OPERATIONAL AND DEPLOYMENT GAPS ---
-
-        if 'ai:ot-adjacent-output' in tags:
-            inject("AI Output Path to OT or Safety-Critical Actuation Without Human Gate", "OT Actuation Boundary Risk")
-
-        # An air-gapped enclave has no native field to read, so this check stays on its tag.
-        if 'ai:air-gapped-model-delivery' in tags and 'ai:model-package-signed' not in tags:
-            inject("Offline or Air-Gapped Model Package Integrity Gap", "Air-Gapped Model Integrity Risk")
-
-        if 'ai:third-party-model-api' in tags and 'ai:vendor-model-governed' not in tags:
-            inject("Ungoverned Third-Party Foundation Model API Dependency", "Third-Party Model API Risk")
-
-        if 'ai:decision-support-output' in tags and 'ai:output-confidence-disclosed' not in tags:
-            inject("Overreliance and Human-Agent Trust Exploitation", "AI Overreliance Risk")
-
-        # --- 2c. CROSS-DOMAIN SOLUTION INTERFACE ---
-
-        # Low-side interface
-        if 'cds:low-side-submitter' in tags:
-            inject("CDS: Classification Marking Validation Bypass", "CDS Marking Validation Risk")
-            inject("CDS: Misclassification and Insufficient Transfer Audit Trail", "CDS Audit Trail Risk")
-
-        if 'cds:low-side-receiver' in tags:
-            inject("CDS: Unsafe Processing of CDS-Sourced Inbound Content", "CDS Inbound Content Risk")
-
-        if 'cds:low-side-broker' in tags:
-            inject("CDS: Transfer Broker Unauthorized Write and Queue Injection", "CDS Broker Injection Risk")
-
-        # High-side interface (in-scope when both sides modeled in single ATO package)
-        if 'cds:high-side-submitter' in tags:
-            inject("CDS: Inadvertent Above-Releasable Content Inclusion in Downward Release", "CDS Above-Releasable Content Risk")
-            inject("CDS: Release Authority Bypass on High-Side Downward Transfer", "CDS Release Authority Bypass Risk")
-            inject("CDS: Misclassification and Insufficient Transfer Audit Trail", "CDS High-Side Audit Trail Risk")
-            # An authorized releaser deliberately misusing access that no technical control can
-            # revoke, as distinct from accidental inclusion or a workflow bypass.
-            inject("CDS: Malicious Insider Abuse of Authorized Release Privileges", "CDS Insider Release Abuse Risk")
-
-        if 'cds:high-side-receiver' in tags:
-            inject("CDS: Low-to-High Content Integrity and Influence Risk", "CDS Inbound Integrity Risk")
-
-        if 'cds:high-side-broker' in tags:
-            inject("CDS: High-Side Transfer Broker Unauthorized Access and Queue Tampering", "CDS High-Side Broker Risk")
-
-        # Covert channel exposure, assessed on each CDS submitter and receiver interface.
-        if 'cds:low-side-submitter' in tags or 'cds:low-side-receiver' in tags \
-                or 'cds:high-side-submitter' in tags or 'cds:high-side-receiver' in tags:
-            inject("CDS: Transfer Interface Covert Channel Exposure", "Covert Channel Exposure Risk")
-
         # --- 3. POLICY EXCEPTIONS (Explicit Bad) ---
-        if 'exception:runs-as-root' in tags: inject("Container Runs as Root (Policy Exception)", "Root Waiver")
-        if 'exception:eol-component' in tags: inject("EOL Component in ATO Boundary", "EOL Component Waiver")
         # Direct admin access waiver. Where the built-in unguarded-access-from-internet already
         # raises the exposure (a non-VPN link from an internet-side caller to an asset rated
         # confidential or critical, its gate mirrored here), the waiver is recorded as accepted on
@@ -649,38 +621,8 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
                         for source, link in incoming))
             if not built_in_covers:
                 inject("Policy Exception: Direct Admin Access", "Admin Access Waiver")
-        if 'exception:local-auth-fallback' in tags: inject("Policy Exception: Local Authentication", "Local Auth Waiver")
 
         # --- 4. INFRASTRUCTURE BASELINE (Absence of Good) ---
-
-        # TLS termination: FIPS compliance check, unless the asset is tagged compliant.
-        if 'net:tls-terminator' in tags and 'compliance:fips-validated' not in tags:
-            inject("FIPS Non-Compliant Cryptography", "FIPS Compliance Check")
-
-        # TLS termination: deprecated protocol and weak cipher check, on every TLS terminator.
-        if 'net:tls-terminator' in tags:
-            inject("Deprecated TLS Versions and Weak Cipher Suites", "Weak TLS Configuration Risk")
-
-        # Backup integrity, on every asset that requires backup.
-        if 'ops:requires-backup' in tags:
-            inject("Backup Integrity and Recovery Assurance Gap", "Backup Integrity Risk")
-
-            # Narrower backup and recovery risks, each suppressed by its own tag (see
-            # 03-tags-lib.yml, "Backup and Recovery Hardening").
-            if 'ops:backup-admin-segregated' not in tags:
-                inject("Backup Administrative Privilege Separation Gap", "Backup Admin Separation Risk")
-            if 'ops:backup-immutable' not in tags:
-                inject("Backup Immutability Not Enforced", "Backup Immutability Risk")
-            if 'ops:backup-key-rotation-aligned' not in tags:
-                inject("Backup Encryption Key Rotation and Retention Mismatch", "Backup Key Rotation Risk")
-            if 'ops:recovery-objectives-defined' not in tags:
-                inject("Recovery Objective Definition Gap", "RTO/RPO Gap Risk")
-            if 'ops:backup-recovery-tested' not in tags:
-                inject("Untested Restoration Procedure", "Untested Restore Risk")
-
-        # SaaS and vendor-hosted assets that the enterprise backup platform cannot enroll.
-        if 'ops:vendor-hosted-service' in tags and 'ops:saas-export-configured' not in tags:
-            inject("Unsupported or SaaS Service Backup Gap", "SaaS Backup Gap Risk")
 
         # Public endpoint: internet-facing, and called by an out-of-scope or external-entity asset.
         # A public DNS name belongs to such an asset, not to one behind it, nor to a device that
@@ -689,42 +631,24 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
             (assets_by_id.get(source) or {}).get('out_of_scope')
             or (assets_by_id.get(source) or {}).get('type', 'external-entity') == 'external-entity'
             for source, _ in incoming)
-        if public_endpoint and 'ops:dns-record-reconciled' not in tags:
+        if public_endpoint:
             inject("Dangling DNS Record and Subdomain Takeover", "Dangling DNS Risk")
 
         # Network detection gap, on the public endpoint or an asset that sets internet_reachable,
         # since a sensor at the edge does not cover traffic to the application a few hops behind.
-        if (public_endpoint or asset_is_internet_reachable) and 'net:ids-monitored' not in tags:
+        if public_endpoint or asset_is_internet_reachable:
             inject("Network Intrusion Detection and Traffic Anomaly Blind Spot", "Network IDS Blind Spot Risk")
 
         # Physical host hardening applies only to self-managed bare metal, since a cloud provider
         # owns the hypervisor host under a VM.
-        if asset_data.get('machine') == 'physical' \
-                and 'mgmt:self-managed-hardware' in tags and 'mgmt:self-managed-hardware-hardened' not in tags:
+        if asset_data.get('machine') == 'physical' and 'mgmt:self-managed-hardware' in tags:
             inject("Self-Managed Out-of-Band Management Controller Compromise", "BMC Compromise Risk")
             inject("Self-Managed Below-OS Firmware Persistence Gap", "Firmware Persistence Risk")
             inject("Self-Managed Boot Integrity Bypass", "Boot Integrity Risk")
 
         # --- 5. DATA GOVERNANCE AND LIFECYCLE ---
-        # Each check fires when its confirming tag is absent (see 03-tags-lib.yml, "DATA GOVERNANCE
-        # AND LIFECYCLE TAGS"). A PIA (E-Gov Act Sec. 208) applies to processing PII at all, not only
-        # to storing it.
-
-        if ('data:external-feed-ingest' in tags or asset_techs & DATASET_STORE_TECHNOLOGIES) and 'data:provenance-tracked' not in tags:
+        if 'data:external-feed-ingest' in tags or asset_techs & DATASET_STORE_TECHNOLOGIES:
             inject("Missing Data Provenance and Lineage Chain-of-Custody", "Data Provenance Gap Risk")
-
-        if 'feature:import-export' in tags and 'ops:dlp-egress-inspected' not in tags:
-            inject("Data Loss Prevention Egress Path Blind Spot", "DLP Egress Gap Risk")
-
-        if ('cds:high-side-submitter' in tags or 'cds:high-side-broker' in tags) \
-                and 'data:downgrade-procedure-documented' not in tags:
-            inject("Media Downgrading Procedure Gap", "Media Downgrade Gap Risk")
-
-        if 'data:release-candidate' in tags:
-            if 'data:reidentification-tested' not in tags:
-                inject("Released Dataset Re-Identification Risk", "Re-Identification Risk")
-            if 'data:rights-managed' not in tags:
-                inject("Missing Data Rights Management on Released Files", "Missing DRM Risk")
 
         # --- 6. INCIDENT-RESPONSE READINESS ---
 
@@ -732,20 +656,14 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
         # assets, and on every asset in a mission-essential model. It reads internet_reachable
         # rather than zone:dmz, since the likely compromise target is usually the application behind
         # the edge.
-        if 'ir:containment-disposition-documented' not in tags and (
-                model_is_mission_essential
+        if (model_is_mission_essential
                 or asset_is_internet_reachable
                 or any(tag.startswith('exception:') for tag in tags)
                 or any(tag.startswith('cds:') for tag in tags)):
             inject("Undocumented Incident Containment Disposition", "Containment Disposition Gap Risk")
 
-        # Credential blast radius, on secrets brokers and any asset that holds credentials.
-        if ('sec:secrets-broker' in tags or 'data:credential' in tags) \
-                and 'ir:credential-inventory-documented' not in tags:
-            inject("Undocumented Credential Blast Radius for Incident-Driven Rotation", "Credential Blast Radius Risk")
-
         # --- 7. NETWORK SEGMENTATION AND PERIMETER (SELF-MANAGED) ---
-        if 'mgmt:self-managed-network' in tags and 'mgmt:self-managed-network-hardened' not in tags:
+        if 'mgmt:self-managed-network' in tags:
             # Containers are left to the fork's missing-network-micro-segmentation, which also
             # honors a modeled namespace-isolation boundary.
             if asset_data.get('machine') != 'container':
@@ -758,15 +676,14 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
     # one asset (its risk_tracking key is the bare category id). Likelihood stays at the baseline,
     # as in the fork's whole-model checks, since no one asset's attractiveness or exposure says
     # anything about the program. Impact takes the highest CIA step among the assets the check
-    # covers, which is what the gap puts at stake. The tag on any in-scope asset records the fact.
+    # covers, which is what the gap puts at stake.
     in_scope = [a for a in tech_assets.values() if not a.get('out_of_scope')]
-    recorded = {tag for a in in_scope for tag in (a.get('tags') or [])}
-    for cid, title, tag, applies in SYSTEM_CHECKS:
+    for cid, title, applies in SYSTEM_CHECKS:
         if applies == MISSION_ESSENTIAL:
             covered = in_scope if model_is_mission_essential else []
         else:
             covered = [a for a in in_scope if applies in (a.get('tags') or [])]
-        if not covered or tag in recorded:
+        if not covered:
             continue
         definition = risk_defs[cid]
         impact = max((compute_impact(definition, a) for a in covered), key=IMPACT_ORDER.index)

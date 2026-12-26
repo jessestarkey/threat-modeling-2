@@ -1034,10 +1034,12 @@ categories:
       - ai:agent-memory
       - technology:ai-multi-agent-gateway
       - technology:ai-tool-server
+      - technology:ai-coding-agent
       - technology:ai-gateway
       - technology:ai-vector-store
       - ai:code-execution
       - ai:skills-enabled
+      - ai:computer-use
       - ai:human-labeling
       - ai:endpoint-assistant
 

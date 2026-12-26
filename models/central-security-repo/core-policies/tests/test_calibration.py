@@ -32,7 +32,9 @@ FINDING_CLASSES = {"weakness-shown", "control-not-evidenced"}
 # id -> (likelihood on profile T, impact on profile T, finding class); generated from the
 # approved calibration table.
 APPROVED = {
+    "ai-agent-exfiltration-path": ("likely", "very-high", "weakness-shown"),
     "ai-agent-memory-poisoning": ("possible", "high", "control-not-evidenced"),
+    "ai-computer-use-agent-hijack": ("likely", "very-high", "weakness-shown"),
     "ai-direct-prompt-injection": ("very-likely", "high", "weakness-shown"),
     "ai-endpoint-assistant-overreach": ("unlikely", "medium", "control-not-evidenced"),
     "ai-indirect-prompt-injection": ("very-likely", "high", "weakness-shown"),
@@ -81,6 +83,7 @@ APPROVED = {
     "media-downgrade-procedure-gap": ("unlikely", "high", "control-not-evidenced"),
     "missing-data-provenance-chain": ("possible", "medium", "control-not-evidenced"),
     "missing-data-rights-management": ("likely", "medium", "control-not-evidenced"),
+    "missing-pqc-migration-plan": ("unlikely", "high", "control-not-evidenced"),
     "missing-privacy-impact-assessment": ("possible", "medium", "control-not-evidenced"),
     "missing-token-binding": ("likely", "high", "control-not-evidenced"),
     "network-ids-blind-spot": ("possible", "medium", "control-not-evidenced"),
@@ -125,7 +128,9 @@ APPROVED = {
 # the approved calibration table. Profile T rates confidentiality and integrity at the same rank,
 # so it can't tell a category stepping on the wrong one; the single-dimension profiles below can.
 APPROVED_DIMENSION = {
+    "ai-agent-exfiltration-path": "C",
     "ai-agent-memory-poisoning": "I",
+    "ai-computer-use-agent-hijack": "CIA",
     "ai-direct-prompt-injection": "CIA",
     "ai-endpoint-assistant-overreach": "C",
     "ai-indirect-prompt-injection": "CIA",
@@ -174,6 +179,7 @@ APPROVED_DIMENSION = {
     "media-downgrade-procedure-gap": "C",
     "missing-data-provenance-chain": "I",
     "missing-data-rights-management": "C",
+    "missing-pqc-migration-plan": "C",
     "missing-privacy-impact-assessment": "C",
     "missing-token-binding": "I",
     "network-ids-blind-spot": "I",

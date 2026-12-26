@@ -1,0 +1,33 @@
+name: ATLAS Citation Check
+
+# Compares the MITRE ATLAS citations in the rules and the Threat Catalog with the latest ATLAS
+# release. The run fails when a cited ID was retired, a cited name changed, or the release adds
+# techniques that nobody has reviewed, and the job summary lists each one.
+on:
+  schedule:
+    - cron: '0 12 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install Dependencies
+        run: pip install pyyaml==6.0.3
+
+      - name: Check ATLAS Citations
+        run: |
+          set -o pipefail
+          python models/central-security-repo/core-policies/check_atlas_citations.py \
+            | tee -a "$GITHUB_STEP_SUMMARY"

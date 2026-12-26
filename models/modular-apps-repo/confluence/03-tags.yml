@@ -28,12 +28,10 @@ tags_available:
   - risk:malware-vector # Unstructured data that could harbor malicious payloads (such as file uploads, email attachments)
 
   # --- Foundational Asset Classification (Compute, Network, Crypto) ---
-  - app:backend-api    # Asset implements business logic and API endpoints
   - net:ingress-path   # Asset is part of the traffic inspection and routing chain from the perimeter to the cluster
   - net:egress-path    # Asset initiates outbound connections to external entities
   - net:tls-terminator # Asset is where encryption-in-transit is decrypted (plaintext exists in memory here)
   - sec:secrets-broker # Asset fetches, caches, or distributes credentials on behalf of other services
-  - compliance:fips-validated # Asset has been confirmed to use FIPS 140-2/3 validated cryptographic modules. Suppresses FIPS risk
 
   # --- Trust Boundary Classification ---
   - zone:dmz           # Internet-facing or untrusted transit network. Asset is expected to handle hostile traffic. Selects requirements and abuse cases. Risk triggers read the native internet field instead
@@ -70,24 +68,10 @@ tags_available:
   - feature:public-api-endpoint     # Asset exposes an API intentionally accessible to the internet for third-party or B2B integration (distinct from internal-only backend APIs)
 
   # =============================================================================
-  # INFRASTRUCTURE HARDENING TAGS
-  # Positive-confirmation tags: presence means the control IS in place.
-  # Absence of these tags fires the corresponding hardening risk.
+  # BACKUP AND RECOVERY TAGS
   # =============================================================================
 
-  # --- Container Hardening (absence fires risk) ---
-  - ops:trusted-base-image             # Container is deployed from a vetted, scanned DoD/DoW-approved registry image (such as Iron Bank)
-  - ops:read-only-fs                   # Container mounts its root filesystem as read-only via PodSecurityContext
-  - net:micro-segmented                # Container namespace enforces strict default-deny Kubernetes NetworkPolicies
-  - ops:container-capabilities-restricted # Container explicitly drops all Linux capabilities and re-grants only those required via securityContext
-
-  # --- VM Hardening (absence fires risk) ---
-  - ops:host-agents-installed # VM has mandatory DoW endpoint security agents deployed (EDR, Tanium, Splunk Forwarder)
-  - ops:stig-baseline         # VM is deployed from a STIG-compliant baseline image and enrolled in automated patch management
-  - ops:disk-encrypted        # VM managed disks are encrypted at rest using Azure Disk Encryption or Host-Based Encryption
-
-  # --- Service Hardening (absence fires risk) ---
-  - ops:requires-backup # Asset requires backup for DR/COOP. Presence triggers backup integrity risk
+  - ops:requires-backup # Asset requires backup for DR/COOP. Trigger for the backup and recovery risks
 
   # =============================================================================
   # POLICY EXCEPTION TAGS  (POA&M Triggers)

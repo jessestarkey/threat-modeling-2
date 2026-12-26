@@ -4,6 +4,11 @@ on:
   # Manual runs only. Every application is modeled in modular form, so no push should start this.
   workflow_dispatch:
 
+# The pinned commit of jessestarkey/threagile. Keep it equal to threagile-modular.yml's value,
+# which explains the pin.
+env:
+  THREAGILE_FORK_REF: 386a96bfff4320aa308f375a5bcc1d25081c9edf
+
 jobs:
   threagile_job:
     runs-on: ubuntu-latest
@@ -58,7 +63,7 @@ jobs:
       - name: Build Custom Threagile Image
         # See threagile-modular.yml's step of the same name for the full
         # explanation -- mirrors it exactly.
-        run: docker build -t threagile-custom:latest https://github.com/jessestarkey/threagile.git
+        run: docker build -t threagile-custom:latest https://github.com/jessestarkey/threagile.git#${{ env.THREAGILE_FORK_REF }}
 
       - name: Run Threagile
         # Invoked directly (instead of threagile/run-threagile-action,

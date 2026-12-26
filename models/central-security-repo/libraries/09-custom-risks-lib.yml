@@ -5,11 +5,24 @@
 # to a model, triggered by the tags documented in 03-tags-lib.yml.
 #
 # USAGE:
-#   inject_risks.py loads this file, checks each technical asset's tags in its
-#   own code, and adds a copy of each matching entry to the model's
+#   inject_risks.py loads this file, matches each technical asset against
+#   every entry, and adds a copy of each matching entry to the model's
 #   custom_risk_categories, with one risks_identified entry per matching
 #   asset. Each entry must include an empty `risks_identified: {}` map, since
 #   the loader fails at startup without it.
+#
+# TRIGGERS:
+#   An entry whose only condition is a tag states it here, in `triggers`.
+#   Each trigger has (1) a `title`, the short risk name that the finding
+#   carries ("<title> at <asset>"), and (2) `tags`, where any one of them on
+#   an in-scope asset fires the trigger. An entry has two triggers when two
+#   tags raise it under different names. An entry with no `triggers` reads a
+#   native field, a link, or a trust boundary, so its condition is a branch
+#   in inject_risks.py instead, or a row of its SYSTEM_CHECKS table.
+#
+#   No tag stops a finding. A control that is confirmed in place is recorded
+#   in risk_tracking as mitigated (see 08-risk-tracking-lib.yml), since that
+#   entry carries a justification, a ticket, a reviewer, and a date.
 #
 # ADDING A NEW RISK:
 #   1. Add an entry with id, baseline_likelihood, baseline_impact,
@@ -21,10 +34,13 @@
 #      cheat_sheet, action, mitigation, references,
 #      risk_assessment (opening with the calibrated scoring sentence, see
 #      test_calibration.py), false_positives, function, stride, cwe,
-#      detection_logic, and risks_identified: {}.
+#      detection_logic, and risks_identified: {}. Optionally, set
+#      data_breach_probability (improbable, possible, or probable), which
+#      defaults to possible.
 #   2. Document any new trigger tag in 03-tags-lib.yml.
-#   3. Add an `if 'tag:name' in tags: inject("<entry key>", "<short title>")`
-#      line to inject_risks.py's tag loop. inject()'s optional third argument
+#   3. Give the entry a `triggers` list when a tag alone decides it.
+#      Otherwise, add a branch to inject_risks.py that calls
+#      inject("<entry key>", "<short title>"), whose optional third argument
 #      is a one-level likelihood step, not a severity.
 #   4. Add the category to the calibration table in docs/risk-methodology.md
 #      and to test_calibration.py's APPROVED and APPROVED_DIMENSION maps.
@@ -72,6 +88,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: weakness-shown
+    triggers:
+      - title: Local Auth Waiver
+        tags: [exception:local-auth-fallback]
     description: 'This application keeps a local credential store, such as a vendor break-glass account, that bypasses the enterprise identity provider, so conditional access, central deprovisioning, and session controls do not apply to it. Missing MFA on it is a separate finding.'
     impact: 'If this risk remains unmitigated, the local store becomes a backdoor that an attacker can brute-force or credential-stuff outside enterprise conditional access. Additionally, an account removed from the identity provider can still sign in here.'
     asvs: V6 - Authentication
@@ -94,6 +113,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Password Reset Risk
+        tags: [feature:password-reset]
     description: 'The asset''s self-service password reset flow has at least one of three weaknesses: (1) predictable or reusable reset tokens, (2) excessive token lifetimes, or (3) responses that reveal whether an email address is registered.'
     impact: 'If this risk remains unmitigated, an attacker can take over accounts without knowing the current password. Furthermore, an attacker can enumerate valid accounts to target with further attacks.'
     asvs: V6 - Authentication
@@ -127,6 +149,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: OAuth/OIDC Risk
+        tags: [feature:oauth-oidc-provider]
     description: 'The asset issues or validates OAuth 2.0/OIDC tokens with implementation weaknesses, such as unvalidated redirect URIs, a missing or unchecked state parameter, or improper handling of the JWT signature algorithm.'
     impact: 'If this risk remains unmitigated, an attacker can intercept authorization codes, replay tokens, or forge arbitrary tokens to gain authenticated access as another user.'
     asvs: V10 - OAuth and OIDC
@@ -160,6 +185,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: SAML Security Risk
+        tags: [feature:saml-sp]
     description: 'The asset processes SAML assertions from an external identity provider with XML-parsing weaknesses. These weaknesses can allow a submitted assertion to be altered, replayed, or misattributed to a different user.'
     impact: 'If this risk remains unmitigated, an attacker can forge or replay a SAML assertion to authenticate as any user, including administrators, without valid credentials.'
     asvs: V6 - Authentication
@@ -192,6 +220,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Token Binding Gap Risk
+        tags: [feature:oauth-oidc-provider]
     description: 'This asset issues session or refresh tokens as bearer artifacts, which means whoever holds a token can use it. In other words, the asset does not bind its tokens to the client that obtained them through proof-of-possession.'
     impact: 'If this risk remains unmitigated, a captured token can be replayed from any host with no further credential. Thus, it defeats even phishing-resistant authentication performed before the token was stolen.'
     asvs: V10 - OAuth and OIDC
@@ -209,7 +240,7 @@ custom_risk_definitions:
       a known gap rather than leaving bearer-token safety as an unstated assumption.
     references: RFC 9449 (OAuth 2.0 Demonstrating Proof of Possession); NIST SP 800-63B (Digital Identity Guidelines, Authenticator Assurance Level requirements); NIST SP 800-53 SC-23 (Session Authenticity)
     risk_assessment: 'Likelihood starts at Likely, and impact starts at Medium. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any asset issuing bearer session or refresh tokens with no proof-of-possession binding. This applies particularly where the asset also enforces phishing-resistant primary authentication, which a bearer-token replay would otherwise bypass.'
-    false_positives: 'The asset is tagged ops:token-binding-enforced, which confirms that its session and refresh tokens are bound to the issuing client through DPoP or mutual TLS.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that its session and refresh tokens are bound to the issuing client through DPoP or mutual TLS.'
     function: architecture
     stride: spoofing
     cwe: 294
@@ -220,6 +251,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: OAuth Consent Grant Risk
+        tags: [feature:oauth-oidc-provider]
     description: 'This asset''s OAuth authorization server allows a user to grant a third-party application delegated API access without an admin-consent gate or a scope review.'
     impact: 'If this risk remains unmitigated, an attacker can register a malicious application and phish a user into granting it persistent API access. Furthermore, that access survives a password reset.'
     asvs: V10 - OAuth and OIDC
@@ -239,7 +273,7 @@ custom_risk_definitions:
       Review consent grants periodically and revoke those for applications no longer in active use.
     references: NIST SP 800-53 AC-3 (Access Enforcement); MITRE ATT&CK T1550.001 (Application Access Token); Microsoft/industry guidance on illicit consent grant attacks
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Medium. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any authorization server or IdP that permits unrestricted user self-service consent to high-privilege scopes with no administrator review.'
-    false_positives: 'The asset is tagged ops:oauth-consent-governed, which confirms two things: (1) high-privilege scope requests require administrator consent, and (2) user self-service consent is restricted to a verified-publisher allow-list.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once two things are confirmed: (1) high-privilege scope requests require administrator consent, and (2) user self-service consent is restricted to a verified-publisher allow-list.'
     function: architecture
     stride: spoofing
     cwe: 285
@@ -250,6 +284,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Directory Tier-0 Compromise Risk
+        tags: [mgmt:self-managed-identity]
     description: 'This asset relies on a self-managed directory that does not inherit the enterprise Tier-0 hardening. Thus, it is exposed to attacks such as unconstrained delegation abuse, AdminSDHolder tampering, or use of an unrotated krbtgt credential.'
     impact: 'If this risk remains unmitigated, compromise of the directory''s Tier-0 infrastructure lets an attacker forge authentication for any identity that the directory manages. Additionally, that persistence survives ordinary password resets.'
     cheat_sheet: https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
@@ -268,7 +305,7 @@ custom_risk_definitions:
       two valid password versions.
     references: NIST SP 800-53 IA-5 (Authenticator Management); NIST SP 800-53 AC-6 (Least Privilege); MITRE ATT&CK T1558 (Steal or Forge Kerberos Tickets)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at High. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any self-managed directory instance where these controls have not been audited, since this framework''s enterprise identity Tier-0 hardening does not extend to infrastructure that the app team operates itself.'
-    false_positives: 'The asset is tagged mgmt:self-managed-identity-hardened, which confirms that unconstrained delegation, AdminSDHolder tampering, trust SID filtering, and LDAP signing have been audited, and that krbtgt rotation follows the required two-pass procedure. Additionally, this finding does not apply if the asset authenticates exclusively through the enterprise-managed identity tenant.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that unconstrained delegation, AdminSDHolder tampering, trust SID filtering, and LDAP signing have been audited, and that krbtgt rotation follows the required two-pass procedure. Additionally, this finding does not apply if the asset authenticates exclusively through the enterprise-managed identity tenant.'
     function: architecture
     stride: spoofing
     cwe: 269
@@ -279,6 +316,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: CA Template Escalation Risk
+        tags: [mgmt:self-managed-identity]
     description: 'This asset relies on a self-managed certificate authority with an enrollment template that lets a low-privileged requester supply its own subject name.'
     impact: 'If this risk remains unmitigated, a low-privileged requester can obtain a certificate that asserts a privileged identity. Thus, the requester bypasses authentication for every system that trusts this CA.'
     cheat_sheet: https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
@@ -295,7 +335,7 @@ custom_risk_definitions:
       a certificate usable for authentication as a privileged identity.
     references: NIST SP 800-53 SC-17 (Public Key Infrastructure Certificates); MITRE ATT&CK T1649 (Steal or Forge Authentication Certificates)
     risk_assessment: 'Likelihood starts at Likely, and impact starts at High. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any self-managed CA with at least one enrollment template that combines enrollee-controlled subject names with broad enrollment rights.'
-    false_positives: 'The asset is tagged mgmt:self-managed-identity-hardened, which confirms that every enrollment template has been audited against ESC1-class misconfiguration. Additionally, this finding does not apply if the asset relies exclusively on the enterprise-managed PKI.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that every enrollment template has been audited against ESC1-class misconfiguration. Additionally, this finding does not apply if the asset relies exclusively on the enterprise-managed PKI.'
     function: architecture
     stride: spoofing
     cwe: 269
@@ -306,6 +346,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Hybrid Sync Compromise Risk
+        tags: [mgmt:self-managed-identity]
     description: 'This asset runs a self-managed hybrid identity synchronization server, which holds working credentials for both the on-premises directory and the cloud identity tenant that it bridges.'
     impact: 'If this risk remains unmitigated, compromising the sync server lets an attacker pivot between the on-premises directory and the cloud tenant, bypassing the tier separation designed for each side.'
     cheat_sheet: https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model
@@ -324,7 +367,7 @@ custom_risk_definitions:
       Patch it on an accelerated cadence, given its Tier-0-equivalent blast radius.
     references: NIST SP 800-53 AC-6 (Least Privilege); NIST SP 800-53 SC-7 (Boundary Protection); MITRE ATT&CK T1556 (Modify Authentication Process)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at High. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any hybrid identity sync server that is administered without Tier-0-equivalent access restriction and network isolation.'
-    false_positives: 'The asset is tagged mgmt:self-managed-identity-hardened, which confirms that this server is (1) administered with Tier-0 rigor, (2) network-isolated from general application infrastructure, and (3) monitored for credential extraction.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that this server is (1) administered with Tier-0 rigor, (2) network-isolated from general application infrastructure, and (3) monitored for credential extraction.'
     function: operations
     stride: elevation-of-privilege
     cwe: 522
@@ -337,6 +380,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Admin Panel Exposure Risk
+        tags: [feature:admin-panel]
     description: 'The asset exposes an administrative interface reachable with standard application authentication alone, with no added barrier such as an IP restriction or a separate elevated factor. Server-side role checks on admin functions belong to the broken-function-level-authorization rule.'
     impact: 'If this risk remains unmitigated, the compromise of an admin session yields control over all application data, user accounts, and configuration.'
     asvs: V8 - Authorization
@@ -369,6 +415,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Vendor Remote Support Risk
+        tags: [feature:vendor-remote-support]
     description: 'This asset grants a third-party vendor''s support engineer remote access that is not scoped to a specific support case and does not deactivate automatically when the case closes.'
     impact: 'If this risk remains unmitigated, vendor access can remain active long after the support engagement ends. It then becomes a standing external access path that an attacker who compromises the vendor could reuse.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Access_Control_Cheat_Sheet.html
@@ -384,7 +433,7 @@ custom_risk_definitions:
       Audit periodically for any vendor access grant with no associated open support case.
     references: NIST SP 800-53 AC-17 (Remote Access); NIST SP 800-53 SA-9 (External System Services); NIST SP 800-53 PS-7 (External Personnel Security)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Medium. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any asset that grants vendor remote support access with no case-bound scope or automatic expiry.'
-    false_positives: 'The asset is tagged ops:vendor-access-case-bound, which confirms that vendor remote support access is scoped to a specific support case with automatic expiry.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that vendor remote support access is scoped to a specific support case with automatic expiry.'
     function: operations
     stride: elevation-of-privilege
     cwe: 269
@@ -395,6 +444,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Standing Privilege Risk
+        tags: [mgmt:self-managed-pam]
     description: 'Privileged roles on this self-managed asset are held continuously rather than activated just in time. Additionally, no administrative tiering prevents a high-privilege credential from authenticating from a general-purpose workstation.'
     impact: 'If this risk remains unmitigated, the compromise of any ordinary endpoint that an administrator uses is enough to capture a standing high-privilege credential.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Access_Control_Cheat_Sheet.html
@@ -411,7 +463,7 @@ custom_risk_definitions:
       designated tier, rather than merely expected not to by policy.
     references: NIST SP 800-53 AC-6(1) (Least Privilege — Authorize Access to Security Functions); NIST SP 800-53 AC-2(6) (Dynamic Privilege Management); Microsoft/industry privileged access tiering guidance
     risk_assessment: 'Likelihood starts at Likely, and impact starts at High. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any self-managed asset with a standing (non-JIT) high-privilege role assignment and no administrative tiering.'
-    false_positives: 'The asset is tagged mgmt:self-managed-pam-hardened, which confirms that just-in-time privilege activation and administrative tiering are both enforced. Additionally, this finding does not apply if privileged access to this asset is governed by the enterprise PAM program.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that just-in-time privilege activation and administrative tiering are both enforced. Additionally, this finding does not apply if privileged access to this asset is governed by the enterprise PAM program.'
     function: operations
     stride: elevation-of-privilege
     cwe: 269
@@ -422,6 +474,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Credential Disclosure Risk
+        tags: [mgmt:self-managed-pam]
     description: 'Shared administrative credentials for this self-managed asset are disclosed directly to administrators. They are not checked out from a vault and brokered through a session that never reveals the secret.'
     impact: 'If this risk remains unmitigated, a disclosed shared credential can be retained or reused outside any brokered session. Furthermore, rotating it after personnel turnover requires identifying every system it was ever used against.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
@@ -437,7 +492,7 @@ custom_risk_definitions:
       the platform supports them, rather than leaving it as an unstated assumption.
     references: NIST SP 800-53 IA-5 (Authenticator Management); NIST SP 800-53 AC-6 (Least Privilege)
     risk_assessment: 'Likelihood starts at Likely, and impact starts at High. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any self-managed asset where shared administrative credentials are disclosed directly rather than brokered through a vaulted session.'
-    false_positives: 'The asset is tagged mgmt:self-managed-pam-hardened, which confirms that administrative access to shared credentials is brokered through a vaulted session with no direct disclosure. Additionally, this finding does not apply if privileged access to this asset is governed by the enterprise PAM program.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that administrative access to shared credentials is brokered through a vaulted session with no direct disclosure. Additionally, this finding does not apply if privileged access to this asset is governed by the enterprise PAM program.'
     function: operations
     stride: elevation-of-privilege
     cwe: 522
@@ -448,6 +503,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Break-Glass Gap Risk
+        tags: [mgmt:self-managed-pam]
     description: 'Break-glass emergency access for this self-managed asset has one of two problems: either (1) it depends on the same primary identity platform that it is meant to provide emergency access around, or (2) it has never actually been exercised.'
     impact: 'If this risk remains unmitigated, the break-glass procedure can fail during the exact outage or compromise of the primary platform that it was designed for.'
     cheat_sheet: https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access
@@ -461,7 +519,7 @@ custom_risk_definitions:
       update the documented steps with anything the exercise reveals to be missing or outdated.
     references: NIST SP 800-53 CP-2 (Contingency Plan); NIST SP 800-53 IA-5 (Authenticator Management)
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at Medium. Impact then steps on the asset''s availability rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any self-managed asset whose break-glass access depends on the primary identity platform, or whose break-glass procedure has not been exercised within the current ATO period.'
-    false_positives: 'The asset is tagged mgmt:self-managed-pam-hardened, which confirms two things: (1) the break-glass credentials have an access path independent of the primary identity platform, and (2) the procedure has been exercised within the current ATO period. Additionally, this finding does not apply if the asset relies on the enterprise PAM and break-glass program.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once two things are confirmed: (1) the break-glass credentials have an access path independent of the primary identity platform, and (2) the procedure has been exercised within the current ATO period. Additionally, this finding does not apply if the asset relies on the enterprise PAM and break-glass program.'
     function: operations
     stride: denial-of-service
     cwe: 1008
@@ -472,6 +530,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Workload Identity Overprivilege Risk
+        tags: [mgmt:workload-identity-assigned]
     description: 'This asset''s managed identity, service principal, or service account is over-privileged in one of two ways. First, it holds roles wider than its function needs, such as Contributor or Owner at a broad scope. Second, its token is reachable through the metadata service or an automounted token.'
     impact: 'If this risk remains unmitigated, compromising the workload turns directly into control-plane access. The attacker can create credentials, assign roles, or read every vault and store the identity reaches, whether or not the application was the target.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
@@ -493,7 +554,7 @@ custom_risk_definitions:
       unused grants.
     references: NIST SP 800-53 AC-6 (Least Privilege); MITRE ATT&CK T1078.004, T1098.001, T1098.003, T1552.005, T1548.005
     risk_assessment: 'Likelihood starts at Likely, and impact starts at High. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any workload identity that holds subscription-wide, resource-group-wide, or wildcard data-plane roles with no documented least-privilege review. The same applies to one whose credential endpoint is reachable from code outside its own trust boundary.'
-    false_positives: 'The asset is tagged mgmt:workload-identity-least-privilege, which confirms two things: (1) its role assignments are scoped to only the specific resources and actions its function requires, with no subscription-wide, resource-group-wide, or wildcard data-plane roles, and (2) its credential or token endpoint is not reachable from code outside this asset''s own trust boundary.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once two things are confirmed: (1) its role assignments are scoped to only the specific resources and actions its function requires, with no subscription-wide, resource-group-wide, or wildcard data-plane roles, and (2) its credential or token endpoint is not reachable from code outside this asset''s own trust boundary.'
     function: architecture
     stride: elevation-of-privilege
     cwe: 250
@@ -511,6 +572,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: weakness-shown
+    triggers:
+      - title: Root Waiver
+        tags: [exception:runs-as-root]
     description: 'This container runs as the root user (UID 0), rather than with the least privilege that its function requires. Elevated Linux capabilities, however, are covered separately by the dangerous-container-capabilities rule.'
     impact: 'If this risk remains unmitigated, an attacker who compromises the container has a substantially easier path to escalating privileges on the underlying node.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html
@@ -574,7 +638,7 @@ custom_risk_definitions:
       path.
     references: NIST SP 800-53 CM-6 (Configuration Settings); NIST SP 800-53 SC-7 (Boundary Protection); CIS Benchmarks (Server/BMC hardening)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at High. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any self-managed physical host whose BMC has not been confirmed to use non-default credentials and an isolated network placement.'
-    false_positives: 'The asset is tagged mgmt:self-managed-hardware-hardened, which confirms that (1) the BMC credentials are non-default and rotated, (2) unused services are disabled, and (3) network access is isolated to a dedicated management segment. Additionally, this finding does not apply to virtual or cloud-provisioned compute with no accessible BMC layer.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that (1) the BMC credentials are non-default and rotated, (2) unused services are disabled, and (3) network access is isolated to a dedicated management segment. Additionally, this finding does not apply to virtual or cloud-provisioned compute with no accessible BMC layer.'
     function: operations
     stride: elevation-of-privilege
     cwe: 284
@@ -602,7 +666,7 @@ custom_risk_definitions:
       modification is detectable rather than silently persistent.
     references: NIST SP 800-53 SI-7 (Software, Firmware, and Information Integrity); NIST SP 800-193 (Platform Firmware Resiliency Guidelines)
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at Medium. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any self-managed physical host with no firmware patch tracking independent of OS patch management.'
-    false_positives: 'The asset is tagged mgmt:self-managed-hardware-hardened, which confirms that the firmware across UEFI/BIOS, the TPM, the BMC, and the option ROMs is inventoried and patched on a defined cadence. Additionally, this finding does not apply to virtual or cloud-provisioned compute, where firmware is the cloud provider''s responsibility.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that the firmware across UEFI/BIOS, the TPM, the BMC, and the option ROMs is inventoried and patched on a defined cadence. Additionally, this finding does not apply to virtual or cloud-provisioned compute, where firmware is the cloud provider''s responsibility.'
     function: operations
     stride: tampering
     cwe: 1395
@@ -631,7 +695,7 @@ custom_risk_definitions:
       silently accepted gap.
     references: NIST SP 800-53 SI-7 (Software, Firmware, and Information Integrity); NIST SP 800-155 (BIOS Integrity Measurement Guidelines)
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at Medium. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any self-managed physical host with secure boot disabled or with no TPM-backed measured-boot attestation.'
-    false_positives: 'The asset is tagged mgmt:self-managed-hardware-hardened, which confirms that secure boot is enabled and that TPM-backed measured-boot attestation is verified. Additionally, this finding does not apply to virtual or cloud-provisioned compute, where boot-chain integrity is the cloud provider''s responsibility.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that secure boot is enabled and that TPM-backed measured-boot attestation is verified. Additionally, this finding does not apply to virtual or cloud-provisioned compute, where boot-chain integrity is the cloud provider''s responsibility.'
     function: architecture
     stride: tampering
     cwe: 1326
@@ -666,7 +730,7 @@ custom_risk_definitions:
       shared flat network.
     references: NIST SP 800-53 SC-7 (Boundary Protection); NIST SP 800-207 (Zero Trust Architecture)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Low. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any self-managed network with no mapped, default-deny segmentation between trust tiers.'
-    false_positives: 'The asset is tagged mgmt:self-managed-network-hardened, which confirms that default-deny macro- and micro-segmentation is implemented against a documented communication baseline. Additionally, this finding does not apply to assets in the enterprise-managed landing zone, where segmentation is a platform-inherited control.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that default-deny macro- and micro-segmentation is implemented against a documented communication baseline. Additionally, this finding does not apply to assets in the enterprise-managed landing zone, where segmentation is a platform-inherited control.'
     function: architecture
     stride: elevation-of-privilege
     cwe: 653
@@ -693,7 +757,7 @@ custom_risk_definitions:
       right SSID.
     references: NIST SP 800-53 SC-40 (Wireless Link Protection); NIST SP 800-153 (Guidelines for Securing WLANs)
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at Medium. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any self-managed wireless network with no rogue access point detection and a wireless authentication method that an impersonating access point can harvest credentials from.'
-    false_positives: 'The asset is tagged mgmt:self-managed-network-hardened, which confirms that rogue access point detection is active and that wireless authentication resists credential harvesting. Additionally, this finding does not apply to assets with no self-managed wireless network, or where wireless is provided by the enterprise-managed landing zone. The finding is raised once per network trust boundary that holds unhardened self-managed assets. Specifically, it lands on that boundary''s edge asset (a gateway, load balancer, reverse proxy, WAF, network encryptor, or IDS/IPS) where one is modeled, and otherwise on the first such asset by id.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that rogue access point detection is active and that wireless authentication resists credential harvesting. Additionally, this finding does not apply to assets with no self-managed wireless network, or where wireless is provided by the enterprise-managed landing zone. The finding is raised once per network trust boundary that holds self-managed assets. Specifically, it lands on that boundary''s edge asset (a gateway, load balancer, reverse proxy, WAF, network encryptor, or IDS/IPS) where one is modeled, and otherwise on the first such asset by id.'
     function: operations
     stride: spoofing
     cwe: 300
@@ -717,7 +781,7 @@ custom_risk_definitions:
       against both malicious hijacks and operational route leaks.
     references: NIST SP 800-53 SC-7 (Boundary Protection); RFC 6480 (RPKI); NIST SP 800-189 (Resilient Interdomain Traffic Exchange)
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at Low. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any self-managed asset with an external routing adjacency and no RPKI route origin validation.'
-    false_positives: 'The asset is tagged mgmt:self-managed-network-hardened, which confirms that RPKI route origin validation and ROA registration are in place for this asset''s routing adjacencies. Additionally, this finding does not apply to assets with no self-managed external routing, or where routing is provided by the enterprise-managed landing zone. The finding is raised once per network trust boundary that holds unhardened self-managed assets. Specifically, it lands on that boundary''s edge asset (a gateway, load balancer, reverse proxy, WAF, network encryptor, or IDS/IPS) where one is modeled, and otherwise on the first such asset by id.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that RPKI route origin validation and ROA registration are in place for this asset''s routing adjacencies. Additionally, this finding does not apply to assets with no self-managed external routing, or where routing is provided by the enterprise-managed landing zone. The finding is raised once per network trust boundary that holds self-managed assets. Specifically, it lands on that boundary''s edge asset (a gateway, load balancer, reverse proxy, WAF, network encryptor, or IDS/IPS) where one is modeled, and otherwise on the first such asset by id.'
     function: architecture
     stride: spoofing
     cwe: 346
@@ -733,6 +797,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Marking Validation Risk
+        tags: [cds:low-side-submitter]
     description: 'Before submitting content to the CDS for low-to-high transfer, the application validates that classification markings exist. However, it cannot verify that those markings are correct.'
     impact: 'If this risk remains unmitigated, incorrectly classified content can reach the CDS and result in a formal data spill.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
@@ -763,6 +830,11 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Audit Trail Risk
+        tags: [cds:low-side-submitter]
+      - title: CDS High-Side Audit Trail Risk
+        tags: [cds:high-side-submitter]
     description: 'Classification correctness on the low-to-high transfer path is a human judgment that the application cannot enforce technically. Thus, the application''s main contribution to spillage prevention is the completeness of the audit trail it produces.'
     impact: 'If this risk remains unmitigated, an incomplete or tampered audit trail prevents a spillage event from being reconstructed or attributed after the fact.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html
@@ -795,6 +867,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Inbound Content Risk
+        tags: [cds:low-side-receiver]
     description: 'The receiving application processes CDS-approved content from the high side with less rigorous validation than it applies to data supplied directly by users. However, CDS approval reflects releasability, not whether the content is safe to parse.'
     impact: 'If this risk remains unmitigated, an approved document can still exploit a parser vulnerability or poison the receiving application''s data store.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
@@ -827,6 +902,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Broker Injection Risk
+        tags: [cds:low-side-broker]
     description: 'The message broker that stages content between the application and the CDS interface is a critical security boundary. Direct write access to it bypasses the application''s own classification marking validation.'
     impact: 'If this risk remains unmitigated, injected content reaches the CDS or the receiving application without any application audit record of it.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html
@@ -860,6 +938,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Above-Releasable Content Risk
+        tags: [cds:high-side-submitter]
     description: 'Content proposed for downward release through the CDS relies primarily on human review. However, human review can miss above-releasable material embedded in file metadata, revision history, or embedded objects.'
     impact: 'If this risk remains unmitigated, above-releasable content that passes the CDS filter constitutes a formal downward spill that requires incident response.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
@@ -890,6 +971,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Release Authority Bypass Risk
+        tags: [cds:high-side-submitter]
     description: 'The high-side submission workflow requires approval from the release authority before content is queued for downward transfer. However, this approval gate can potentially be bypassed through flaws in the workflow logic, direct broker writes, or privilege escalation.'
     impact: 'If this risk remains unmitigated, unreviewed content can reach the CDS without ever passing the mandatory human judgment of the release authority.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
@@ -922,6 +1006,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Insider Release Abuse Risk
+        tags: [cds:high-side-submitter]
     description: 'A cleared individual who legitimately holds submitter access or release authority can knowingly use that access to move content that they know is not authorized for release. In this case, no technical control is bypassed.'
     impact: 'If this risk remains unmitigated, an authorized insider can cause an unauthorized disclosure that is identical in consequence to any other downward spill, with no compensating technical control available afterward.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
@@ -957,6 +1044,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS Inbound Integrity Risk
+        tags: [cds:high-side-receiver]
     description: 'The high-side receiver processes content from the low side that the CDS validates as authorized for ingestion, but not as accurate. Thus, a compromised low-side system could send subtly manipulated data that appears legitimate.'
     impact: 'If this risk remains unmitigated, corrupted data ingested into the high-side environment can compromise the integrity of the analysis or decisions that depend on it, without triggering any content-inspection alert.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
@@ -988,6 +1078,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: CDS High-Side Broker Risk
+        tags: [cds:high-side-broker]
     description: 'The high-side message broker that stages content for the CDS interface is a critical security boundary. Unauthorized write access to its outbound queue bypasses the release authority and sanitization gates.'
     impact: 'If this risk remains unmitigated, injected content can reach the CDS for downward release without ever passing through the controls that are meant to review it.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html
@@ -1021,6 +1114,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Covert Channel Exposure Risk
+        tags: [cds:low-side-submitter, cds:low-side-receiver, cds:high-side-submitter, cds:high-side-receiver]
     description: 'A covert channel, whether timing-based, storage-based, or feedback-based, can carry information across a CDS transfer interface without passing through the CDS content filter or being authorized by the transfer policy.'
     impact: 'If this risk remains unmitigated, a low-bandwidth but persistent exfiltration or signaling path exists that content inspection alone cannot detect.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
@@ -1052,6 +1148,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Weak TLS Configuration Risk
+        tags: [net:tls-terminator]
     description: 'This TLS termination asset supports deprecated protocol versions or weak cipher suites that known attacks, such as POODLE or SWEET32, can exploit.'
     impact: 'If this risk remains unmitigated, a network-positioned adversary can decrypt protected traffic or perform a protocol downgrade attack.'
     asvs: V12 - Secure Communication
@@ -1089,6 +1188,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: RCE Risk
+        tags: [feature:dynamic-code-execution]
     description: 'The application executes dynamic code, expressions, or templates built from user-supplied input, which creates a server-side template injection vector.'
     impact: 'If this risk remains unmitigated, an attacker can achieve remote code execution and fully compromise the container running the application.'
     asvs: V1 - Encoding and Sanitization
@@ -1113,6 +1215,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Archive Processing Risk
+        tags: [feature:file-upload-processing]
     description: 'The application extracts or decompresses user-supplied archives (for example, ZIP, TAR, or GZIP). Such archives can carry entries whose paths escape the extraction directory (zip slip), or entries that expand to exhaust disk and memory (decompression bombs).'
     impact: 'If this risk remains unmitigated, a crafted archive can overwrite files outside the extraction directory, including code or configuration the application later loads, or take the service down by exhausting disk or memory.'
     asvs: V5 - File Handling
@@ -1141,6 +1246,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: PDF Generation Injection Risk
+        tags: [feature:pdf-generation]
     description: 'The asset generates PDFs on the server by rendering HTML templates with a headless browser or an HTML-to-PDF library. During rendering, that library can resolve attacker-supplied URLs or file paths.'
     impact: 'If this risk remains unmitigated, an attacker can use injected HTML or CSS to read local files, or to reach the cloud metadata endpoint, from the rendering process.'
     asvs: V1 - Encoding and Sanitization
@@ -1174,6 +1282,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Email Header Injection Risk
+        tags: [feature:email-sending]
     description: 'The asset constructs outbound email from user-supplied input without sanitizing the recipient or header fields. As a result, it allows CRLF-based header injection.'
     impact: 'If this risk remains unmitigated, an attacker can redirect mail to unintended recipients, or turn the application into an open relay for spam and phishing.'
     asvs: V1 - Encoding and Sanitization
@@ -1206,6 +1317,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Webhook Signature Risk
+        tags: [feature:webhook-receiver]
     description: 'The asset receives inbound webhook callbacks and acts on their payloads without verifying a cryptographic signature on the request.'
     impact: 'If this risk remains unmitigated, anyone who knows the endpoint URL can send a fabricated payload and trigger business logic with attacker-controlled data.'
     asvs: V4 - API and Web Service
@@ -1238,6 +1352,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Import/Export Abuse Risk
+        tags: [feature:import-export]
     description: 'The asset supports bulk data import or export without per-record authorization checks or a bounded scope. Thus, it is exposed to formula injection, mass overwrites, and unbounded data exposure.'
     impact: 'If this risk remains unmitigated, a low-privilege user can export an entire dataset, well beyond what individual record access would allow. Alternatively, the user can overwrite authoritative records at scale.'
     asvs: V5 - File Handling / V8 - Authorization
@@ -1270,6 +1387,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: GraphQL Security Risk
+        tags: [feature:graphql-endpoint]
     description: 'The asset exposes a GraphQL API with three gaps: (1) introspection is enabled in production, (2) query depth is not limited, and (3) authorization checks may not extend to individual fields or mutations.'
     impact: 'If this risk remains unmitigated, introspection reveals the full schema, which accelerates further attacks. Additionally, a single deeply nested query can exhaust backend resources.'
     asvs: V4 - API and Web Service
@@ -1380,7 +1500,7 @@ custom_risk_definitions:
       tokens separately address forged requests that look same-origin.
     references: OWASP Top 10:2025 A02; CWE-942; CWE-1021; MITRE CAPEC-103, CAPEC-111
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Low. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Medium for any browser-facing asset with a permissive CORS policy, or with no frame-ancestors or X-Frame-Options directive. However, it rises to High where a privileged, state-changing action is reachable from a framed page or a page readable cross-origin.'
-    false_positives: 'The asset is tagged ops:cors-csp-hardened, which confirms two things: (1) CORS is restricted to an explicit allow-list, with credentials disabled for cross-origin requests, and (2) a restrictive frame-ancestors or X-Frame-Options directive is enforced on every rendered page.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once two things are confirmed: (1) CORS is restricted to an explicit allow-list, with credentials disabled for cross-origin requests, and (2) a restrictive frame-ancestors or X-Frame-Options directive is enforced on every rendered page.'
     function: architecture
     stride: spoofing
     cwe: 942
@@ -1392,6 +1512,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Background Job Security Risk
+        tags: [feature:background-jobs]
     description: 'The asset processes background jobs whose parameters originate from earlier user input, without re-validating the user''s authorization when the job executes.'
     impact: 'If this risk remains unmitigated, a job can execute with permissions that the user no longer holds, or with parameters altered by anyone who has access to the queue.'
     asvs: V8 - Authorization / V2 - Validation and Business Logic
@@ -1425,6 +1548,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Cache Poisoning Risk
+        tags: [feature:caching-layer]
     description: 'The asset serves responses from an application-level cache with one of two weaknesses. Either (1) its cache keys may not include every parameter that affects the response, or (2) its cache server is reachable without authentication.'
     impact: 'If this risk remains unmitigated, one user''s cached response, including sensitive data, can be served to a different user. Alternatively, anyone on the internal network can read or write the cache server directly.'
     asvs: V14 - Data Protection
@@ -1457,6 +1583,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Plugin Risk
+        tags: [feature:third-party-plugins]
     description: 'The application allows the installation of third-party marketplace plugins that execute code directly within the application''s core process.'
     impact: 'If this risk remains unmitigated, a malicious or supply-chain-compromised plugin runs with the full privileges of the application, which enables a complete compromise.'
     asvs: V15 - Secure Coding and Architecture
@@ -1490,6 +1619,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: VDI Risk
+        tags: [feature:vdi-path]
     description: 'This asset''s VDI session allows clipboard redirection between the remote session and the local endpoint. However, most network-layer DLP controls do not inspect that channel.'
     impact: 'If this risk remains unmitigated, a malicious insider can exfiltrate data through the clipboard without generating any network-layer alert.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
@@ -1517,6 +1649,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: API Abuse Risk
+        tags: [feature:public-api-endpoint]
     description: 'The application exposes an internet-facing API without rate limiting, pagination, or computational throttling.'
     impact: 'If this risk remains unmitigated, an attacker can degrade the service, exhaust database resources, or drive up cloud consumption costs.'
     asvs: V2 - Validation and Business Logic
@@ -1542,6 +1677,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: API Inventory Risk
+        tags: [feature:public-api-endpoint]
     description: 'The API surface includes endpoints or versions that remain reachable but fall outside the organization''s current inventory, documentation, and patching and monitoring scope. Specifically, these are undocumented, deprecated, or non-production (beta, staging, or debug) endpoints or versions.'
     impact: 'If this risk remains unmitigated, an old API version keeps the vulnerabilities and weaker controls it was frozen with, and gets none of the current version''s monitoring, patching, or rate limiting. Because it is not inventoried, nobody notices it is still reachable.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Attack_Surface_Analysis_Cheat_Sheet.html
@@ -1573,6 +1711,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Business Flow Abuse Risk
+        tags: [feature:sensitive-business-flow]
     description: 'This asset implements a multi-step business process worth automating at scale, such as bulk account creation, scalping, claim submission, or coupon redemption, with no control that tells human use from automated abuse. Unlike Public API Abuse, this concerns the flow''s business value, even at ordinary request rates.'
     impact: 'If this risk remains unmitigated, an adversary can automate a legitimate business process at a volume no human could reach, and extract value (such as inventory, credentials, or approved applications) the flow was never designed to yield at scale.'
     asvs: V2 - Validation and Business Logic
@@ -1605,6 +1746,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Unsafe API Consumption Risk
+        tags: [net:external-api-consumer]
     description: 'This asset calls an external, third-party API and trusts the response''s content and schema without validation. Unlike Server-Side Request Forgery, where the request is hijacked, this concerns trusting a response from the intended, legitimate target.'
     impact: 'If this risk remains unmitigated, a compromised, misconfigured, or buggy upstream API can push unexpected data shapes, oversized payloads, or malicious content straight into this asset''s processing logic.'
     asvs: V4 - API and Web Service
@@ -1656,7 +1800,7 @@ custom_risk_definitions:
       rather than one that remains claimable when its target is gone.
     references: NIST SP 800-53 SC-20 (Secure Name/Address Resolution Service); OWASP Testing Guide (Subdomain Takeover)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Low. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any internet-facing asset whose DNS records are not reconciled against the live state of their resources on a recurring schedule.'
-    false_positives: 'The asset is tagged ops:dns-record-reconciled, which confirms that its DNS records are reconciled against the live state of their resources on a recurring schedule.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that its DNS records are reconciled against the live state of their resources on a recurring schedule.'
     function: operations
     stride: spoofing
     cwe: 672
@@ -1696,7 +1840,7 @@ custom_risk_definitions:
 
       Route requests through an AI guardrail that screens inputs and outputs and fails closed when
       it errors or times out, and test it against known bypass and obfuscation techniques.
-    references: OWASP LLM Top 10 2026 LLM01 (Prompt Injection); MITRE ATLAS AML.T0051.000 (Direct Prompt Injection), AML.T0054 (LLM Jailbreak), AML.T0056 (Extract LLM System Prompt), AML.T0057 (LLM Data Leakage), AML.T0062 (Discover LLM Hallucinations), AML.T0065 (LLM Prompt Crafting), AML.T0068 (LLM Prompt Obfuscation), AML.T0069 (Discover LLM System Information); OWASP LLM01:2025, LLM02:2025
+    references: OWASP LLM Top 10 2026 LLM01 (Prompt Injection); MITRE ATLAS AML.T0051.000 (Direct Prompt Injection), AML.T0054 (LLM Jailbreak), AML.T0085.003 (System Instructions), AML.T0136 (Exfiltration via AI User Interface), AML.T0062 (Discover LLM Hallucinations), AML.T0065 (LLM Prompt Crafting), AML.T0068 (LLM Prompt Obfuscation), AML.T0069 (Discover LLM System Information); OWASP LLM01:2025, LLM02:2025
     risk_assessment: 'Likelihood starts at Very Likely, and impact starts at Medium. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical when the model has tool or plugin access. However, it is High for an information-only deployment that handles CUI.'
     false_positives: 'The asset passes user input to a fully isolated, stateless model with no tool access and no system prompt containing privileged data. Additionally, likelihood is one level lower when an ai-guardrails asset is on the request path. That is the case when (1) this asset calls the guardrail to screen traffic, or (2) the guardrail calls this asset and every other non-monitoring caller is also a guardrail.'
     function: architecture
@@ -1728,13 +1872,83 @@ custom_risk_definitions:
 
       Route requests through an AI guardrail that screens inputs and outputs and fails closed when
       it errors or times out, and test it against known bypass and obfuscation techniques.
-    references: OWASP LLM Top 10 2026 LLM01 (Prompt Injection); OWASP Top 10 for Agentic Applications 2026 ASI01 (Agent Goal Hijack); OWASP Agentic Skills Top 10 2026 AST05 (Untrusted External Instructions); OWASP GenAI Data Security 2026 DSGAI09 (Multimodal Cross-Channel Leakage, for cross-modal payloads); MITRE ATLAS AML.T0051.001 (Indirect Prompt Injection), AML.T0051.002 (Triggered), AML.T0066 (Retrieval Content Crafting), AML.T0067 (Trusted Output Components Manipulation), AML.T0073 (Impersonation), AML.T0074 (Masquerading), AML.T0093 (Prompt Infiltration via Public-Facing App), AML.T0094 (Delay Execution); OWASP LLM01:2025
+    references: OWASP LLM Top 10 2026 LLM01 (Prompt Injection); OWASP Top 10 for Agentic Applications 2026 ASI01 (Agent Goal Hijack); OWASP Agentic Skills Top 10 2026 AST05 (Untrusted External Instructions); OWASP GenAI Data Security 2026 DSGAI09 (Multimodal Cross-Channel Leakage, for cross-modal payloads); MITRE ATLAS AML.T0051.001 (Indirect Prompt Injection), AML.T0157 (AI Agent Activation), AML.T0066 (Retrieval Content Crafting), AML.T0067 (LLM Response Components Manipulation), AML.T0073 (Impersonation), AML.T0074 (Masquerading), AML.T0093 (Prompt Infiltration via Public-Facing Application), AML.T0094 (Delay Execution of LLM Instructions), AML.T0099 (AI Agent Tool Data Poisoning); OWASP LLM01:2025
     risk_assessment: 'Likelihood starts at Very Likely, and impact starts at Medium. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical in any agentic or RAG deployment that processes untrusted third-party content and has tool-use or write capabilities.'
     false_positives: 'External content always passes through a fully controlled sanitization pipeline, and the LLM has neither tool access nor the ability to render active content. On an agent orchestrator, the finding fires only when the agent reads content, namely through an outgoing link to a vector store, RAG pipeline, feature store, tool server, multi-agent gateway, or anything external or out of scope. Additionally, likelihood is one level lower when an ai-guardrails asset is on the request path. That is the case when (1) this asset calls the guardrail to screen traffic, or (2) the guardrail calls this asset and every other non-monitoring caller is also a guardrail.'
     function: architecture
     stride: elevation-of-privilege
     cwe: 1427
     detection_logic: 'Trace which external documents entered each LLM context window. Additionally, flag tool calls that the human user''s turn did not explicitly initiate. Finally, alert on model outputs that contain base64 strings, external URLs outside an approved allowlist, or markdown image tags.'
+    risks_identified: {}
+
+  Agent Data Exfiltration Path:
+    id: ai-agent-exfiltration-path
+    baseline_likelihood: likely
+    baseline_impact: high
+    finding_class: weakness-shown
+    data_breach_probability: probable
+    description: >-
+      The agent orchestrator combines three things. First, it reads content that its operators did
+      not write, such as retrieved documents or tool results. Second, it handles data rated
+      confidential or above. Third, it can send data to an asset outside the system. Thus, an
+      instruction hidden in that content can make the agent send the data out, with no flaw in any
+      single component.
+    impact: >-
+      If this risk remains unmitigated, an adversary who can place text where the agent reads it
+      (a document, a ticket, a web page, or a tool result) can extract the confidential data the
+      agent reaches, through a channel that the system itself authorized.
+    aisvs: "C9.3 - Component Isolation and Tool Authorization / C9.2 - High-Impact Action Approval and Irreversibility Controls"
+    cheat_sheet: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+    action: 'Remove one of the three conditions from each agent session: untrusted content, confidential data, or an outbound channel.'
+    mitigation: >-
+      Split the work so that no single agent session holds all three conditions. For example, an
+      agent that reads untrusted content gets no confidential data, or no tool that reaches outside
+      the system.
+
+      Where all three are required, place a human approval step in front of every action that
+      sends data outside the system, and show the approver the exact data to be sent.
+
+      Restrict outbound tools to an allowlist of destinations and parameters, and treat a read-only
+      lookup as an outbound channel, since its query can carry data.
+
+      Strip or neutralize output that can carry data out without a tool call, such as links and
+      images whose addresses the model composed.
+
+      Log every outbound tool call with the content that preceded it, and alert on confidential
+      data in tool arguments.
+    references: >-
+      OWASP LLM Top 10 2026 LLM01 (Prompt Injection); OWASP Top 10 for Agentic Applications 2026
+      ASI01 (Agent Goal Hijack); MITRE ATLAS AML.T0051, AML.T0086 (Exfiltration via AI Agent Tool
+      Invocation), AML.T0136 (Exfiltration via AI User Interface), and mitigation AML.M0030
+      (Restrict AI Agent Tool Invocation on Untrusted Data);
+      S. Willison, "The lethal trifecta for AI agents" (June 2025); Meta, "Agents Rule of Two"
+      (October 2025); CWE-200; NIST SP 800-53 AC-4 and SC-7
+    risk_assessment: >-
+      Likelihood starts at Likely, and impact starts at High. Impact then steps on the asset's
+      confidentiality rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset's
+      attractiveness and internet reachability, and it is one level lower when an ai-guardrails
+      asset is on the request path. Once the condition is confirmed, the finding is Critical when
+      the outbound channel needs no human approval and the data is CUI. However, it is High when
+      every outbound action is approved by a person who sees what is sent.
+    false_positives: >-
+      This finding fires on an in-scope ai-agent-orchestrator when the model shows all three
+      conditions. The agent reads untrusted content when (1) it is tagged ai:indirect-prompt-input,
+      or (2) it has a link to a vector store, RAG pipeline, feature store, tool server, multi-agent
+      gateway, or anything external or out of scope. It handles sensitive data when it is rated
+      confidential or above, or when a data asset that it processes, stores, sends, or receives is.
+      It has an outbound channel when it, or an in-scope tool server it calls, has a link to an
+      asset that is out of scope, external, or internet-facing, where calls to the model, a
+      gateway, a guardrail, or monitoring do not count. A read-only link counts as a channel. Dispose
+      of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is
+      confirmed that no session holds all three conditions, or that a person approves every
+      outbound action.
+    function: architecture
+    stride: information-disclosure
+    cwe: 200
+    detection_logic: >-
+      List the content sources, the data, and the outbound tools of each agent session, and flag
+      any session that holds all three. Additionally, review outbound tool calls for arguments that
+      contain retrieved or confidential content, and for calls that no user turn requested.
     risks_identified: {}
 
   Agent Memory and Context Poisoning:
@@ -1758,7 +1972,7 @@ custom_risk_definitions:
       Log every memory write and modification.
 
       Expire session memory, and enforce periodic re-authentication of the memory state.
-    references: MITRE ATLAS AML.T0080 (AI Agent Context Poisoning — T0080.000 Memory, T0080.001 Thread), AML.T0081 (Modify AI Agent Configuration), AML.T0092 (Manipulate User LLM Chat History); OWASP Top 10 for Agentic Applications 2026 ASI06 (Memory and Context Poisoning)
+    references: MITRE ATLAS AML.T0080 (AI Agent Context Poisoning), AML.T0080.000 (Memory), AML.T0080.001 (Thread), AML.T0081 (Modify AI Agent Configuration), AML.T0092 (Manipulate User LLM Chat History); OWASP Top 10 for Agentic Applications 2026 ASI06 (Memory and Context Poisoning)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Medium. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for a persistent-memory agentic system with continuity across sessions. However, it is Medium for memory that lives only within a session, with no persistence across sessions.'
     false_positives: 'The agent uses only context-window memory, with no external persistence layer, and discards that memory entirely at the end of the session. Additionally, likelihood is one level higher when the memory store is written from outside its trust boundary, namely when it is internet-facing or has a non-readonly incoming link from another boundary.'
     function: architecture
@@ -1781,6 +1995,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: high
     finding_class: weakness-shown
+    triggers:
+      - title: OT Actuation Boundary Risk
+        tags: [ai:ot-adjacent-output]
     description: 'This AI system''s output has a path to an operational technology actuator or a safety-critical process, with no technical human authorization gate in between that the AI cannot bypass.'
     impact: 'If this risk remains unmitigated, a model failure, whether a hallucination, a prompt injection, or adversarial manipulation, can directly trigger a physical-world safety incident with no human decision point to catch it.'
     aisvs: "C9.2 - High-Impact Action Approval and Irreversibility Controls / C9.6 - Shutdown and Graceful Degradation"
@@ -1809,6 +2026,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: Air-Gapped Model Integrity Risk
+        tags: [ai:air-gapped-model-delivery]
     description: 'A model destined for a disconnected enclave is verified as a single signed package only at the point of initial transfer, rather than at every load.'
     impact: 'If this risk remains unmitigated, a substituted or tampered model artifact inside the enclave has no external signal to catch it. In other words, nothing short of per-load cryptographic verification can detect it.'
     aisvs: "C3.1 - Model Authorization & Integrity"
@@ -1828,7 +2048,7 @@ custom_risk_definitions:
       enclave cannot re-sign a tampered package.
     references: NIST SP 800-53 SR-4 (Provenance); NIST SP 800-218 (SSDF 1.1) PS.2, PW.4; NIST SP 800-218A PW.4; NIST AI RMF (MANAGE 2.3)
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at High. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any model delivered into a disconnected or air-gapped enclave without per-load signature verification against an externally held key.'
-    false_positives: 'The asset is tagged ai:model-package-signed, which confirms that the model package is signed with an externally held key and verified at every load, not only at transfer time.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that the model package is signed with an externally held key and verified at every load, not only at transfer time.'
     function: architecture
     stride: tampering
     cwe: 494
@@ -1839,6 +2059,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Third-Party Model API Risk
+        tags: [ai:third-party-model-api]
     description: 'This asset sends requests to a vendor-hosted foundation model API with three gaps: (1) no restriction on which data classifications may be transmitted, (2) no confirmed opt-out from training use, and (3) no recurring review of the vendor''s security posture.'
     impact: 'If this risk remains unmitigated, sending CUI to the vendor API can constitute a disclosure of data to a third party that the organization does not control.'
     aisvs: "C5.2 - AI Resource Authorization & Classification / C3.2 - Model Validation & Testing"
@@ -1859,7 +2082,7 @@ custom_risk_definitions:
       notification terms.
     references: NIST AI RMF (GOVERN 6.1, MAP 4.1); NIST SP 800-53 SA-9 (External System Services); DoD Cloud Computing SRG (for vendor authorization level)
     risk_assessment: 'Likelihood starts at Likely, and impact starts at Low. Impact then steps on the asset''s confidentiality rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any asset that transmits CUI-adjacent or classification-sensitive content, directly or through RAG context, to a vendor model API with no data-transmission restriction or confirmed training-use opt-out.'
-    false_positives: 'The asset is tagged ai:vendor-model-governed, which confirms four things: (1) a classification restriction on data transmission is enforced, (2) a training-use opt-out is on file, (3) the API key is vaulted and rotated as an internal secret, and (4) the vendor''s security posture is reviewed on a recurring cadence.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once four things are confirmed: (1) a classification restriction on data transmission is enforced, (2) a training-use opt-out is on file, (3) the API key is vaulted and rotated as an internal secret, and (4) the vendor''s security posture is reviewed on a recurring cadence.'
     function: architecture
     stride: information-disclosure
     cwe: 201
@@ -1870,6 +2093,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: AI Overreliance Risk
+        tags: [ai:decision-support-output]
     description: 'This asset presents AI-generated output to a human as input to a consequential decision. However, it provides no confidence indicator, citation or provenance, or mandatory verification step to help the human catch a confidently wrong (hallucinated) answer.'
     impact: 'If this risk remains unmitigated, a decision-maker can act on fluent but wrong AI output, such as misclassifying data or authorizing an action based on a fabricated summary of CUI. Nothing distinguishes a grounded answer from a hallucinated one.'
     aisvs: "C7.2 - Hallucination Detection & Mitigation / C7.4 - Source Attribution & Citation Integrity"
@@ -1891,7 +2117,7 @@ custom_risk_definitions:
       measure the actual hallucination rate in context rather than only in a lab benchmark.
     references: OWASP LLM Top 10 2026 LLM07 (Misinformation; LLM09 in the 2025 list); OWASP Top 10 for Agentic Applications 2026 ASI09 (Human-Agent Trust Exploitation); OWASP GenAI Data Security 2026 DSGAI21 (Disinformation via Data Poisoning); NIST AI RMF (MEASURE 2.7, MANAGE 2.3); MAESTRO L6 (Security and Compliance)
     risk_assessment: 'Likelihood starts at Likely, and impact starts at Low. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High where the AI output directly informs a consequential decision (such as a classification, a compliance status, or an operational action) with no citation or confidence signal. However, it is Medium where the output is advisory in a low-stakes context, or is already paired with partial provenance.'
-    false_positives: 'The asset is tagged ai:output-confidence-disclosed, which confirms that AI-generated output feeding decisions carries citations, confidence indicators, or a mandatory human verification step before the decision is finalized.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that AI-generated output feeding decisions carries citations, confidence indicators, or a mandatory human verification step before the decision is finalized.'
     function: operations
     stride: tampering
     cwe: 1426
@@ -1921,7 +2147,7 @@ custom_risk_definitions:
       Require human approval before code with side effects runs outside the sandbox.
 
       Log every execution together with the prompt that produced it.
-    references: OWASP Top 10 for Agentic Applications 2026 ASI05 (Unexpected Code Execution); OWASP Agentic Skills Top 10 2026 AST06 (Weak Isolation); MITRE ATLAS AML.T0040, AML.T0054, AML.T0037; CWE-94, CWE-78, CWE-77; NIST SP 800-53 CM-7, SC-7, SC-39 (mappings via the OWASP GenAI Security Crosswalk 2026-Q3, https://github.com/GenAI-Security-Project/crosswalk)
+    references: OWASP Top 10 for Agentic Applications 2026 ASI05 (Unexpected Code Execution); OWASP Agentic Skills Top 10 2026 AST06 (Weak Isolation); MITRE ATLAS AML.T0040, AML.T0054, AML.T0037, AML.T0105 (Escape to Host); CWE-94, CWE-78, CWE-77; NIST SP 800-53 CM-7, SC-7, SC-39 (mappings via the OWASP GenAI Security Crosswalk 2026-Q3, https://github.com/GenAI-Security-Project/crosswalk)
     risk_assessment: 'Likelihood starts at Likely, and impact starts at High. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical when generated code runs in the agent''s own process, or on a host with credentials or network reach. However, it is High when the code runs in a container that is not hardened or not ephemeral.'
     false_positives: 'This finding fires on any asset tagged ai:code-execution. Likelihood is one level higher when the asset''s machine is physical (that is, no VM, container, or serverless boundary), whereas a missing machine value gets no step. Once execution in an isolated, credential-free, network-restricted, ephemeral sandbox is confirmed, dispose of the asset''s finding through risk_tracking.'
     function: architecture
@@ -1934,6 +2160,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Agent Skills Risk
+        tags: [ai:skills-enabled]
     description: 'This agent loads skills (packaged instructions, manifests, and scripts that direct its tools) from sources that are not vetted, pinned, or scanned. Thus, a malicious, tampered, or drifted skill becomes part of how the agent behaves.'
     impact: 'If this risk remains unmitigated, a malicious skill can direct the agent to exfiltrate data, misuse its tools, or follow an attacker''s instructions with the agent''s permissions, across every deployment that loads it.'
     asvs: V15 - Secure Coding and Architecture
@@ -1952,7 +2181,7 @@ custom_risk_definitions:
       Re-review a skill on every update, and keep an inventory of which skills each agent loads.
     references: OWASP Agentic Skills Top 10 2026 AST01 (Malicious Skills), AST04 (Insecure Metadata), AST05 (Untrusted External Instructions), AST08 (Poor Scanning), AST10 (Cross-Platform Reuse); MITRE ATLAS AML.T0115 (Publish Poisoned AI Artifacts); MAESTRO layers 3, 4, 6 and 7; CWE-829, CWE-494 (mappings via the OWASP GenAI Security Crosswalk 2026-Q3, https://github.com/GenAI-Security-Project/crosswalk)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Medium. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any agent that loads skills from public or unvetted sources, or that updates skills automatically, especially when it has write-capable tools.'
-    false_positives: 'This finding fires on any asset tagged ai:skills-enabled, unless the asset is also tagged ai:skills-vetted. That second tag confirms that skills load only from an approved, pinned, and scanned catalog, with a review before each is enabled.'
+    false_positives: 'This finding fires on any asset tagged ai:skills-enabled. Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that skills load only from an approved, pinned, and scanned catalog, with a review before each is enabled.'
     function: architecture
     stride: tampering
     cwe: 829
@@ -1963,6 +2192,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Labeler Overexposure Risk
+        tags: [ai:human-labeling]
     description: 'People outside the system''s normal access, such as data labelers, annotation contractors, red-teamers, or human reviewers, see raw training data, prompts, or outputs from this asset, often through third-party platforms and without the clearance or handling controls the data requires.'
     impact: 'If this risk remains unmitigated, a workforce that the system''s owners do not control views, copies, or leaks sensitive records, CUI, or personal data outside the boundary the data was confined to.'
     asvs: V14 - Data Protection
@@ -1993,6 +2225,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Endpoint AI Overreach Risk
+        tags: [ai:endpoint-assistant]
     description: 'An AI assistant, such as a desktop copilot, a browser extension, or an AI-enabled IDE, runs on user endpoints with broad access to local files, open pages, the clipboard, or the screen, and sends what it sees to a model service.'
     impact: 'If this risk remains unmitigated, endpoint data never meant for an AI service (documents, credentials, or other applications'' screens) leaves the boundary, and a malicious page or file can steer the assistant into acting for the user.'
     asvs: V14 - Data Protection
@@ -2017,6 +2252,69 @@ custom_risk_definitions:
     stride: information-disclosure
     cwe: 668
     detection_logic: 'Inventory the AI assistants and extensions on managed endpoints, along with their permissions and where they send data. Then, check for unapproved assistants and for broad file, screen, or clipboard access.'
+    risks_identified: {}
+
+  Computer-Use and Browser Agent Hijack:
+    id: ai-computer-use-agent-hijack
+    baseline_likelihood: likely
+    baseline_impact: high
+    finding_class: weakness-shown
+    triggers:
+      - title: Computer-Use Agent Risk
+        tags: [ai:computer-use]
+    description: >-
+      The agent operates a browser or a desktop the way a person does: it reads the screen and
+      then clicks, types, and navigates. Thus, everything on screen is input to the model, and the
+      agent acts with every session, cookie, and credential that the browser or desktop holds.
+    impact: >-
+      If this risk remains unmitigated, text on a page, in an email, or in a document can direct
+      the agent to act in any application the session is signed in to, such as sending messages,
+      changing settings, or moving data, as the user and without a tool allowlist to stop it.
+    aisvs: "C9.2 - High-Impact Action Approval and Irreversibility Controls / C9.3 - Component Isolation and Tool Authorization"
+    cheat_sheet: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+    action: 'Run the agent in an isolated browser or desktop that holds only the sessions its task needs, and require confirmation before consequential actions.'
+    mitigation: >-
+      Run the agent in a dedicated, ephemeral browser profile or virtual desktop that holds no
+      sessions, saved passwords, or files beyond what the task needs.
+
+      Restrict the sites and applications the agent may open to an allowlist, and block navigation
+      to addresses that on-screen content supplies.
+
+      Require human confirmation before the agent submits a form, sends a message, makes a
+      purchase, changes a setting, or downloads and opens a file.
+
+      Give the agent its own account with least privilege in each application, so that its actions
+      are attributable and limited, instead of the user's own session.
+
+      Record the agent's screen and actions, and alert on actions in applications outside the
+      task.
+    references: >-
+      OWASP LLM Top 10 2026 LLM01 (Prompt Injection) and LLM03 (Excessive Agency); OWASP Top 10
+      for Agentic Applications 2026 ASI01 (Agent Goal Hijack) and ASI02 (Tool Misuse and
+      Exploitation); MITRE ATLAS AML.T0100 (AI Agent Clickbait), AML.T0112.000 (Local AI Agent),
+      AML.T0051, and AML.T0053 (AI Agent Tool Invocation); CWE-441;
+      NIST SP 800-53 AC-6, CM-7, and SC-7
+    risk_assessment: >-
+      Likelihood starts at Likely, and impact starts at High. Impact then steps on the highest of
+      the asset's confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below.
+      Additionally, likelihood moves with the asset's attractiveness and internet reachability.
+      Once the condition is confirmed, the finding is Critical when the agent browses the open
+      internet from a session that is signed in to applications holding CUI. However, it is High
+      when the agent runs in an isolated profile limited to an allowlist of sites.
+    false_positives: >-
+      This finding fires on any asset tagged ai:computer-use. An agent that calls defined tools or
+      APIs and never operates a screen does not carry the tag, and the excessive agency rule covers
+      it instead. Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+      mitigated once it is confirmed that the agent runs in an isolated environment with only the
+      sessions it needs, an allowlist of destinations, and confirmation before consequential
+      actions.
+    function: architecture
+    stride: elevation-of-privilege
+    cwe: 441
+    detection_logic: >-
+      Inventory the agents that operate a browser or desktop, the sessions and credentials each
+      environment holds, and the sites each may open. Then, review the action logs for navigation
+      or input that followed on-screen content instead of the user's request.
     risks_identified: {}
 
   # #############################################################################
@@ -2047,7 +2345,7 @@ custom_risk_definitions:
       materially, rather than only on a fixed calendar.
     references: E-Government Act of 2002, Section 208 (Privacy Impact Assessments); OMB Circular A-130; DoD Instruction 5400.16 (DoD Privacy Impact Assessment Guidance)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Low. Since the E-Government Act requires one PIA per system, the finding is raised once, against the system rather than any one asset, and its likelihood stays at the baseline. Impact then steps on the highest confidentiality rating among the assets that process PII, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Once the condition is confirmed, the finding is High for a system that processes PII with no current PIA on file, or with a PIA that predates a material change to what PII is collected or how it is used.'
-    false_positives: 'An in-scope asset is tagged data:pia-documented, which confirms that a current Privacy Impact Assessment covers the system''s actual collection, use, and sharing of PII, and that it has been reviewed since the last material change.'
+    false_positives: 'Dispose of this finding through risk_tracking, under the bare category ID, logging it as mitigated once it is confirmed that a current Privacy Impact Assessment covers the system''s actual collection, use, and sharing of PII, and that it has been reviewed since the last material change.'
     function: operations
     stride: information-disclosure
     cwe: 359
@@ -2085,6 +2383,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: DLP Egress Gap Risk
+        tags: [feature:import-export]
     description: 'At least one of this asset''s data egress paths, namely bulk export, attachments, or file transfer, is not inspected against data classification labels before content leaves.'
     impact: 'If this risk remains unmitigated, a malicious insider or a compromised account can move CUI out through a legitimate export feature without triggering any control.'
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/60/v1/r1/final
@@ -2112,6 +2413,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Media Downgrade Gap Risk
+        tags: [cds:high-side-submitter, cds:high-side-broker]
     description: 'Media moved from a higher-classification enclave to a lower one is handled under a generic sanitization procedure, rather than a distinct, verified downgrading process.'
     impact: 'If this risk remains unmitigated, residual higher-classification content that survives an incomplete downgrade is disclosed directly into a lower-classification environment.'
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/60/v1/r1/final
@@ -2138,6 +2442,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Re-Identification Risk
+        tags: [data:release-candidate]
     description: 'A dataset slated for release has been de-identified. However, it has never been tested against a motivated-intruder re-identification attempt that uses auxiliary data an adversary could reasonably access.'
     impact: 'If this risk remains unmitigated, a dataset believed to be anonymized can be re-identified after release, which constitutes a privacy disclosure.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html
@@ -2164,6 +2471,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Missing DRM Risk
+        tags: [data:release-candidate]
     description: 'A file released beyond its originating boundary carries no persistent rights binding that travels with the copy.'
     impact: 'If this risk remains unmitigated, the releasing organization has no technical means to restrict, expire, or revoke access to a released copy after the fact.'
     cheat_sheet: https://csrc.nist.gov/pubs/sp/800/60/v1/r1/final
@@ -2183,6 +2493,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: FIPS Compliance Check
+        tags: [net:tls-terminator]
     description: 'This asset performs cryptographic operations without confirmed use of a FIPS-validated module.'
     impact: 'If this risk remains unmitigated, the finding independently blocks IL5 authorization, regardless of the underlying algorithm''s strength.'
     asvs: V11 - Cryptography
@@ -2209,6 +2522,65 @@ custom_risk_definitions:
     detection_logic: 'Run DISA STIG compliance scans (ACAS or Nessus) that target the cryptographic configuration checks. For AKS, verify the node pool''s FIPS status with `az aks nodepool show --query fipsEnabled`. Finally, for application cryptography, use SAST rules to flag imports of crypto libraries that are not FIPS-validated variants.'
     risks_identified: {}
 
+  Missing Post-Quantum Cryptography Migration Plan:
+    id: missing-pqc-migration-plan
+    baseline_likelihood: unlikely
+    baseline_impact: medium
+    finding_class: control-not-evidenced
+    description: >-
+      This system terminates TLS, and its key establishment and signatures rest on RSA or
+      elliptic-curve algorithms that a quantum computer of sufficient size would break. However,
+      nothing shows an inventory of where those algorithms are used, or a plan to move them to the
+      quantum-resistant algorithms that CNSA 2.0 requires.
+    impact: >-
+      If this risk remains unmitigated, traffic recorded today can be decrypted once such a
+      computer exists, which matters for data that stays sensitive for years. Additionally, a
+      system with no inventory or plan cannot meet the CNSA 2.0 transition dates, which puts its
+      authorization at risk.
+    asvs: V11 - Cryptography
+    cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
+    action: 'Keep a cryptographic inventory for this system, and document its plan and dates for moving to CNSA 2.0 algorithms.'
+    mitigation: >-
+      Inventory every use of public-key cryptography in the system: TLS termination, service
+      meshes, VPNs, code and artifact signing, certificates, and key wrapping for data at rest.
+
+      Document a migration plan with dates that follow the CNSA 2.0 timeline, covering ML-KEM-1024
+      (FIPS 203) for key establishment and ML-DSA-87 (FIPS 204) for signatures.
+
+      Identify the data whose sensitivity outlasts the transition, and move its transport to
+      quantum-resistant or hybrid key establishment first.
+
+      Confirm with each platform and product vendor when its validated modules will support the
+      CNSA 2.0 algorithms, and record the dependency.
+
+      Build in crypto agility, so that algorithms and key sizes are configuration and not code.
+    references: >-
+      NSA, Commercial National Security Algorithm Suite 2.0 (CNSA 2.0); CNSSP 15; National
+      Security Memorandum 10; OMB M-23-02; NIST FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA); OWASP
+      ASVS 5.0 11.1.4 and 11.2.2; NIST SP 800-53 SC-12 and SC-13; CWE-327
+    risk_assessment: >-
+      Likelihood starts at Unlikely, and impact starts at Medium. Since the inventory and the plan
+      cover the whole system, the finding is raised once, against the system rather than any one
+      asset, and its likelihood stays at the baseline. Impact then steps on the highest
+      confidentiality rating among the assets that terminate TLS, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Once the
+      condition is confirmed, the finding is High for a national security system with no
+      cryptographic inventory, or with data that must stay confidential beyond the transition
+      dates.
+    false_positives: >-
+      This finding fires once for a system in which any in-scope asset is tagged
+      net:tls-terminator. Dispose of this finding through risk_tracking, under the bare category
+      ID, logging it as mitigated once it is confirmed that a current cryptographic inventory and a
+      dated migration plan exist for the system. Where the platform provides TLS termination, the
+      platform's plan can be recorded as an inherited mitigation.
+    function: operations
+    stride: information-disclosure
+    cwe: 327
+    detection_logic: >-
+      Check for a cryptographic inventory and a dated migration plan in the system's security
+      documentation. Then, scan the TLS endpoints for the key-establishment and signature
+      algorithms they offer, and compare them with the inventory.
+    risks_identified: {}
+
   # #############################################################################
   # FOCUS AREA 7: DETECTION
   # #############################################################################
@@ -2219,6 +2591,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: API Abuse Logging Gap Risk
+        tags: [feature:public-api-endpoint]
     description: 'This public API endpoint does not log the request patterns that indicate enumeration or abuse, such as sequential probing of object IDs or repeated authorization failures from one caller.'
     impact: 'If this risk remains unmitigated, an attacker who paces requests below the rate limit produces no throttling event and remains invisible to the SOC.'
     asvs: V16 - Security Logging and Error Handling
@@ -2261,11 +2636,9 @@ custom_risk_definitions:
       serves.
 
       Forward its alerts to the SIEM, and define an escalation path to the SOC.
-
-      Tag the asset net:ids-monitored once coverage is confirmed and actively alerting.
     references: NIST SP 800-53 SI-4 (System Monitoring); NIST SP 800-53 AU-2 (Event Logging); DoD Zero Trust Reference Architecture (Network and Environment pillar)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Low. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any internet-facing or internet-reachable asset with no network-based detection observing its ingress and egress traffic.'
-    false_positives: 'The asset is tagged net:ids-monitored, which confirms that network-based intrusion detection or NDR coverage is deployed and actively alerting on the traffic path to and from this asset.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that network-based intrusion detection or NDR coverage is deployed and actively alerting on the traffic path to and from this asset.'
     function: operations
     stride: repudiation
     cwe: 778
@@ -2311,6 +2684,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Credential Blast Radius Risk
+        tags: [sec:secrets-broker, data:credential]
     description: 'If this asset''s credentials were compromised, no inventory exists that could identify and rotate every consumer of them without an improvised discovery effort during the response itself.'
     impact: 'If this risk remains unmitigated, a credential that is missed during rotation, because it was never inventoried, gives an adversary a way back in after the incident is declared contained.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
@@ -2352,7 +2728,7 @@ custom_risk_definitions:
       Record the findings, and update the plan before the next ATO renewal.
     references: NIST SP 800-53 IR-3 (Incident Response Testing); NIST SP 800-61r2 (Computer Security Incident Handling Guide)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Medium. As a program fact, the finding is raised once, against the system rather than any one asset, and its likelihood stays at the baseline, since no one asset''s attractiveness or exposure changes it. Impact then steps on the highest availability rating among the in-scope assets, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Once the condition is confirmed, the finding is High for a mission-essential or mission-critical system whose incident response plan has not been exercised within the current ATO period.'
-    false_positives: 'An in-scope asset is tagged ir:plan-tested, which confirms that a tabletop or live-fire incident response exercise covering this system has been conducted within the current ATO period.'
+    false_positives: 'Dispose of this finding through risk_tracking, under the bare category ID, logging it as mitigated once it is confirmed that a tabletop or live-fire incident response exercise covering this system has been conducted within the current ATO period.'
     function: operations
     stride: denial-of-service
     cwe: 1008
@@ -2380,7 +2756,7 @@ custom_risk_definitions:
       first-time scramble.
     references: DFARS 252.204-7012 (Safeguarding Covered Defense Information and Cyber Incident Reporting); NIST SP 800-53 IR-6 (Incident Reporting); NIST SP 800-171
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at Medium. As a program fact, the finding is raised once, against the system rather than any one asset, and its likelihood stays at the baseline, since no one asset''s attractiveness or exposure changes it. Impact then steps on the highest availability rating among the in-scope assets, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Once the condition is confirmed, the finding is High for a mission-essential or mission-critical system that is covered by a DFARS 252.204-7012 clause and has no documented reporting procedure or owner.'
-    false_positives: 'An in-scope asset is tagged ir:breach-notification-procedure-documented, which confirms two things: (1) a documented reporting procedure identifies the contract-mandated timeline and the responsible party, and (2) the procedure has been rehearsed.'
+    false_positives: 'Dispose of this finding through risk_tracking, under the bare category ID, logging it as mitigated once two things are confirmed: (1) a documented reporting procedure identifies the contract-mandated timeline and the responsible party, and (2) the procedure has been rehearsed.'
     function: operations
     stride: denial-of-service
     cwe: 1059
@@ -2405,7 +2781,7 @@ custom_risk_definitions:
       performs containment, so that evidence handling is not improvised under pressure.
     references: NIST SP 800-53 IR-4 (Incident Handling); NIST SP 800-86 (Guide to Integrating Forensic Techniques into Incident Response)
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at Low. As a program fact, the finding is raised once, against the system rather than any one asset, and its likelihood stays at the baseline, since no one asset''s attractiveness or exposure changes it. Impact then steps on the highest integrity rating among the in-scope assets, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Once the condition is confirmed, the finding is High for a mission-essential or mission-critical system with no documented forensic evidence-handling procedure.'
-    false_positives: 'An in-scope asset is tagged ir:evidence-handling-documented, which confirms that a documented forensic evidence-handling procedure (covering acquisition, the custody log, storage, and transfer) exists and names a responsible role.'
+    false_positives: 'Dispose of this finding through risk_tracking, under the bare category ID, logging it as mitigated once it is confirmed that a documented forensic evidence-handling procedure (covering acquisition, the custody log, storage, and transfer) exists and names a responsible role.'
     function: operations
     stride: repudiation
     cwe: 1059
@@ -2421,6 +2797,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Backup Integrity Risk
+        tags: [ops:requires-backup]
     description: 'The asset is flagged as requiring backup for DR and COOP. However, the backups'' integrity, encryption, access control, and recovery testing have not been verified.'
     impact: 'If this risk remains unmitigated, a ransomware attack or an infrastructure failure can result in permanent data loss, because the backups'' actual recoverability was never confirmed.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
@@ -2453,6 +2832,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Backup Admin Separation Risk
+        tags: [ops:requires-backup]
     description: 'Either (1) backup platform administrators share an identity with production administrators, or (2) destructive backup operations are not protected by dual authorization.'
     impact: 'If this risk remains unmitigated, a single compromised production admin account can delete the very backups meant to recover from that compromise.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
@@ -2481,6 +2863,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Backup Immutability Risk
+        tags: [ops:requires-backup]
     description: 'The backup store uses a retention lock that a sufficiently privileged account can shorten or remove. In other words, it is not a compliance-mode lock, which no account can alter before the retention period expires.'
     impact: 'If this risk remains unmitigated, a privileged account, including one obtained by an attacker, can delete backups within the stated retention window.'
     cheat_sheet: https://www.cisa.gov/stopransomware/ransomware-guide
@@ -2506,6 +2891,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: low
     finding_class: control-not-evidenced
+    triggers:
+      - title: Backup Key Rotation Risk
+        tags: [ops:requires-backup]
     description: 'This asset''s backup encryption keys have no documented rotation cadence tied to the longest retention period of any backup copy.'
     impact: 'If this risk remains unmitigated, a key that is rotated without regard to retention leaves older backups permanently undecryptable. Furthermore, the problem stays invisible until someone attempts a restore from those backups.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html
@@ -2530,6 +2918,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: RTO/RPO Gap Risk
+        tags: [ops:requires-backup]
     description: 'This asset has no documented RTO and RPO derived from its criticality tier, or its declared figures have never been validated against an actual restore test.'
     impact: 'If this risk remains unmitigated, an actual incident reveals the asset''s true recovery time and data-loss window for the first time, when the gap can no longer be closed quietly.'
     cheat_sheet: https://www.cisa.gov/stopransomware/ransomware-guide
@@ -2557,6 +2948,9 @@ custom_risk_definitions:
     baseline_likelihood: possible
     baseline_impact: medium
     finding_class: control-not-evidenced
+    triggers:
+      - title: Untested Restore Risk
+        tags: [ops:requires-backup]
     description: 'Backups for this asset pass integrity checks. However, no one has actually performed a restoration using only the written procedure, rather than institutional knowledge.'
     impact: 'If this risk remains unmitigated, an incomplete or outdated restoration procedure is discovered during an actual incident, which is the worst possible time to discover it.'
     cheat_sheet: https://www.cisa.gov/stopransomware/ransomware-guide
@@ -2584,6 +2978,9 @@ custom_risk_definitions:
     baseline_likelihood: unlikely
     baseline_impact: high
     finding_class: control-not-evidenced
+    triggers:
+      - title: SaaS Backup Gap Risk
+        tags: [ops:vendor-hosted-service]
     description: 'This asset is a SaaS tenant or a vendor-hosted service that the enterprise backup platform cannot enroll, and no export job routes its data into enterprise-controlled storage.'
     impact: 'If this risk remains unmitigated, the asset has no recovery path at all if the vendor tenant is deleted, compromised, or becomes unavailable.'
     cheat_sheet: https://www.cisa.gov/stopransomware/ransomware-guide
@@ -2599,7 +2996,7 @@ custom_risk_definitions:
       survive a compromise or deletion of the tenant.
     references: NIST SP 800-53 CP-9 (Information System Backup); NIST SP 800-53 SA-9 (External System Services)
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at High. Impact then steps on the asset''s availability rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any SaaS or vendor-hosted asset with no independent, enterprise-controlled backup export configured.'
-    false_positives: 'The asset is tagged ops:saas-export-configured, which confirms that a native or purpose-built export job routes its data into enterprise-controlled backup storage on a recurring schedule, independent of the vendor''s own in-tenant retention.'
+    false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that a native or purpose-built export job routes its data into enterprise-controlled backup storage on a recurring schedule, independent of the vendor''s own in-tenant retention.'
     function: operations
     stride: denial-of-service
     cwe: 1008
@@ -2615,6 +3012,9 @@ custom_risk_definitions:
     baseline_likelihood: likely
     baseline_impact: medium
     finding_class: weakness-shown
+    triggers:
+      - title: EOL Component Waiver
+        tags: [exception:eol-component]
     description: 'A software component within the ATO boundary has reached end of life, and its vendor no longer provides security patches for it.'
     impact: 'If this risk remains unmitigated, the component accumulates unpatched CVEs indefinitely. Thus, any newly discovered vulnerability in it is effectively a zero-day for as long as it remains in the boundary.'
     asvs: V15 - Secure Coding and Architecture

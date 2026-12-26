@@ -354,5 +354,20 @@ class FindingClasses(unittest.TestCase):
         self.assertEqual([c["slug"] for c in unclassified], ["u"])
 
 
+class BackgroundEdges(unittest.TestCase):
+    def test_a_telemetry_link_is_background_unless_it_is_also_a_mission_flow(self):
+        dfd = report.dfd
+        self.assertTrue(dfd.is_background_edge({"telemetry"}))
+        self.assertTrue(dfd.is_background_edge({"telemetry", "network"}))
+        self.assertFalse(dfd.is_background_edge({"telemetry", "mission"}))
+        self.assertFalse(dfd.is_background_edge({"identity"}))
+
+    def test_a_path_telemetry_tag_makes_a_business_link_background(self):
+        dfd = report.dfd
+        categories = dfd.classify_edge("A", "B", path_tags_by_pair={("A", "B"): {"telemetry"}})
+        self.assertTrue(dfd.is_background_edge(categories))
+        self.assertFalse(dfd.is_background_edge(dfd.classify_edge("A", "C")))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,835 @@
+# ==============================================================================
+# MISSION ASSISTANT: 05-tech-assets.yml
+# The assistant's components, and the external systems they call.
+# ==============================================================================
+
+technical_assets:
+  Mission User Browser:
+    id: mission-user-browser
+    description: A mission user's browser on a managed workstation.
+    type: external-entity
+    usage: business
+    used_as_client_by_human: true
+    out_of_scope: true
+    justification_out_of_scope: The workstation is managed and authorized by the enterprise, not this
+      system.
+    size: component
+    technology: browser
+    tags:
+    - icon:human-web
+    internet: false
+    machine: physical
+    encryption: none
+    owner: External owner
+    confidentiality: confidential
+    integrity: operational
+    availability: operational
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - prompts-and-responses
+    - user-session-tokens
+    data_assets_stored: []
+    data_formats_accepted:
+    - json
+    communication_links:
+      Use Assistant:
+        target: chat-ui
+        description: The user signs in and exchanges prompts and answers.
+        protocol: https
+        authentication: session-id
+        authorization: end-user-identity-propagation
+        tags:
+        - path:mission
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - prompts-and-responses
+        - user-session-tokens
+        data_assets_received:
+        - prompts-and-responses
+  Chat UI:
+    id: chat-ui
+    description: >-
+      The web front end where users write prompts and read answers that inform their decisions.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: ''
+    size: service
+    technology: web-application
+    tags:
+    - ai:user-prompt-input
+    - ai:decision-support-output
+    - feature:oauth-oidc-provider
+    - net:tls-terminator
+    - icon:open-webui
+    internet: false
+    machine: container
+    encryption: none
+    owner: Mission Assistant Team
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: true
+    data_assets_processed:
+    - prompts-and-responses
+    - user-session-tokens
+    - ai-telemetry
+    data_assets_stored: []
+    data_formats_accepted:
+    - json
+    communication_links:
+      Sign In:
+        target: entra-id
+        description: OIDC sign-in and token validation.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags:
+        - path:identity
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - user-session-tokens
+        data_assets_received:
+        - user-session-tokens
+      Send Prompt:
+        target: agent-orchestrator
+        description: Forwards the user's prompt with the user's identity.
+        protocol: https
+        authentication: token
+        authorization: end-user-identity-propagation
+        tags:
+        - path:mission
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - prompts-and-responses
+        - user-session-tokens
+        data_assets_received:
+        - prompts-and-responses
+      Emit Traces:
+        target: ai-observability
+        description: Sends sign-in and request traces.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags:
+        - path:telemetry
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: devops
+        data_assets_sent:
+        - ai-telemetry
+        data_assets_received: []
+  Entra ID:
+    id: entra-id
+    description: The enterprise identity provider.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: Operated by Microsoft and governed by the enterprise identity team.
+    size: system
+    technology: identity-provider
+    tags:
+    - icon:azure-entra-id
+    internet: false
+    machine: serverless
+    encryption: none
+    owner: External owner
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: critical
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - user-session-tokens
+    data_assets_stored: []
+    data_formats_accepted:
+    - json
+    communication_links: {}
+  Agent Orchestrator:
+    id: agent-orchestrator
+    description: >-
+      The agent that plans each request, calls the model, retrieves context, and invokes tools.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: ''
+    size: service
+    technology: ai-agent-orchestrator
+    tags:
+    - ai:skills-enabled
+    - ai:code-execution
+    - mgmt:workload-identity-assigned
+    internet: false
+    machine: container
+    encryption: none
+    owner: Mission Assistant Team
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: true
+    data_assets_processed:
+    - prompts-and-responses
+    - knowledge-corpus
+    - agent-memory-records
+    - tool-requests-and-results
+    - user-session-tokens
+    data_assets_stored: []
+    data_formats_accepted:
+    - json
+    communication_links:
+      Screen Content:
+        target: guardrails
+        description: Screens prompts, retrieved content, and answers.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - prompts-and-responses
+        data_assets_received:
+        - prompts-and-responses
+      Call Model:
+        target: ai-gateway
+        description: Sends the assembled prompt and receives the completion.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - prompts-and-responses
+        data_assets_received:
+        - prompts-and-responses
+      Retrieve Context:
+        target: rag-pipeline
+        description: Fetches passages relevant to the prompt.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: true
+        usage: business
+        data_assets_sent:
+        - prompts-and-responses
+        data_assets_received:
+        - knowledge-corpus
+      Invoke Internal Tools:
+        target: tool-server
+        description: Calls the team's own tools, which can change tickets.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - tool-requests-and-results
+        data_assets_received:
+        - tool-requests-and-results
+      Invoke Vendor Tools:
+        target: vendor-tool-server
+        description: Calls a vendor's search tools and reads their results.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: true
+        usage: business
+        data_assets_sent:
+        - tool-requests-and-results
+        data_assets_received:
+        - tool-requests-and-results
+      Read and Write Memory:
+        target: agent-memory-store
+        description: Loads and saves conversation memory.
+        protocol: sql-access-protocol-encrypted
+        authentication: credentials
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - agent-memory-records
+        data_assets_received:
+        - agent-memory-records
+      Emit Traces:
+        target: ai-observability
+        description: Sends prompt, response, and tool-call traces.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags:
+        - path:telemetry
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: devops
+        data_assets_sent:
+        - ai-telemetry
+        data_assets_received: []
+  Guardrails:
+    id: guardrails
+    description: A screening service for prompt injection and unsafe content.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: ''
+    size: service
+    technology: ai-guardrails
+    tags: []
+    internet: false
+    machine: container
+    encryption: none
+    owner: Mission Assistant Team
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - prompts-and-responses
+    - ai-telemetry
+    data_assets_stored: []
+    data_formats_accepted:
+    - json
+    communication_links:
+      Emit Traces:
+        target: ai-observability
+        description: Sends screening decisions and the content they applied to.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags:
+        - path:telemetry
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: devops
+        data_assets_sent:
+        - ai-telemetry
+        data_assets_received: []
+  AI Gateway:
+    id: ai-gateway
+    description: >-
+      The model gateway that holds the model keys, applies quotas, and routes requests.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: ''
+    size: service
+    technology: ai-gateway
+    tags:
+    - ai:third-party-model-api
+    - sec:secrets-broker
+    - net:egress-path
+    - icon:litellm
+    internet: false
+    machine: container
+    encryption: none
+    owner: Mission Assistant Team
+    confidentiality: strictly-confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - prompts-and-responses
+    - model-api-credentials
+    data_assets_stored:
+    - model-api-credentials
+    data_formats_accepted:
+    - json
+    communication_links:
+      Model Inference:
+        target: model-endpoint
+        description: Sends prompts to the hosted model.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - prompts-and-responses
+        - model-api-credentials
+        data_assets_received:
+        - prompts-and-responses
+      Emit Usage Traces:
+        target: ai-observability
+        description: Sends request and usage traces.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags:
+        - path:telemetry
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: devops
+        data_assets_sent:
+        - ai-telemetry
+        data_assets_received: []
+  Model Endpoint:
+    id: model-endpoint
+    description: >-
+      The vendor-hosted foundation model, consumed as a managed service in the authorized cloud.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: ''
+    size: system
+    technology: ai-llm-endpoint
+    tags:
+    - icon:azure-openai
+    internet: false
+    machine: serverless
+    encryption: none
+    owner: Mission Assistant Team
+    confidentiality: confidential
+    integrity: important
+    availability: important
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - prompts-and-responses
+    data_assets_stored: []
+    data_formats_accepted:
+    - json
+    communication_links: {}
+  RAG Pipeline:
+    id: rag-pipeline
+    description: Embeds the question, searches the vector store, and returns ranked passages.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: ''
+    size: service
+    technology: ai-rag-pipeline
+    tags: []
+    internet: false
+    machine: container
+    encryption: none
+    owner: Mission Assistant Team
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: true
+    data_assets_processed:
+    - prompts-and-responses
+    - knowledge-corpus
+    - document-embeddings
+    - ai-telemetry
+    data_assets_stored: []
+    data_formats_accepted:
+    - json
+    communication_links:
+      Search Vectors:
+        target: vector-store
+        description: Similarity search over the document embeddings.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: true
+        usage: business
+        data_assets_sent:
+        - prompts-and-responses
+        data_assets_received:
+        - document-embeddings
+        - knowledge-corpus
+      Emit Traces:
+        target: ai-observability
+        description: Sends retrieval traces, with the query and the passages returned.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags:
+        - path:telemetry
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: devops
+        data_assets_sent:
+        - ai-telemetry
+        data_assets_received: []
+  RAG Ingest Pipeline:
+    id: rag-ingest-pipeline
+    description: >-
+      Pulls documents from the program repository, chunks and embeds them, and writes the index.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: ''
+    size: service
+    technology: ai-rag-ingest-pipeline
+    tags:
+    - data:external-feed-ingest
+    internet: false
+    machine: container
+    encryption: none
+    owner: Mission Assistant Team
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: true
+    data_assets_processed:
+    - knowledge-corpus
+    - document-embeddings
+    - ai-telemetry
+    data_assets_stored: []
+    data_formats_accepted:
+    - file
+    - json
+    communication_links:
+      Pull Documents:
+        target: document-repository
+        description: Reads new and changed documents.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: true
+        usage: business
+        data_assets_sent: []
+        data_assets_received:
+        - knowledge-corpus
+      Write Index:
+        target: vector-store
+        description: Writes embeddings and text chunks.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - document-embeddings
+        - knowledge-corpus
+        data_assets_received: []
+      Emit Traces:
+        target: ai-observability
+        description: Sends ingest run traces.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags:
+        - path:telemetry
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: devops
+        data_assets_sent:
+        - ai-telemetry
+        data_assets_received: []
+  Vector Store:
+    id: vector-store
+    description: The vector database that holds the embeddings and source chunks.
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: ''
+    size: service
+    technology: ai-vector-store
+    tags:
+    - ops:requires-backup
+    - zone:restricted
+    - icon:qdrant
+    internet: false
+    machine: container
+    encryption: transparent
+    owner: Mission Assistant Team
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - document-embeddings
+    - knowledge-corpus
+    data_assets_stored:
+    - document-embeddings
+    - knowledge-corpus
+    data_formats_accepted:
+    - json
+    communication_links: {}
+  Agent Memory Store:
+    id: agent-memory-store
+    description: The database that keeps the agent's memory across sessions.
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: ''
+    size: service
+    technology: database
+    tags:
+    - ai:agent-memory
+    - ops:requires-backup
+    - zone:restricted
+    - icon:postgresql
+    internet: false
+    machine: container
+    encryption: transparent
+    owner: Mission Assistant Team
+    confidentiality: confidential
+    integrity: critical
+    availability: operational
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - agent-memory-records
+    data_assets_stored:
+    - agent-memory-records
+    data_formats_accepted:
+    - json
+    communication_links: {}
+  Tool Server:
+    id: tool-server
+    description: >-
+      The team's Model Context Protocol server, which exposes ticketing tools to the agent.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: ''
+    size: service
+    technology: ai-tool-server
+    tags:
+    - net:external-api-consumer
+    - icon:mcp
+    internet: false
+    machine: container
+    encryption: none
+    owner: Mission Assistant Team
+    confidentiality: restricted
+    integrity: critical
+    availability: important
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: true
+    data_assets_processed:
+    - tool-requests-and-results
+    - ai-telemetry
+    data_assets_stored: []
+    data_formats_accepted:
+    - json
+    communication_links:
+      Update Tickets:
+        target: ticketing-system
+        description: Creates and updates tickets on the agent's behalf.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags: []
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: business
+        data_assets_sent:
+        - tool-requests-and-results
+        data_assets_received:
+        - tool-requests-and-results
+      Emit Traces:
+        target: ai-observability
+        description: Sends tool-call traces.
+        protocol: https
+        authentication: token
+        authorization: technical-user
+        tags:
+        - path:telemetry
+        vpn: false
+        ip_filtered: false
+        readonly: false
+        usage: devops
+        data_assets_sent:
+        - ai-telemetry
+        data_assets_received: []
+  Vendor Tool Server:
+    id: vendor-tool-server
+    description: A vendor-operated Model Context Protocol server that offers search tools.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: Operated by the vendor under its own authorization.
+    size: system
+    technology: ai-tool-server
+    tags:
+    - icon:mcp
+    internet: true
+    machine: virtual
+    encryption: none
+    owner: External owner
+    confidentiality: restricted
+    integrity: important
+    availability: operational
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - tool-requests-and-results
+    data_assets_stored: []
+    data_formats_accepted:
+    - json
+    communication_links: {}
+  Ticketing System:
+    id: ticketing-system
+    description: The program's ticketing system.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: A separately authorized program system.
+    size: system
+    technology: web-application
+    tags:
+    - icon:jira
+    internet: false
+    machine: virtual
+    encryption: none
+    owner: External owner
+    confidentiality: restricted
+    integrity: critical
+    availability: important
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - tool-requests-and-results
+    data_assets_stored:
+    - tool-requests-and-results
+    data_formats_accepted:
+    - json
+    communication_links: {}
+  Document Repository:
+    id: document-repository
+    description: The program document repository that the corpus is drawn from.
+    type: datastore
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: true
+    justification_out_of_scope: A separately authorized program system.
+    size: system
+    technology: file-server
+    tags: []
+    internet: false
+    machine: virtual
+    encryption: none
+    owner: External owner
+    confidentiality: confidential
+    integrity: critical
+    availability: important
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - knowledge-corpus
+    data_assets_stored:
+    - knowledge-corpus
+    data_formats_accepted:
+    - file
+    communication_links: {}
+  AI Observability:
+    id: ai-observability
+    description: The tracing and evaluation store for prompts, responses, and tool calls.
+    type: process
+    usage: business
+    used_as_client_by_human: false
+    out_of_scope: false
+    justification_out_of_scope: ''
+    size: service
+    technology: ai-observability-stack
+    tags:
+    - zone:restricted
+    - icon:grafana
+    internet: false
+    machine: container
+    encryption: transparent
+    owner: Mission Assistant Team
+    confidentiality: confidential
+    integrity: operational
+    availability: operational
+    justification_cia_rating: Rated for the highest data it handles and for its role in the assistant.
+    multi_tenant: false
+    redundant: false
+    custom_developed_parts: false
+    data_assets_processed:
+    - ai-telemetry
+    data_assets_stored:
+    - ai-telemetry
+    data_formats_accepted:
+    - json
+    communication_links: {}

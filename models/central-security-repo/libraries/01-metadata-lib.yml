@@ -499,6 +499,9 @@ categories:
           - option: "Container images the team builds"
             fields:
               - "a container-registry asset, and links from the pipeline to it"
+          - option: "AI coding agent with access to source or build"
+            fields:
+              - "an ai-coding-agent asset, with a link to each repository, pipeline, or registry it reaches, and readonly: true where it cannot write"
           - "Commercial or open-source software only"
         affects: "The supply-chain findings, such as code backdooring, unchecked deployment, and missing build infrastructure"
         scoping: >
@@ -573,10 +576,12 @@ categories:
       - ai:agent-memory
       - technology:ai-multi-agent-gateway
       - technology:ai-tool-server
+      - technology:ai-coding-agent
       - technology:ai-gateway
       - technology:ai-vector-store
       - ai:code-execution
       - ai:skills-enabled
+      - ai:computer-use
       - ai:human-labeling
       - ai:endpoint-assistant
 
@@ -627,6 +632,8 @@ categories:
             tags: [ai:code-execution]
           - option: "Agent skills"
             tags: [ai:skills-enabled]
+          - option: "Browser or desktop operated by the agent"
+            tags: [ai:computer-use]
           - "Source citation in output"
           - "None"
         affects: "AISVS C7.4, C8, C9, C10"

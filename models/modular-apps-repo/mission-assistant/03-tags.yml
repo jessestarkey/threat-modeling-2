@@ -1,0 +1,46 @@
+# ==============================================================================
+# MISSION ASSISTANT: 03-tags.yml
+# The tags this model uses, each documented in 03-tags-lib.yml.
+# ==============================================================================
+
+tags_available:
+- ai:agent-memory
+- ai:code-execution
+- ai:decision-support-output
+- ai:skills-enabled
+- ai:third-party-model-api
+- ai:user-prompt-input
+- auth:human
+- auth:npe
+- data:credential
+- data:external-feed-ingest
+- data:payload
+- feature:oauth-oidc-provider
+- icon:azure-entra-id
+- icon:azure-management-groups
+- icon:azure-openai
+- icon:azure-private-link
+- icon:azure-subnet
+- icon:azure-subscription
+- icon:azure-vnet
+- icon:grafana
+- icon:human-web
+- icon:jira
+- icon:k8s-namespace
+- icon:litellm
+- icon:mcp
+- icon:open-webui
+- icon:postgresql
+- icon:qdrant
+- mgmt:csp-managed
+- mgmt:workload-identity-assigned
+- net:egress-path
+- net:external-api-consumer
+- net:tls-terminator
+- ops:requires-backup
+- path:identity
+- path:mission
+- path:telemetry
+- scope:ato-boundary
+- sec:secrets-broker
+- zone:restricted

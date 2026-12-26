@@ -40,7 +40,7 @@ Severity through one shared formula.
 
 | | Built-in rules | Script rules | Custom engine |
 |---|---|---|---|
-| What they are | Threagile's 42 compiled Go rules, in the fork. Seven are model-authoring checks, so 35 are cataloged as threats. | 62 YAML rules in the fork's scripting language, mostly IL5-specific (AI, CDS, container and VM hardening, mission systems) | 86 categories in `09-custom-risks-lib.yml`, injected by `inject_risks.py` |
+| What they are | Threagile's 42 compiled Go rules, in the fork. Seven are model-authoring checks, so 35 are cataloged as threats. | 65 YAML rules in the fork's scripting language, mostly IL5-specific (AI, CDS, container and VM hardening, mission systems) | 89 categories in `09-custom-risks-lib.yml`, injected by `inject_risks.py` |
 | Where they run | Inside the Threagile binary | Inside the Threagile binary | Before Threagile runs, as preprocessing |
 | Baseline | Set in each rule's code | Stated once in each rule's YAML | `baseline_likelihood` and `baseline_impact` on each category |
 | Likelihood steps | RAA step, internet step, rule-specific steps | The same | The same |
@@ -291,13 +291,24 @@ Malicious Code chapters for that reason, since their requirements were either ou
 verifiable in an application. Those rules rely on their NIST SP 800-53 or other references instead,
 and the report omits an empty line.
 
-**Custom engine.** `inject_risks.py` matches each technical asset's tags against its categories
+**Custom engine.** `inject_risks.py` matches each technical asset against its categories
 and writes each match into the model's `custom_risk_categories`, with Likelihood, Impact, and
-Severity computed for that asset. Each category's baseline is grounded in CWE's "Likelihood of
-Exploit" or the matching OWASP Top 10 entry where a real mapping exists, and in expert judgment
-where none does. The baseline carries most of the signal, while the steps are small and bounded.
-Some categories also take a one-level rule-specific step from a model fact, such as a guardrail
-on a prompt-injection asset's request path.
+Severity computed for that asset. A category that a tag alone decides states its trigger tags in
+its `triggers` list in `09-custom-risks-lib.yml`, while a category that reads a native field, a
+link, or a trust boundary is a branch in the engine. Each category's baseline is grounded in CWE's
+"Likelihood of Exploit" or the matching OWASP Top 10 entry where a real mapping exists, and in
+expert judgment where none does. The baseline carries most of the signal, while the steps are small
+and bounded. Some categories also take a one-level rule-specific step from a model fact, such as a
+guardrail on a prompt-injection asset's request path.
+
+**No tag stops a finding.** A tag records what an asset is or does, and no tag records that a
+control is in place. A custom finding therefore stays open until a reviewer disposes of it in
+`risk_tracking`, as mitigated where the control is confirmed, which is the same route the script
+rules use. On one hand, a tag that confirms a control keeps a first report shorter. On the other
+hand, such a tag carries no justification, ticket, reviewer, or date, it never expires, and the
+finding it stops leaves no trace in the report. Thus, the framework keeps one mechanism, and a
+confirmed control appears under Closed Risks with its evidence. A wildcard entry (see
+`08-risk-tracking-lib.yml`) covers a control that holds for every asset.
 
 ## Why the layers stay separate
 
@@ -611,7 +622,7 @@ V6.2 (Password Security) remains in scope for that account.
 | The fork's shared scoring | `jessestarkey/threagile`: `pkg/types/risk_scoring.go` for the RAA thresholds, CIA steps, and clamping, `pkg/types/model.go`'s `CalculateSeverity()` for the severity thresholds, and the likelihood and impact types for the weights |
 | Built-in rules | The fork's `pkg/risks/builtin/helpers.go` for `computeLikelihood()` and the impact helpers, and each `pkg/risks/builtin/*_rule.go` for that rule's baseline, steps, and detection logic |
 | Built-in report text | `models/central-security-repo/libraries/10-threagile-builtin-risks-lib.yml` |
-| Script rules | The fork's `pkg/risks/scripts/*.yaml` (62 files), with the scoring functions in `pkg/risks/script/common/built-in-scoring.go` |
+| Script rules | The fork's `pkg/risks/scripts/*.yaml` (65 files), with the scoring functions in `pkg/risks/script/common/built-in-scoring.go` |
 | The condensed, report-facing version of this document | The Risk Methodology section of `report.html.jinja` and `report.md.jinja` in `models/central-security-repo/core-policies/templates/` |
 
 ## Keeping this in sync
@@ -630,6 +641,12 @@ generated from library 09, library 10, and the fork's Go and script rules by
 `build_rule_reference.py`. After a change to any rule's text, rerun the script.
 `test_rule_reference.py` fails until the document matches, although it runs only where the fork is
 checked out next to this repository, so CI skips it.
+
+Finally, the rules' MITRE ATLAS citations are checked against the latest ATLAS release by
+`check_atlas_citations.py`, which the `atlas-citation-check.yml` workflow runs monthly. The check
+fails when (1) a cited ID was retired, (2) a cited name changed, or (3) the release adds techniques
+that nobody has reviewed. After a review, update the citations, and set `ATLAS_RELEASE` in the
+script and the note in the Threat Catalog to the release reviewed.
 
 Beyond those, nothing ties this document to the code. Thus, when a threshold, weight, or the
 severity matrix changes, update the number here, and update the reasoning if the change reflects
@@ -691,6 +708,7 @@ catalog's appendix, with the rule's other justifications.
 | Extension (script) | `ai-adversarial-evasion` | G | Possible / Medium | Possible / High → Elevated |
 | Extension (script) | `ai-agent-identity-privilege-abuse` | W | Likely / Medium | Likely / High → High |
 | Extension (script) | `ai-cascading-agent-failures` | W | Possible / Medium | Possible / Medium → Elevated |
+| Extension (script) | `ai-coding-agent-delivery-write-access` | G | Possible / High | Possible / Very High → High |
 | Extension (script) | `ai-content-provenance-tampering` | G | Likely / Medium | Likely / High → High |
 | Extension (script) | `ai-cross-context-bleed` | W | Possible / Medium | Possible / High → Elevated |
 | Extension (script) | `ai-excessive-agency-tool-misuse` | W | Likely / Medium | Likely / High → High |
@@ -704,9 +722,11 @@ catalog's appendix, with the rule's other justifications.
 | Extension (script) | `ai-retrieval-resilience-gap` | G | Unlikely / Low | Unlikely / Medium → Medium |
 | Extension (script) | `ai-security-tooling-compromise` | G | Unlikely / High | Unlikely / Very High → Elevated |
 | Extension (script) | `ai-sensitive-information-disclosure` | W | Likely / Medium | Likely / High → High |
+| Extension (script) | `ai-shared-accelerator-isolation` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Extension (script) | `ai-supply-chain-compromise` | G | Possible / High | Possible / Very High → High |
 | Extension (script) | `ai-synthetic-data-leakage` | W | Possible / Low | Possible / Medium → Elevated |
 | Extension (script) | `ai-telemetry-prompt-log-leakage` | G | Likely / Medium | Likely / High → High |
+| Extension (script) | `ai-third-party-tool-server-trust` | G | Possible / Medium | Possible / High → Elevated |
 | Extension (script) | `ai-training-data-model-poisoning` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Extension (script) | `ai-unbounded-consumption` | W | Likely / Medium | Likely / Medium → Elevated |
 | Extension (script) | `ai-unsafe-nl-data-gateway` | W | Possible / Medium | Possible / High → Elevated |
@@ -750,7 +770,9 @@ catalog's appendix, with the rule's other justifications.
 | Extension (script) | `untrusted-container-image` | G | Likely / Medium | Likely / High → High |
 | Extension (script) | `vulnerability-scanner-credential-exposure` | G | Possible / High | Possible / Very High → High |
 | Extension (script) | `vulnerable-outdated-dependency` | G | Likely / Medium | Likely / High → High |
+| Organization-specific | `ai-agent-exfiltration-path` | W | Likely / High | Likely / Very High → High |
 | Organization-specific | `ai-agent-memory-poisoning` | G | Possible / Medium | Possible / High → Elevated |
+| Organization-specific | `ai-computer-use-agent-hijack` | W | Likely / High | Likely / Very High → High |
 | Organization-specific | `ai-direct-prompt-injection` | W | Very Likely / Medium | Very Likely / High → High |
 | Organization-specific | `ai-endpoint-assistant-overreach` | G | Unlikely / Low | Unlikely / Medium → Medium |
 | Organization-specific | `ai-indirect-prompt-injection` | W | Very Likely / Medium | Very Likely / High → High |
@@ -799,6 +821,7 @@ catalog's appendix, with the rule's other justifications.
 | Organization-specific | `media-downgrade-procedure-gap` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Organization-specific | `missing-data-provenance-chain` | G | Possible / Low | Possible / Medium → Elevated |
 | Organization-specific | `missing-data-rights-management` | G | Likely / Low | Likely / Medium → Elevated |
+| Organization-specific | `missing-pqc-migration-plan` | G | Unlikely / Medium | Unlikely / High → Medium |
 | Organization-specific | `missing-privacy-impact-assessment` | G | Possible / Low | Possible / Medium → Elevated |
 | Organization-specific | `missing-token-binding` | G | Likely / Medium | Likely / High → High |
 | Organization-specific | `network-ids-blind-spot` | G | Possible / Low | Possible / Medium → Elevated |

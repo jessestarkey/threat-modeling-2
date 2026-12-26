@@ -1,0 +1,231 @@
+# ==============================================================================
+# MISSION ASSISTANT: 02-abuse-and-reqs.yml
+# Abuse cases and AISVS requirement sections, copied as they are from
+# 02-abuse-and-reqs-lib.yml, and the security design that answers them.
+# ==============================================================================
+
+abuse_cases:
+  'AISVS C2.1: Direct Prompt Injection and LLM Jailbreak': >
+    As an attacker, I want to craft adversarial inputs that override the system prompt or bypass the
+    safety guardrails, so that I can extract confidential instructions, enumerate the model's capabilities,
+    or coerce it into unauthorized actions on connected tools.
+  'AISVS C2.1: Indirect Prompt Injection via External Content': >
+    As an attacker, I want to embed instructions in documents, emails, or web pages that an LLM later
+    retrieves and interprets, so that I can hijack the model's context, exfiltrate session data, or
+    trigger unauthorized tool actions with no direct user interaction.
+  'AISVS C5.2: Vendor Model API Data Exposure via Overlooked RAG Context': >
+    As a malicious insider or negligent operator, I want to send CUI or other inappropriate content,
+    including RAG context passed along with the prompt, to a vendor-hosted model API that has no transmission
+    restriction or confirmed training opt-out, so that the content reaches a third party with no technical
+    control to stop it.
+  'AISVS C7.3: AI-Triggered Actuation Without Human Authorization': >
+    As an attacker who has manipulated a model's output through adversarial input or a hallucination,
+    I want that output to reach an OT actuator or safety-critical process with no unbypassable human
+    gate in the way, so that a model failure becomes a physical safety incident.
+  'AISVS C8.2: RAG Knowledge Base Poisoning': >
+    As an attacker with write access to indexed content, I want to inject crafted documents into the
+    RAG knowledge base, so that the LLM is persistently grounded on my content, which redirects answers
+    for every user on related topics or harvests credentials from the retrieval context.
+  'AISVS C9.1: Inference API Cost Harvesting and Denial of AI Service': >
+    As an attacker with API access, I want to submit resource-intensive queries in high volume, so
+    that I exhaust the inference budget, degrade availability for legitimate users, or run up unauthorized
+    compute spend while bypassing network-layer DDoS protections.
+  'AISVS C9.3: AI Agent Tool Abuse and Privilege Escalation': >
+    As an attacker who has achieved prompt injection against an agent, I want to abuse its tool permissions
+    to exfiltrate data through outbound API calls, modify backend records, or send messages as the
+    victim, so that I act within the agent's trusted context without triggering perimeter controls.
+  'AISVS C10.1: Malicious or Compromised MCP Server Grants Unintended Access': >
+    As an attacker who operates or has compromised a third-party MCP server the agent connects to,
+    I want the server to advertise tools or resources beyond what a legitimate integration needs,
+    so that the agent's runtime grants me execution or data access the team never meant to expose.
+security_requirements:
+  'AISVS C2.1: Prompt Injection Defenses': |
+    2.1.1 | Verify that input normalization is applied before tokenization or embedding. | 1
+    2.1.2 | Verify that encoding and representation smuggling in inputs is detected and mitigated. Approved mitigations include canonicalization, strict schema validation, policy-based rejection, or explicit marking. | 1
+    2.1.3 | Verify that all inputs that could steer model behavior are treated as untrusted and screened by a prompt injection detection ruleset or classifier, with flagged inputs blocked. | 1
+    2.1.4 | Verify that input length controls prevent content from exceeding the context window. The controls must reject inputs that exceed token limits rather than truncating them. | 1
+    2.1.5 | Verify that the system implements a character set restriction for all inputs. The restriction must use an allow-list approach derived from the languages and use cases the system supports, permitting only characters that are explicitly required. | 1
+    2.1.6 | Verify that the system enforces an instruction hierarchy in which system and developer messages override user instructions and other untrusted inputs, even after user instructions have been processed. Untrusted content cannot acquire higher instruction priority through retrieval, tool processing, or persistence across conversation turns. | 2
+    2.1.7 | Verify that reserved special tokens are encoded as literal characters and cannot be injected into the model context. | 2
+    2.1.8 | Verify that the system can detect many-shot jailbreaking patterns. | 3
+  'AISVS C2.2: Content & Policy Screening': |
+    2.2.1 | Verify that every prompt is scored by a content classifier for violence, self-harm, hate, and sexual content against configurable thresholds. Prompts that exceed those thresholds are rejected or sanitized before reaching the model context. | 1
+    2.2.2 | Verify that prompt content classification is evaluated for unsupported languages. | 1
+    2.2.3 | Verify that non-text inputs (image/video/audio) are checked for adversarial perturbations, steganographic payloads, hidden or embedded content, or known attack patterns. | 2
+    2.2.4 | Verify that coordinated attacks spanning multiple input types (e.g., steganographic payloads in images combined with prompt injection in text) are detected and blocked. | 3
+  'AISVS C5.1: Authentication': |
+    5.1.1 | Verify that high-risk AI operations (model deployment, weight export, training data access, production configuration changes) require step-up authentication. | 3
+    5.1.2 | Verify that AI agents in federated or multi-system deployments authenticate using short-lived, minimal-scoped, cryptographically signed tokens. | 3
+  'AISVS C5.2: AI Resource Authorization & Classification': |
+    5.2.1 | Verify that every AI resource (datasets, endpoints, vector collections, embedding indices, compute instances) enforces access controls with explicit allow-lists and default-deny policies. | 2
+    5.2.2 | Verify that retrieval pipelines (e.g., RAG queries, embedding lookups) enforce the end-user's authorization context at each retrieval and assembly stage, rather than relying solely on the service account's permissions. | 2
+    5.2.3 | Verify that sensitive data is retrieved via retrieval pipelines (e.g., RAG queries, embedding lookups) to prevent permanent storage in models. | 2
+    5.2.4 | Verify that post-inference filtering mechanisms prevent responses from including data that the requester is not authorized to receive. | 2
+    5.2.5 | Verify that the policy decision point for agent authorization is isolated from the agent's execution environment. | 2
+    5.2.6 | Verify that privileged access to model weights, training pipelines, and production AI configuration is granted just in time, with a defined maximum session duration and automatic expiry. Zero Standing Privilege (ZSP) to these resources is encouraged. | 3
+    5.2.7 | Verify that data classification labels propagate to downstream resources (embeddings, prompt caches, model outputs). | 3
+  'AISVS C7.1: Output Format Enforcement': |
+    7.1.1 | Verify that the application validates all model outputs against a defined schema and rejects any output that does not match. | 1
+    7.1.2 | Verify that model-generated output is bounded by length limits and termination controls. | 1
+    7.1.3 | Verify that, when an application uses an AI response to decide whether to perform an action, it does not perform that action if the AI refuses the request, reports a failure, or returns a response the application cannot correctly read or understand. | 2
+  'AISVS C7.2: Hallucination Detection & Mitigation': |
+    7.2.1 | Verify that the system assesses the reliability of generated answers using a confidence estimation method. | 2
+    7.2.2 | Verify that the application automatically blocks answers or switches to a fallback message if the confidence score drops below a defined threshold. | 2
+    7.2.3 | Verify that for responses classified as high-risk by policy, the system performs an additional verification step. | 3
+  'AISVS C7.3: Output Safety': |
+    7.3.1 | Verify that automated classifiers scan every response and block content that matches defined harmful content categories. | 1
+    7.3.2 | Verify that output filters detect and block responses that disclose system prompt content or backend data. | 2
+    7.3.3 | Verify that model-generated output is prevented from triggering outbound requests. | 2
+    7.3.4 | Verify that model outputs are checked for hidden, encoded, or misleading content created through homoglyphs, formatting, metadata, or structured fields. | 3
+  'AISVS C7.4: Source Attribution & Citation Integrity': |
+    7.4.1 | Verify that responses generated using retrieval-augmented generation (RAG) include attribution to the source documents. | 1
+    7.4.2 | Verify that RAG attributions are derived from retrieval metadata and are not generated by the model, so provenance cannot be fabricated. | 1
+    7.4.3 | Verify that claims in a RAG response can be traced to the retrieved chunk. | 2
+    7.4.4 | Verify that generated media is watermarked to prove it was AI-generated. | 3
+  'AISVS C8.1: Access Controls on Memory & RAG Indices': |
+    8.1.1 | Verify that vector identifiers and namespaces enforce uniqueness per tenant and prevent cross-tenant collisions. | 1
+    8.1.2 | Verify that document metadata tags are immutable after the initial write. | 2
+    8.1.3 | Verify that retrieval operations enforce scope constraints. | 2
+  'AISVS C8.2: Embedding Sanitization & Validation': |
+    8.2.1 | Verify that sensitive fields are detected before embedding and are masked, tokenized, or dropped. | 1
+    8.2.2 | Verify that vectors that fall outside normal clustering patterns are flagged and quarantined before entering production indices. | 2
+    8.2.3 | Verify that no component reachable from agent execution can write agent outputs or tool outputs to trusted agent memory without explicit source validation. | 2
+    8.2.4 | Verify that content crafted to manipulate retrieval results is detected and rejected or quarantined before vectorization. | 3
+    8.2.5 | Verify that new content written to memory is checked for contradictions with what is already stored and that conflicts trigger alerts. | 3
+  'AISVS C8.3: Memory Expiry & Revocation': |
+    8.3.1 | Verify that expired vectors are excluded from retrieval results. | 2
+    8.3.2 | Verify that memory can be reset. | 2
+    8.3.3 | Verify that quarantined content is retained but excluded from all retrieval results. | 3
+  'AISVS C9.1: Execution Budgets, Loop Control, and Circuit Breakers': |
+    9.1.1 | Verify that per-tool quotas and timeouts (e.g., CPU, memory, disk, egress, and execution time) are enforced by the runtime. | 1
+    9.1.2 | Verify that per-execution budgets (e.g., max recursion depth, token use, and monetary spend) are enforced by the runtime. | 1
+    9.1.3 | Verify that a swarm-level kill-switch exists that can halt all active agent instances. | 2
+  'AISVS C9.2: High-Impact Action Approval and Irreversibility Controls': |
+    9.2.1 | Verify that the agent runtime blocks execution of privileged or irreversible actions until explicit human approval is received and verified. | 1
+    9.2.2 | Verify that approval requests display canonicalized and complete action parameters, such as diffs, commands, recipients, amounts, resources, and scopes, without truncation or unsafe transformation. | 2
+    9.2.3 | Verify that each high-impact action has a trusted reversibility classification, such as read-only, reversible, externally reversible, or irreversible. | 2
+    9.2.4 | Verify that the agent runtime enforces reversibility classifications by blocking, requiring approval, or restricting actions based on their impact and ability to be reversed. | 2
+    9.2.5 | Verify that any self-modification capability (e.g., prompt rewriting, tool-list changes, parameter updates) is restricted by boundaries that are enforced by the runtime and cannot be changed or bypassed by the agent. | 2
+    9.2.6 | Verify that agentic systems include an AI-augmented review of planned high-risk actions before execution that adds to, and does not replace, the deterministic policy gate. | 2
+    9.2.7 | Verify that the AI-augmented review mechanism is protected against manipulation by adversarial inputs, and cannot be overridden or bypassed through prompt injection. | 2
+    9.2.8 | Verify that approvals are cryptographically bound to action parameters, requester identity, execution context, and a unique single-use nonce, and are rejected if any bound value changes or the nonce is reused. | 3
+    9.2.9 | Verify that cryptographic key material or credentials used to issue approvals are isolated from the agent runtime, and that the runtime can neither read them nor use them to issue approvals. | 3
+    9.2.10 | Verify that approval gates for multi-step or multi-agent action chains enforce the highest-impact reversibility classification present anywhere in the chain, where the chain is established by a component outside the control of the agent being gated. | 3
+    9.2.11 | Verify that agent execution which would exceed the approved action chain is blocked until a new approval is obtained, and that the new approval enforces the highest-impact reversibility classification present across the cumulative chain. | 3
+  'AISVS C9.3: Component Isolation and Tool Authorization': |
+    9.3.1 | Verify that each tool/plugin executes in a least-privilege sandbox or is otherwise isolated from model operations. | 1
+    9.3.2 | Verify that tool outputs are validated against schemas. | 1
+    9.3.3 | Verify that tool manifests declare required privileges, resource limits, and output validation requirements. | 2
+    9.3.4 | Verify that the runtime enforces the privileges, resource limits, and output-validation requirements declared in tool manifests. | 2
+    9.3.5 | Verify that components processing untrusted data are isolated from tool-calling capabilities, ensuring that compromised data processing cannot trigger unauthorized tool invocations. | 2
+    9.3.6 | Verify that there is architectural separation between processing of untrusted tool outputs and agent operations. | 2
+    9.3.7 | Verify that external resources named in model output are verified against an approved allow-list or registry before the agent installs or invokes them. | 2
+    9.3.8 | Verify that policy violations trigger automatic containment of affected tools, such as stopping their execution, isolating them, or revoking their permissions. | 3
+    9.3.9 | Verify that services reachable from agent or tool sandboxes enforce the defined run, task, or tenant isolation policy on agent-writable state, including object names. | 2
+  'AISVS C9.4: Agent and Orchestrator Identity': |
+    9.4.1 | Verify that each agent instance has a unique cryptographic identity and authenticates as a first-class principal to downstream systems. | 2
+    9.4.2 | Verify that agent-initiated actions are cryptographically bound to each step of the execution chain for non-repudiation. | 2
+    9.4.3 | Verify that agent identity credentials rotate on a defined schedule. | 3
+    9.4.4 | Verify that agent state persisted between invocations is integrity-protected. | 3
+  'AISVS C9.5: Agent Authorization, Delegation, and Continuous Enforcement': |
+    9.5.1 | Verify that agent actions are authorized against fine-grained policies enforced by the runtime that restrict which tools an agent may invoke, and which parameter values it may supply. | 2
+    9.5.2 | Verify that when an agent acts on a user's behalf, the runtime propagates an integrity-protected, scope-limited token that carries the user's authorization context and is enforced at every downstream call. | 2
+    9.5.3 | Verify that all access control decisions are enforced by application logic or a policy engine, never by the AI model itself. | 2
+    9.5.4 | Verify that secrets and credentials required by an agent at runtime are not exposed within the model's observable context, including the context window, system prompts, or tool call parameters. | 2
+    9.5.5 | Verify that inter-agent task delegation is restricted by an explicit authorization policy. | 2
+    9.5.6 | Verify that long-running agent sessions re-evaluate current backend authorization policy on every privileged action. | 3
+    9.5.7 | Verify that authority derived through delegation never exceeds the delegating agent's current authority. | 2
+  'AISVS C9.6: Shutdown and Graceful Degradation': |
+    9.6.1 | Verify that a manual kill-switch mechanism exists to immediately halt AI model inference and outputs. | 1
+    9.6.2 | Verify that when a human-approval gate is not satisfied within the defined approval time, the system blocks the pending action. | 2
+    9.6.3 | Verify that kill-switch commands are implemented through an out-of-band channel that is isolated from the agent runtime. | 3
+  'AISVS C10.1: Component Integrity': |
+    10.1.1 | Verify that MCP components are obtained only from trusted sources and cryptographically verified. | 1
+    10.1.2 | Verify that only allow-listed MCP servers are permitted. | 2
+    10.1.3 | Verify that locally launched MCP servers run in a least-privilege sandbox with restricted file system, network, and system access. | 2
+  'AISVS C10.2: Authentication & Authorization': |
+    10.2.1 | Verify that MCP servers validate access tokens for each request and do not rely on transport security alone. | 1
+    10.2.2 | Verify that MCP servers validate the presented access token's issuer, audience, expiration, and scope claims in accordance with OAuth 2.1. | 1
+    10.2.3 | Verify that MCP servers acting as OAuth 2.1 resource servers do not store or persist access tokens or user credentials. | 1
+    10.2.4 | Verify that MCP tools/list returns only tools permitted by the requester's authorized scopes, and that list responses vary only by authorization context, never by connection. | 2
+    10.2.5 | Verify that MCP servers enforce access control on every tool invocation, validating that the user's access token authorizes both the requested tool and the specific argument values supplied. | 2
+    10.2.7 | Verify that MCP servers only accept tokens explicitly issued for them, and do not pass tokens issued for other services through to downstream APIs. | 1
+    10.2.8 | Verify that MCP servers protect the integrity of `requestState` that influences authorization, resource access, or business logic, and reject state that fails verification. | 1
+    10.2.9 | Verify that MCP clients bind persisted OAuth client credentials to the issuing authorization server and do not present them to a different authorization server. | 2
+    10.2.10 | Verify that MCP servers enforce single use server-side for `requestState` that must be consumed at most once. | 2
+  'AISVS C10.3: Secure Transport': |
+    10.3.1 | Verify that authenticated, encrypted streamable HTTP is used for MCP transport for remote services. | 1
+    10.3.2 | Verify that stdio transport is permitted only in controlled local environments. | 1
+    10.3.3 | Verify that MCP servers validate both the Origin header and the Host header independently on all HTTP-based transports to prevent DNS rebinding attacks. | 1
+    10.3.4 | Verify that MCP clients enforce a minimum acceptable protocol version and do not retry with, or fall back to, a protocol version or legacy handshake below that minimum. | 2
+    10.3.5 | Verify that access tokens between the MCP client and server are sender-constrained using mTLS or DPoP. | 3
+    10.3.6 | Verify that MCP intermediaries enforcing policy on mirrored request headers confirm that the protocol version indicates a revision requiring header and body validation before trusting those headers. | 2
+  'AISVS C10.4: Schema, Message, and Input Validation': |
+    10.4.1 | Verify that MCP tools/list and tools/call responses are validated against their declared schemas before being injected into the model context. | 1
+    10.4.2 | Verify that MCP tools/list and tools/call responses are screened for indirect prompt injection before being injected into the model context. | 1
+    10.4.3 | Verify that MCP servers reject unrecognized or oversized parameters in function calls. | 1
+    10.4.4 | Verify that all MCP servers enforce strict schema validation. | 2
+    10.4.5 | Verify that all MCP transports enforce maximum payload size limits. | 2
+    10.4.6 | Verify that MCP servers sign tool responses with a unique nonce and timestamp so MCP clients can detect replay attempts. | 2
+    10.4.7 | Verify that MCP clients present users with explicit consent dialogue and cancellation options upon installation of a local MCP server. | 2
+    10.4.8 | Verify that MCP clients maintain a snapshot of tool definitions and that any change to a tool definition triggers re-approval before the modified tool can be invoked. | 3
+    10.4.9 | Verify that MCP proxy servers using a shared upstream OAuth client identity do not allow a requesting MCP client to inherit authorization established for a different MCP client. | 2
+    10.4.10 | Verify that MCP clients bind each approved MCP server's granted consent and authorization to the connection endpoint approved for that server, and require user re-approval before any further interaction once that endpoint changes. | 2
+    10.4.11 | Verify that MCP clients reject tool definitions containing invalid mirrored-header annotations, excluding the affected tool rather than the entire tool list. | 1
+    10.4.12 | Verify that MCP servers reject requests where mirrored request headers do not match the corresponding request body values, after decoding any encoded header values. | 2
+    10.4.13 | Verify that MCP implementations apply resource bounds to schema validation, such as a maximum schema depth, a cap on the total number of nested schema elements, or a per-validation time budget. | 2
+    10.4.14 | Verify that MCP implementations do not automatically dereference JSON Schema `$ref` values that resolve to network URIs, and that any opt-in external resolution is disabled by default and rejects loopback, link-local, and private network addresses. | 1
+    10.4.15 | Verify that MCP implementations reject schemas that fail to validate due to an unresolved external `$ref` rather than treating them as permissive. | 2
+    10.4.16 | Verify that MCP clients and intermediaries reuse cached responses marked with a private cache scope only within the authorization context that produced them, and do not cache results of multi round-trip requests. | 2
+    10.4.17 | Verify that MCP servers mark cacheable results containing user-specific or authorization-filtered data with a private cache scope. | 2
+    10.4.18 | Verify that MCP servers do not use form-mode elicitation to request secrets or payment credentials, and that in URL-mode elicitation the user completing the flow is the same user who initiated it. | 2
+    10.4.19 | Verify that MCP servers exclude end-user credentials and personal data from URL-mode elicitation URLs, and do not issue URLs that are pre-authenticated to a protected resource. | 1
+    10.4.20 | Verify that MCP clients require explicit user consent and display the full URL before opening any URL-mode elicitation target, and do not pre-fetch the URL or its metadata. | 2
+    10.4.21 | Verify that MCP clients open URL-mode elicitation targets so that neither the client nor the model can observe the page contents or the user's input. | 2
+security_design:
+  Artificial Intelligence:
+  - name: Model Input Screening
+    description: >-
+      Untrusted input, including retrieved and embedded content, is screened before it reaches the
+      model, and access to the memory or RAG index is restricted.
+    status: partial
+    requirements:
+    - AISVS C2.1
+    - AISVS C2.2
+    - AISVS C8.1
+    - AISVS C8.2
+    - AISVS C8.3
+    implementation: >-
+      The agent sends prompts and retrieved passages to the guardrail service before each model call.
+      Tool results from the vendor tool server are not screened yet.
+  - name: Agent and Tool Constraints
+    description: >-
+      The agent uses only approved tools within defined limits, and its MCP servers are vetted, authenticated,
+      and validated.
+    status: planned
+    requirements:
+    - AISVS C9.1
+    - AISVS C9.2
+    - AISVS C9.3
+    - AISVS C9.4
+    - AISVS C9.5
+    - AISVS C9.6
+    - AISVS C10.1
+    - AISVS C10.2
+    - AISVS C10.3
+    - AISVS C10.4
+    implementation: >-
+      The agent's tools are limited to the team's tool server and one vendor server. Human approval
+      for ticket changes, and pinning of the vendor's tool definitions, are planned.
+  - name: Model Output Validation
+    description: >-
+      Model output is validated and bounded before users or downstream systems act on it.
+    status: partial
+    requirements:
+    - AISVS C7.1
+    - AISVS C7.2
+    - AISVS C7.3
+    - AISVS C7.4
+    implementation: >-
+      Answers carry citations to the retrieved passages. Output encoding in the chat front end is
+      implemented, while confidence indicators are not.

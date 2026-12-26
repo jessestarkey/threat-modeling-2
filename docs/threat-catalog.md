@@ -6,9 +6,9 @@ layers of the risk engine:
 | Layer | Count | Description |
 |---|---|---|
 | Built-in rules | 35 | Threats detected by the underlying threat-modeling platform itself |
-| Extension rules | 62 | Threats added through the platform's own extension mechanism |
-| Organization-specific categories | 86 | IL5-specific threats defined and injected by this organization's own risk engine |
-| **Total** | **183** | |
+| Extension rules | 65 | Threats added through the platform's own extension mechanism |
+| Organization-specific categories | 89 | IL5-specific threats defined and injected by this organization's own risk engine |
+| **Total** | **189** | |
 
 The platform's seven model-authoring checks are left out. They flag mistakes in how a model was
 built (an incomplete model, an asset or link that is defined but never used, or content that does
@@ -186,6 +186,7 @@ so this catalog gives only the starting ratings.
 | Adversarial Evasion Against Model Decision Boundary | Extension rule | Subtly perturbed inputs push models to wrong decisions, defeating controls that trust model output. | Model-Serving Platform | Possible | Medium |
 | Agent Identity and Privilege Abuse | Extension rule | An agent, tool server or AI gateway calling under its own identity is a confused deputy: whoever steers it gets every permission it holds. | AI Agent Orchestrator, AI Tool Server, AI Gateway, Multi-Agent Gateway (Service-Identity Link) | Likely | Medium |
 | Cascading Agent Failures | Extension rule | In an agent chain, one agent's runaway loop, retry storm or stall becomes load on every agent downstream and takes the workflow down. | AI Agent Orchestrator, Multi-Agent Gateway (Agent-to-Agent Link) | Possible | Medium |
+| AI Coding Agent Write Access to Source and Build | Extension rule | A coding agent that can write to a repository, pipeline or registry can be steered into changing the software the system ships. | AI Coding Agent (Writable Link to Source Repository, Build Pipeline, or Artifact Registry) | Possible | High |
 | Content Provenance Watermark Stripping and Forged Credential Insertion | Extension rule | Provenance metadata on AI content can be stripped or forged, so fakes pass as genuine. | Content Provenance Service, Watermarking | Likely | Medium |
 | Cross-Context Bleed and Over-Broad Context | Extension rule | A model serving several tenants or sensitivity levels can return one user's context or data to another. | LLM Endpoint, Inference API, RAG Pipeline, AI Agent Orchestrator (Mixed-Sensitivity Context) | Possible | Medium |
 | Excessive Agency and Tool Misuse | Extension rule | An agent or tool server with write-capable tools lets whoever steers it change, delete or send data on the agent's authority. | AI Agent Orchestrator, AI Tool Server not called by an in-scope agent (Writable Tool Link) | Likely | Medium |
@@ -199,9 +200,11 @@ so this catalog gives only the starting ratings.
 | AI Retrieval and Index Resilience Gap | Extension rule | Mission-critical retrieval can fail quietly (corrupt or stale indexes, slow rebuilds) or fall back to ungrounded answers. | Vector Store, Feature Store, RAG Pipeline (critical-or-higher availability) | Unlikely | Low |
 | AI-Powered Security Tooling Compromise | Extension rule | Compromised AI security tools suppress alerts, flood false incidents, or pivot from trusted positions. | AI Security Agent | Unlikely | High |
 | Sensitive Information Disclosure via Model Output | Extension rule | Confidential data a model can reach leaks in responses to requesters outside its trust boundary. | LLM Endpoint, Inference API, RAG Pipeline, AI Agent Orchestrator (Request From Outside the Trust Boundary) | Likely | Medium |
+| Shared AI Accelerator Isolation Gap | Extension rule | Tenants that share an accelerator or an inference cache can read or infer what another tenant's workload processed. | Model-Serving Platform, Training Pipeline (Multi-Tenant) | Unlikely | Medium |
 | AI Supply Chain Compromise | Extension rule | Third-party models, frameworks and tool packages can be malicious or swapped and run with the loader's full privileges. | Model Registry, Model-Serving Platform, AI Agent Orchestrator, AI Tool Server (Content From Outside the Trust Boundary) | Possible | High |
 | Synthetic Data and Anonymization Pitfalls | Extension rule | Synthetic or anonymized data generated from confidential sources can leak or re-identify the source records. | Synthetic Data Pipeline | Possible | Low |
 | AI Telemetry and Prompt-Log Leakage | Extension rule | AI traces capture full prompts and responses, creating a weaker-protected copy of confidential data. | Prompt-handling AI assets (LLM endpoint, model serving, agent, RAG pipeline, AI gateway, multi-agent gateway, guardrails) and AI Observability Platform handling confidential data | Likely | Medium |
+| Third-Party Tool Server Trust | Extension rule | A tool server that another party operates can instruct the agent through tool definitions it can change at any time. | AI Agent Orchestrator, AI Coding Agent (Link to Out-of-Scope AI Tool Server) | Possible | Medium |
 | Training and Fine-Tuning Data and Model Poisoning | Extension rule | Anyone who can write to training data, features, configuration or evaluation can plant a backdoor or bias that ships. | Training Pipeline, Fine-Tuning Pipeline, Training Dataset Store, Evaluation Dataset Store, Feature Store, Evaluation Pipeline, Benchmarking Pipeline (Written From Outside the Trust Boundary) | Unlikely | Medium |
 | Unbounded Consumption | Extension rule | Externally reachable AI endpoints without per-caller limits can be exhausted, run up spend, or flooded with chaff. | LLM Endpoint, Inference API, AI Gateway (Request From Outside the Trust Boundary) | Likely | Medium |
 | Unsafe Natural-Language Data Gateway | Extension rule | A model composing queries against a datastore can return data the user may not see or carry injected SQL. | AI Agent Orchestrator, AI Tool Server, LLM Endpoint, Inference API, RAG Pipeline (AI-to-Datastore Link) | Possible | Medium |
@@ -213,9 +216,11 @@ so this catalog gives only the starting ratings.
 | Offline or Air-Gapped Model Package Integrity Gap | Organization-specific category | Air-gapped models verified only at transfer, not per load, so tampering goes undetected. | Air-Gapped Model Package | Unlikely | High |
 | Ungoverned Third-Party Foundation Model API Dependency | Organization-specific category | Data sent to vendor AI models without classification limits, training opt-out or review risks CUI disclosure. | Third-Party Foundation Model API | Likely | Low |
 | Overreliance and Human-Agent Trust Exploitation | Organization-specific category | AI output drives decisions without confidence, sources or verification, so fabrications go unnoticed. | AI Decision Support | Likely | Low |
+| Agent Data Exfiltration Path | Organization-specific category | An agent that reads untrusted content, holds confidential data, and can reach outside the system can be told to send that data out. | AI Agent Orchestrator (Untrusted Content, Sensitive Data, and Outbound Channel) | Likely | High |
 | Unexpected Code Execution and Weak Sandbox | Organization-specific category | An agent or tool that runs model-produced code lets prompt injection become code execution on its host. | AI Code Execution | Likely | High |
 | Unvetted Agent Skills and Instructions | Organization-specific category | Skills loaded from unvetted or auto-updating sources can direct the agent to misuse its tools or leak data. | AI Agent Skills | Possible | Medium |
 | Labeler and Human-in-the-Loop Overexposure | Organization-specific category | Labelers and reviewers outside normal access see raw sensitive data, prompts or outputs. | Human Labeling, Human-in-the-Loop Review | Unlikely | Low |
+| Computer-Use and Browser Agent Hijack | Organization-specific category | An agent that operates a browser or desktop acts on whatever the screen shows, with every session the environment holds. | AI Computer Use | Likely | High |
 | Endpoint and Browser AI Overreach | Organization-specific category | Endpoint and browser AI assistants read local files, pages or screens and send them to a model service. | AI Endpoint Assistant | Unlikely | Low |
 
 ## Data
@@ -241,6 +246,7 @@ so this catalog gives only the starting ratings.
 | Released Dataset Re-Identification Risk | Organization-specific category | De-identified datasets released without re-identification testing may expose individuals. | Released Datasets (No Re-Identification Testing) | Possible | Medium |
 | Missing Data Rights Management on Released Files | Organization-specific category | Released files carry no persistent controls, so access cannot be restricted or revoked. | Released Files (No Rights Management) | Likely | Low |
 | FIPS Non-Compliant Cryptography | Organization-specific category | Encryption without a confirmed FIPS-validated module blocks IL5 authorization regardless of strength. | TLS Termination (Unconfirmed FIPS Validation) | Unlikely | Low |
+| Missing Post-Quantum Cryptography Migration Plan | Organization-specific category | A system with no cryptographic inventory or migration plan cannot meet CNSA 2.0, and its recorded traffic can be decrypted later. | TLS Termination (No Post-Quantum Migration Plan) | Unlikely | Medium |
 
 ## Detection
 
@@ -299,10 +305,9 @@ the condition is confirmed, it refers to the rule's risk assessment, which gives
 reviewer. The full text of each rule, including its ASVS and AISVS requirements and its references,
 is in the Rule Reference (rule-reference.md).
 
-MITRE ATLAS technique IDs, case-study IDs, and case-study counts are as of the ATLAS v5.x data.
-However, ATLAS v6 (2026.10) restructured some techniques (for example, AML.T0056, AML.T0057,
-AML.T0024.000, and AML.T0024.002 are no longer separate techniques there), and counts drift between
-releases.
+MITRE ATLAS technique IDs and names are as of the ATLAS 2026.12 data, and every cited case-study ID
+exists in that release. However, the case-study counts in this document were taken from the ATLAS
+v5.x data, and they drift between releases.
 
 ## Identity
 
@@ -2221,6 +2226,22 @@ Impact steps on the highest availability rating among the agents in the chain. T
 the availability side of ASI08 only, since manipulated output spreading between agents is an
 integrity risk covered by the indirect prompt injection and insecure inter-agent communication rows.
 
+### AI Coding Agent Write Access to Source and Build
+
+*Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
+High (severity High).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely, since the
+rule fires on every coding agent with write access, whether or not review is enforced. A coding
+agent reads issues, dependencies, and web pages as part of its work, so indirect prompt injection
+(ATLAS AML.T0051) applies to it directly. Additionally, OWASP's Top 10 CI/CD Security Risks ranks
+missing flow control first (CICD-SEC-1), which is the control this rule asks about.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since an unreviewed change
+to source, a pipeline, or an artifact is a software supply chain compromise (ATT&CK T1195.002) that
+deploys through the organization's own trusted pipeline. Impact steps on the highest integrity
+rating across the agent and the delivery assets it can write to.
+
 ### Content Provenance Watermark Stripping and Forged Credential Insertion
 
 *Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
@@ -2284,7 +2305,7 @@ Elevated).*
 **Likelihood.** Likely, since the rule fires where requests arrive from outside the trust boundary,
 and extraction needs only chat access, one ordinary precondition. In February 2023 a student
 extracted Bing Chat's full "Sydney" system prompt by asking it to ignore previous instructions, and
-Microsoft confirmed the prompt was genuine. ATLAS AML.T0056 (Extract LLM System Prompt) names the
+Microsoft confirmed the prompt was genuine. ATLAS AML.T0085.003 (System Instructions) names the
 technique, and OWASP notes guardrails can usually be inferred through normal interaction even
 without the exact text. The rating stops at Likely because extraction matters only where hidden
 context holds something worth taking. The 2026 LLM Top 10 entry (LLM08) covers all non-user context:
@@ -2322,14 +2343,14 @@ systems. Impact takes the highest rating across the asset and its downstream con
 **Likelihood.** Very Likely, since the rule fires where the inference API is reachable from outside
 its trust boundary, and query access is the only prerequisite. Extraction is documented at scale:
 ATLAS AML.CS0056 records Anthropic's 2026 disclosure of distillation campaigns using about 24,000
-accounts and 16 million queries to replicate Claude's capabilities (AML.T0024.002, Extract AI
-Model), and Carlini et al. (ICML 2024) extracted the full embedding projection matrix of OpenAI's
+accounts and 16 million queries to replicate Claude's capabilities (AML.T0135, Outputs from AI
+Models), and Carlini et al. (ICML 2024) extracted the full embedding projection matrix of OpenAI's
 Ada and Babbage models for under $20.
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the typical loss is model
 IP or partial membership information, a limited direct harm. Impact steps on the confidentiality
 rating, so sensitive training data raises it, as Nasr et al. (2023) showed by making production
-ChatGPT emit memorized training data 150x more often through a divergence attack (AML.T0024.000).
+ChatGPT emit memorized training data 150x more often through a divergence attack (AML.T0137.003).
 Cost harvesting belongs to the unbounded-consumption row.
 
 ### Insecure Inter-Agent Communication
@@ -2462,6 +2483,22 @@ Studio (AML.CS0037) and EchoLeak (AML.CS0059).
 disclosed in responses. The rule fires only with confidential data in reach, so that data sets the
 floor for the confidentiality step, and strictly confidential data raises it further.
 
+### Shared AI Accelerator Isolation Gap
+
+*Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
+(severity Medium).*
+
+**Likelihood.** Unlikely, since the attacker must first hold a workload on the same accelerator or
+behind the same cache, and the techniques need specialist skill. The weakness is real, however.
+LeftoverLocals (CVE-2023-4969, Trail of Bits, January 2024) recovered another process's LLM
+responses from uninitialized GPU memory, and Gu et al. (2025) detected prompt caches shared across
+users of production model APIs through response timing. ATLAS records both paths as AML.T0153
+(Collect Data from Accelerator Memory) and AML.T0150 (Analyze AI Side Channels).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since what leaks is another
+tenant's prompts, responses, or model parameters, in fragments and not as a full data store. Impact
+steps on the asset's confidentiality rating.
+
 ### AI Supply Chain Compromise
 
 *Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
@@ -2519,6 +2556,22 @@ chat history and API keys.
 hold a full, often weaker-protected copy of the confidential prompts and responses the application
 protects (OWASP LLM02, CWE-532). Strictly confidential data raises it further. Tampering with the
 observability stack to destroy evidence is covered by the security-control tamper-resistance row.
+
+### Third-Party Tool Server Trust
+
+*Control verification. Starts at Possible / Medium, and on a typical IL5 asset it is Possible / High
+(severity Elevated).*
+
+**Likelihood.** Possible, one level below the weakness itself, which would rate Likely, since the
+rule fires on every agent linked to a tool server that another party operates. The attack is
+documented. Invariant Labs published tool poisoning in April 2025, OWASP's MCP Top 10 lists it as
+MCP03:2025, and CVE-2025-54136 is a case in which a tool configuration could be changed after it
+was approved. ATLAS names the two halves AML.T0110 (AI Agent Tool Poisoning) and AML.T0109 (AI
+Supply Chain Rug Pull).
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, since whoever operates the
+server can steer the agent, while the harm is bounded by what the agent itself can reach. Impact
+steps on the highest of the agent's ratings.
 
 ### Training and Fine-Tuning Data and Model Poisoning
 
@@ -2605,7 +2658,7 @@ the request path: either this asset calls it to screen traffic, or it calls this
 other non-monitoring caller is a guardrail too, so nothing bypasses it.
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since outcomes range from
-leaking secrets and system prompts (AML.T0056, AML.T0057, OWASP LLM02:2025) to unauthorized tool
+leaking secrets and system prompts (AML.T0085.003, AML.T0136, OWASP LLM02:2025) to unauthorized tool
 actions. Code execution through tools or plug-ins is the worst case, as MathGPT's
 prompt-to-code-execution path and LangChain CVE-2023-29374 (CVSS 9.8) show.
 
@@ -2629,6 +2682,24 @@ with the user's full data access and tool rights while the victim never sees the
 could exfiltrate chat logs, OneDrive, SharePoint, and Teams content without a click. Destructive
 actions by tool-using or data-writing agents are the worst case, as AML.CS0046 shows. OWASP's 2026
 lists file this under LLM01 and ASI01 (Agent Goal Hijack).
+
+### Agent Data Exfiltration Path
+
+*Model weakness. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, one level below indirect prompt injection, since the attack needs an
+injection to succeed and then an outbound action that carries the data. The pattern is documented.
+MITRE ATLAS lists it as AML.T0086 (Exfiltration via AI Agent Tool Invocation), and EchoLeak
+(CVE-2025-32711) used it against a production assistant with no user action. The combination is
+known as the lethal trifecta (Willison, June 2025), and Meta's Agents Rule of Two (October 2025)
+advises that one session hold no more than two of the three conditions, because injection cannot
+yet be detected reliably. Likelihood steps down one level when a guardrail is on the request path.
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since the outcome is
+disclosure of the confidential data the agent reaches, through a channel that the system
+authorized and that egress controls treat as normal (CWE-200). Impact steps on the asset's
+confidentiality rating.
 
 ### Agent Memory and Context Poisoning
 
@@ -2781,6 +2852,21 @@ model API row covers it.
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a broad-access assistant
 can send anything on the device to a service outside the boundary, a limited, device-scoped
 disclosure. Impact steps on the confidentiality rating of the data the endpoint handles.
+
+### Computer-Use and Browser Agent Hijack
+
+*Model weakness. Starts at Likely / High, and on a typical IL5 asset it is Likely / Very High
+(severity High).*
+
+**Likelihood.** Likely, the same as code execution by an agent, since the tag asserts that the
+agent acts on whatever its screen shows, and an adversary controls that content on any page,
+email, or document the agent opens. The rating rests on this mechanism, which is indirect prompt
+injection (ATLAS AML.T0051) with no tool allowlist between the model and the action, and not on an
+incident count. ATLAS names the lure itself AML.T0100 (AI Agent Clickbait).
+
+**Impact.** High at the baseline, and Very High on a typical IL5 asset, since the agent holds the
+sessions of its browser or desktop, so a hijacked agent can act in every application that is
+signed in (a confused deputy, CWE-441). Impact steps on the highest of the asset's ratings.
 
 ## Data
 
@@ -3073,6 +3159,22 @@ modern algorithms are used. No exploitation statistic applies.
 there is no direct security consequence, while an unvalidated module still blocks IL5 authorization
 regardless of strength. The rubric accepts Medium on a typical asset for this rule. CWE-1240 maps to
 OWASP Top 10:2025 A04.
+
+### Missing Post-Quantum Cryptography Migration Plan
+
+*Control verification. Starts at Unlikely / Medium, and on a typical IL5 asset it is Unlikely / High
+(severity Medium).*
+
+**Likelihood.** Unlikely, since no quantum computer that can break RSA or elliptic-curve
+cryptography is publicly known, so nothing is exploitable today. The exposure is traffic that is
+recorded now and decrypted later. The finding is raised once for the system, and its likelihood
+stays at the baseline.
+
+**Impact.** Medium at the baseline, and High on a typical IL5 asset, for two reasons. First, the
+consequence is loss of confidentiality for recorded traffic, which matters for data that stays
+sensitive for years. Second, CNSA 2.0 (CNSSP 15) sets transition dates for national security
+systems, and a system with no inventory or plan cannot show that it will meet them. ASVS 5.0
+11.1.4 requires the inventory and the migration plan at Level 3.
 
 ## Detection
 
@@ -3434,12 +3536,12 @@ a named technology, the entry says so.
 
 However, no source is tied to one table, since each can produce a Technology, an Attribute, or a
 Behavior. A tag, in particular, is only this organization's general-purpose labeling mechanism,
-read by `inject_risks.py`'s trigger logic. For example, `ai:agent-framework` names a kind of
-component (the Technology "AI Agent Framework"), `mgmt:self-managed-identity` names a state a
-component is in (the Attribute "Self-Managed Identity Infrastructure"), and `ai:user-prompt-input`
-names something a component does (the Behavior "Free-Form Prompt Input"). Thus, the table a value
-lands in depends on whether it names a *what*, a *property of a what*, or *what it does*, not on
-which source produced it.
+read by `inject_risks.py`'s trigger logic. For example, `ai:third-party-model-api` names a kind of
+component (the Technology "Third-Party Foundation Model API"), `mgmt:self-managed-identity` names a
+state a component is in (the Attribute "Self-Managed Identity Infrastructure"), and
+`ai:user-prompt-input` names something a component does (the Behavior "Free-Form Prompt Input").
+Thus, the table a value lands in depends on whether it names a *what*, a *property of a what*, or
+*what it does*, not on which source produced it.
 
 ## Technologies
 
@@ -3448,8 +3550,10 @@ which source produced it.
 | Administrative Interface | A UI or API surface on an asset used specifically for privileged administrative configuration, distinct from its ordinary user-facing surface. | Organization-specific category |
 | AI Agent Memory | Tag `ai:agent-memory`: the persistent memory or session state an AI agent maintains across turns or sessions. | Organization-specific category |
 | AI Agent Orchestrator | Native attribute `ai-agent-orchestrator`: the component that sequences an AI agent's calls to tools, memory, and sub-models. | Extension rule, Organization-specific category |
-| AI Agent Skills | Tag `ai:skills-enabled`: the agent loads skills (packaged instructions, manifests or scripts that tell it how to use its tools). `ai:skills-vetted` confirms they load only from an approved, pinned, scanned catalog. | Organization-specific category |
+| AI Agent Skills | Tag `ai:skills-enabled`: the agent loads skills (packaged instructions, manifests or scripts that tell it how to use its tools). | Organization-specific category |
 | AI Code Execution | Tag `ai:code-execution`: the agent or tool server runs code the model writes, code a tool returns, or commands built from model output. | Organization-specific category |
+| AI Coding Agent | Native attribute `ai-coding-agent`: an AI agent that reads, writes, and runs code in a software delivery workflow, such as a coding assistant, an agentic IDE or command-line tool, or an automated pull-request agent. | Extension rule |
+| AI Computer Use | Tag `ai:computer-use`: the agent operates a browser or desktop itself, by reading the screen and then clicking, typing, or navigating. | Organization-specific category |
 | AI Endpoint Assistant | Tag `ai:endpoint-assistant`: an AI assistant on user endpoints or in the browser with access to local files, pages or the screen. | Organization-specific category |
 | AI Gateway | Native attribute `ai-gateway`: a proxy fronting multiple AI/model provider backends behind one interface, typically holding all their credentials. | Extension rule |
 | AI Guardrail, Content Moderation | Native attribute `ai-guardrails`: a filtering layer that checks AI input/output against safety or policy rules before it reaches the user or a downstream system. | Organization-specific category |
@@ -3568,7 +3672,6 @@ which source produced it.
 | Policy Exception: Container Runs as Root | Tag `exception:runs-as-root`: the container executes as UID 0 or with elevated Linux capabilities, requiring an AO waiver. | Organization-specific category |
 | Policy Exception: Direct Admin Access | Tag `exception:direct-admin-access`: the VM has SSH/RDP exposed directly rather than routed through a bastion host or JIT access, requiring an AO waiver. | Organization-specific category |
 | Policy Exception: EOL Software | Tag `exception:eol-component`: the asset includes a software component that has reached end-of-life and no longer receives security patches, requiring an AO waiver. | Organization-specific category |
-| Policy Exception: Internal Cleartext Transit | Tag `exception:cleartext-internal`: the asset transmits or receives data in plaintext over the internal network, requiring an AO waiver. | Organization-specific category |
 | Policy Exception: Local Authentication | Tag `exception:local-auth-fallback`: the asset maintains a local credential store that bypasses the enterprise identity provider and mandatory MFA/CAC, requiring an AO (Authorizing Official) waiver. | Organization-specific category |
 | Privacy Impact Assessment (Missing) | The absence of a current Privacy Impact Assessment (PIA), the documentation required by the E-Government Act Section 208 wherever PII is handled. | Organization-specific category |
 | Public API (No Abuse-Pattern Logging) | A Public API with no logging of enumeration attempts or repeated authorization failures. | Organization-specific category |
@@ -3583,7 +3686,7 @@ which source produced it.
 | Self-Managed Privileged Access | Tag `mgmt:self-managed-pam`: privileged access to the asset is not governed by an enterprise Privileged Access Management / just-in-time program. | Organization-specific category |
 | SSO Authorization Server without admin consent governance | An OAuth authorization server configured to let end users grant a third-party application persistent access without administrator review first. | Organization-specific category |
 | SSO Token Issuer without device binding | An SSO token issuer whose issued tokens are not cryptographically bound to the requesting device, so a stolen token works from anywhere. | Organization-specific category |
-| TLS Termination (Unconfirmed FIPS Validation / Deprecated Versions/Ciphers) | The asset or boundary where TLS is terminated, assessed for whether its cryptographic module is confirmed FIPS-validated, and separately for whether it still allows deprecated TLS versions or weak cipher suites. | Organization-specific category |
+| TLS Termination (Unconfirmed FIPS Validation / Deprecated Versions/Ciphers / No Post-Quantum Migration Plan) | The asset or boundary where TLS is terminated, assessed for whether its cryptographic module is confirmed FIPS-validated, for whether it still allows deprecated TLS versions or weak cipher suites, and, once for the system, for whether a post-quantum migration plan exists. | Organization-specific category |
 | Unencrypted Communication Links | The built-in Unencrypted Communication rule's own detection condition: a communication link carrying sensitive data with no transport encryption. | Built-in platform rule |
 | Unsegmented Sensitive Assets (RAA 50%+) | Threagile's built-in Missing Network Segmentation rule fires on in-scope assets with RAA ≥ 50% that share a network segment (no trust boundary in between) with lower-value client/application assets. | Built-in platform rule |
 | Vault Network/Execution Isolation Gap | A Vault technology-type asset that shares a network segment or execution environment with other, less-trusted assets, per the built-in Missing Vault Isolation rule. | Built-in platform rule |

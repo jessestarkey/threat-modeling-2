@@ -1,5 +1,5 @@
 """Tests for validate_model.py's internet_reachable checks: the warning for an asset behind an
-internet-facing one, and the error for the retired net:internet-reachable tag."""
+internet-facing one, and the error for a tag outside the tag library, such as a retired one."""
 import os
 import sys
 import tempfile
@@ -74,19 +74,19 @@ class SecurityDesignWarnings(unittest.TestCase):
             self.assertIn(expected, warnings)
 
 
-class RetiredTags(unittest.TestCase):
-    def test_the_retired_tag_fails_validation(self):
+class TagsOutsideTheLibrary(unittest.TestCase):
+    def test_a_tag_outside_the_library_fails_validation(self):
         with tempfile.TemporaryDirectory() as app:
             fragments = {name: {} for name in validate_model.CANONICAL_FRAGMENTS}
-            fragments["03-tags.yml"] = {"tags_available": ["net:internet-reachable"]}
+            fragments["03-tags.yml"] = {"tags_available": ["net:internet-reachable", "net:tls-terminator"]}
             fragments["05-tech-assets.yml"] = {"technical_assets": {
-                "App": asset("app", out_of_scope=True, tags=["net:internet-reachable"])}}
+                "App": asset("app", out_of_scope=True, tags=["net:internet-reachable", "net:tls-terminator"])}}
             for name, data in fragments.items():
                 with open(os.path.join(app, name), "w", encoding="utf-8") as f:
                     yaml.safe_dump(data, f)
             errors, _ = validate_model.validate_app(app)
-        self.assertEqual(errors, ["tag 'net:internet-reachable' is retired: set the technical "
-                                  "asset's internet_reachable field instead"])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("['net:internet-reachable']", errors[0], "the retired tag, and not the library's own")
 
 
 if __name__ == "__main__":

@@ -72,6 +72,24 @@
 # built-in unguarded-access-from-internet does not cover the asset. Where it
 # does, accept that built-in finding instead.
 #
+# CONFIRMED CONTROLS: no tag records that a control is in place, so a finding
+# that asks whether a control exists ("control not evidenced") stays open until
+# it is disposed of here. Once the control is confirmed, record the finding as
+# status: mitigated, and name the evidence in the justification (the setting,
+# policy, export, or test that shows it), since the report prints that text
+# under Closed Risks. Where one control covers every asset the finding lands
+# on, such as a platform backup policy, a "*" entry records it once:
+#     backup-immutability-not-enforced@*:
+#       status: mitigated
+#       justification: "Platform Inherited Mitigation. <vault and policy>
+#         holds every backup under a compliance-mode retention lock, shown in
+#         <evidence, with its date>."
+#       ticket: <change or evidence record>
+#       date: YYYY-MM-DD
+#       checked_by: <ISSO>
+# Use the wildcard only where the control truly covers every asset, since it
+# also closes the finding on an asset added later.
+#
 # WHOLE-SYSTEM FINDINGS: a program fact, such as an untested incident response
 # plan or a missing PIA, is raised once against the system rather than any one
 # asset, so its key is the category ID alone, with no @ part. One program

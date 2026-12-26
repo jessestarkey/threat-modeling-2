@@ -13,8 +13,7 @@
   # Foundation model weights are treated like software the application runs,
   # such as a container image, so they are not data assets either. Their
   # integrity is a supply-chain concern on the serving asset (see the
-  # ai:model-package-signed and ai:air-gapped-model-delivery tags in
-  # 03-tags-lib.yml). Fine-tuned weights are the exception that follows from the
+  # ai:air-gapped-model-delivery tag in 03-tags-lib.yml). Fine-tuned weights are the exception that follows from the
   # same rule, since they are derived from the application's training data and
   # count as that data in another form, wherever they are stored.
   #
