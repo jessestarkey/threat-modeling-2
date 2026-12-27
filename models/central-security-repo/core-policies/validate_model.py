@@ -20,11 +20,10 @@ Checks per app folder:
      tell them apart.
   8. Every tag used is in 03-tags-lib.yml. A tag outside the library does nothing, since no rule
      reads it, so a retired or misspelled tag fails here.
+  9. No technical asset sets a retired field. The fork ignores a field it does not know, so a
+     model that still sets internet_reachable would pass with the author believing it counts.
 
-It also warns, without failing, about two kinds of problem. First, an asset that receives a link
-from an internet-facing asset (internet: true) but sets neither internet nor internet_reachable.
-The author decides, since a link from the edge does not always carry internet traffic onward (see
-docs/risk-methodology.md). Second, a security_design row with an unknown focus area or status, a
+It also warns, without failing, about a security_design row with an unknown focus area or status, a
 missing name, description, or implementation, a requirement ID that matches no requirement section in the model,
 or a citation of a section marked not applicable. Requirement sections that no row cites are not
 warned about, since a model in progress has many; the report lists them per focus area.
@@ -229,25 +228,23 @@ def security_design_warnings(model: dict, areas: set, elements: dict = None) -> 
     return warnings
 
 
-def internet_reachable_warnings(technical_assets: dict) -> list:
-    """Assets that an internet-facing asset links to over a business link, but that set neither
-    internet nor internet_reachable. A devops link (log forwarding or management) carries no
-    internet traffic onward, so it is skipped."""
-    by_id = {n["id"]: (title, n) for title, n in technical_assets.items() if isinstance(n, dict) and "id" in n}
-    warnings = []
+# Fields this framework has retired, each with what replaced it.
+RETIRED_ASSET_FIELDS = {
+    "internet_reachable": "the engine derives which assets internet traffic reaches from the links",
+}
+
+
+def retired_field_errors(technical_assets: dict) -> list:
+    """An error for each technical asset that sets a retired field."""
+    errors = []
     for title, node in technical_assets.items():
-        if not isinstance(node, dict) or not node.get("internet"):
+        if not isinstance(node, dict):
             continue
-        for link in (node.get("communication_links") or {}).values():
-            if link.get("usage") == "devops":
-                continue
-            target_title, target = by_id.get(link.get("target"), (None, None))
-            if target is None or target.get("out_of_scope") or target.get("internet") or target.get("internet_reachable"):
-                continue
-            warnings.append(f"05-tech-assets.yml: '{target_title}' receives a link from internet-facing "
-                            f"'{title}' but does not set internet_reachable. Set it if internet "
-                            f"traffic reaches this asset through '{title}'.")
-    return sorted(set(warnings))
+        for field, reason in RETIRED_ASSET_FIELDS.items():
+            if field in node:
+                errors.append(f"05-tech-assets.yml: '{title}' sets {field}, which is retired "
+                              f"({reason}). Remove the field.")
+    return sorted(errors)
 
 
 def validate_app(app_dir: str) -> tuple:
@@ -419,8 +416,8 @@ def validate_app(app_dir: str) -> tuple:
                       f"recorded in risk_tracking, not as a tag.")
 
     areas, elements = design_library()
-    return errors, (internet_reachable_warnings(technical_assets)
-                    + security_design_warnings(model, areas, elements) + checklist_warnings(model))
+    errors.extend(retired_field_errors(technical_assets))
+    return errors, security_design_warnings(model, areas, elements) + checklist_warnings(model)
 
 
 def main():

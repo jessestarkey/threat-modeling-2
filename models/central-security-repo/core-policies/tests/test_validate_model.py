@@ -1,5 +1,5 @@
-"""Tests for validate_model.py's internet_reachable checks: the warning for an asset behind an
-internet-facing one, and the error for a tag outside the tag library, such as a retired one."""
+"""Tests for validate_model.py: the error for a retired asset field, the security design
+warnings, and the error for a tag outside the tag library, such as a retired one."""
 import os
 import sys
 import tempfile
@@ -19,24 +19,21 @@ def link(target, usage="business"):
     return {"target": target, "usage": usage}
 
 
-class InternetReachableWarnings(unittest.TestCase):
-    def test_an_asset_behind_the_edge_without_the_field_is_flagged(self):
+class RetiredFields(unittest.TestCase):
+    def test_an_asset_that_sets_a_retired_field_is_an_error(self):
         assets = {"Gateway": asset("gw", internet=True, communication_links={"App": link("app")}),
-                  "App": asset("app")}
-        warnings = validate_model.internet_reachable_warnings(assets)
-        self.assertEqual(len(warnings), 1)
-        self.assertIn("'App' receives a link from internet-facing 'Gateway'", warnings[0])
+                  "App": asset("app", internet_reachable=True)}
+        errors = validate_model.retired_field_errors(assets)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("'App' sets internet_reachable, which is retired", errors[0])
 
-    def test_the_field_or_a_devops_link_silences_the_warning(self):
-        assets = {"Gateway": asset("gw", internet=True, communication_links={
-                      "App": link("app"), "Logs": link("logs", usage="devops")}),
-                  "App": asset("app", internet_reachable=True),
-                  "Logs": asset("logs")}
-        self.assertEqual(validate_model.internet_reachable_warnings(assets), [])
+    def test_the_field_set_to_false_is_still_an_error(self):
+        errors = validate_model.retired_field_errors({"App": asset("app", internet_reachable=False)})
+        self.assertEqual(len(errors), 1)
 
-    def test_links_from_assets_that_are_not_internet_facing_are_ignored(self):
-        assets = {"App": asset("app", communication_links={"Db": link("db")}), "Db": asset("db")}
-        self.assertEqual(validate_model.internet_reachable_warnings(assets), [])
+    def test_an_asset_without_the_field_passes(self):
+        assets = {"Gateway": asset("gw", internet=True), "App": asset("app")}
+        self.assertEqual(validate_model.retired_field_errors(assets), [])
 
 
 class SecurityDesignWarnings(unittest.TestCase):

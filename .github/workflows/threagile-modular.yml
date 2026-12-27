@@ -117,14 +117,21 @@ jobs:
           yq eval '.date = "'$(date +%Y-%m-%d)'"' -i merged_model.yml
 
 
-      - name: Inject Custom IL5 Risks
-        run: python models/central-security-repo/core-policies/inject_risks.py merged_model.yml
-
       - name: Build Custom Threagile Image
         # Builds the fork at the pinned commit (THREAGILE_FORK_REF), through Docker's remote git
         # context. The fork carries this framework's rules and scoring, and its
         # --keep-diagram-source-files flag writes the .gv files that generate_report.py renders.
         run: docker build -t threagile-custom:latest https://github.com/jessestarkey/threagile.git#${{ env.THREAGILE_FORK_REF }}
+
+      - name: Score RAA and Exposure
+        # The fork scores each asset's RAA and internet exposure first, so that the custom engine
+        # and the fork's rules step on the same values.
+        run: |
+          docker run --rm -v "$(pwd)":/app/work threagile-custom:latest \
+            analyze-raa --model /app/work/merged_model.yml --output /app/work
+
+      - name: Inject Custom IL5 Risks
+        run: python models/central-security-repo/core-policies/inject_risks.py merged_model.yml threagile_injected.yml raa.json
 
       - name: Run Threagile
         # Invoked directly (instead of threagile/run-threagile-action,
