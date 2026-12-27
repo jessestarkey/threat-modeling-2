@@ -61,12 +61,15 @@ RAA estimates how appealing an asset is as a target, relative to the rest of the
 layer uses it for the Likelihood step. The fork computes RAA in `pkg/model/raa.go`, and its
 `analyze-raa` command writes the scores to `raa.json` before the custom findings are injected, so
 `inject_risks.py` reads the same values that the fork's rules read. `compute_raa_by_id()` keeps a
-copy of the formula, which runs when no `raa.json` is given, as in the unit tests. The copy differs
-from the fork in two places, namely the score of an out-of-scope asset and the range that the
-second normalization uses, so the fork's scores are the authority. The formula has eight steps.
+copy of the formula, which runs when no `raa.json` is given, as in the unit tests. The copy does
+not reproduce every step below, so the fork's scores are the authority. An out-of-scope asset
+scores 0 before normalization and takes no pivoting adjustment. For every other asset, the formula
+has eight steps.
 
 1. **The asset's own ratings.** Each of the asset's Confidentiality, Integrity, and Availability
-   ranks (0 to 4) is looked up in a weight table drawn from the Fibonacci sequence. Because the
+   ranks (0 to 4) is looked up in a weight table drawn from the Fibonacci sequence. The fork first
+   raises each rank to the highest rank among the data the asset stores, processes, or carries
+   over its own links, so an asset is never rated below its data. Because the
    weights grow non-linearly, the jump from confidential to strictly confidential counts for much
    more than the jump from public to internal, so the top tier dominates the score. There are six
    tables, one Confidentiality and Criticality pair for each context a rating can apply in
@@ -92,7 +95,10 @@ second normalization uses, so the fork's scores are the authority. The formula h
    the processed-or-stored tables. Confidentiality and Integrity are also multiplied by the data
    asset's `quantity` (very-few 1, few 2, many 3, very-many 5), while Availability is added at its
    raw weight. This asymmetry is Threagile's own formula (`raa.go`: "Multiplied by the quantity
-   values of the data asset for C and I (not A)").
+   values of the data asset for C and I (not A)"). The processed set is wider than the model's
+   `data_assets_processed` list. It also holds every data asset the asset stores, every data
+   asset on its own links, and every data asset on a link that targets it. A stored data asset
+   therefore counts twice, once as stored and once as processed.
 3. **Data the asset transfers.** Each data asset sent or received over the asset's links adds a
    smaller contribution from the transferred tables, scaled the same way.
 4. **Technology multiplier.** The sum is scaled by the asset's technology. A reverse proxy or load
@@ -102,15 +108,50 @@ second normalization uses, so the fork's scores are the authority. The formula h
    datastore with no more specific multiplier is doubled.
 5. **Multi-tenancy.** A `multi_tenant` asset is multiplied by 1.5.
 6. **First normalization.** Every raw score is normalized to 0 to 100% against the lowest and
-   highest scores in this model, with a floor of 1%. This pass exists only to give step 7
-   comparable values.
+   highest raw scores in this model, and a result of 0% becomes 1%. This pass exists only to give
+   step 7 comparable values.
 7. **Pivoting.** An asset inherits up to a third of the gap between its normalized score and that
    of the most attractive asset it can reach directly over its links. As a result, a plain-looking
    front-door asset with a path to a vault or identity provider scores higher than its own ratings
    suggest. The adjustment is added to the raw score from step 5.
-8. **Second normalization.** The adjusted raw scores are normalized again, and this pass gives the
-   final RAA. The double pass is Threagile's own design (`calculatePivotingNeighbourEffectAdjustment()`
-   works on normalized values before `applyRAA()` normalizes again), and it is kept as is.
+8. **Second normalization.** The adjusted raw scores are normalized again, against the same
+   lowest and highest raw scores as in step 6, and this pass gives the final RAA. The double pass
+   is Threagile's own design (`calculatePivotingNeighbourEffectAdjustment()` works on normalized
+   values before `applyRAA()` normalizes again), and it is kept as is.
+
+**The formula.** Steps 1 to 5 give each in-scope technical asset $x$, with raised ranks
+$(c, i, a)$, a raw score:
+
+$$R(x) = \Big[\, C_A[c] + K_A[i] + K_A[a] + \sum_{d \in P(x)} w_{PS}(d) + \sum_{d \in S(x)} w_{PS}(d) + \sum_{e \in L(x)} \sum_{d \in D(e)} w_{T}(d) \,\Big] \cdot m(x) \cdot t(x)$$
+
+$$w_{PS}(d) = q_d \, C_{PS}[c_d] + q_d \, K_{PS}[i_d] + K_{PS}[a_d] \qquad w_{T}(d) = q_d \, C_{T}[c_d] + q_d \, K_{T}[i_d] + K_{T}[a_d]$$
+
+Steps 6 and 8 share one normalization, taken over the raw scores of every asset $v$ in the model.
+The denominator is 1 when every raw score is equal:
+
+$$N(s) = \begin{cases} p & p > 0 \\ 1 & \text{otherwise} \end{cases} \qquad p = 100 \cdot \frac{s - \min_v R(v)}{\max_v R(v) - \min_v R(v)}$$
+
+Step 7 adds the pivoting adjustment, and the second normalization gives the final score:
+
+$$A(x) = \max\left(0, \; \max_{y \in T(x)} \frac{N(R(y)) - N(R(x))}{3}\right) \qquad \mathrm{RAA}(x) = N\big(R(x) + A(x)\big)$$
+
+- $C_A$, $K_A$, $C_{PS}$, $K_{PS}$, $C_T$, and $K_T$ are the six weight tables in step 1:
+  `CONF_ASSET`, `CRIT_ASSET`, `CONF_PROCESSED_OR_STORED`, `CRIT_PROCESSED_OR_STORED`,
+  `CONF_TRANSFERRED`, and `CRIT_TRANSFERRED`.
+- $(c_d, i_d, a_d)$ are data asset $d$'s ranks, and $q_d$ is its quantity factor. The factor
+  scales Confidentiality and Integrity only.
+- $S(x)$ is the set of data assets $x$ stores, and $P(x)$ is the processed set from step 2.
+- $L(x)$ is the set of $x$'s own communication links, and $D(e)$ is the data sent and received
+  over link $e$.
+- $m(x)$ is the technology multiplier from step 4, and it is 1 for an asset that step 4 does not
+  name.
+- $t(x)$ is 1.5 for a `multi_tenant` asset and 1 otherwise.
+- $T(x)$ is the set of assets $x$'s links target. An asset with no link targets has $A(x) = 0$.
+- An out-of-scope asset has $R(x) = 0$ and $A(x) = 0$.
+
+$A(x)$ is a difference of normalized scores, so step 7 adds percentage points to a raw score.
+Threagile mixes the two units this way, and this framework keeps its formula. The formula above
+reproduces the fork's `raa.json` on both fixtures to within floating-point rounding.
 
 **Limitation.** Because of that final normalization, RAA is relative to the model rather than an
 absolute scale. For example, "40% or more" means a different absolute attack-worthiness in a
@@ -122,17 +163,16 @@ has not been validated against the rules that consult it.
 
 A finding's Likelihood starts from its rule's baseline and takes up to three kinds of step, each
 one level, with the result clamped to the four-level scale (Unlikely, Possible, Likely, Very
-Likely):
+Likely). With the levels numbered 0 to 3 from Unlikely, a finding on asset $x$ takes:
 
-```
-raa_step       = +1  if asset_raa >= 40.0
-               = -1  if asset_raa <  15.0
-               =  0  otherwise
-internet_step  = +1  if the asset sets internet or sits on an open path, else 0
-rule_steps     = any steps a rule takes from model facts, such as -1 on a DevOps link
+$$\ell = \mathrm{clamp}_{[0,3]}\Big( \ell_0 + \delta_{\mathrm{RAA}}(x) + \delta_{\mathrm{net}}(x) + \delta_{\mathrm{rule}} \Big)$$
 
-Likelihood = clamp(baseline + raa_step + internet_step + rule_steps)
-```
+$$\delta_{\mathrm{RAA}}(x) = \begin{cases} +1 & \mathrm{RAA}(x) \ge 40.0 \\ -1 & \mathrm{RAA}(x) < 15.0 \\ 0 & \text{otherwise} \end{cases} \qquad \delta_{\mathrm{net}}(x) = \begin{cases} +1 & x \text{ sets internet or sits on an open path} \\ 0 & \text{otherwise} \end{cases}$$
+
+- $\ell_0$ is the rule's `baseline_likelihood`.
+- $\delta_{\mathrm{rule}}$ is the sum of any steps a rule takes from model facts, such as $-1$ on a
+  DevOps link.
+- $\mathrm{clamp}_{[0,3]}$ holds the result to the four-level scale.
 
 **The RAA step.** The 40.0 threshold matches the value that Threagile's RAA-aware rules already
 used, rather than being tuned separately. The 15.0 threshold lets Likelihood step down for an asset
@@ -190,16 +230,17 @@ instead, as Agent Memory and Context Poisoning does for an outside writer.
 ## Impact
 
 A finding's Impact starts from its rule's baseline and takes one symmetric step from a CIA rank,
-clamped to the four-level scale (Low, Medium, High, Very High):
+clamped to the four-level scale (Low, Medium, High, Very High). With the levels numbered 0 to 3
+from Low, and the asset's rank $k$ on the threatened dimension numbered 0 to 4, a finding takes:
 
-```
-dimension  = STRIDE_TO_CIA_DIMENSION[stride]     (the highest of C, I, and A if unmapped)
-cia_step   = -1  if the rank is public / internal (archive / operational)
-           =  0  if the rank is restricted / important
-           = +1  if the rank is confidential / critical or higher
+$$j = \mathrm{clamp}_{[0,3]}\Big( j_0 + \delta_{\mathrm{CIA}}(k) \Big) \qquad \delta_{\mathrm{CIA}}(k) = \begin{cases} -1 & k \le 1 \\ 0 & k = 2 \\ +1 & k \ge 3 \end{cases}$$
 
-Impact = clamp(baseline + cia_step)
-```
+- $j_0$ is the rule's `baseline_impact`.
+- The threatened dimension is `STRIDE_TO_CIA_DIMENSION[stride]`, and $k$ is the highest of the
+  asset's three ranks where the STRIDE category maps to no dimension.
+- Ranks 0 and 1 are public and internal (archive and operational), rank 2 is restricted
+  (important), and ranks 3 and 4 are confidential and strictly confidential (critical and
+  mission-critical).
 
 Thus, a baseline Impact is the impact on a restricted or important asset, in every layer.
 
@@ -248,7 +289,12 @@ that matters more than its rating suggests should have its rating corrected inst
 Likelihood and Impact combine the same way in all three layers. Each level carries a
 Fibonacci-spaced weight (1, 2, 3, 5), the two weights are multiplied, and the product is bucketed
 by threshold: 1 or less is Low, 3 or less is Medium, 6 or less is Elevated, 15 or less is High, and
-anything higher is Critical.
+anything higher is Critical. With Likelihood level $\ell$ and Impact level $j$ each numbered 0 to
+3:
+
+$$p = W[\ell] \cdot W[j], \qquad W = (1, 2, 3, 5)$$
+
+$$\mathrm{Severity} = \begin{cases} \text{Low} & p \le 1 \\ \text{Medium} & 1 < p \le 3 \\ \text{Elevated} & 3 < p \le 6 \\ \text{High} & 6 < p \le 15 \\ \text{Critical} & p > 15 \end{cases}$$
 
 | | Low (1) | Medium (2) | High (3) | Very-High (5) |
 |---|---|---|---|---|
