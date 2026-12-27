@@ -91,8 +91,13 @@ def main() -> int:
     with open(os.path.join(work, "merged_model.yml"), "w", encoding="utf-8") as f:
         yaml.safe_dump(merged, f, sort_keys=False, allow_unicode=True, width=1000)
 
-    run([sys.executable, os.path.join(HERE, "inject_risks.py"), "merged_model.yml"], cwd=work)
-    run(["docker", "run", "--rm", "-v", f"{work}:/app/work", fork_image(args.fork), "analyze-model",
+    # The fork scores RAA and exposure first, so the custom engine steps on the same values.
+    image = fork_image(args.fork)
+    run(["docker", "run", "--rm", "-v", f"{work}:/app/work", image, "analyze-raa",
+         "--model", "/app/work/merged_model.yml", "--output", "/app/work"])
+    run([sys.executable, os.path.join(HERE, "inject_risks.py"), "merged_model.yml",
+         "threagile_injected.yml", "raa.json"], cwd=work)
+    run(["docker", "run", "--rm", "-v", f"{work}:/app/work", image, "analyze-model",
          "--model", "/app/work/threagile_injected.yml", "--output", "/app/work/threagile/output"]
         + ANALYZE_FLAGS)
     if args.skip_report:

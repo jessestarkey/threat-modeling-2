@@ -1144,9 +1144,9 @@ them. Internet exposure is the precondition for ATT&CK T1190 (Exploit Public-Fac
 and the 2025 Verizon DBIR found vulnerability exploitation was the initial access vector in 20% of
 breaches (up 34%), with edge and VPN devices accounting for 22% of those. The rating stops short of
 Very Likely because exploitation still needs a flaw in the asset itself. An asset that receives
-internet traffic should also set internet_reachable, and the validator warns when it does not. With
-that field set, the finding takes the internet step and lands at Very Likely / Medium on an
-otherwise typical IL5 asset (severity High).
+internet traffic directly is also internet-exposed in the scoring. As a result, the finding takes
+the internet step and lands at Very Likely / Medium on an otherwise typical IL5 asset (severity
+High).
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a missing proxy multiplies
 exposure while the real damage is bounded by what the asset holds. The missing guard is defense in
@@ -3276,9 +3276,9 @@ unwatched network path hides scanning and exploitation that a sensor would flag 
 Network Service Discovery, T1595 Active Scanning, CWE-778). Verizon's 2025 DBIR found exploitation
 of vulnerabilities was the initial access vector in 20% of breaches (up 34% year over year),
 concentrated on edge and VPN devices, which is the traffic a network IDS on this component would
-see. The rule fires only on a public endpoint or an asset that sets internet_reachable, so every
-finding takes the internet step and lands at Likely / Medium on an otherwise typical IL5 asset
-(severity Elevated).
+see. The rule fires only on a public endpoint or an asset on an open path, so every finding takes
+the internet step and lands at Likely / Medium on an otherwise typical IL5 asset (severity
+Elevated).
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the real cost of missing
 network detection is mostly longer attacker dwell, a detection gap. Mandiant's M-Trends 2025

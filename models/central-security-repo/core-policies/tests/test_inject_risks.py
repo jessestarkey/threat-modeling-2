@@ -19,6 +19,8 @@ import io
 import re
 import sys
 import tempfile
+import json
+import os
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -108,7 +110,7 @@ def probe_asset(tags, **fields):
 
 
 def run_engine(*assets, mission_criticality="mission-support", trust_boundaries=None,
-               criticality_key="mission_criticality", raw=False):
+               criticality_key="mission_criticality", raw=False, raa=None):
     """Run inject_risks on a model of the given assets.
 
     Returns {category title: {risk name: risk entry}}, i.e. every finding keyed by its category
@@ -127,8 +129,12 @@ def run_engine(*assets, mission_criticality="mission-support", trust_boundaries=
         source = Path(directory) / "model.yml"
         output = Path(directory) / "out.yml"
         source.write_text(yaml.safe_dump(model), encoding="utf-8")
+        raa_file = None
+        if raa is not None:
+            raa_file = str(Path(directory) / "raa.json")
+            Path(raa_file).write_text(json.dumps({"technical_assets": raa}), encoding="utf-8")
         with contextlib.redirect_stdout(io.StringIO()):
-            inject_risks.inject_risks(str(source), str(output))
+            inject_risks.inject_risks(str(source), str(output), raa_file)
         result = yaml.safe_load(output.read_text(encoding="utf-8"))
     if raw:
         return result.get("custom_risk_categories") or []
@@ -327,6 +333,13 @@ def link(target, readonly=False):
     return {"target": target, "readonly": readonly}
 
 
+def internet_edge(target="probe"):
+    """An internet-facing gateway with a business link to the target, which puts the target on an
+    open path."""
+    return probe_asset([], id="edge", internet=True, technology="gateway",
+                       communication_links={"Forward": {"target": target, "usage": "business", "readonly": True}})
+
+
 @mock.patch.object(inject_risks, "compute_raa_by_id", lambda model: {})
 class LikelihoodSteps(unittest.TestCase):
     """Steps that branches take from model facts. RAA is pinned (every asset gets the default 1.0,
@@ -405,23 +418,23 @@ class ReviewRegressions(unittest.TestCase):
         result = run_engine(probe_asset(["ai:indirect-prompt-input"], technology="ai-rag-pipeline"))
         self.assertEqual(len(result["Indirect Prompt Injection and Goal Hijack"]), 1)
 
-    def test_memory_outside_step_does_not_stack_with_internet_reachable(self):
+    def test_memory_outside_step_does_not_stack_with_an_open_path(self):
         title = "Agent Memory and Context Poisoning"
         boundaries = {"Core": {"id": "core", "technical_assets_inside": ["probe"]},
                       "DMZ": {"id": "dmz", "technical_assets_inside": ["outside"]}}
         tagged = run_engine(
-            probe_asset(["ai:agent-memory"], internet_reachable=True),
+            probe_asset(["ai:agent-memory"]), internet_edge(),
             probe_asset([], id="outside", communication_links={"Write": link("probe")}),
             trust_boundaries=boundaries)
-        # Baseline possible, RAA pinned low (-1), internet_reachable +1, outside writer suppressed: possible.
+        # Baseline possible, RAA pinned low (-1), open path +1, outside writer suppressed: possible.
         self.assertEqual(likelihood_of(tagged, title), "possible")
 
-    def test_either_exposure_field_takes_the_internet_step(self):
+    def test_a_direct_asset_and_an_open_path_asset_take_the_internet_step(self):
         title = "Agent Memory and Context Poisoning"
         plain = likelihood_of(run_engine(probe_asset(["ai:agent-memory"])), title)
         edge = likelihood_of(run_engine(probe_asset(["ai:agent-memory"], internet=True)), title)
-        behind = likelihood_of(run_engine(probe_asset(["ai:agent-memory"], internet_reachable=True)), title)
-        # Baseline possible, RAA pinned low (-1): unlikely, and one step up for either field.
+        behind = likelihood_of(run_engine(probe_asset(["ai:agent-memory"]), internet_edge()), title)
+        # Baseline possible, RAA pinned low (-1): unlikely, and one step up for either grade.
         self.assertEqual((plain, edge, behind), ("unlikely", "possible", "possible"))
 
     def test_internal_backend_in_another_boundary_is_not_an_outside_writer(self):
@@ -627,6 +640,78 @@ class ReviewRegressions(unittest.TestCase):
         result = run_engine(probe_asset(["net:tls-terminator"]), probe_asset(["net:tls-terminator"], id="second"))
         self.assertEqual(list(result[title]), ["Missing PQC Migration Plan Risk for harness System"])
         self.assertNotIn(title, run_engine(probe_asset([])))
+
+
+FORK_TECHNOLOGIES = os.path.join(
+    os.environ.get("THREAGILE_FORK", os.path.join(os.path.dirname(__file__), *[".."] * 5, "threagile")),
+    "pkg", "types", "technologies.yaml")
+
+
+class OpenPathWalk(unittest.TestCase):
+    """derive_internet_reachable, which mirrors the fork's applyOpenPath."""
+
+    @staticmethod
+    def model(*assets):
+        return {"technical_assets": {a["id"]: a for a in assets}}
+
+    @staticmethod
+    def business(target):
+        return {"target": target, "usage": "business"}
+
+    def test_the_walk_passes_forwarding_assets_and_stops_at_the_first_application(self):
+        reachable = inject_risks.derive_internet_reachable(self.model(
+            probe_asset([], id="edge", internet=True, technology="waf",
+                        communication_links={"a": self.business("proxy"),
+                                             "b": {"target": "build", "usage": "devops"}}),
+            probe_asset([], id="proxy", technology="reverse-proxy", communication_links={"a": self.business("app")}),
+            probe_asset([], id="app", communication_links={"a": self.business("database")}),
+            probe_asset([], id="database", technology="database"),
+            probe_asset([], id="build", technology="build-pipeline")))
+        self.assertEqual(reachable, {"proxy", "app"})
+
+    def test_an_in_scope_application_that_sets_internet_ends_its_own_path(self):
+        reachable = inject_risks.derive_internet_reachable(self.model(
+            probe_asset([], id="site", internet=True, communication_links={"a": self.business("database")}),
+            probe_asset([], id="database", technology="database"),
+            probe_asset([], id="client", internet=True, out_of_scope=True, technology="browser",
+                        communication_links={"a": self.business("desktop")}),
+            probe_asset([], id="desktop"),
+            probe_asset([], id="partner", internet=True, type="external-entity",
+                        communication_links={"a": {"target": "api", "usage": "business "}}),
+            probe_asset([], id="api")))
+        self.assertEqual(reachable, {"desktop", "api"})
+
+    @unittest.skipUnless(os.path.isfile(FORK_TECHNOLOGIES), "the Threagile fork is not checked out")
+    def test_the_forwarding_set_matches_the_fork_catalog(self):
+        with open(FORK_TECHNOLOGIES, encoding="utf-8") as f:
+            catalog = yaml.safe_load(f)
+        marked = {name for name, entry in catalog.items()
+                  if (entry.get("attributes") or {}).get("open_path_forwarding")}
+        self.assertEqual(inject_risks.OPEN_PATH_FORWARDING_TECHNOLOGIES, marked)
+
+    def test_a_cycle_through_forwarding_assets_ends(self):
+        reachable = inject_risks.derive_internet_reachable(self.model(
+            probe_asset([], id="edge", internet=True, technology="gateway", communication_links={"a": self.business("a")}),
+            probe_asset([], id="a", technology="load-balancer", communication_links={"a": self.business("b")}),
+            probe_asset([], id="b", technology="load-balancer",
+                        communication_links={"a": self.business("a"), "b": self.business("edge")})))
+        self.assertEqual(reachable, {"a", "b"})
+
+    def test_the_fork_output_overrides_the_local_walk_and_the_local_raa(self):
+        title = "Agent Memory and Context Poisoning"
+        # The local walk finds no exposure and the pinned local RAA steps down: unlikely.
+        # The file gives a high RAA (+1) and exposure (+1) on the baseline of possible.
+        with mock.patch.object(inject_risks, "compute_raa_by_id", lambda model: {}):
+            local = likelihood_of(run_engine(probe_asset(["ai:agent-memory"])), title)
+            fork = likelihood_of(run_engine(probe_asset(["ai:agent-memory"]),
+                                            raa={"probe": {"raa": 55.0, "internet_exposed": True}}), title)
+        self.assertEqual((local, fork), ("unlikely", "very-likely"))
+
+    def test_a_file_that_does_not_cover_the_model_is_an_error(self):
+        for raa in ({}, {"probe": {"internet_exposed": True}}):
+            with self.subTest(raa=raa), self.assertRaises(SystemExit) as raised:
+                run_engine(probe_asset([]), raa=raa)
+            self.assertIn("has no RAA for probe", str(raised.exception))
 
 
 if __name__ == "__main__":

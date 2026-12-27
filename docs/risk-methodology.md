@@ -58,10 +58,12 @@ drift tests (see [Drift checks](#drift-checks)).
 ## Relative Attacker Attractiveness (RAA)
 
 RAA estimates how appealing an asset is as a target, relative to the rest of the model, and every
-layer uses it for the Likelihood step. Threagile computes RAA itself, but only after its analysis
-runs (in `technical-assets.json`), which is too late for `inject_risks.py`. Thus,
-`compute_raa_by_id()` computes the same formula independently, replicated from the fork's
-`pkg/model/raa.go` and the rating types it reads. The formula has eight steps.
+layer uses it for the Likelihood step. The fork computes RAA in `pkg/model/raa.go`, and its
+`analyze-raa` command writes the scores to `raa.json` before the custom findings are injected, so
+`inject_risks.py` reads the same values that the fork's rules read. `compute_raa_by_id()` keeps a
+copy of the formula, which runs when no `raa.json` is given, as in the unit tests. The copy differs
+from the fork in two places, namely the score of an out-of-scope asset and the range that the
+second normalization uses, so the fork's scores are the authority. The formula has eight steps.
 
 1. **The asset's own ratings.** Each of the asset's Confidentiality, Integrity, and Availability
    ranks (0 to 4) is looked up in a weight table drawn from the Fibonacci sequence. Because the
@@ -108,7 +110,7 @@ runs (in `technical-assets.json`), which is too late for `inject_risks.py`. Thus
    suggest. The adjustment is added to the raw score from step 5.
 8. **Second normalization.** The adjusted raw scores are normalized again, and this pass gives the
    final RAA. The double pass is Threagile's own design (`calculatePivotingNeighbourEffectAdjustment()`
-   works on normalized values before `applyRAA()` normalizes again), and it is replicated as is.
+   works on normalized values before `applyRAA()` normalizes again), and it is kept as is.
 
 **Limitation.** Because of that final normalization, RAA is relative to the model rather than an
 absolute scale. For example, "40% or more" means a different absolute attack-worthiness in a
@@ -126,7 +128,7 @@ Likely):
 raa_step       = +1  if asset_raa >= 40.0
                = -1  if asset_raa <  15.0
                =  0  otherwise
-internet_step  = +1  if the asset sets internet or internet_reachable, else 0
+internet_step  = +1  if the asset sets internet or sits on an open path, else 0
 rule_steps     = any steps a rule takes from model facts, such as -1 on a DevOps link
 
 Likelihood = clamp(baseline + raa_step + internet_step + rule_steps)
@@ -139,21 +141,40 @@ Likelihood could only rise as a model grows. Additionally, 15.0 sits well below 
 mirroring it (at 60.0), so an asset must be clearly low-value, not merely below average, to step
 down.
 
-**The internet step.** Two fields mark internet exposure. The native `internet: true` marks the
-edge component that the internet connects to directly, and the fork's `internet_reachable: true`
-marks an asset that internet traffic reaches through that edge, typically the application behind a
-gateway, since most vulnerability classes pass through a WAF untouched. Every layer reads
-either field. The two stay separate because
-several triggers treat an asset with `internet: true` as an internet-side caller, so setting it on
-the application would make the application's own backend calls look like internet traffic. The
-author sets `internet_reachable`, rather than the engine deriving it from the graph, because a
-graph walk produces false positives through shared hops. For example, one ingress controller can
-serve both an internet-facing login flow and a separate internal flow, and a walk cannot tell which
-outbound links continue the internet-facing one. Tracking that provenance would cost as much to
-maintain as the field, so the explicit field is both cheaper and more correct. To catch a missing
-field, `validate_model.py` warns about an asset that an internet-facing asset reaches over a
-business link without setting the field, and the author decides. The step is one-directional, since
-an asset that is not reachable is the ordinary case that the baseline already assumes. Finally,
+**The internet step.** An asset takes the step in two cases. The first is the native
+`internet: true`, which marks the edge component that the internet connects to directly. The second
+is an **open path**: internet traffic reaches the asset through that edge, typically the
+application behind a gateway, since most vulnerability classes pass through a WAF untouched. The
+author sets only `internet`, because several triggers treat an asset with `internet: true` as an
+internet-side caller, so setting it on the application would make the application's own backend
+calls look like internet traffic.
+
+The fork derives the open path from the links, and no field sets it. The walk starts at each asset
+with `internet: true` that either forwards or is an internet-side caller (an external entity or an
+out-of-scope asset), and follows business links. An in-scope application that sets `internet` ends
+its own path, since its backend calls are not internet traffic. An asset is on an open path when (1)
+the walk reaches it through forwarding assets alone, and (2) it is a forwarding asset or the first
+asset on its path that is not one. A forwarding asset is one whose technology the fork marks
+`open_path_forwarding`: a gateway, an AI gateway, an AI guardrail, a load balancer, a reverse proxy,
+a WAF, an IPS, a service mesh, or a private endpoint. That attribute differs from
+`traffic_forwarding`. It adds the gateways, the service mesh, and the guardrail, which act on a
+request and still hand it on, and it leaves out the cross-domain devices and the network encryptor,
+whose far side is another enclave. A guardrail counts because it usually sits inline, like a WAF.
+Where one runs beside the application as a sidecar, the walk marks one asset too many, which is the
+direction this grade is meant to fail in. Authentication on a link does not end the walk, since a
+certificate between a proxy and an application authenticates the proxy, not the party whose request
+it forwards. The fork writes the result with each asset's RAA through its `analyze-raa` command, and
+the custom engine reads that file, so every layer steps on the same values.
+
+On one hand, a derived grade can be too high. One ingress controller can serve both an
+internet-facing login flow and a separate internal flow, and the walk cannot tell which outbound
+links continue the internet-facing one. On the other hand, a declared field fails low: the eight
+models of the first program to use this framework declared it on no asset, and the validator's
+warning did not change that. The grade is derived because an asset graded too high shows a finding
+that a reviewer can close in risk tracking with a reason, while an asset graded too low hides one.
+For the same reason, no field lowers the grade, and both the fork and `validate_model.py` reject a
+model that still sets the retired `internet_reachable`. The step is one-directional, since an
+asset that is not reachable is the ordinary case that the baseline already assumes. Finally,
 `zone:dmz` stays narrower, meaning an asset that directly receives hostile traffic, and the rules
 that need that meaning (such as Missing WAF) read it instead.
 
@@ -504,7 +525,7 @@ Several subjects could fall to more than one rule, so each has one owner:
     `trusted-thin-client` does not count as a CDS guard.
   - Dangling DNS and the IDS blind spot fire on a public endpoint, meaning an asset with
     `internet: true` that an out-of-scope or external-entity asset calls (the IDS rule also fires
-    on `internet_reachable: true`). As a result, an egress-only device such as a firewall does not
+    on an open path asset). As a result, an egress-only device such as a firewall does not
     qualify.
   - CORS and CSP fire on an asset with a browser caller. The WebSocket finding fires on an
     incoming `ws` or `wss` link, and search-index abuse lands on the modeled search engine, or on

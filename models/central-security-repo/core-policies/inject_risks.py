@@ -1,3 +1,4 @@
+import json
 import yaml
 import sys
 import copy
@@ -107,6 +108,14 @@ FRONTEND_TECHNOLOGIES = {
 }
 
 
+# Technologies the fork marks open_path_forwarding (pkg/types/technologies.yaml): the assets
+# that pass an internet request on to what sits behind them.
+OPEN_PATH_FORWARDING_TECHNOLOGIES = {
+    "ai-gateway", "ai-guardrails", "gateway", "ips", "load-balancer", "private-endpoint",
+    "reverse-proxy", "service-mesh", "waf",
+}
+
+
 def asset_technologies(asset_data: dict) -> set:
     """Every technology an asset declares: the single `technology` field and the fork's
     `technologies` list."""
@@ -145,9 +154,10 @@ def _clamp(idx: int) -> int:
     return max(0, min(idx, 3))
 
 
-# Threagile's RAA (Relative Attacker Attractiveness) formula, replicated from the fork's
-# pkg/model/raa.go. Threagile computes RAA only after its own analysis, which is too late for
-# this script, so the formula runs here independently on the same model data.
+# Threagile's RAA (Relative Attacker Attractiveness) formula, as a copy of the fork's
+# pkg/model/raa.go. The pipeline passes the fork's own scores (see inject_risks), and this copy
+# runs only when no analyze-raa output is given. It differs from the fork on some assets, so the
+# fork's scores are the authority.
 CONF_ASSET = [8, 13, 21, 34, 55]
 CONF_PROCESSED_OR_STORED = [5, 8, 13, 21, 34]
 CONF_TRANSFERRED = [2, 3, 5, 8, 13]
@@ -263,11 +273,54 @@ def compute_raa_by_id(model: dict) -> dict:
     return _raa_normalize(adjusted_raw)
 
 
+def derive_internet_reachable(model: dict) -> set:
+    """The ids of the assets that internet traffic reaches through an edge component, as the
+    fork's applyOpenPath derives them. The walk starts at each asset that sets internet and either
+    forwards or is an internet-side caller (an external entity or an out-of-scope asset), and
+    follows business links. Every forwarding asset it reaches is included and walked through,
+    and the first asset on a path that does not forward is included and ends that path."""
+    by_id = {a["id"]: a for a in (model.get("technical_assets") or {}).values()
+             if isinstance(a, dict) and a.get("id")}
+
+    def forwards(asset):
+        return bool(asset_technologies(asset) & OPEN_PATH_FORWARDING_TECHNOLOGIES)
+
+    seen, reachable = {i for i, a in by_id.items() if a.get("internet")}, set()
+    frontier = sorted(i for i in seen if by_id[i].get("out_of_scope")
+                      or str(by_id[i].get("type")).strip() == "external-entity" or forwards(by_id[i]))
+    while frontier:
+        source = by_id[frontier.pop()]
+        for link in (source.get("communication_links") or {}).values():
+            target = link.get("target")
+            if target not in by_id or str(link.get("usage")).strip() != "business" or target in seen:
+                continue
+            seen.add(target)
+            reachable.add(target)
+            if forwards(by_id[target]):
+                frontier.append(target)
+    return reachable
+
+
+def load_raa_file(path: str, model: dict) -> tuple:
+    """(RAA by asset id, ids of internet-exposed assets) from the fork's analyze-raa output. A
+    file that does not cover the model is an error, since a missing asset would otherwise score
+    as low-value and unexposed without a message."""
+    with open(path, encoding="utf-8") as f:
+        assets = json.load(f)["technical_assets"]
+    model_ids = {str(a["id"]) for a in (model.get("technical_assets") or {}).values()
+                 if isinstance(a, dict) and a.get("id")}
+    missing = sorted(i for i in model_ids if "raa" not in assets.get(i, {}))
+    if missing:
+        sys.exit(f"Error: {path} has no RAA for {', '.join(missing)}. Run analyze-raa on this model.")
+    return ({i: a["raa"] for i, a in assets.items() if "raa" in a},
+            {i for i, a in assets.items() if a.get("internet_exposed")})
+
+
 def compute_likelihood(definition: dict, asset_raa: float, internet_exposed: bool, adjust: int = 0) -> str:
     """The category's baseline_likelihood, plus an RAA step (+1 at or above
     RAA_LIKELIHOOD_THRESHOLD, -1 below RAA_LIKELIHOOD_LOW_THRESHOLD), plus +1 if the asset is
-    internet-exposed (internet or internet_reachable, as in the fork's IsInternetExposed), plus
-    `adjust`, clamped.
+    internet-exposed (internet, or reached through an edge component, as in the fork's
+    IsInternetExposed), plus `adjust`, clamped.
 
     The internet step never goes negative, since an unreachable asset is the ordinary case that
     the baseline already assumes. `adjust` is an optional one-level step from a model fact that
@@ -352,7 +405,11 @@ def load_risk_definitions(path=RISK_DEFS_PATH) -> dict:
     return risk_defs
 
 
-def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
+def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=None):
+    """Adds the custom findings to a model. raa_file is the fork's analyze-raa output, which the
+    pipeline passes so that this engine and the fork's rules step on the same RAA and exposure.
+    Without it, both come from this module's own copies of the fork's logic, which the unit
+    tests use and which do not resolve technology aliases."""
     # 1. Load the developer's Threagile YAML
     with open(yaml_file_path, 'r', encoding='utf-8') as file:
         model = yaml.safe_load(file)
@@ -373,7 +430,13 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
 
     # 4. Scan Technical Assets for trigger tags
     model_is_mission_essential = mission_criticality(model) in MISSION_ESSENTIAL_OR_ABOVE
-    raa_by_id = compute_raa_by_id(model)
+    if raa_file:
+        raa_by_id, exposed_ids = load_raa_file(raa_file, model)
+        print(f"RAA and internet exposure read from {raa_file}")
+    else:
+        print("RAA and internet exposure computed here, since no analyze-raa output was given")
+        raa_by_id = compute_raa_by_id(model)
+        exposed_ids = derive_internet_reachable(model)
 
     tech_assets = model.get('technical_assets', {})
 
@@ -500,7 +563,7 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
         tags = asset_data.get('tags', [])
         asset_techs = technologies_by_id.get(asset_data.get('id'), set())
         asset_id = asset_data.get('id')
-        asset_is_internet_reachable = bool(asset_data.get('internet_reachable'))
+        asset_is_internet_reachable = asset_id in exposed_ids and not asset_data.get('internet')
         asset_is_internet_exposed = bool(asset_data.get('internet')) or asset_is_internet_reachable
         asset_raa = raa_by_id.get(asset_id, 1.0)
         incoming = incoming_by_target.get(asset_id, [])
@@ -634,7 +697,7 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
         if public_endpoint:
             inject("Dangling DNS Record and Subdomain Takeover", "Dangling DNS Risk")
 
-        # Network detection gap, on the public endpoint or an asset that sets internet_reachable,
+        # Network detection gap, on the public endpoint or an asset that internet traffic reaches,
         # since a sensor at the edge does not cover traffic to the application a few hops behind.
         if public_endpoint or asset_is_internet_reachable:
             inject("Network Intrusion Detection and Traffic Anomaly Blind Spot", "Network IDS Blind Spot Risk")
@@ -653,9 +716,9 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
         # --- 6. INCIDENT-RESPONSE READINESS ---
 
         # Containment disposition, on internet-reachable, exception-bearing, and CDS-interface
-        # assets, and on every asset in a mission-essential model. It reads internet_reachable
-        # rather than zone:dmz, since the likely compromise target is usually the application behind
-        # the edge.
+        # assets, and on every asset in a mission-essential model. It reads the derived
+        # reachability rather than zone:dmz, since the likely compromise target is usually the
+        # application behind the edge.
         if (model_is_mission_essential
                 or asset_is_internet_reachable
                 or any(tag.startswith('exception:') for tag in tags)
@@ -707,4 +770,5 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml'):
     print(f"Successfully generated {output_path}")
 
 if __name__ == "__main__":
-    inject_risks(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'threagile_injected.yml')
+    inject_risks(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'threagile_injected.yml',
+                 sys.argv[3] if len(sys.argv) > 3 else None)

@@ -149,7 +149,6 @@ technical_assets:
     technology: unknown-technology
     tags:
     internet: false # true only for the edge component the internet connects to directly
-    internet_reachable: false # true for an asset behind the edge that internet traffic reaches
     machine: virtual
     encryption: none
     owner: TBD
