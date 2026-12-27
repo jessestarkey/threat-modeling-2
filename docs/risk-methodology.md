@@ -244,6 +244,31 @@ $$j = \mathrm{clamp}_{[0,3]}\Big( j_0 + \delta_{\mathrm{CIA}}(k) \Big) \qquad \d
 
 Thus, a baseline Impact is the impact on a restricted or important asset, in every layer.
 
+**The rank is the raised rank.** The fork's parser raises each of an asset's three ratings to the
+highest among the data that the asset stores, processes, or carries over its own links, so an
+asset is never rated below its data. A rule that steps on the asset's own ratings uses the raised
+rank in every layer, while a rule that steps on another source is described under "Rating
+sources" below. The fork's rules read the raised rank from the parsed model, and the fork's
+`analyze-raa` command writes it to `raa.json`, where the custom engine reads it. Without that
+file, `raised_cia_ranks()` in `inject_risks.py` applies the same rule, and tests in both
+repositories cover each source of the raise.
+
+On one hand, the raise ignores how an asset handles its data, so an asset that only forwards a
+credential it lists as processed is rated as high as the vault that stores it. On the other hand,
+a declared rating fails low when an author under-rates an asset, and federal categorization takes
+the same high water mark, per security objective, across the information types on a system (FIPS
+199). This framework keeps the raise because it fails high, and applies it per asset, which is
+this framework's extension of a rule written for a whole system.
+
+Having said that, the raise has three limits. First, it flattens a model in which most assets
+touch one highly rated data asset, since their ratings then no longer separate them. Second, it
+counts only the links that an asset initiates, so a client that sends a credential is raised while
+the server that receives it is not. Third, Availability transfers poorly: a credential rated
+critical for Availability raises every asset that consumes it, though that rating describes the
+store that must serve it. Moving the raise after the fork's link processing would resolve the
+second limit, and leaving Availability out of the raise for consumed data would resolve the
+third. Neither is done here, since each changes findings in all three layers.
+
 **One dimension, not the highest of three.** The step uses the dimension that the finding's STRIDE
 category threatens. For instance, a denial-of-service finding steps on Availability alone, so an
 asset with high Confidentiality but low Availability does not inflate a threat to its

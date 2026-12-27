@@ -150,14 +150,34 @@ def _asset_cia_ranks(asset_data: dict) -> tuple:
     )
 
 
+def raised_cia_ranks(model: dict) -> dict:
+    """{technical_asset_id: (confidentiality, integrity, availability) ranks}, as the fork's
+    parser sets them: each rank is raised to the highest among the data that the asset stores,
+    processes, or carries over its own links, so an asset is never rated below its data."""
+    data_ranks = {str(d["id"]): _asset_cia_ranks(d) for d in (model.get("data_assets") or {}).values()
+                  if isinstance(d, dict) and d.get("id")}
+    raised = {}
+    for asset in (model.get("technical_assets") or {}).values():
+        if not isinstance(asset, dict) or not asset.get("id"):
+            continue
+        data_ids = set(asset.get("data_assets_stored") or []) | set(asset.get("data_assets_processed") or [])
+        for link in (asset.get("communication_links") or {}).values():
+            link = link or {}
+            data_ids |= set(link.get("data_assets_sent") or []) | set(link.get("data_assets_received") or [])
+        ranks = [_asset_cia_ranks(asset)] + [data_ranks[str(d)] for d in data_ids if str(d) in data_ranks]
+        raised[str(asset["id"])] = tuple(max(r[n] for r in ranks) for n in range(3))
+    return raised
+
+
 def _clamp(idx: int) -> int:
     return max(0, min(idx, 3))
 
 
 # Threagile's RAA (Relative Attacker Attractiveness) formula, as a copy of the fork's
 # pkg/model/raa.go. The pipeline passes the fork's own scores (see inject_risks), and this copy
-# runs only when no analyze-raa output is given. It differs from the fork on some assets, so the
-# fork's scores are the authority.
+# runs only when no analyze-raa output is given. It differs from the fork on some assets, for
+# instance by reading the declared ratings and not the raised ones, so the fork's scores are the
+# authority.
 CONF_ASSET = [8, 13, 21, 34, 55]
 CONF_PROCESSED_OR_STORED = [5, 8, 13, 21, 34]
 CONF_TRANSFERRED = [2, 3, 5, 8, 13]
@@ -302,18 +322,25 @@ def derive_internet_reachable(model: dict) -> set:
 
 
 def load_raa_file(path: str, model: dict) -> tuple:
-    """(RAA by asset id, ids of internet-exposed assets) from the fork's analyze-raa output. A
-    file that does not cover the model is an error, since a missing asset would otherwise score
-    as low-value and unexposed without a message."""
+    """(RAA by asset id, ids of internet-exposed assets, raised CIA ranks by asset id) from the
+    fork's analyze-raa output. A file that does not cover the model is an error, since a missing
+    asset would otherwise score as low-value and unexposed without a message."""
     with open(path, encoding="utf-8") as f:
         assets = json.load(f)["technical_assets"]
     model_ids = {str(a["id"]) for a in (model.get("technical_assets") or {}).values()
                  if isinstance(a, dict) and a.get("id")}
-    missing = sorted(i for i in model_ids if "raa" not in assets.get(i, {}))
+    required = ("raa", "confidentiality", "integrity", "availability")
+    missing = sorted(i for i in model_ids if any(field not in assets.get(i, {}) for field in required))
     if missing:
-        sys.exit(f"Error: {path} has no RAA for {', '.join(missing)}. Run analyze-raa on this model.")
+        sys.exit(f"Error: {path} has no RAA or ratings for {', '.join(missing)}. "
+                 "Run analyze-raa on this model.")
+    unknown = sorted(i for i in model_ids
+                     if any(str(assets[i][field]).strip() not in CIA_RANK for field in required[1:]))
+    if unknown:
+        sys.exit(f"Error: {path} has a rating that is not a known value for {', '.join(unknown)}.")
     return ({i: a["raa"] for i, a in assets.items() if "raa" in a},
-            {i for i, a in assets.items() if a.get("internet_exposed")})
+            {i for i, a in assets.items() if a.get("internet_exposed")},
+            {i: _asset_cia_ranks(a) for i, a in assets.items()})
 
 
 def compute_likelihood(definition: dict, asset_raa: float, internet_exposed: bool, adjust: int = 0) -> str:
@@ -336,12 +363,13 @@ def compute_likelihood(definition: dict, asset_raa: float, internet_exposed: boo
     return LIKELIHOOD_ORDER[_clamp(baseline + raa_delta + exposed_delta + adjust)]
 
 
-def compute_impact(definition: dict, asset_data: dict) -> str:
+def compute_impact(definition: dict, asset_data: dict, ranks: tuple = None) -> str:
     """The category's baseline_impact, plus the CIA step for the asset's rank on the dimension
     that the finding's STRIDE category threatens (see STRIDE_TO_CIA_DIMENSION), clamped. Mission
-    criticality does not enter it."""
+    criticality does not enter it. `ranks` are the asset's ranks as raised to its data (see
+    raised_cia_ranks), and the asset's declared ratings are used without them."""
     baseline = IMPACT_ORDER.index(definition["baseline_impact"])
-    c, i, a = _asset_cia_ranks(asset_data)
+    c, i, a = ranks or _asset_cia_ranks(asset_data)
     dimension = STRIDE_TO_CIA_DIMENSION.get(definition.get("stride", ""))
     rank = {"confidentiality": c, "integrity": i, "availability": a}.get(dimension, max(c, i, a))
     cia_delta = CIA_RANK_TO_DELTA[rank]
@@ -407,7 +435,8 @@ def load_risk_definitions(path=RISK_DEFS_PATH) -> dict:
 
 def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=None):
     """Adds the custom findings to a model. raa_file is the fork's analyze-raa output, which the
-    pipeline passes so that this engine and the fork's rules step on the same RAA and exposure.
+    pipeline passes so that this engine and the fork's rules step on the same RAA, exposure, and
+    ratings.
     Without it, both come from this module's own copies of the fork's logic, which the unit
     tests use and which do not resolve technology aliases."""
     # 1. Load the developer's Threagile YAML
@@ -431,10 +460,12 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
     # 4. Scan Technical Assets for trigger tags
     model_is_mission_essential = mission_criticality(model) in MISSION_ESSENTIAL_OR_ABOVE
     if raa_file:
-        raa_by_id, exposed_ids = load_raa_file(raa_file, model)
-        print(f"RAA and internet exposure read from {raa_file}")
+        raa_by_id, exposed_ids, ranks_by_id = load_raa_file(raa_file, model)
+        print(f"RAA, internet exposure, and ratings read from {raa_file}")
     else:
-        print("RAA and internet exposure computed here, since no analyze-raa output was given")
+        print("RAA, internet exposure, and ratings computed here, since no analyze-raa output "
+              "was given")
+        ranks_by_id = raised_cia_ranks(model)
         raa_by_id = compute_raa_by_id(model)
         exposed_ids = derive_internet_reachable(model)
 
@@ -591,7 +622,8 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
         def inject(cid, title, likelihood_delta=0):
             definition = risk_defs[cid]
             likelihood = compute_likelihood(definition, asset_raa, asset_is_internet_exposed, likelihood_delta)
-            record(cid, f"{title} at {asset_name}", asset_id, likelihood, compute_impact(definition, asset_data))
+            record(cid, f"{title} at {asset_name}", asset_id, likelihood,
+                   compute_impact(definition, asset_data, ranks_by_id.get(str(asset_id))))
 
         # --- 1. TAG-TRIGGERED CATEGORIES ---
         # A category whose only condition is a tag states it in the library (`triggers`), so the
@@ -678,8 +710,7 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
         # lower-value VM, or an admin path the model does not draw as a link.
         if 'exception:direct-admin-access' in tags:
             built_in_covers = (
-                (CIA_RANK.get(str(asset_data.get('confidentiality', '')).strip(), 0) >= 3
-                 or CIA_RANK.get(str(asset_data.get('integrity', '')).strip(), 0) >= 3)
+                max(ranks_by_id.get(str(asset_id), _asset_cia_ranks(asset_data))[:2]) >= 3
                 and any(is_internet_side_caller(assets_by_id.get(source) or {}) and not link.get('vpn')
                         for source, link in incoming))
             if not built_in_covers:
@@ -749,7 +780,8 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
         if not covered:
             continue
         definition = risk_defs[cid]
-        impact = max((compute_impact(definition, a) for a in covered), key=IMPACT_ORDER.index)
+        impact = max((compute_impact(definition, a, ranks_by_id.get(str(a.get('id'))))
+                      for a in covered), key=IMPACT_ORDER.index)
         record(cid, f"{title} for {system_name(model)}", None, definition["baseline_likelihood"], impact)
 
     # 5. Convert to custom_risk_categories, a list of categories with a 'title' field. The

@@ -110,7 +110,7 @@ def probe_asset(tags, **fields):
 
 
 def run_engine(*assets, mission_criticality="mission-support", trust_boundaries=None,
-               criticality_key="mission_criticality", raw=False, raa=None):
+               criticality_key="mission_criticality", raw=False, raa=None, data_assets=None):
     """Run inject_risks on a model of the given assets.
 
     Returns {category title: {risk name: risk entry}}, i.e. every finding keyed by its category
@@ -120,7 +120,7 @@ def run_engine(*assets, mission_criticality="mission-support", trust_boundaries=
     model = {
         "title": "harness",
         criticality_key: mission_criticality,
-        "data_assets": {},
+        "data_assets": data_assets or {},
         "technical_assets": {f"Asset {asset['id']}": asset for asset in assets},
     }
     if trust_boundaries:
@@ -704,14 +704,98 @@ class OpenPathWalk(unittest.TestCase):
         with mock.patch.object(inject_risks, "compute_raa_by_id", lambda model: {}):
             local = likelihood_of(run_engine(probe_asset(["ai:agent-memory"])), title)
             fork = likelihood_of(run_engine(probe_asset(["ai:agent-memory"]),
-                                            raa={"probe": {"raa": 55.0, "internet_exposed": True}}), title)
+                                            raa={"probe": fork_entry(raa=55.0, internet_exposed=True)}), title)
         self.assertEqual((local, fork), ("unlikely", "very-likely"))
 
     def test_a_file_that_does_not_cover_the_model_is_an_error(self):
-        for raa in ({}, {"probe": {"internet_exposed": True}}):
+        without_ratings = {"probe": {"raa": 20.0, "internet_exposed": True}}
+        for raa in ({}, {"probe": {"internet_exposed": True}}, without_ratings):
             with self.subTest(raa=raa), self.assertRaises(SystemExit) as raised:
                 run_engine(probe_asset([]), raa=raa)
-            self.assertIn("has no RAA for probe", str(raised.exception))
+            self.assertIn("has no RAA or ratings for probe", str(raised.exception))
+
+
+def fork_entry(**fields):
+    """One asset's entry in the fork's analyze-raa output, at the probe asset's ratings."""
+    return {"raa": 20.0, "internet_exposed": False, "confidentiality": "confidential",
+            "integrity": "critical", "availability": "operational", **fields}
+
+
+def impact_of(result, title):
+    risks = list(result[title].values())
+    assert len(risks) == 1, risks
+    return risks[0]["exploitation_impact"]
+
+
+class RaisedRatings(unittest.TestCase):
+    """The Impact step reads the asset's ratings as raised to its data, as the fork's rules do."""
+    TITLE = "Agent Memory and Context Poisoning"
+    SECRET = {"Secret": {"id": "secret", "confidentiality": "strictly-confidential",
+                         "integrity": "mission-critical", "availability": "mission-critical"}}
+
+    def low_asset(self, **fields):
+        return probe_asset(["ai:agent-memory"], confidentiality="internal", integrity="operational",
+                           availability="operational", **fields)
+
+    def test_ranks_rise_to_stored_processed_and_link_data(self):
+        model = {"data_assets": self.SECRET, "technical_assets": {
+            "a": self.low_asset(id="plain"),
+            "b": self.low_asset(id="stores", data_assets_stored=["secret"]),
+            "c": self.low_asset(id="processes", data_assets_processed=["secret"]),
+            "d": self.low_asset(id="sends", communication_links={
+                "x": {"target": "plain", "data_assets_sent": ["secret"]}})}}
+        ranks = inject_risks.raised_cia_ranks(model)
+        self.assertEqual(ranks["plain"], (1, 1, 1), "a link's target is not raised by the link")
+        for asset in ("stores", "processes", "sends"):
+            self.assertEqual(ranks[asset], (4, 4, 4), asset)
+
+    def test_each_dimension_rises_on_its_own_and_received_data_counts(self):
+        uneven = {"Uneven": {"id": "uneven", "confidentiality": "public",
+                             "integrity": "mission-critical", "availability": "archive"}}
+        model = {"data_assets": uneven, "technical_assets": {
+            "a": self.low_asset(id="receives", communication_links={
+                "x": {"target": "other", "data_assets_received": ["uneven"]}, "y": None}),
+            "b": self.low_asset(id="other", data_assets_processed=["no-such-data"])}}
+        ranks = inject_risks.raised_cia_ranks(model)
+        self.assertEqual(ranks["receives"], (1, 4, 1))
+        self.assertEqual(ranks["other"], (1, 1, 1))
+
+    def test_the_waiver_gate_reads_the_raised_rank(self):
+        title = "Policy Exception: Direct Admin Access"
+        admin = probe_asset([], id="admin", internet=True, type="external-entity",
+                            communication_links={"SSH": {"target": "probe", "vpn": False}})
+        low = dict(confidentiality="internal", integrity="operational")
+        tags = ["exception:direct-admin-access"]
+        self.assertIn(title, run_engine(probe_asset(tags, **low), admin),
+                      "a lower-value VM: the built-in's rating gate skips it")
+        self.assertNotIn(title, run_engine(probe_asset(tags, data_assets_processed=["secret"], **low), admin,
+                                           data_assets=self.SECRET),
+                         "the data lifts the VM over the gate, so the built-in covers it")
+
+    def test_a_system_check_takes_the_raised_rank(self):
+        title = "Missing Post-Quantum Cryptography Migration Plan"
+        low = dict(confidentiality="internal", integrity="operational", availability="operational")
+        declared = impact_of(run_engine(probe_asset(["net:tls-terminator"], **low)), title)
+        raised = impact_of(run_engine(probe_asset(["net:tls-terminator"], data_assets_processed=["secret"],
+                                                  **low), data_assets=self.SECRET), title)
+        self.assertLess(inject_risks.IMPACT_ORDER.index(declared), inject_risks.IMPACT_ORDER.index(raised))
+
+    def test_a_rating_the_file_does_not_know_is_an_error(self):
+        with self.assertRaises(SystemExit) as raised:
+            run_engine(probe_asset([]), raa={"probe": fork_entry(integrity="very-important")})
+        self.assertIn("not a known value for probe", str(raised.exception))
+
+    def test_impact_takes_the_raised_rank_from_the_local_copy(self):
+        declared = impact_of(run_engine(self.low_asset()), self.TITLE)
+        raised = impact_of(run_engine(self.low_asset(data_assets_processed=["secret"]),
+                                      data_assets=self.SECRET), self.TITLE)
+        self.assertLess(inject_risks.IMPACT_ORDER.index(declared), inject_risks.IMPACT_ORDER.index(raised))
+
+    def test_impact_takes_the_ratings_from_the_fork_output(self):
+        declared = impact_of(run_engine(self.low_asset()), self.TITLE)
+        raised = impact_of(run_engine(self.low_asset(), raa={"probe": fork_entry(
+            confidentiality="strictly-confidential", integrity="mission-critical")}), self.TITLE)
+        self.assertLess(inject_risks.IMPACT_ORDER.index(declared), inject_risks.IMPACT_ORDER.index(raised))
 
 
 if __name__ == "__main__":

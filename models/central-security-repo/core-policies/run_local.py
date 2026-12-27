@@ -91,7 +91,8 @@ def main() -> int:
     with open(os.path.join(work, "merged_model.yml"), "w", encoding="utf-8") as f:
         yaml.safe_dump(merged, f, sort_keys=False, allow_unicode=True, width=1000)
 
-    # The fork scores RAA and exposure first, so the custom engine steps on the same values.
+    # The fork scores RAA, exposure, and ratings first, so the custom engine steps on the same
+    # values.
     image = fork_image(args.fork)
     run(["docker", "run", "--rm", "-v", f"{work}:/app/work", image, "analyze-raa",
          "--model", "/app/work/merged_model.yml", "--output", "/app/work"])
