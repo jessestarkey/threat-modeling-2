@@ -41,7 +41,6 @@
 #    gateway, a firewall, or a SaaS identity provider). The engine works out
 #    which assets behind that edge internet traffic reaches, from the business
 #    links, so model a log or management link from the edge as 'usage: devops'.
-#    validate_model.py warns about an asset that the edge links to without it.
 #
 # OUTPUT FORMAT (copy the library's own section header verbatim):
 #

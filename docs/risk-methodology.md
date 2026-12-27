@@ -58,10 +58,11 @@ drift tests (see [Drift checks](#drift-checks)).
 ## Relative Attacker Attractiveness (RAA)
 
 RAA estimates how appealing an asset is as a target, relative to the rest of the model, and every
-layer uses it for the Likelihood step. Threagile computes RAA itself, but only after its analysis
-runs (in `technical-assets.json`), which is too late for `inject_risks.py`. Thus,
-`compute_raa_by_id()` computes the same formula independently, replicated from the fork's
-`pkg/model/raa.go` and the rating types it reads. The formula has eight steps.
+layer uses it for the Likelihood step. The fork computes RAA in `pkg/model/raa.go`, and its
+`analyze-raa` command writes the scores to `raa.json` before the custom findings are injected, so
+`inject_risks.py` reads the same values that the fork's rules read. `compute_raa_by_id()` keeps a
+copy of the formula for the unit tests, which run without the fork. The copy differs from the fork
+on some assets, so the fork's scores are the authority. The formula has eight steps.
 
 1. **The asset's own ratings.** Each of the asset's Confidentiality, Integrity, and Availability
    ranks (0 to 4) is looked up in a weight table drawn from the Fibonacci sequence. Because the
@@ -108,7 +109,7 @@ runs (in `technical-assets.json`), which is too late for `inject_risks.py`. Thus
    suggest. The adjustment is added to the raw score from step 5.
 8. **Second normalization.** The adjusted raw scores are normalized again, and this pass gives the
    final RAA. The double pass is Threagile's own design (`calculatePivotingNeighbourEffectAdjustment()`
-   works on normalized values before `applyRAA()` normalizes again), and it is replicated as is.
+   works on normalized values before `applyRAA()` normalizes again), and it is kept as is.
 
 **Limitation.** Because of that final normalization, RAA is relative to the model rather than an
 absolute scale. For example, "40% or more" means a different absolute attack-worthiness in a
@@ -148,14 +149,19 @@ internet-side caller, so setting it on the application would make the applicatio
 calls look like internet traffic.
 
 The fork derives the open path from the links, and no field sets it. The walk starts at each asset
-with `internet: true` and follows business links. An asset is on an open path when (1) the walk
-reaches it through forwarding assets alone, and (2) it is a forwarding asset or the first asset on
-its path that is not one. A forwarding asset is one whose technology the fork marks
-`open_path_forwarding`: a gateway, a load balancer, a reverse proxy, a WAF, an IPS, a service mesh,
-or a private endpoint. Authentication on a link does not end the walk, since a certificate between
-a proxy and an application authenticates the proxy, not the party whose request it forwards. The
-fork writes the result with each asset's RAA through its `analyze-raa` command, and the custom
-engine reads that file, so every layer steps on the same values.
+with `internet: true` that either forwards or is an internet-side caller (an external entity or an
+out-of-scope asset), and follows business links. An in-scope application that sets `internet` ends
+its own path, since its backend calls are not internet traffic. An asset is on an open path when (1)
+the walk reaches it through forwarding assets alone, and (2) it is a forwarding asset or the first
+asset on its path that is not one. A forwarding asset is one whose technology the fork marks
+`open_path_forwarding`: a gateway, an AI gateway, a load balancer, a reverse proxy, a WAF, an IPS, a
+service mesh, or a private endpoint. That attribute differs from `traffic_forwarding`. It adds the
+gateways and the service mesh, which act on a request and still hand it on, and it leaves out the
+cross-domain devices and the network encryptor, whose far side is another enclave. Authentication on
+a link does not end the walk, since a certificate between a proxy and an application authenticates
+the proxy, not the party whose request it forwards. The fork writes the result with each asset's RAA
+through its `analyze-raa` command, and the custom engine reads that file, so every layer steps on
+the same values.
 
 On one hand, a derived grade can be too high. One ingress controller can serve both an
 internet-facing login flow and a separate internal flow, and the walk cannot tell which outbound
@@ -163,9 +169,9 @@ links continue the internet-facing one. On the other hand, a declared field fail
 models of the first program to use this framework declared it on no asset, and the validator's
 warning did not change that. The grade is derived because an asset graded too high shows a finding
 that a reviewer can close in risk tracking with a reason, while an asset graded too low hides one.
-For the same reason, no field lowers the grade, and `validate_model.py` rejects a model that still
-sets the retired `internet_reachable`. The step is one-directional, since
-an asset that is not reachable is the ordinary case that the baseline already assumes. Finally,
+For the same reason, no field lowers the grade, and both the fork and `validate_model.py` reject a
+model that still sets the retired `internet_reachable`. The step is one-directional, since an
+asset that is not reachable is the ordinary case that the baseline already assumes. Finally,
 `zone:dmz` stays narrower, meaning an asset that directly receives hostile traffic, and the rules
 that need that meaning (such as Missing WAF) read it instead.
 

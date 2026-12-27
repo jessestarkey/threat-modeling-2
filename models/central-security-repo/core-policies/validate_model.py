@@ -20,13 +20,14 @@ Checks per app folder:
      tell them apart.
   8. Every tag used is in 03-tags-lib.yml. A tag outside the library does nothing, since no rule
      reads it, so a retired or misspelled tag fails here.
-  9. No technical asset sets a retired field. The fork ignores a field it does not know, so a
-     model that still sets internet_reachable would pass with the author believing it counts.
+  9. No technical asset sets a retired field, such as internet_reachable. The fork rejects it
+     as well, and this check reports it before the pipeline runs.
 
 It also warns, without failing, about a security_design row with an unknown focus area or status, a
-missing name, description, or implementation, a requirement ID that matches no requirement section in the model,
-or a citation of a section marked not applicable. Requirement sections that no row cites are not
-warned about, since a model in progress has many; the report lists them per focus area.
+missing name, description, or implementation, a requirement ID that matches no requirement
+section in the model, or a citation of a section marked not applicable. Requirement sections that
+no row cites are not warned about, since a model in progress has many, and the report lists them
+per focus area.
 
 Usage:
   python validate_model.py                  # validate every app folder

@@ -110,7 +110,7 @@ def probe_asset(tags, **fields):
 
 
 def run_engine(*assets, mission_criticality="mission-support", trust_boundaries=None,
-               criticality_key="mission_criticality", raw=False):
+               criticality_key="mission_criticality", raw=False, raa=None):
     """Run inject_risks on a model of the given assets.
 
     Returns {category title: {risk name: risk entry}}, i.e. every finding keyed by its category
@@ -129,8 +129,12 @@ def run_engine(*assets, mission_criticality="mission-support", trust_boundaries=
         source = Path(directory) / "model.yml"
         output = Path(directory) / "out.yml"
         source.write_text(yaml.safe_dump(model), encoding="utf-8")
+        raa_file = None
+        if raa is not None:
+            raa_file = str(Path(directory) / "raa.json")
+            Path(raa_file).write_text(json.dumps({"technical_assets": raa}), encoding="utf-8")
         with contextlib.redirect_stdout(io.StringIO()):
-            inject_risks.inject_risks(str(source), str(output))
+            inject_risks.inject_risks(str(source), str(output), raa_file)
         result = yaml.safe_load(output.read_text(encoding="utf-8"))
     if raw:
         return result.get("custom_risk_categories") or []
@@ -638,6 +642,11 @@ class ReviewRegressions(unittest.TestCase):
         self.assertNotIn(title, run_engine(probe_asset([])))
 
 
+FORK_TECHNOLOGIES = os.path.join(
+    os.environ.get("THREAGILE_FORK", os.path.join(os.path.dirname(__file__), *[".."] * 5, "threagile")),
+    "pkg", "types", "technologies.yaml")
+
+
 class OpenPathWalk(unittest.TestCase):
     """derive_internet_reachable, which mirrors the fork's applyOpenPath."""
 
@@ -660,6 +669,26 @@ class OpenPathWalk(unittest.TestCase):
             probe_asset([], id="build", technology="build-pipeline")))
         self.assertEqual(reachable, {"proxy", "app"})
 
+    def test_an_in_scope_application_that_sets_internet_ends_its_own_path(self):
+        reachable = inject_risks.derive_internet_reachable(self.model(
+            probe_asset([], id="site", internet=True, communication_links={"a": self.business("database")}),
+            probe_asset([], id="database", technology="database"),
+            probe_asset([], id="client", internet=True, out_of_scope=True, technology="browser",
+                        communication_links={"a": self.business("desktop")}),
+            probe_asset([], id="desktop"),
+            probe_asset([], id="partner", internet=True, type="external-entity",
+                        communication_links={"a": {"target": "api", "usage": "business "}}),
+            probe_asset([], id="api")))
+        self.assertEqual(reachable, {"desktop", "api"})
+
+    @unittest.skipUnless(os.path.isfile(FORK_TECHNOLOGIES), "the Threagile fork is not checked out")
+    def test_the_forwarding_set_matches_the_fork_catalog(self):
+        with open(FORK_TECHNOLOGIES, encoding="utf-8") as f:
+            catalog = yaml.safe_load(f)
+        marked = {name for name, entry in catalog.items()
+                  if (entry.get("attributes") or {}).get("open_path_forwarding")}
+        self.assertEqual(inject_risks.OPEN_PATH_FORWARDING_TECHNOLOGIES, marked)
+
     def test_a_cycle_through_forwarding_assets_ends(self):
         reachable = inject_risks.derive_internet_reachable(self.model(
             probe_asset([], id="edge", internet=True, technology="gateway", communication_links={"a": self.business("a")}),
@@ -668,14 +697,21 @@ class OpenPathWalk(unittest.TestCase):
                         communication_links={"a": self.business("a"), "b": self.business("edge")})))
         self.assertEqual(reachable, {"a", "b"})
 
-    def test_the_fork_output_overrides_the_local_walk(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = os.path.join(tmp, "raa.json")
-            with open(path, "w", encoding="utf-8") as f:
-                json.dump({"technical_assets": {"probe": {"raa": 55.0, "internet_exposed": True},
-                                                "other": {"raa": 3.0}}}, f)
-            raa, exposed = inject_risks.load_raa_file(path)
-        self.assertEqual((raa, exposed), ({"probe": 55.0, "other": 3.0}, {"probe"}))
+    def test_the_fork_output_overrides_the_local_walk_and_the_local_raa(self):
+        title = "Agent Memory and Context Poisoning"
+        # The local walk finds no exposure and the pinned local RAA steps down: unlikely.
+        # The file gives a high RAA (+1) and exposure (+1) on the baseline of possible.
+        with mock.patch.object(inject_risks, "compute_raa_by_id", lambda model: {}):
+            local = likelihood_of(run_engine(probe_asset(["ai:agent-memory"])), title)
+            fork = likelihood_of(run_engine(probe_asset(["ai:agent-memory"]),
+                                            raa={"probe": {"raa": 55.0, "internet_exposed": True}}), title)
+        self.assertEqual((local, fork), ("unlikely", "very-likely"))
+
+    def test_a_file_that_does_not_cover_the_model_is_an_error(self):
+        for raa in ({}, {"probe": {"internet_exposed": True}}):
+            with self.subTest(raa=raa), self.assertRaises(SystemExit) as raised:
+                run_engine(probe_asset([]), raa=raa)
+            self.assertIn("has no RAA for probe", str(raised.exception))
 
 
 if __name__ == "__main__":

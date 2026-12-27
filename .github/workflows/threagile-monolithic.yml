@@ -64,7 +64,7 @@ jobs:
       - name: Score RAA and Exposure
         # See threagile-modular.yml's step of the same name.
         run: |
-          docker run --rm -v "$(pwd)":/app/work threagile-custom:latest \
+          docker run --rm --user "$(id -u):$(id -g)" -v "$(pwd)":/app/work threagile-custom:latest \
             analyze-raa --model /app/work/models/monolithic-apps-repo/${{ matrix.application }}.yml --output /app/work
 
       - name: Inject Custom IL5 Risks

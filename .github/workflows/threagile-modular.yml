@@ -125,9 +125,10 @@ jobs:
 
       - name: Score RAA and Exposure
         # The fork scores each asset's RAA and internet exposure first, so that the custom engine
-        # and the fork's rules step on the same values.
+        # and the fork's rules step on the same values. The container runs as the runner's user,
+        # since the image's own user cannot write to the workspace.
         run: |
-          docker run --rm -v "$(pwd)":/app/work threagile-custom:latest \
+          docker run --rm --user "$(id -u):$(id -g)" -v "$(pwd)":/app/work threagile-custom:latest \
             analyze-raa --model /app/work/merged_model.yml --output /app/work
 
       - name: Inject Custom IL5 Risks
