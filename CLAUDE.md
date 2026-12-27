@@ -50,8 +50,8 @@ source, then rebuild.
 - A fork rule needs its script under `pkg/risks/scripts/` and its rows in the fork's calibration,
   dimension, and finding-class tests. In this repository it then needs the catalog counts, a
   rebuilt rule reference, and the new fork commit in `THREAGILE_FORK_REF`.
-- `THREAGILE_FORK_REF` is set in both `threagile-modular.yml` and `threagile-monolithic.yml`,
-  and the two values stay equal. It names a commit that is on the fork's `master`.
+- `THREAGILE_FORK_REF` is set in `threagile-modular.yml`. It names a commit that is on the
+  fork's `master`.
 - A checklist item or option needs a plain-language `ask`, answers in both fixtures, the item
   counts in the tests and the methodology, and a rebuilt intake form.
 - An ATLAS citation uses the ID and name from the release in `ATLAS_RELEASE`
