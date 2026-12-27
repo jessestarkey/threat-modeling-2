@@ -61,8 +61,9 @@ RAA estimates how appealing an asset is as a target, relative to the rest of the
 layer uses it for the Likelihood step. The fork computes RAA in `pkg/model/raa.go`, and its
 `analyze-raa` command writes the scores to `raa.json` before the custom findings are injected, so
 `inject_risks.py` reads the same values that the fork's rules read. `compute_raa_by_id()` keeps a
-copy of the formula for the unit tests, which run without the fork. The copy differs from the fork
-on some assets, so the fork's scores are the authority. The formula has eight steps.
+copy of the formula, which runs when no `raa.json` is given, as in the unit tests. The copy differs
+from the fork in two places, namely the score of an out-of-scope asset and the range that the
+second normalization uses, so the fork's scores are the authority. The formula has eight steps.
 
 1. **The asset's own ratings.** Each of the asset's Confidentiality, Integrity, and Availability
    ranks (0 to 4) is looked up in a weight table drawn from the Fibonacci sequence. Because the
@@ -154,14 +155,16 @@ out-of-scope asset), and follows business links. An in-scope application that se
 its own path, since its backend calls are not internet traffic. An asset is on an open path when (1)
 the walk reaches it through forwarding assets alone, and (2) it is a forwarding asset or the first
 asset on its path that is not one. A forwarding asset is one whose technology the fork marks
-`open_path_forwarding`: a gateway, an AI gateway, a load balancer, a reverse proxy, a WAF, an IPS, a
-service mesh, or a private endpoint. That attribute differs from `traffic_forwarding`. It adds the
-gateways and the service mesh, which act on a request and still hand it on, and it leaves out the
-cross-domain devices and the network encryptor, whose far side is another enclave. Authentication on
-a link does not end the walk, since a certificate between a proxy and an application authenticates
-the proxy, not the party whose request it forwards. The fork writes the result with each asset's RAA
-through its `analyze-raa` command, and the custom engine reads that file, so every layer steps on
-the same values.
+`open_path_forwarding`: a gateway, an AI gateway, an AI guardrail, a load balancer, a reverse proxy,
+a WAF, an IPS, a service mesh, or a private endpoint. That attribute differs from
+`traffic_forwarding`. It adds the gateways, the service mesh, and the guardrail, which act on a
+request and still hand it on, and it leaves out the cross-domain devices and the network encryptor,
+whose far side is another enclave. A guardrail counts because it usually sits inline, like a WAF.
+Where one runs beside the application as a sidecar, the walk marks one asset too many, which is the
+direction this grade is meant to fail in. Authentication on a link does not end the walk, since a
+certificate between a proxy and an application authenticates the proxy, not the party whose request
+it forwards. The fork writes the result with each asset's RAA through its `analyze-raa` command, and
+the custom engine reads that file, so every layer steps on the same values.
 
 On one hand, a derived grade can be too high. One ingress controller can serve both an
 internet-facing login flow and a separate internal flow, and the walk cannot tell which outbound

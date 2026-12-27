@@ -111,8 +111,8 @@ FRONTEND_TECHNOLOGIES = {
 # Technologies the fork marks open_path_forwarding (pkg/types/technologies.yaml): the assets
 # that pass an internet request on to what sits behind them.
 OPEN_PATH_FORWARDING_TECHNOLOGIES = {
-    "ai-gateway", "gateway", "ips", "load-balancer", "private-endpoint", "reverse-proxy",
-    "service-mesh", "waf",
+    "ai-gateway", "ai-guardrails", "gateway", "ips", "load-balancer", "private-endpoint",
+    "reverse-proxy", "service-mesh", "waf",
 }
 
 
@@ -287,7 +287,7 @@ def derive_internet_reachable(model: dict) -> set:
 
     seen, reachable = {i for i, a in by_id.items() if a.get("internet")}, set()
     frontier = sorted(i for i in seen if by_id[i].get("out_of_scope")
-                      or by_id[i].get("type") == "external-entity" or forwards(by_id[i]))
+                      or str(by_id[i].get("type")).strip() == "external-entity" or forwards(by_id[i]))
     while frontier:
         source = by_id[frontier.pop()]
         for link in (source.get("communication_links") or {}).values():
@@ -307,11 +307,11 @@ def load_raa_file(path: str, model: dict) -> tuple:
     as low-value and unexposed without a message."""
     with open(path, encoding="utf-8") as f:
         assets = json.load(f)["technical_assets"]
-    model_ids = {a["id"] for a in (model.get("technical_assets") or {}).values()
+    model_ids = {str(a["id"]) for a in (model.get("technical_assets") or {}).values()
                  if isinstance(a, dict) and a.get("id")}
     missing = sorted(i for i in model_ids if "raa" not in assets.get(i, {}))
     if missing:
-        sys.exit(f"Error: {path} has no RAA for {', '.join(missing)}. It was written for another model.")
+        sys.exit(f"Error: {path} has no RAA for {', '.join(missing)}. Run analyze-raa on this model.")
     return ({i: a["raa"] for i, a in assets.items() if "raa" in a},
             {i for i, a in assets.items() if a.get("internet_exposed")})
 
