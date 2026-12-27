@@ -7,7 +7,7 @@ on:
 # The pinned commit of jessestarkey/threagile. Keep it equal to threagile-modular.yml's value,
 # which explains the pin.
 env:
-  THREAGILE_FORK_REF: cefcbe7a94dcf9eb0c355b072cf36c4414453b9b
+  THREAGILE_FORK_REF: 3c7daa36c6eaef3bc4797060e4277e50e41e8296
 
 jobs:
   threagile_job:
