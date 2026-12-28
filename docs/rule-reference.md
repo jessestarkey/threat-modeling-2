@@ -4687,7 +4687,9 @@ internet exposure.
 
 **False positives.** After code review, servers can be treated as false positives when their
 outgoing request destinations are fixed in server-side configuration, with no caller influence over
-the scheme, host, port, or path.
+the scheme, host, port, or path. An asset that takes in no data is left out, meaning one with (1) no
+incoming link, and (2) no data received over an outgoing link, since nothing upstream can steer its
+fetches (CWE-918).
 
 **ASVS.** V1 - Encoding and Sanitization
 
@@ -4874,7 +4876,9 @@ likelihood moves one level with the asset's attractiveness (RAA) and internet ex
 **False positives.** Two kinds of pipeline can be treated as false positives after review: (1)
 pipelines that build no software (infrastructure-only or configuration-only), and (2) pipelines that
 already run blocking SAST, SCA, image, and DAST gates with documented thresholds, as evidenced by
-the pipeline definitions and recent results.
+the pipeline definitions and recent results. An out-of-scope asset is left out unless it has an
+outgoing link into an in-scope asset, since the scan gates on a program's own builds are that
+program's practice, whoever owns the runner (NIST SSDF PW.7 and PW.8).
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html
 
@@ -7387,12 +7391,14 @@ debug logging is enabled, or if request or response body logging is active on an
 processes CUI. However, the finding is Medium with structured logging and redaction controls in
 place but no periodic DLP validation.
 
-**False positives.** This rule fires on every in-scope app-tier asset that handles confidential or
-higher data, whether through its own rating or through a data asset it processes or stores, since
-logs can only spill data that the asset handles. However, AI assets (any technology with the ai
-attribute) are excluded, since ai-telemetry-prompt-log-leakage covers them instead. Dispose of a
-confirmed-compliant asset through risk_tracking, logging it as mitigated once every log emission
-point is confirmed to emit only redacted or non-CUI content.
+**False positives.** This rule fires on every in-scope app-tier asset (a frontend, backend, or
+application logic) that handles confidential or higher data, whether through its own rating or
+through a data asset it processes or stores, since logs can only spill data that the asset handles.
+That includes a datastore with a backend technology, whose statement and audit logs can carry the
+same content. However, AI assets (any technology with the ai attribute) are excluded, since
+ai-telemetry-prompt-log-leakage covers them instead. Dispose of a confirmed-compliant asset through
+risk_tracking, logging it as mitigated once every log emission point is confirmed to emit only
+redacted or non-CUI content.
 
 **ASVS.** V16 - Security Logging and Error Handling
 
@@ -8314,12 +8320,15 @@ abnormal access patterns, such as bulk reads or connections from an unexpected p
 authorized identity produces no anomalous signal and no forensic record.
 
 **Mitigation.** Enable operation-level (read, write, delete, and list) audit logging on the data
-store, with the requesting identity attached, and apply anomaly detection tuned to bulk-read and
+store, with the requesting identity attached, record failed authentication, denied operations, and
+administrative and privilege changes, and apply anomaly detection tuned to bulk-read and
 abnormal-export patterns.
 
 - Enable data-plane audit logging on the store (for example, Azure SQL Auditing, Storage Analytics
   logging, or Key Vault diagnostic logs) that captures the operation, the requesting identity, and
   the affected object or record, and forward it to the central SIEM.
+- Record the security events of the store itself in the same trail: failed authentication, denied
+  operations, and administrative and privilege changes (NIST SP 800-53 AU-2).
 - Layer native or platform-provided anomaly detection (for example, Microsoft Defender for Storage
   or for SQL) tuned to flag bulk-read volume, access from a principal or location outside the
   established baseline, and spikes in the access rate.
@@ -8392,9 +8401,10 @@ event logging exists at all, or if security events are logged but never forwarde
 infrastructure logs alone do not satisfy AU-2 for application-level access control events.
 
 **False positives.** This rule fires on every in-scope app-tier asset (a frontend, backend, or
-application logic) by design, since the model cannot show whether logging is in place. It also
-covers the forwarding half of the same control. Dispose of a confirmed-compliant asset through
-risk_tracking, logging it as mitigated once AU-2 event coverage, and SIEM forwarding with
+application logic) by design, since the model cannot show whether logging is in place. This rule
+also covers the forwarding half of the same control. A datastore is left out, since
+data-store-audit-detection-gap raises the same control there. Dispose of a confirmed-compliant asset
+through risk_tracking, logging it as mitigated once AU-2 event coverage, and SIEM forwarding with
 correlation rules, are confirmed with log samples as evidence.
 
 **ASVS.** V16 - Security Logging and Error Handling
