@@ -64,101 +64,120 @@ layer uses it for the Likelihood step. The fork computes RAA in `pkg/model/raa.g
 copy of the formula, which runs when no `raa.json` is given, as in the unit tests. The copy does
 not reproduce every step below, so the fork's scores are the authority. An out-of-scope asset
 scores 0 before normalization and takes no pivoting adjustment. For every other asset, the formula
-has eight steps, and each step below ends with the term it adds.
+has eight steps, and each step below gives the term it adds. Together, the eight steps
+reproduce the fork's `raa.json` on both fixtures to within floating-point rounding.
 
-1. **The asset's own ratings.** Each of the asset's Confidentiality, Integrity, and Availability
-   ranks (0 to 4) is looked up in a weight table drawn from the Fibonacci sequence. The fork first
-   raises each rank to the highest rank among the data the asset stores, processes, or carries
-   over its own links, so an asset is never rated below its data. Because the
-   weights grow non-linearly, the jump from confidential to strictly confidential counts for much
-   more than the jump from public to internal, so the top tier dominates the score. There are six
-   tables, one Confidentiality and Criticality pair for each context a rating can apply in
-   (Criticality covers both Integrity and Availability, since Threagile does not separate them for
-   RAA):
+### Step 1: The asset's own ratings
 
-   | Rank | 0 | 1 | 2 | 3 | 4 |
-   |---|---|---|---|---|---|
-   | `CONF_ASSET`: the asset's own Confidentiality | 8 | 13 | 21 | 34 | 55 |
-   | `CRIT_ASSET`: the asset's own Integrity and Availability | 5 | 8 | 13 | 21 | 34 |
-   | `CONF_PROCESSED_OR_STORED`: a data asset it processes or stores | 5 | 8 | 13 | 21 | 34 |
-   | `CRIT_PROCESSED_OR_STORED`: the same, Integrity and Availability | 3 | 5 | 8 | 13 | 21 |
-   | `CONF_TRANSFERRED`: a data asset sent or received over a link | 2 | 3 | 5 | 8 | 13 |
-   | `CRIT_TRANSFERRED`: the same, Integrity and Availability | 2 | 3 | 5 | 8 | 13 |
+Each of the asset's Confidentiality, Integrity, and Availability ranks (0 to 4) is looked up in a
+weight table drawn from the Fibonacci sequence. The fork first raises each rank to the highest rank
+among the data the asset stores, processes, or carries over its own links, so an asset is never
+rated below its data. Because the weights grow non-linearly, the jump from confidential to strictly
+confidential counts for much more than the jump from public to internal, so the top tier dominates
+the score. There are six tables, one Confidentiality and Criticality pair for each context a rating
+can apply in (Criticality covers both Integrity and Availability, since Threagile does not separate
+them for RAA):
 
-   All six rows are windows onto one sequence (2, 3, 5, 8, 13, 21, 34, 55). An asset's own rating
-   starts three steps further in than data it only transfers, so an asset counts for more than
-   the data passing through it. Additionally, Confidentiality sits one step above Criticality,
-   since RAA mainly measures what makes an asset worth attacking to read or steal. The exception is
-   the transferred tier, where the two are equal, so intercepting data in transit counts the same
-   for disclosure and corruption.
+| Rank | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| `CONF_ASSET`: the asset's own Confidentiality | 8 | 13 | 21 | 34 | 55 |
+| `CRIT_ASSET`: the asset's own Integrity and Availability | 5 | 8 | 13 | 21 | 34 |
+| `CONF_PROCESSED_OR_STORED`: a data asset it processes or stores | 5 | 8 | 13 | 21 | 34 |
+| `CRIT_PROCESSED_OR_STORED`: the same, Integrity and Availability | 3 | 5 | 8 | 13 | 21 |
+| `CONF_TRANSFERRED`: a data asset sent or received over a link | 2 | 3 | 5 | 8 | 13 |
+| `CRIT_TRANSFERRED`: the same, Integrity and Availability | 2 | 3 | 5 | 8 | 13 |
 
-   With $(c, i, a)$ as the asset's raised ranks, $C_A$ as `CONF_ASSET`, and $K_A$ as
-   `CRIT_ASSET`, this step contributes:
+All six rows are windows onto one sequence (2, 3, 5, 8, 13, 21, 34, 55). An asset's own rating
+starts three steps further in than data it only transfers, so an asset counts for more than the data
+passing through it. Additionally, Confidentiality sits one step above Criticality, since RAA mainly
+measures what makes an asset worth attacking to read or steal. The exception is the transferred
+tier, where the two are equal, so intercepting data in transit counts the same for disclosure and
+corruption.
 
-   $$C_A[c] + K_A[i] + K_A[a]$$
-2. **Data the asset processes or stores.** Each such data asset adds a weighted contribution from
-   the processed-or-stored tables. Confidentiality and Integrity are also multiplied by the data
-   asset's `quantity` (very-few 1, few 2, many 3, very-many 5), while Availability is added at its
-   raw weight. This asymmetry is Threagile's own formula (`raa.go`: "Multiplied by the quantity
-   values of the data asset for C and I (not A)"). The processed set is wider than the model's
-   `data_assets_processed` list. It also holds every data asset the asset stores, every data
-   asset on its own links, and every data asset on a link that targets it. A stored data asset
-   therefore counts twice, once as stored and once as processed.
+With $(c, i, a)$ as the asset's raised ranks, $C_A$ as `CONF_ASSET`, and $K_A$ as `CRIT_ASSET`, this
+step contributes:
 
-   A data asset $d$ has ranks $(c_d, i_d, a_d)$ and quantity factor $q_d$. With $C_{PS}$ as
-   `CONF_PROCESSED_OR_STORED` and $K_{PS}$ as `CRIT_PROCESSED_OR_STORED`, its weight is:
+$$C_A[c] + K_A[i] + K_A[a]$$
 
-   $$w_{PS}(d) = q_d \, C_{PS}[c_d] + q_d \, K_{PS}[i_d] + K_{PS}[a_d]$$
+### Step 2: Data the asset processes or stores
 
-   With $P(x)$ as the processed set of asset $x$ and $S(x)$ as the data assets it stores, this
-   step contributes:
+Each such data asset adds a weighted contribution from the processed-or-stored tables.
+Confidentiality and Integrity are also multiplied by the data asset's `quantity` (very-few 1, few 2,
+many 3, very-many 5), while Availability is added at its raw weight. This asymmetry is Threagile's
+own formula (`raa.go`: "Multiplied by the quantity values of the data asset for C and I (not A)").
+The processed set is wider than the model's `data_assets_processed` list. It also holds every data
+asset the asset stores, every data asset on its own links, and every data asset on a link that
+targets it. A stored data asset therefore counts twice, once as stored and once as processed.
 
-   $$\sum_{d \in P(x)} w_{PS}(d) + \sum_{d \in S(x)} w_{PS}(d)$$
-3. **Data the asset transfers.** Each data asset sent or received over the asset's links adds a
-   smaller contribution from the transferred tables, scaled the same way. With $C_T$ as
-   `CONF_TRANSFERRED` and $K_T$ as `CRIT_TRANSFERRED`, the weight of data asset $d$ is:
+A data asset $d$ has ranks $(c_d, i_d, a_d)$ and quantity factor $q_d$. With $C_{PS}$ as
+`CONF_PROCESSED_OR_STORED` and $K_{PS}$ as `CRIT_PROCESSED_OR_STORED`, its weight is:
 
-   $$w_{T}(d) = q_d \, C_{T}[c_d] + q_d \, K_{T}[i_d] + K_{T}[a_d]$$
+$$w_{PS}(d) = q_d \, C_{PS}[c_d] + q_d \, K_{PS}[i_d] + K_{PS}[a_d]$$
 
-   With $L(x)$ as the asset's own communication links and $D(e)$ as the data sent and received
-   over link $e$, this step contributes:
+With $P(x)$ as the processed set of asset $x$ and $S(x)$ as the data assets it stores, this step
+contributes:
 
-   $$\sum_{e \in L(x)} \sum_{d \in D(e)} w_{T}(d)$$
-4. **Technology multiplier.** The sum is scaled by the asset's technology. A reverse proxy or load
-   balancer is divided by 5.5 and a monitoring asset by 5, since each is a conduit. In contrast, a
-   database, vault, build pipeline, source repository, or artifact registry is doubled, an
-   identity provider or identity store is multiplied by 2.5, and a container platform by 5. A
-   datastore with no more specific multiplier is doubled. The multiplier is written $m(x)$, and
-   it is 1 for an asset that this step does not name.
-5. **Multi-tenancy.** A `multi_tenant` asset is multiplied by 1.5. This factor is written
-   $t(x)$, and it is 1 otherwise. Steps 1 to 5 together give the raw score, which is 0 for an
-   out-of-scope asset:
+$$\sum_{d \in P(x)} w_{PS}(d) + \sum_{d \in S(x)} w_{PS}(d)$$
 
-   $$R(x) = \Big[\, C_A[c] + K_A[i] + K_A[a] + \sum_{d \in P(x)} w_{PS}(d) + \sum_{d \in S(x)} w_{PS}(d) + \sum_{e \in L(x)} \sum_{d \in D(e)} w_{T}(d) \,\Big] \cdot m(x) \cdot t(x)$$
-6. **First normalization.** Every raw score is normalized to 0 to 100% against the lowest and
-   highest raw scores in this model, and a result of 0% becomes 1%. This pass exists only to give
-   step 7 comparable values. The normalization of a score $s$ is taken over the raw scores of
-   every asset $v$ in the model, and the denominator is 1 when every raw score is equal:
+### Step 3: Data the asset transfers
 
-   $$p = 100 \cdot \frac{s - \min_v R(v)}{\max_v R(v) - \min_v R(v)} \qquad N(s) = p \text{ if } p > 0, \text{ and } 1 \text{ otherwise}$$
-7. **Pivoting.** An asset inherits up to a third of the gap between its normalized score and that
-   of the most attractive asset it can reach directly over its links. As a result, a plain-looking
-   front-door asset with a path to a vault or identity provider scores higher than its own ratings
-   suggest. The adjustment is added to the raw score from step 5. With $T(x)$ as the assets
-   that the asset's links target, the adjustment is as follows, and it is 0 for an asset with no
-   link targets and for an out-of-scope asset:
+Each data asset sent or received over the asset's links adds a smaller contribution from the
+transferred tables, scaled the same way. With $C_T$ as `CONF_TRANSFERRED` and $K_T$ as
+`CRIT_TRANSFERRED`, the weight of data asset $d$ is:
 
-   $$A(x) = \max\left(0, \; \max_{y \in T(x)} \frac{N(R(y)) - N(R(x))}{3}\right)$$
-8. **Second normalization.** The adjusted raw scores are normalized again, against the same
-   lowest and highest raw scores as in step 6, and this pass gives the final RAA. The double pass
-   is Threagile's own design (`calculatePivotingNeighbourEffectAdjustment()` works on normalized
-   values before `applyRAA()` normalizes again), and it is kept as is. The final score is:
+$$w_{T}(d) = q_d \, C_{T}[c_d] + q_d \, K_{T}[i_d] + K_{T}[a_d]$$
 
-   $$\mathrm{RAA}(x) = N\big(R(x) + A(x)\big)$$
+With $L(x)$ as the asset's own communication links and $D(e)$ as the data sent and received over
+link $e$, this step contributes:
 
-$A(x)$ is a difference of normalized scores, so step 7 adds percentage points to a raw score.
-Threagile mixes the two units this way, and this framework keeps its formula. The eight steps
-above reproduce the fork's `raa.json` on both fixtures to within floating-point rounding.
+$$\sum_{e \in L(x)} \sum_{d \in D(e)} w_{T}(d)$$
+
+### Step 4: Technology multiplier
+
+The sum is scaled by the asset's technology. A reverse proxy or load balancer is divided by 5.5 and
+a monitoring asset by 5, since each is a conduit. In contrast, a database, vault, build pipeline,
+source repository, or artifact registry is doubled, an identity provider or identity store is
+multiplied by 2.5, and a container platform by 5. A datastore with no more specific multiplier is
+doubled. The multiplier is written $m(x)$, and it is 1 for an asset that this step does not name.
+
+### Step 5: Multi-tenancy
+
+A `multi_tenant` asset is multiplied by 1.5. This factor is written $t(x)$, and it is 1 otherwise.
+Steps 1 to 5 together give the raw score, which is 0 for an out-of-scope asset:
+
+$$R(x) = \Big[\, C_A[c] + K_A[i] + K_A[a] + \sum_{d \in P(x)} w_{PS}(d) + \sum_{d \in S(x)} w_{PS}(d) + \sum_{e \in L(x)} \sum_{d \in D(e)} w_{T}(d) \,\Big] \cdot m(x) \cdot t(x)$$
+
+### Step 6: First normalization
+
+Every raw score is normalized to 0 to 100% against the lowest and highest raw scores in this model,
+and a result of 0% becomes 1%. This pass exists only to give step 7 comparable values. The
+normalization of a score $s$ is taken over the raw scores of every asset $v$ in the model, and the
+denominator is 1 when every raw score is equal:
+
+$$N(s) = \begin{cases} p & p > 0 \cr 1 & \text{otherwise} \end{cases} \qquad p = 100 \cdot \frac{s - \min_v R(v)}{\max_v R(v) - \min_v R(v)}$$
+
+### Step 7: Pivoting
+
+An asset inherits up to a third of the gap between its normalized score and that of the most
+attractive asset it can reach directly over its links. As a result, a plain-looking front-door asset
+with a path to a vault or identity provider scores higher than its own ratings suggest. The
+adjustment is added to the raw score from step 5. With $T(x)$ as the assets that the asset's links
+target, the adjustment is as follows, and it is 0 for an asset with no link targets and for an
+out-of-scope asset:
+
+$$A(x) = \max\left(0, \; \max_{y \in T(x)} \frac{N(R(y)) - N(R(x))}{3}\right)$$
+
+$A(x)$ is a difference of normalized scores, so this step adds percentage points to a raw score.
+Threagile mixes the two units this way, and this framework keeps its formula.
+
+### Step 8: Second normalization
+
+The adjusted raw scores are normalized again, against the same lowest and highest raw scores as in
+step 6, and this pass gives the final RAA. The double pass is Threagile's own design
+(`calculatePivotingNeighbourEffectAdjustment()` works on normalized values before `applyRAA()`
+normalizes again), and it is kept as is. The final score is:
+
+$$\mathrm{RAA}(x) = N\big(R(x) + A(x)\big)$$
 
 **Limitation.** Because of that final normalization, RAA is relative to the model rather than an
 absolute scale. For example, "40% or more" means a different absolute attack-worthiness in a
