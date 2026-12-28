@@ -585,9 +585,9 @@ T1003 (OS Credential Dumping); NIST SP 800-53 SC-7, AC-6; NIST SP 800-207
 
 *`missing-identity-store`. Built-in rule. STRIDE spoofing. CWE-287.*
 
-**Description.** The model contains flows authorized by end-user identity, but no in-scope identity
-store or identity provider that authenticates those users and issues their credentials. This is a
-gap in the model's completeness, not proof that identity is insecure.
+**Description.** The model contains flows authorized by end-user identity, but no identity store or
+identity provider that authenticates those users and issues their credentials, in scope or out of
+scope. This is a gap in the model's completeness, not proof that identity is insecure.
 
 **Impact.** If this risk remains unmitigated, the risks to the component that issues every trusted
 identity (credential storage, MFA, signing keys, and federation) are never evaluated. The
@@ -1201,9 +1201,8 @@ governed by the enterprise PAM program.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Access_Control_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 AC-6(1) (Least Privilege — Authorize Access to Security Functions);
-NIST SP 800-53 AC-2(6) (Dynamic Privilege Management); Microsoft/industry privileged access tiering
-guidance
+**References.** NIST SP 800-53 AC-6(1) (Authorize Access to Security Functions); NIST SP 800-53
+AC-2(6) (Dynamic Privilege Management); Microsoft/industry privileged access tiering guidance
 
 ### Third-Party Vendor Remote Support Access Lifecycle Gap
 
@@ -1996,9 +1995,8 @@ registry, with digest pinning and admission-controller signature verification en
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html
 
-**References.** DISA Kubernetes STIG; NIST SP 800-53 SA-12 (Supply Chain Protection) and SR-3
-(Supply Chain Controls and Processes); NIST SP 800-218 (SSDF 1.1) PW.4, PS.2; SLSA (Supply-chain
-Levels for Software Artifacts)
+**References.** DISA Kubernetes STIG; NIST SP 800-53 SR-3 (Supply Chain Controls and Processes);
+NIST SP 800-218 (SSDF 1.1) PW.4, PS.2; SLSA (Supply-chain Levels for Software Artifacts)
 
 ### Vulnerability Scanner Privileged Credential Exposure
 
@@ -2329,8 +2327,8 @@ anomalous writes.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 SC-8 (Transmission Integrity); NIST SP 800-53 AC-3 (Access
-Enforcement); NIST SP 800-53 AU-2 (Event Logging); DoD CDS implementation guidance
+**References.** NIST SP 800-53 SC-8 (Transmission Confidentiality and Integrity); NIST SP 800-53
+AC-3 (Access Enforcement); NIST SP 800-53 AU-2 (Event Logging); DoD CDS implementation guidance
 
 ### CDS: Inadvertent Above-Releasable Content Inclusion in Downward Release
 
@@ -2616,8 +2614,8 @@ origins.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Microservices_Security_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 SC-8 (Transmission Integrity); NIST SP 800-53 AC-3 (Access
-Enforcement); NIST SP 800-53 AU-2 (Event Logging)
+**References.** NIST SP 800-53 SC-8 (Transmission Confidentiality and Integrity); NIST SP 800-53
+AC-3 (Access Enforcement); NIST SP 800-53 AU-2 (Event Logging)
 
 ### CDS: Transfer Interface Covert Channel Exposure
 
@@ -3474,7 +3472,7 @@ at execution time, (2) the job queues are accessible only to the application ser
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
 
 **References.** NIST SP 800-53 AC-3 (Access Enforcement); CWE-367 (TOCTOU Race Condition); NIST SP
-800-53 AU-3 (Audit Record Content)
+800-53 AU-3 (Content of Audit Records)
 
 ### Bulk Import/Export Data Abuse
 
@@ -3522,7 +3520,7 @@ injection, and (3) export size is bounded by a hard per-request limit.
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html
 
 **References.** OWASP CSV Injection; NIST SP 800-53 AC-3 (Access Enforcement); NIST SP 800-53 SC-5
-(DoS Protection)
+(Denial-of-service Protection)
 
 ### CI/CD Pipeline and Admission-Policy Tampering Outside Repository Trail
 
@@ -3774,8 +3772,8 @@ resources on a recurring schedule.
 
 **Cheat sheet.** https://learn.microsoft.com/en-us/azure/security/fundamentals/subdomain-takeover
 
-**References.** NIST SP 800-53 SC-20 (Secure Name/Address Resolution Service); OWASP Testing Guide
-(Subdomain Takeover)
+**References.** NIST SP 800-53 SC-20 (Secure Name/Address Resolution Service (Authoritative
+Source)); OWASP Testing Guide (Subdomain Takeover)
 
 ### Dependency Confusion via Unclaimed Internal Package Namespace
 
@@ -3916,8 +3914,8 @@ every resolver has been audited for field-level authorization coverage.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html
 
-**References.** OWASP GraphQL Cheat Sheet; NIST SP 800-53 SC-5 (DoS Protection); NIST SP 800-53 AC-3
-(Access Enforcement)
+**References.** OWASP GraphQL Cheat Sheet; NIST SP 800-53 SC-5 (Denial-of-service Protection); NIST
+SP 800-53 AC-3 (Access Enforcement)
 
 ### Improper API Inventory Management
 
@@ -4461,7 +4459,7 @@ limits.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 SC-5 (Denial of Service Protection)
+**References.** NIST SP 800-53 SC-5 (Denial-of-service Protection)
 
 ### Push instead of Pull Deployment
 
@@ -4549,7 +4547,7 @@ risk if the raw search endpoint is exposed, or if queries are unbounded.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 SC-5 (Denial of Service Protection)
+**References.** NIST SP 800-53 SC-5 (Denial-of-service Protection)
 
 ### Search-Query Injection
 
@@ -4850,7 +4848,7 @@ marketplace plugins are present.
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Third_Party_Javascript_Management_Cheat_Sheet.html
 
 **References.** DoD DevSecOps Reference Architecture; NIST SP 800-53 CM-7 (Least Functionality);
-NIST SP 800-53 SA-12 (Supply Chain Protection); NIST SP 800-218 (SSDF 1.1) PW.4
+NIST SP 800-53 SR-3 (Supply Chain Controls and Processes); NIST SP 800-218 (SSDF 1.1) PW.4
 
 ### Unchecked Deployment
 
@@ -4953,7 +4951,7 @@ limits, or step-up authentication) that is distinct from generic API rate limiti
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Denial_of_Service_Cheat_Sheet.html
 
 **References.** OWASP API Security Top 10: API6:2023 (Unrestricted Access to Sensitive Business
-Flows); OWASP Automated Threats to Web Applications (OAT); NIST SP 800-53 SC-5 (Denial of Service
+Flows); OWASP Automated Threats to Web Applications (OAT); NIST SP 800-53 SC-5 (Denial-of-service
 Protection)
 
 ### Unsafe Consumption of APIs
@@ -5241,8 +5239,8 @@ independent of cookies, and (3) every connection uses wss://.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 SC-8 (Transmission Integrity); OWASP HTML5 Security Cheat Sheet;
-CWE-346 (Origin Validation Error)
+**References.** NIST SP 800-53 SC-8 (Transmission Confidentiality and Integrity); OWASP HTML5
+Security Cheat Sheet; CWE-346 (Origin Validation Error)
 
 ### XML External Entity (XXE)
 
@@ -7630,8 +7628,8 @@ confirmed to route through classification-aware inspection before content leaves
 
 **Cheat sheet.** https://csrc.nist.gov/pubs/sp/800/60/v1/r1/final
 
-**References.** NIST SP 800-53 AC-4 (Information Flow Enforcement); NIST SP 800-53 SC-7(10)
-(Boundary Protection — Prevent Exfiltration); DoDI 8500.01 (Cybersecurity)
+**References.** NIST SP 800-53 AC-4 (Information Flow Enforcement); NIST SP 800-53 SC-7(10) (Prevent
+Exfiltration); DoDI 8500.01 (Cybersecurity)
 
 ### FIPS Non-Compliant Cryptography
 
@@ -8935,8 +8933,8 @@ authentication. Additionally, an access review within the current ATO period has
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 AC-6(1) (Least Privilege — Authorize Access to Security Functions);
-NIST SP 800-53 CP-9(7) (Dual Authorization for Deletion)
+**References.** NIST SP 800-53 AC-6(1) (Authorize Access to Security Functions); NIST SP 800-53
+CP-9(7) (Dual Authorization for Deletion or Destruction)
 
 ### Backup Encryption Key Rotation and Retention Mismatch
 
@@ -8973,7 +8971,7 @@ envelope encryption, which decouples key rotation from the decryptability of exi
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html
 
 **References.** NIST SP 800-53 SC-12 (Cryptographic Key Establishment and Management); NIST SP
-800-57 Part 1 (Key Management — General); NIST SP 800-53 CP-9 (Information System Backup)
+800-57 Part 1 (Key Management — General); NIST SP 800-53 CP-9 (System Backup)
 
 ### Backup Immutability Not Enforced
 
@@ -9010,8 +9008,8 @@ alone.
 
 **Cheat sheet.** https://www.cisa.gov/stopransomware/ransomware-guide
 
-**References.** NIST SP 800-53 CP-9 (Information System Backup); NIST SP 800-53 SI-4(24) (Indicators
-of Compromise); CISA Ransomware Guide (Immutable Backup Storage)
+**References.** NIST SP 800-53 CP-9 (System Backup); NIST SP 800-53 SI-4(24) (Indicators of
+Compromise); CISA Ransomware Guide (Immutable Backup Storage)
 
 ### Backup Integrity and Recovery Assurance Gap
 
@@ -9054,8 +9052,8 @@ period.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html
 
-**References.** NIST SP 800-53 CP-9 (Information System Backup); NIST SP 800-53 CP-10 (Information
-System Recovery); DoD COOP requirements; Azure Backup security baseline
+**References.** NIST SP 800-53 CP-9 (System Backup); NIST SP 800-53 CP-10 (System Recovery and
+Reconstitution); DoD COOP requirements; Azure Backup security baseline
 
 ### Recovery Objective Definition Gap
 
@@ -9089,8 +9087,8 @@ against the measured result of an actual restore test within the current ATO per
 
 **Cheat sheet.** https://www.cisa.gov/stopransomware/ransomware-guide
 
-**References.** NIST SP 800-53 CP-2 (Contingency Plan); NIST SP 800-53 CP-10 (Information System
-Recovery and Reconstitution); DoD COOP requirements
+**References.** NIST SP 800-53 CP-2 (Contingency Plan); NIST SP 800-53 CP-10 (System Recovery and
+Reconstitution); DoD COOP requirements
 
 ### Unsupported or SaaS Service Backup Gap
 
@@ -9127,8 +9125,7 @@ in-tenant retention.
 
 **Cheat sheet.** https://www.cisa.gov/stopransomware/ransomware-guide
 
-**References.** NIST SP 800-53 CP-9 (Information System Backup); NIST SP 800-53 SA-9 (External
-System Services)
+**References.** NIST SP 800-53 CP-9 (System Backup); NIST SP 800-53 SA-9 (External System Services)
 
 ### Untested Restoration Procedure
 
@@ -9164,8 +9161,7 @@ period.
 
 **Cheat sheet.** https://www.cisa.gov/stopransomware/ransomware-guide
 
-**References.** NIST SP 800-53 CP-4 (Contingency Plan Testing); NIST SP 800-53 CP-9 (Information
-System Backup)
+**References.** NIST SP 800-53 CP-4 (Contingency Plan Testing); NIST SP 800-53 CP-9 (System Backup)
 
 ## Governance
 

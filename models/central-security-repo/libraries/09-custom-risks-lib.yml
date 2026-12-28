@@ -222,7 +222,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     triggers:
       - title: Token Binding Gap Risk
-        tags: [feature:oauth-oidc-provider]
+        tags: [feature:oauth-token-issuer]
     description: 'This asset issues session or refresh tokens as bearer artifacts, which means whoever holds a token can use it. In other words, the asset does not bind its tokens to the client that obtained them through proof-of-possession.'
     impact: 'If this risk remains unmitigated, a captured token can be replayed from any host with no further credential. Thus, it defeats even phishing-resistant authentication performed before the token was stolen.'
     asvs: V10 - OAuth and OIDC
@@ -253,7 +253,7 @@ custom_risk_definitions:
     finding_class: control-not-evidenced
     triggers:
       - title: OAuth Consent Grant Risk
-        tags: [feature:oauth-oidc-provider]
+        tags: [feature:oauth-token-issuer]
     description: 'This asset''s OAuth authorization server allows a user to grant a third-party application delegated API access without an admin-consent gate or a scope review.'
     impact: 'If this risk remains unmitigated, an attacker can register a malicious application and phish a user into granting it persistent API access. Furthermore, that access survives a password reset.'
     asvs: V10 - OAuth and OIDC
@@ -461,7 +461,7 @@ custom_risk_definitions:
 
       High-tier credentials must then be technically prevented from authenticating outside their
       designated tier, rather than merely expected not to by policy.
-    references: NIST SP 800-53 AC-6(1) (Least Privilege — Authorize Access to Security Functions); NIST SP 800-53 AC-2(6) (Dynamic Privilege Management); Microsoft/industry privileged access tiering guidance
+    references: NIST SP 800-53 AC-6(1) (Authorize Access to Security Functions); NIST SP 800-53 AC-2(6) (Dynamic Privilege Management); Microsoft/industry privileged access tiering guidance
     risk_assessment: 'Likelihood starts at Likely, and impact starts at High. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any self-managed asset with a standing (non-JIT) high-privilege role assignment and no administrative tiering.'
     false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that just-in-time privilege activation and administrative tiering are both enforced. Additionally, this finding does not apply if privileged access to this asset is governed by the enterprise PAM program.'
     function: operations
@@ -923,7 +923,7 @@ custom_risk_definitions:
 
       Log every enqueue and dequeue event with the actor's identity, and alert on any enqueue from
       an identity other than the approved service account.
-    references: NIST SP 800-53 SC-8 (Transmission Integrity); NIST SP 800-53 AC-3 (Access Enforcement); NIST SP 800-53 AU-2 (Event Logging)
+    references: NIST SP 800-53 SC-8 (Transmission Confidentiality and Integrity); NIST SP 800-53 AC-3 (Access Enforcement); NIST SP 800-53 AU-2 (Event Logging)
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at Medium. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical, since unauthorized write access to the broker nullifies every application-layer control on the transfer path.'
     false_positives: 'Three conditions hold: (1) broker write access is restricted to the application service account and enforced at the queue policy level, (2) message integrity signing is implemented, and (3) queue access logs are forwarded to the SIEM, with alerting on unexpected write origins.'
     function: architecture
@@ -1099,7 +1099,7 @@ custom_risk_definitions:
 
       Log every enqueue and dequeue event with the actor's identity, and alert immediately on any
       queue write from an unexpected identity.
-    references: NIST SP 800-53 SC-8 (Transmission Integrity); NIST SP 800-53 AC-3 (Access Enforcement); NIST SP 800-53 AU-2 (Event Logging); DoD CDS implementation guidance
+    references: NIST SP 800-53 SC-8 (Transmission Confidentiality and Integrity); NIST SP 800-53 AC-3 (Access Enforcement); NIST SP 800-53 AU-2 (Event Logging); DoD CDS implementation guidance
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at Medium. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical, since unauthorized write access to the high-side outbound queue nullifies every release authority and sanitization control on the downward transfer path.'
     false_positives: 'Three conditions hold: (1) write access to the high-side outbound queue is restricted to the post-approval service account and enforced at the queue policy level, (2) message integrity signing is implemented, and (3) all queue access events are logged, with alerting on anomalous writes.'
     function: architecture
@@ -1373,7 +1373,7 @@ custom_risk_definitions:
 
       Log every bulk export with the requesting user's identity, the timestamp, and the record
       count.
-    references: OWASP CSV Injection; NIST SP 800-53 AC-3 (Access Enforcement); NIST SP 800-53 SC-5 (DoS Protection)
+    references: OWASP CSV Injection; NIST SP 800-53 AC-3 (Access Enforcement); NIST SP 800-53 SC-5 (Denial-of-service Protection)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Medium. Impact then steps on the asset''s confidentiality rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for an export of a CUI dataset without per-user scoping, and Medium for an import operation with authorization checks. However, it rises to Critical if export is available to unauthenticated or low-privilege users.'
     false_positives: 'Three conditions hold: (1) export operations enforce row-level security identical to individual record access, (2) every exported string value is sanitized against formula injection, and (3) export size is bounded by a hard per-request limit.'
     function: architecture
@@ -1409,7 +1409,7 @@ custom_risk_definitions:
       Implement query cost analysis and rate limiting keyed to the authenticated user's identity.
 
       Log every GraphQL operation with the full query for SOC analysis.
-    references: OWASP GraphQL Cheat Sheet; NIST SP 800-53 SC-5 (DoS Protection); NIST SP 800-53 AC-3 (Access Enforcement)
+    references: OWASP GraphQL Cheat Sheet; NIST SP 800-53 SC-5 (Denial-of-service Protection); NIST SP 800-53 AC-3 (Access Enforcement)
     risk_assessment: 'Likelihood starts at Likely, and impact starts at Low. Impact then steps on the asset''s confidentiality rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High if introspection is enabled in production, or if query depth and complexity limits are absent. However, it is Medium when introspection is disabled and depth limits are enforced, but field-level authorization has not been audited.'
     false_positives: 'Three conditions hold, and they are documented with test evidence: (1) introspection is disabled in production, (2) query depth and complexity limits are enforced, and (3) every resolver has been audited for field-level authorization coverage.'
     function: architecture
@@ -1435,7 +1435,7 @@ custom_risk_definitions:
       Instead, route every search request through an application-layer proxy that (1) enforces rate
       limiting, (2) applies strict query timeouts to prevent DoS, and (3) filters the results by the
       user's explicit permissions before returning any data.
-    references: NIST SP 800-53 SC-5 (Denial of Service Protection)
+    references: NIST SP 800-53 SC-5 (Denial-of-service Protection)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Medium. Impact then steps on the asset''s confidentiality rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is a High risk if the raw search endpoint is exposed, or if queries are unbounded.'
     false_positives: 'The search index contains only public, non-sensitive data.'
     function: architecture
@@ -1467,7 +1467,7 @@ custom_risk_definitions:
       Enforce wss:// (TLS) for every WebSocket connection, and reject plain ws:// upgrade requests.
 
       Implement per-connection message rate limiting.
-    references: NIST SP 800-53 SC-8 (Transmission Integrity); OWASP HTML5 Security Cheat Sheet; CWE-346 (Origin Validation Error)
+    references: NIST SP 800-53 SC-8 (Transmission Confidentiality and Integrity); OWASP HTML5 Security Cheat Sheet; CWE-346 (Origin Validation Error)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Low. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Medium for a read-only WebSocket endpoint. However, it rises to High for an endpoint that processes write operations or streams CUI to the client.'
     false_positives: 'Three conditions hold: (1) WebSocket upgrade requests validate the Origin header against a strict allowlist, (2) they require explicit token-based authentication that is independent of cookies, and (3) every connection uses wss://.'
     function: architecture
@@ -1534,7 +1534,7 @@ custom_risk_definitions:
       Sanitize job parameters against injection before building any downstream queries or commands.
 
       Sign job payloads to detect parameter tampering in transit.
-    references: NIST SP 800-53 AC-3 (Access Enforcement); CWE-367 (TOCTOU Race Condition); NIST SP 800-53 AU-3 (Audit Record Content)
+    references: NIST SP 800-53 AC-3 (Access Enforcement); CWE-367 (TOCTOU Race Condition); NIST SP 800-53 AU-3 (Content of Audit Records)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Low. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Medium for a background job that processes non-CUI data. However, it rises to High for a job that performs bulk CUI operations or cross-tenant actions, or that executes with elevated service account privileges.'
     false_positives: 'Three conditions hold: (1) every background job re-validates user permissions at execution time, (2) the job queues are accessible only to the application service account, and (3) no CUI is stored in job payloads.'
     function: architecture
@@ -1605,7 +1605,7 @@ custom_risk_definitions:
 
       Audit the installed plugins against the allow-list periodically, and alert on unauthorized
       additions.
-    references: DoD DevSecOps Reference Architecture; NIST SP 800-53 CM-7 (Least Functionality); NIST SP 800-53 SA-12 (Supply Chain Protection); NIST SP 800-218 (SSDF 1.1) PW.4
+    references: DoD DevSecOps Reference Architecture; NIST SP 800-53 CM-7 (Least Functionality); NIST SP 800-53 SR-3 (Supply Chain Controls and Processes); NIST SP 800-218 (SSDF 1.1) PW.4
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Medium. Impact then steps on the highest of the asset''s confidentiality, integrity, and availability ratings, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical if end users or administrators can install plugins without vetting. However, it is High if installation requires elevated privilege but no code review gate exists.'
     false_positives: 'All installed plugins are developed internally, cryptographically signed by an internal PKI, and have passed a mandatory security review. In other words, no third-party marketplace plugins are present.'
     function: architecture
@@ -1663,7 +1663,7 @@ custom_risk_definitions:
 
       Require strong authentication, and enforce hard limits on the size of database query
       responses.
-    references: NIST SP 800-53 SC-5 (Denial of Service Protection)
+    references: NIST SP 800-53 SC-5 (Denial-of-service Protection)
     risk_assessment: 'Likelihood starts at Likely, and impact starts at Medium. Impact then steps on the asset''s availability rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is a Medium risk of availability disruption during high-volume events.'
     false_positives: 'The API is shielded by an upstream enterprise API gateway that enforces rate limits.'
     function: operations
@@ -1732,7 +1732,7 @@ custom_risk_definitions:
       Monitor for the completion-rate and timing anomalies that characterize automation (for
       example, near-instant form completion or identical inter-request timing), rather than relying
       on volume alone.
-    references: 'OWASP API Security Top 10: API6:2023 (Unrestricted Access to Sensitive Business Flows); OWASP Automated Threats to Web Applications (OAT); NIST SP 800-53 SC-5 (Denial of Service Protection)'
+    references: 'OWASP API Security Top 10: API6:2023 (Unrestricted Access to Sensitive Business Flows); OWASP Automated Threats to Web Applications (OAT); NIST SP 800-53 SC-5 (Denial-of-service Protection)'
     risk_assessment: 'Likelihood starts at Likely, and impact starts at Medium. Impact then steps on the asset''s availability rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any publicly reachable flow that has direct business value (such as inventory, credential issuance, or financial approval) and no anti-automation control beyond generic rate limiting.'
     false_positives: 'Every identified sensitive business flow on this asset has a confirmed, active, flow-specific anti-automation control (a CAPTCHA, behavioral fingerprinting, flow-scoped velocity limits, or step-up authentication) that is distinct from generic API rate limiting.'
     function: architecture
@@ -1798,7 +1798,7 @@ custom_risk_definitions:
 
       Where the platform supports it, use a DNS record type that fails closed (resolves to nothing)
       rather than one that remains claimable when its target is gone.
-    references: NIST SP 800-53 SC-20 (Secure Name/Address Resolution Service); OWASP Testing Guide (Subdomain Takeover)
+    references: NIST SP 800-53 SC-20 (Secure Name/Address Resolution Service (Authoritative Source)); OWASP Testing Guide (Subdomain Takeover)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Low. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any internet-facing asset whose DNS records are not reconciled against the live state of their resources on a recurring schedule.'
     false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that its DNS records are reconciled against the live state of their resources on a recurring schedule.'
     function: operations
@@ -2400,7 +2400,7 @@ custom_risk_definitions:
 
       Treat any export feature added after the DLP policy was last reviewed as out of compliance
       until the policy is extended to cover it.
-    references: NIST SP 800-53 AC-4 (Information Flow Enforcement); NIST SP 800-53 SC-7(10) (Boundary Protection — Prevent Exfiltration); DoDI 8500.01 (Cybersecurity)
+    references: NIST SP 800-53 AC-4 (Information Flow Enforcement); NIST SP 800-53 SC-7(10) (Prevent Exfiltration); DoDI 8500.01 (Cybersecurity)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Low. Impact then steps on the asset''s confidentiality rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any asset with a bulk-export, attachment, or external-transfer feature that the enterprise DLP policy does not cover.'
     false_positives: 'Every identified egress path for this asset is listed in the DLP policy and confirmed to route through classification-aware inspection before content leaves.'
     function: architecture
@@ -2818,7 +2818,7 @@ custom_risk_definitions:
       against the documented targets.
 
       Alert on backup job failures within one hour.
-    references: NIST SP 800-53 CP-9 (Information System Backup); NIST SP 800-53 CP-10 (Information System Recovery); DoD COOP requirements; Azure Backup security baseline
+    references: NIST SP 800-53 CP-9 (System Backup); NIST SP 800-53 CP-10 (System Recovery and Reconstitution); DoD COOP requirements; Azure Backup security baseline
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Low. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for an asset that stores CUI, where the backup procedures have never been tested, or where the backup storage is co-located with or accessible from the primary environment.'
     false_positives: 'The backups'' encryption, geographic separation, access isolation, and recovery testing are all documented in the COOP plan, and they have been validated within the current ATO period.'
     function: operations
@@ -2850,7 +2850,7 @@ custom_risk_definitions:
       this.
 
       Alert on every destructive backup operation, regardless of who performs it.
-    references: NIST SP 800-53 AC-6(1) (Least Privilege — Authorize Access to Security Functions); NIST SP 800-53 CP-9(7) (Dual Authorization for Deletion)
+    references: NIST SP 800-53 AC-6(1) (Authorize Access to Security Functions); NIST SP 800-53 CP-9(7) (Dual Authorization for Deletion or Destruction)
     risk_assessment: 'Likelihood starts at Likely, and impact starts at Medium. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any asset where the same identity or role holds both production administrative access and destructive backup permissions.'
     false_positives: 'Backup administration is confirmed to be a role distinct from production administration, and destructive backup operations require dual authorization and step-up authentication. Additionally, an access review within the current ATO period has verified both.'
     function: operations
@@ -2878,7 +2878,7 @@ custom_risk_definitions:
 
       Verify this by attempting to disable the lock with a fully privileged test account in a
       non-production vault, and confirm that the platform refuses the operation.
-    references: NIST SP 800-53 CP-9 (Information System Backup); NIST SP 800-53 SI-4(24) (Indicators of Compromise); CISA Ransomware Guide (Immutable Backup Storage)
+    references: NIST SP 800-53 CP-9 (System Backup); NIST SP 800-53 SI-4(24) (Indicators of Compromise); CISA Ransomware Guide (Immutable Backup Storage)
     risk_assessment: 'Likelihood starts at Likely, and impact starts at Medium. Impact then steps on the asset''s integrity rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Critical for any asset whose backup store has an immutability lock that any account, including the store''s own administrators, can disable or shorten.'
     false_positives: 'The backup store''s immutability lock is confirmed to be in compliance mode, meaning no account, including the vault''s own owner, can reverse it during the retention period. Additionally, this is verified by a test of the lock itself, rather than by policy documentation alone.'
     function: operations
@@ -2905,7 +2905,7 @@ custom_risk_definitions:
       Where the backup platform supports envelope encryption, with a rotating data-encryption key
       under a stable key-encryption key, prefer that pattern, so that key rotation does not require
       re-encrypting or invalidating existing backups.
-    references: NIST SP 800-53 SC-12 (Cryptographic Key Establishment and Management); NIST SP 800-57 Part 1 (Key Management — General); NIST SP 800-53 CP-9 (Information System Backup)
+    references: NIST SP 800-53 SC-12 (Cryptographic Key Establishment and Management); NIST SP 800-57 Part 1 (Key Management — General); NIST SP 800-53 CP-9 (System Backup)
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at Low. Impact then steps on the asset''s confidentiality rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any asset whose documented key rotation cadence does not explicitly account for its backup retention period, or that has no documented cadence at all.'
     false_positives: 'Either (1) backup encryption key rotation is documented and confirmed to retain superseded key versions for the life of every backup they encrypted, or (2) the backup platform uses envelope encryption, which decouples key rotation from the decryptability of existing backups.'
     function: operations
@@ -2935,7 +2935,7 @@ custom_risk_definitions:
 
       If the test result exceeds a documented target, revise the target, rather than leaving on
       record a target that the asset has never actually met.
-    references: NIST SP 800-53 CP-2 (Contingency Plan); NIST SP 800-53 CP-10 (Information System Recovery and Reconstitution); DoD COOP requirements
+    references: NIST SP 800-53 CP-2 (Contingency Plan); NIST SP 800-53 CP-10 (System Recovery and Reconstitution); DoD COOP requirements
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Medium. Impact then steps on the asset''s availability rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is Medium. However, it rises to High for an asset in a mission-essential or mission-critical system with no validated RTO and RPO.'
     false_positives: 'An RTO and an RPO are documented for this asset, and they have been validated against the measured result of an actual restore test within the current ATO period.'
     function: operations
@@ -2965,7 +2965,7 @@ custom_risk_definitions:
 
       Update the written procedure with anything that the exercise revealed to be missing,
       undocumented, or dependent on tribal knowledge.
-    references: NIST SP 800-53 CP-4 (Contingency Plan Testing); NIST SP 800-53 CP-9 (Information System Backup)
+    references: NIST SP 800-53 CP-4 (Contingency Plan Testing); NIST SP 800-53 CP-9 (System Backup)
     risk_assessment: 'Likelihood starts at Possible, and impact starts at Medium. Impact then steps on the asset''s availability rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any asset in a mission-essential or mission-critical system whose restoration procedure has not been exercised, by someone other than its author, within the current ATO period.'
     false_positives: 'A full restoration exercise, using only the written procedure and performed by someone other than the procedure''s author, has been completed successfully within the current ATO period.'
     function: operations
@@ -2994,7 +2994,7 @@ custom_risk_definitions:
       Do not accept the vendor's own in-tenant retention, recycle bin, or version history as
       satisfying this control, since it remains inside the vendor's control plane and does not
       survive a compromise or deletion of the tenant.
-    references: NIST SP 800-53 CP-9 (Information System Backup); NIST SP 800-53 SA-9 (External System Services)
+    references: NIST SP 800-53 CP-9 (System Backup); NIST SP 800-53 SA-9 (External System Services)
     risk_assessment: 'Likelihood starts at Unlikely, and impact starts at High. Impact then steps on the asset''s availability rating, moving one level up at Confidential/Critical or above and one level down at Internal/Operational or below. Additionally, likelihood moves with the asset''s attractiveness and internet reachability. Once the condition is confirmed, the finding is High for any SaaS or vendor-hosted asset with no independent, enterprise-controlled backup export configured.'
     false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that a native or purpose-built export job routes its data into enterprise-controlled backup storage on a recurring schedule, independent of the vendor''s own in-tenant retention.'
     function: operations

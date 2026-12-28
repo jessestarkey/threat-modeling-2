@@ -696,9 +696,9 @@ builtin_risks:
   missing-identity-store:
     title: "Missing Identity Store"
     description: >
-      The model contains flows authorized by end-user identity, but no in-scope identity store or
-      identity provider that authenticates those users and issues their credentials. This is a gap
-      in the model's completeness, not proof that identity is insecure.
+      The model contains flows authorized by end-user identity, but no identity store or identity
+      provider that authenticates those users and issues their credentials, in scope or out of
+      scope. This is a gap in the model's completeness, not proof that identity is insecure.
     impact: >
       If this risk remains unmitigated, the risks to the component that issues every trusted
       identity (credential storage, MFA, signing keys, and federation) are never evaluated. The

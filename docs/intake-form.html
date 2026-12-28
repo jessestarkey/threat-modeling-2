@@ -180,7 +180,8 @@ const CHECKLIST = [
       "name": "OAuth authorization server",
       "ask": "Does the application issue OAuth 2.0 tokens itself?",
       "implies": [
-       "feature:oauth-oidc-provider"
+       "feature:oauth-oidc-provider",
+       "feature:oauth-token-issuer"
       ]
      },
      {
@@ -194,7 +195,8 @@ const CHECKLIST = [
       "name": "OpenID provider",
       "ask": "Does the application act as an OpenID Connect identity provider for other applications?",
       "implies": [
-       "feature:oauth-oidc-provider"
+       "feature:oauth-oidc-provider",
+       "feature:oauth-token-issuer"
       ]
      },
      {
