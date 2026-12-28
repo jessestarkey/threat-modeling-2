@@ -554,7 +554,7 @@ deliberately.
 
 ## Differences from upstream Threagile
 
-The built-in rules come from upstream Threagile, and this framework changes six of them:
+The built-in rules come from upstream Threagile, and this framework changes eight of them:
 - `sql-nosql-injection` counts an HTTP or binary link (meant for REST-based NoSQL databases) only
   into a technology with a query language, such as `database`, rather than into any datastore.
 - `unencrypted-asset` fires when the stored data is rated Confidential or higher for
@@ -567,6 +567,20 @@ The built-in rules come from upstream Threagile, and this framework changes six 
   gateway or firewall, does not count, since an in-scope gateway calling inward is the guarded
   path the rule asks for. The custom direct-admin waiver mirrors the same gate
   (`is_internet_side_caller()`).
+- `server-side-request-forgery` skips an asset that takes in no data, meaning one with (1) no
+  incoming link, and (2) no data received over an outgoing link. The weakness needs input from an
+  upstream component to steer the fetch (CWE-918), and such an asset receives none. A job that
+  pulls documents still counts, since the documents it reads can carry a destination. However,
+  the gate reads `data_assets_received`, so a pulling job whose links list no received data
+  loses the finding.
+- `unchecked-deployment` skips an out-of-scope asset unless it has an outgoing link into an
+  in-scope asset. A shared runner that deploys this program's builds stays, since the scan gates
+  on those builds are this program's practice, while a registry or repository owned elsewhere is
+  left to its owner's model. The link's usage is not read, so a deployment drawn as business
+  usage still counts. Having said that, the gate reads outgoing links only, so an out-of-scope
+  registry that an in-scope asset pulls from is skipped. A program whose repository, pipeline,
+  and DevOps client are all out of scope and pull-based would therefore get neither this
+  finding nor `missing-build-infrastructure`.
 - `cluster-control-plane-audit-gap` is a built-in added by the fork, so it attaches to the shared
   runtime (the cluster) once instead of to every container. It takes the highest Likelihood across
   the cluster's containers.
@@ -578,7 +592,8 @@ The built-in rules come from upstream Threagile, and this framework changes six 
 Several subjects could fall to more than one rule, so each has one owner:
 - **Overlapping subjects.**
   - `insufficient-audit-logging` ("Insufficient Security Event Logging (AU-2 / AU-6 Gap)") covers
-    security event logging.
+    security event logging on app-tier assets, and it leaves a datastore to
+    `data-store-audit-detection-gap`, which raises the same control there.
   - The built-in `accidental-secret-leak` covers secrets in repositories and registries, and the
     built-in `unencrypted-asset` covers encryption at rest.
   - The built-in `untrusted-deserialization` reads `data_formats_accepted: serialization`, and

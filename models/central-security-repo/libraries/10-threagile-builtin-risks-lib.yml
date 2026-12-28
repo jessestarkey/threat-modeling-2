@@ -1072,7 +1072,9 @@ builtin_risks:
     false_positives: >
       After code review, servers can be treated as false positives when their outgoing request
       destinations are fixed in server-side configuration, with no caller influence over the scheme,
-      host, port, or path.
+      host, port, or path. An asset that takes in no data is left out, meaning one with (1) no
+      incoming link, and (2) no data received over an outgoing link, since nothing upstream can
+      steer its fetches (CWE-918).
     detection_logic: >
       Review the code for HTTP client calls (such as requests.get, HttpClient, RestTemplate, fetch,
       or curl) whose URL derives from request data. Additionally, in DAST, supply URLs that point to
@@ -1146,7 +1148,9 @@ builtin_risks:
       Two kinds of pipeline can be treated as false positives after review: (1) pipelines that build
       no software (infrastructure-only or configuration-only), and (2) pipelines that already run
       blocking SAST, SCA, image, and DAST gates with documented thresholds, as evidenced by the
-      pipeline definitions and recent results.
+      pipeline definitions and recent results. An out-of-scope asset is left out unless it has an
+      outgoing link into an in-scope asset, since the scan gates on a program's own builds are that
+      program's practice, whoever owns the runner (NIST SSDF PW.7 and PW.8).
     detection_logic: >
       Read the pipeline definitions, and list which security scanners run, whether each one is
       blocking (it fails the job) or advisory, and its severity threshold. Additionally, confirm
