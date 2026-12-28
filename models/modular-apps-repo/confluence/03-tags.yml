@@ -47,6 +47,7 @@ tags_available:
 
   # --- Authentication and Identity ---
   - feature:oauth-oidc-provider # Asset issues or validates OAuth 2.0/OIDC tokens (IdP, authorization server, or custom token validation middleware,for example, Keycloak, Entra ID app registration)
+  - feature:oauth-token-issuer  # Asset issues OAuth 2.0/OIDC tokens itself, as an authorization server or an OpenID provider. Set it beside feature:oauth-oidc-provider. A client or a resource server does not carry it
   - feature:saml-sp             # Asset acts as a SAML 2.0 Service Provider consuming assertions from an external IdP (such as CAC/PIV federation via ADFS, Okta SAML, Shibboleth)
   - feature:password-reset      # Asset implements a self-service credential recovery or password reset flow (applies even to break-glass and service account recovery flows)
 

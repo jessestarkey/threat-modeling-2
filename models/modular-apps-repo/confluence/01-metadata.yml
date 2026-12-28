@@ -87,7 +87,7 @@ questions:
 
   "Feature: Authentication mechanisms": "Enterprise IdP, Local accounts (including break-glass), MFA, Self-service password reset"
   "Feature: Session model": "Application sessions, Federated login"
-  "Feature: OAuth, OIDC, and SAML roles": "OIDC client, SAML service provider"
+  "Feature: OAuth, OIDC, and SAML roles": "OAuth authorization server, OIDC client, OpenID provider, SAML service provider"
   "Feature: Administrative and support access": "Administrative interface"
   "Feature: Multi-tenancy": "Application serves multiple tenants"
   "Feature: Self-managed identity infrastructure": "None"

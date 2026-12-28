@@ -221,6 +221,7 @@ technical_assets:
       - ops:requires-backup
       - net:tls-terminator
       - feature:oauth-oidc-provider
+      - feature:oauth-token-issuer
       - feature:saml-sp
       - feature:password-reset
       - icon:keycloak
