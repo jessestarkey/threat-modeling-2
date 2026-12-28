@@ -178,7 +178,8 @@ class Scoping(unittest.TestCase):
                     with self.subTest(feature=name, option=option):
                         self.assertIn(tag, known)
         rows = report.feature_checklist({"Feature: Content handling": "File uploads, Bulk import or export"})
-        self.assertEqual(rows[0]["tags"], ["feature:file-upload-processing", "feature:import-export", "risk:malware-vector"])
+        self.assertEqual(rows[0]["tags"], ["feature:file-upload-processing", "feature:import-export"])
+        self.assertEqual(rows[0]["fields"], ["risk:malware-vector on the data asset that holds the uploaded content"])
 
     def test_every_checklist_item_has_options_and_a_selection_mode(self):
         for name, item in report.FEATURE_INDEX.items():
