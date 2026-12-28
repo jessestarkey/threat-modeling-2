@@ -30,8 +30,8 @@ tags_available:
   # --- Foundational Asset Classification (Compute, Network, Crypto) ---
   - net:ingress-path   # Asset is part of the traffic inspection and routing chain from the perimeter to the cluster
   - net:egress-path    # Asset initiates outbound connections to external entities
-  - net:tls-terminator # Asset is where encryption-in-transit is decrypted (plaintext exists in memory here)
-  - sec:secrets-broker # Asset fetches, caches, or distributes credentials on behalf of other services
+  - net:tls-terminator # Asset is where encryption-in-transit is decrypted (plaintext exists in memory here). Trigger for the weak TLS configuration, FIPS compliance check, and post-quantum migration plan risks
+  - sec:secrets-broker # Asset fetches, caches, or distributes credentials on behalf of other services. Trigger (with data:credential) for the credential blast radius risk
 
   # --- Trust Boundary Classification ---
   - zone:dmz           # Internet-facing or untrusted transit network. Asset is expected to handle hostile traffic. Selects requirements and abuse cases. Risk triggers read the native internet field instead

@@ -203,6 +203,66 @@ class ChecklistWarnings(unittest.TestCase):
                           "technical_assets": assets}, **extra), self.ITEMS)
                 self.assertEqual(expected, len(found), found)
 
+    def test_a_finding_tag_off_a_technical_asset_is_reported_when_nothing_raises_its_finding(self):
+        groups = [{"data:pii"}, {"sec:secrets-broker", "data:credential"},
+                  {"cds:submitter"}, {"cds:submitter", "cds:broker"}]
+        data = {"data_assets": {"Records": {"id": "records", "tags": ["data:pii", "data:credential", "auth:human"]}}}
+        tagged = lambda tags: {"tags": tags, "technical_assets_inside": ["app"], "technical_assets_running": ["app"]}
+        for name, assets, extra, expected in (
+                ("no asset carries either tag", {"App": {"id": "app"}}, data, ["data:credential", "data:pii"]),
+                ("an out-of-scope asset carries them",
+                 {"Partner": {"id": "partner", "out_of_scope": True, "tags": ["data:pii", "data:credential"]}},
+                 data, ["data:credential", "data:pii"]),
+                ("an asset carries the tag", {"App": {"id": "app", "tags": ["data:pii", "data:credential"]}}, data, []),
+                ("an asset carries a tag that raises the same finding",
+                 {"App": {"id": "app", "tags": ["data:pii", "sec:secrets-broker"]}}, data, []),
+                ("another tag raises one of the tag's two findings",
+                 {"App": {"id": "app", "tags": ["cds:broker"]}},
+                 {"data_assets": {"Records": {"id": "records", "tags": ["cds:submitter"]}}}, ["cds:submitter"]),
+                ("the tag sits on a link only",
+                 {"App": {"id": "app", "communication_links": {"Send": {"target": "app", "tags": ["data:pii"]}}}},
+                 {}, ["data:pii"]),
+                ("the tag sits on a boundary only", {"App": {"id": "app"}},
+                 {"trust_boundaries": {"Net": tagged(["data:pii"])}}, ["data:pii"]),
+                ("the tag sits on a runtime only", {"App": {"id": "app"}},
+                 {"shared_runtimes": {"Pool": tagged(["data:pii"])}}, ["data:pii"])):
+            with self.subTest(name):
+                model = dict({"technical_assets": assets}, **extra)
+                found = validate_model.inert_tag_warnings(model, groups)
+                self.assertEqual(expected, [w.split()[2] for w in found], found)
+
+    def test_finding_tags_come_from_the_library_triggers_and_the_engine_code(self):
+        import inject_risks
+        tags = set().union(*inject_risks.finding_tag_groups())
+        self.assertIn("data:release-candidate", tags)
+        self.assertIn("feature:websocket", tags)
+
+    def test_a_half_written_entry_is_an_error_that_names_it(self):
+        asset = {"id": "app", "tags": ["zone:dmz"], "communication_links": {"Call": {"target": "app"}}}
+        self.assertEqual([], validate_model.shape_errors(
+            {"technical_assets": {"App": asset}, "data_assets": None, "security_design": {"Identity": [{}]}}))
+        for name, model, expected in (
+                ("an asset with nothing under it", {"technical_assets": {"New": None}}, "'New' has no fields"),
+                ("a section that is a list", {"data_assets": ["x"]}, "'data_assets' must map"),
+                ("tags written as one string", {"technical_assets": {"App": dict(asset, tags="zone:dmz")}},
+                 "'tags' that is not a list"),
+                ("a link with nothing under it",
+                 {"technical_assets": {"App": dict(asset, communication_links={"Call": None})}}, "link 'Call'"),
+                ("a link's data written as one string",
+                 {"technical_assets": {"App": dict(asset, communication_links={
+                     "Call": {"target": "app", "data_assets_sent": "records"}})}}, "'data_assets_sent'"),
+                ("a repeated id", {"technical_assets": {"App": asset, "Copy": dict(asset)}}, "repeats the id 'app'"),
+                ("an id written as a list", {"data_assets": {"Records": {"id": ["records"]}}}, "'id' that is not"),
+                ("a link target written as a list",
+                 {"technical_assets": {"App": dict(asset, communication_links={"Call": {"target": ["app"]}})}},
+                 "'target' is not"),
+                ("a boundary with nothing under it", {"trust_boundaries": {"Net": None}}, "'Net' has no fields"),
+                ("a design row that is a string", {"security_design": {"Identity": ["row"]}}, "must be a list of rows")):
+            with self.subTest(name):
+                found = validate_model.shape_errors(model)
+                self.assertEqual(1, len(found), found)
+                self.assertIn(expected, found[0])
+
     def test_an_unanswered_item_is_reported_once(self):
         found = self.warnings({"Compute": "Virtual machines"},
                               {"App": {"machine": "virtual", "tags": ["feature:file-upload-processing"]}})

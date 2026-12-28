@@ -1051,8 +1051,10 @@ categories:
         scoping: >
           Each selection brings in its matching finding, such as the privacy impact assessment,
           the credential blast radius, data provenance, or re-identification of released data.
-          Place data:pii, data:credential, and data:release-candidate on the assets or data
-          assets that hold the data.
+          Place data:pii, data:credential, data:external-feed-ingest, and
+          data:release-candidate on the technical asset that holds, ingests, or releases the
+          data, since a finding is raised only there. A data asset may carry the same tag as
+          its classification.
 
     design_elements:
 

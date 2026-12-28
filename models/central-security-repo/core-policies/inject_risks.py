@@ -173,32 +173,6 @@ def _clamp(idx: int) -> int:
     return max(0, min(idx, 3))
 
 
-# Threagile's RAA (Relative Attacker Attractiveness) formula, as a copy of the fork's
-# pkg/model/raa.go. The pipeline passes the fork's own scores (see inject_risks), and this copy
-# runs only when no analyze-raa output is given. It differs from the fork on some assets, for
-# instance by reading the declared ratings and not the raised ones, so the fork's scores are the
-# authority.
-CONF_ASSET = [8, 13, 21, 34, 55]
-CONF_PROCESSED_OR_STORED = [5, 8, 13, 21, 34]
-CONF_TRANSFERRED = [2, 3, 5, 8, 13]
-CRIT_ASSET = [5, 8, 13, 21, 34]
-CRIT_PROCESSED_OR_STORED = [3, 5, 8, 13, 21]
-CRIT_TRANSFERRED = [2, 3, 5, 8, 13]
-QTY_FACTOR = {"very-few": 1, "few": 2, "many": 3, "very-many": 5}
-
-# RAA's technology multiplier: a reverse proxy, load balancer, or private endpoint is a conduit
-# and scales down, while an identity provider, vault, or container platform scales up regardless
-# of its rating.
-RAA_TECHNOLOGY_MULTIPLIER = {
-    "reverse-proxy": 1 / 5.5, "load-balancer": 1 / 5.5, "private-endpoint": 1 / 5.5,
-    "monitoring": 1 / 5,
-    "container-platform": 5,
-    "vault": 2,
-    "build-pipeline": 2, "sourcecode-repository": 2, "artifact-registry": 2,
-    "identity-provider": 2.5, "identity-store-ldap": 2.5, "identity-store-database": 2.5,
-    "database": 2,
-}
-
 # RAA at or above this raises Likelihood one level. It matches the fork's
 # RAALikelihoodThreshold (pkg/types/risk_scoring.go). RAA is normalized within each model, so
 # the threshold is relative to the model (see docs/risk-methodology.md, "Relative Attacker
@@ -208,91 +182,6 @@ RAA_LIKELIHOOD_THRESHOLD = 40.0
 # RAA below this lowers Likelihood one level. It sits well below the upper threshold, so only a
 # clearly low-value asset steps down. It matches the fork's RAALikelihoodLowThreshold.
 RAA_LIKELIHOOD_LOW_THRESHOLD = 15.0
-
-
-def _raa_data_asset_ranks(data_asset: dict) -> tuple:
-    return (
-        CIA_RANK.get(str(data_asset.get("confidentiality", "")).strip(), 0),
-        CIA_RANK.get(str(data_asset.get("integrity", "")).strip(), 0),
-        CIA_RANK.get(str(data_asset.get("availability", "")).strip(), 0),
-    )
-
-
-def _raa_raw_attractiveness(asset_data: dict, data_assets_by_id: dict) -> float:
-    """An asset's raw attractiveness: its own CIA weights plus a weight for every data asset it
-    processes, stores, or transfers (Confidentiality and Integrity scaled by quantity, while
-    Availability is not, as in Threagile), scaled by its technology and multi-tenancy."""
-    c, i, a = _asset_cia_ranks(asset_data)
-    score = CONF_ASSET[c] + CRIT_ASSET[i] + CRIT_ASSET[a]
-
-    for field in ("data_assets_processed", "data_assets_stored"):
-        for da_id in (asset_data.get(field) or []):
-            da = data_assets_by_id.get(da_id)
-            if not da:
-                continue
-            dc, di, da_a = _raa_data_asset_ranks(da)
-            qf = QTY_FACTOR.get(str(da.get("quantity", "")).strip(), 1)
-            score += CONF_PROCESSED_OR_STORED[dc] * qf + CRIT_PROCESSED_OR_STORED[di] * qf + CRIT_PROCESSED_OR_STORED[da_a]
-
-    for link in (asset_data.get("communication_links") or {}).values():
-        for field in ("data_assets_sent", "data_assets_received"):
-            for da_id in (link.get(field) or []):
-                da = data_assets_by_id.get(da_id)
-                if not da:
-                    continue
-                dc, di, da_a = _raa_data_asset_ranks(da)
-                qf = QTY_FACTOR.get(str(da.get("quantity", "")).strip(), 1)
-                score += CONF_TRANSFERRED[dc] * qf + CRIT_TRANSFERRED[di] * qf + CRIT_TRANSFERRED[da_a]
-
-    # The table is in the fork's order of precedence, and the first technology it names wins.
-    technologies = asset_technologies(asset_data)
-    multiplier = next((m for name, m in RAA_TECHNOLOGY_MULTIPLIER.items() if name in technologies), None)
-    if multiplier is not None:
-        score *= multiplier
-    elif asset_data.get("type") == "datastore":
-        score *= 2
-
-    if asset_data.get("multi_tenant"):
-        score *= 1.5
-
-    return score
-
-
-def _raa_normalize(raw_by_id: dict) -> dict:
-    """Each raw score as a percent of the range across this model, floored at 1%, since 0%
-    would suggest that an asset cannot be attacked at all."""
-    if not raw_by_id:
-        return {}
-    values = list(raw_by_id.values())
-    lo, hi = min(values), max(values)
-    spread = (hi - lo) or 1
-    return {aid: max((v - lo) / spread * 100, 1) for aid, v in raw_by_id.items()}
-
-
-def compute_raa_by_id(model: dict) -> dict:
-    """{technical_asset_id: RAA percent}, as Threagile computes it: raw attractiveness, normalized
-    once, then a pivoting pass that adds up to a third of the gap to the most attractive asset
-    each one can reach, then normalized again."""
-    tech_assets = model.get("technical_assets") or {}
-    data_assets_by_id = {da["id"]: da for da in (model.get("data_assets") or {}).values() if da.get("id")}
-    id_to_asset = {a["id"]: a for a in tech_assets.values() if a.get("id")}
-
-    raw = {aid: _raa_raw_attractiveness(a, data_assets_by_id) for aid, a in id_to_asset.items()}
-    relative = _raa_normalize(raw)
-
-    adjusted_raw = {}
-    for aid, asset_data in id_to_asset.items():
-        adjustment = 0.0
-        for link in (asset_data.get("communication_links") or {}).values():
-            target_id = link.get("target")
-            if target_id not in relative:
-                continue
-            delta = relative[target_id] - relative[aid]
-            if delta > 0:
-                adjustment = max(adjustment, delta / 3)
-        adjusted_raw[aid] = raw[aid] + adjustment
-
-    return _raa_normalize(adjusted_raw)
 
 
 def derive_internet_reachable(model: dict) -> set:
@@ -393,6 +282,23 @@ SYSTEM_CHECKS = (
 )
 
 
+# The tags that this module's own conditions read, beside the library's `triggers`. Every one is
+# read from a technical asset, so validate_model.py warns when one sits only somewhere else.
+CODE_READ_TAGS = frozenset({
+    "ai:agent-memory", "ai:code-execution", "ai:indirect-prompt-input", "ai:user-prompt-input",
+    "data:external-feed-ingest", "data:pii", "exception:direct-admin-access", "feature:search-index",
+    "feature:websocket", "mgmt:self-managed-hardware", "mgmt:self-managed-network", "net:tls-terminator",
+})
+
+
+def finding_tag_groups() -> list:
+    """The sets of tags that raise a finding. A library trigger fires on any one of its tags, so
+    its tags form one set, while a tag that a condition in this module reads stands alone."""
+    groups = [set(trigger["tags"]) for definition in load_risk_definitions().values()
+              for trigger in definition.get("triggers") or []]
+    return groups + [{tag} for tag in sorted(CODE_READ_TAGS)]
+
+
 def system_name(model: dict) -> str:
     """The system a whole-system finding names, from the model title, which the template sets as
     "[Application] Threat Model" (so "Confluence Threat Model" gives "Confluence System"). The
@@ -438,9 +344,7 @@ def load_risk_definitions(path=RISK_DEFS_PATH) -> dict:
 def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=None):
     """Adds the custom findings to a model. raa_file is the fork's analyze-raa output, which the
     pipeline passes so that this engine and the fork's rules step on the same RAA, exposure, and
-    ratings.
-    Without it, both come from this module's own copies of the fork's logic, which the unit
-    tests use and which do not resolve technology aliases."""
+    ratings. Only the unit tests leave it out."""
     # 1. Load the developer's Threagile YAML
     with open(yaml_file_path, 'r', encoding='utf-8') as file:
         model = yaml.safe_load(file)
@@ -465,10 +369,10 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
         raa_by_id, exposed_ids, ranks_by_id = load_raa_file(raa_file, model)
         print(f"RAA, internet exposure, and ratings read from {raa_file}")
     else:
-        print("RAA, internet exposure, and ratings computed here, since no analyze-raa output "
-              "was given")
+        # The unit tests run without the fork. RAA has no copy here, so every asset then takes
+        # the lowest RAA, while the exposure walk and the raised ratings come from this module.
         ranks_by_id = raised_cia_ranks(model)
-        raa_by_id = compute_raa_by_id(model)
+        raa_by_id = {}
         exposed_ids = derive_internet_reachable(model)
 
     tech_assets = model.get('technical_assets') or {}
@@ -571,9 +475,13 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
         if on_self_managed_network(asset):
             network_edge_holder.setdefault(network_boundary(asset.get('id')), asset.get('id'))
 
+    recorded = {}
+
     def record(cid, name, asset_id, likelihood, impact):
         """Adds one scored finding of category cid under the given risk name. A finding with no
-        asset_id belongs to the system as a whole."""
+        asset_id belongs to the system as a whole. An asset keeps one finding per category, the
+        most severe, since Threagile identifies a finding by its category and asset, and two
+        conditions that both hold on one asset would otherwise give two findings one identity."""
         if cid not in model['individual_risk_categories']:
             model['individual_risk_categories'][cid] = {
                 field: copy.deepcopy(value) for field, value in risk_defs[cid].items()
@@ -587,6 +495,14 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
         }
         if asset_id:
             finding["most_relevant_technical_asset"] = asset_id
+            earlier = recorded.get((cid, asset_id))
+            if earlier:
+                rank = lambda f: (SEVERITY_ORDER.index(f["severity"]),
+                                  LIKELIHOOD_ORDER.index(f["exploitation_likelihood"]))
+                if rank(finding) <= rank(risks_dict[earlier]):
+                    return
+                del risks_dict[earlier]
+            recorded[(cid, asset_id)] = name
         risks_dict[name] = finding
 
     for asset_name, asset_data in tech_assets.items():
@@ -786,10 +702,9 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
                       for a in covered), key=IMPACT_ORDER.index)
         record(cid, f"{title} for {system_name(model)}", None, definition["baseline_likelihood"], impact)
 
-    # 5. Convert to custom_risk_categories, a list of categories with a 'title' field. The
-    # title-keyed dict above only makes inject()'s lookups convenient. Threagile silently drops an
-    # unrecognized top-level key, so writing the dict under its old name would produce no custom
-    # findings at all.
+    # 5. Convert to custom_risk_categories, a list of categories with a 'title' field, which is
+    # the form Threagile documents. The title-keyed dict above only makes inject()'s lookups
+    # convenient.
     custom_categories_by_title = model.pop('individual_risk_categories')
     model['custom_risk_categories'] = []
     for title, category in custom_categories_by_title.items():
@@ -804,5 +719,7 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
     print(f"Successfully generated {output_path}")
 
 if __name__ == "__main__":
-    inject_risks(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'threagile_injected.yml',
-                 sys.argv[3] if len(sys.argv) > 3 else None)
+    if len(sys.argv) != 4:
+        sys.exit("usage: inject_risks.py <model.yml> <output.yml> <raa.json>, where raa.json is the "
+                 "fork's analyze-raa output for the model")
+    inject_risks(*sys.argv[1:])

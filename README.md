@@ -26,14 +26,17 @@ workflows).
 ## Pipeline
 
 The modular workflow (`threagile-modular.yml`) runs on every change to an application, the
-framework code, or the libraries, and it can also be started by hand. It has six steps for each
+framework code, or the libraries, and it can also be started by hand. It has seven steps for each
 application folder:
 1. Validate every model's fragments (`validate_model.py`).
 2. Merge the eight fragments into one model, with the run date.
-3. Inject the custom risk categories that the model's tags trigger (`inject_risks.py`).
-4. Run the forked Threagile analysis, which adds the built-in and script rule findings.
-5. Generate the report and diagrams (`generate_report.py`).
-6. Upload the output folder as the `<app>-threagile-report` artifact.
+3. Score each asset's RAA, internet exposure, and raised ratings with the fork's `analyze-raa`
+   command, which writes `raa.json`.
+4. Inject the custom risk categories that the model's tags trigger (`inject_risks.py`), scored
+   on the values in `raa.json`.
+5. Run the forked Threagile analysis, which adds the built-in and script rule findings.
+6. Generate the report and diagrams (`generate_report.py`).
+7. Upload the output folder as the `<app>-threagile-report` artifact.
 
 The artifact holds `report.html` (a single-page report with a severity filter, which prints as a
 paged document), `report.md`, the data-flow and data-asset diagrams, and Threagile's own outputs

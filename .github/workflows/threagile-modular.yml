@@ -3,7 +3,7 @@ name: Enterprise Modular Threat Model Analysis
 on:
   push:
     paths:
-      - 'models/modular-apps-repo/**' # Triggers on ANY app update
+      - 'models/modular-apps-repo/**'
       # The engine, templates, and libraries all shape the report, so a change to any of them,
       # or to this workflow, runs the analysis.
       - 'models/central-security-repo/core-policies/**'
@@ -11,46 +11,57 @@ on:
       - '.github/workflows/threagile-modular.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 # The commit of jessestarkey/threagile that the analysis image is built from. It is pinned so
 # that a report can be regenerated identically later, and a fork change reaches the reports only
-# when this value is bumped.
+# when this value is bumped. Each action is pinned to a commit for the same reason.
 env:
-  THREAGILE_FORK_REF: c0e9c90052eafb4710d77d9ffb798a8882fd329b
+  THREAGILE_FORK_REF: 618ad8cbc809cee8764060ef8f247312d1c4ddab
 
 jobs:
   discover_apps:
-    # Lists models/modular-apps-repo/*/ so a new app folder is picked
-    # up by CI the moment it lands, with no separate step of remembering
-    # to edit a hardcoded matrix list here -- that gap is exactly why
-    # exposed-ai-chat sat untested in CI long enough for a mis-bodied
-    # fragment file (see 364525a) to go unnoticed.
+    # Lists the application folders, so that a new one is analyzed without an edit here. It also
+    # validates every model and builds the analysis image once for all of them.
     runs-on: ubuntu-latest
     outputs:
       apps: ${{ steps.list.outputs.apps }}
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - id: list
         run: |
           apps=$(find models/modular-apps-repo -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | jq -R -s -c 'split("\n") | map(select(length > 0))')
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.10'
 
       - name: Validate Modular Models
-        # Matrix-independent by design -- runs over every app folder this
-        # job just discovered, not just the ones already known-good enough
-        # to be in a matrix. Structural bugs like the mis-bodied
-        # 08-risk-tracking-template.yml (364525a) or the two dangling
-        # asset-id references found while auditing the central library
-        # (850c4fb) are exactly the class of thing this catches before a
-        # multi-minute Threagile/WeasyPrint run ever starts.
+        # Runs over every application folder before the image build, so that a structural error
+        # stops the run in seconds.
         run: |
           pip install pyyaml==6.0.3
           python models/central-security-repo/core-policies/validate_model.py
+
+      - name: Build Custom Threagile Image
+        # Builds the fork at the pinned commit through Docker's remote git context. The build
+        # runs the fork's own tests, so it is done once here and each application loads the
+        # saved image.
+        run: |
+          docker build -t threagile-custom:latest "https://github.com/jessestarkey/threagile.git#${THREAGILE_FORK_REF}"
+          docker save -o threagile-image.tar threagile-custom:latest
+          gzip threagile-image.tar
+
+      - name: Share the Image
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: threagile-image
+          path: threagile-image.tar.gz
+          retention-days: 1
 
   modular_job:
     needs: discover_apps
@@ -58,70 +69,49 @@ jobs:
     strategy:
       matrix:
         application: ${{ fromJSON(needs.discover_apps.outputs.apps) }}
-      fail-fast: false # Continues even if one app fails
+      fail-fast: false
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.10'
 
       - name: Install Dependencies
+        # graphviz provides `dot`, which renders the diagram sources that the analysis keeps.
+        # fonts-freefont-ttf provides FreeSans, the font the diagram labels are measured in, and
+        # fonts-liberation gives `dot` a fallback for any other font name.
+        # Every version is pinned, and yq is checked against its published SHA-256, so that a
+        # report can be regenerated identically later. run_local.py reads the pip line.
         run: |
           sudo apt-get update -qq
-          # fonts-freefont-ttf provides FreeSans, the font
-          # threagile_dfd_to_html.py's build_svg() draws diagram labels in --
-          # matching it explicitly (rather than via the "Verdana" alias) is
-          # what keeps rendered text sized consistently with the label boxes
-          # Graphviz computed. graphviz provides the `dot` binary
-          # generate_report.py itself now needs (via threagile_dfd_to_html.py)
-          # to re-render the .gv files --keep-diagram-source-files writes during the
-          # Threagile run, below.
-          sudo apt-get install -y -qq --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 libffi-dev shared-mime-info fonts-liberation fonts-freefont-ttf graphviz
-          # pypdf/reportlab/Pillow were trim_report.py's dependencies, from
-          # before this workflow migrated to generate_report.py -- none of
-          # inject_risks.py/generate_report.py/threagile_dfd_to_html.py
-          # import them, so they're dropped here rather than pinned dead
-          # weight. cairosvg isn't a runtime dependency either -- the one
-          # vendored icon (so far) whose SVG WeasyPrint can't render
-          # correctly (_icon_data_uri_raster's WeasyPrint gradientTransform
-          # workaround, for the PDF-embedded diagram only) is now a
-          # pre-rasterized <name>-print.png sitting next to the source SVG,
-          # baked in once rather than converted via cairosvg on every run;
-          # the standalone SVG/HTML files keep the original vendored SVG
-          # unchanged either way.
-          # Versions pinned for reproducibility -- an IL5 threat model
-          # report should be regenerable identically later, not silently
-          # different because a dependency moved on.
-          pip install pyyaml==6.0.3 jinja2==3.1.6 weasyprint==68.1 openpyxl==3.1.5
-          sudo wget https://github.com/mikefarah/yq/releases/download/v4.53.6/yq_linux_amd64 -O /usr/bin/yq
-          sudo chmod +x /usr/bin/yq
+          sudo apt-get install -y -qq --no-install-recommends fonts-liberation fonts-freefont-ttf graphviz
+          pip install pyyaml==6.0.3 jinja2==3.1.6 openpyxl==3.1.5
+          wget -q https://github.com/mikefarah/yq/releases/download/v4.53.6/yq_linux_amd64 -O yq
+          echo "c5f056448f973ae7d39b5401949648a78f2dc1947d6a8eb65be60d5c504b9385  yq" | sha256sum -c -
+          sudo install -m 0755 yq /usr/bin/yq
+          rm yq
 
       - name: Merge Modular YAML
-        # Stitches the central baseline with the specific app in the matrix
-        # Merges the YAML files and automates the time stamp. Named
-        # explicitly rather than globbing *.yml -- a stray or misnamed file
-        # in the app's folder used to get silently merged in (or a real
-        # fragment silently left out if it didn't match the glob) with no
-        # error either way; this is exactly the bug class a mis-bodied
-        # 08-risk-tracking-template.yml slipped through as. Naming the 8
-        # canonical fragments means a stray file is simply never read, and
-        # a missing/renamed one fails loudly (yq errors: file not found)
-        # instead of silently under-merging.
+        # The eight fragments are named, not globbed, so that a stray file is never merged and a
+        # missing one fails the step. The run date is stamped on the merged model.
         run: |
           yq eval-all '. as $item ireduce ({}; . * $item )' \
           models/modular-apps-repo/${{ matrix.application }}/{01-metadata,02-abuse-and-reqs,03-tags,04-data-assets,05-tech-assets,06-boundaries,07-shared-runtimes,08-risk-tracking}.yml > merged_model.yml
           yq eval '.date = "'$(date +%Y-%m-%d)'"' -i merged_model.yml
 
+      - name: Fetch the Image
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: threagile-image
 
-      - name: Build Custom Threagile Image
-        # Builds the fork at the pinned commit (THREAGILE_FORK_REF), through Docker's remote git
-        # context. The fork carries this framework's rules and scoring, and its
-        # --keep-diagram-source-files flag writes the .gv files that generate_report.py renders.
-        run: docker build -t threagile-custom:latest https://github.com/jessestarkey/threagile.git#${{ env.THREAGILE_FORK_REF }}
+      - name: Load Custom Threagile Image
+        run: |
+          docker load -i threagile-image.tar.gz
+          rm threagile-image.tar.gz
 
       - name: Score RAA and Exposure
         # The fork scores each asset's RAA, internet exposure, and ratings first, so that the
@@ -135,31 +125,12 @@ jobs:
         run: python models/central-security-repo/core-policies/inject_risks.py merged_model.yml threagile_injected.yml raa.json
 
       - name: Run Threagile
-        # Invoked directly (instead of threagile/run-threagile-action,
-        # which exposes no hook for the flags/mounts this needs) against
-        # the custom image built above, using the Cobra-based CLI that
-        # image ships (threagile analyze-model --model X --output Y, not
-        # the old threagile:0.9.1's flat -model/-output flags) plus
-        # --keep-diagram-source-files and --ignore-orphaned-risk-tracking
-        # (the latter needed because this engine hard-fails rather than
-        # warns on a risk_tracking wildcard that doesn't match anything in
-        # a given run -- a legitimate case, e.g. a wildcard category tag
-        # that happens not to fire on this particular app), plus
-        # --skip-report-pdf --skip-report-adoc since generate_report.py
-        # below replaces both outputs entirely -- confirmed via the Go
-        # source (pkg/report/generate.go) that this pair only ever forces
-        # diagram generation ON as a safety net when the PDF/ADOC needs it
-        # and it was otherwise off, never OFF, so skipping them has no
-        # effect on the --keep-diagram-source-files .gv output this
-        # pipeline actually depends on; verified with a real run too.
-        #
-        # The image runs as a non-root named user ("threagile", not a
-        # fixed numeric uid the way threagile:0.9.1 did) -- confirmed via
-        # the fork Dockerfile's own `adduser`/`USER threagile` lines. Same
-        # permission problem as before on a real Linux runner: that user
-        # can't write into threagile/output (mkdir'd as the runner's own
-        # uid, default 755). chmod 777 the output dir so it can regardless
-        # of the runner's own uid.
+        # The flags have three purposes. --keep-diagram-source-files writes the .gv files that
+        # generate_report.py renders. --ignore-orphaned-risk-tracking is needed because a
+        # wildcard risk_tracking key may match nothing in a given run, which the fork otherwise
+        # treats as an error, and generate_report.py reports the other unmatched keys. The two
+        # --skip-report flags drop outputs that generate_report.py replaces. The output folder is
+        # made writable for the image's own non-root user.
         run: |
           mkdir -p threagile/output
           chmod 777 threagile/output
@@ -169,11 +140,8 @@ jobs:
             analyze-model --model /app/work/threagile_injected.yml --output /app/work/threagile/output --keep-diagram-source-files --ignore-orphaned-risk-tracking --skip-report-pdf --skip-report-adoc
 
       - name: Generate Report
-        # The threagile container above runs as a different (non-root, see
-        # the previous step) uid than this step, so output files it created
-        # need to come back under this step's own uid before Python here can
-        # freely read/write/replace them (e.g. generate_report.py deleting
-        # the now-superseded .png diagrams).
+        # The analysis wrote its output as the image's user, so the files are handed back to the
+        # runner's user before the generator reads and replaces them.
         run: |
           sudo chown -R "$(id -u):$(id -g)" threagile/output
           python models/central-security-repo/core-policies/generate_report.py \
@@ -181,8 +149,7 @@ jobs:
             --logo models/modular-apps-repo/${{ matrix.application }}/logo/logo.svg
 
       - name: Archive Results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          # Use the matrix name so you get separate downloads for each app!
           name: ${{ matrix.application }}-threagile-report
           path: threagile/output

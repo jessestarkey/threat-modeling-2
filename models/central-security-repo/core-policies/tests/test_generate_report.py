@@ -1,11 +1,14 @@
 """Finding-class handling in the report: annotate_finding_classes and split_by_finding_class.
 
-generate_report.py imports WeasyPrint at module level, which needs native GTK libraries that CI
-installs but a developer machine may not; these tests touch only the data handling, so they stub
-that one import.
+generate_report.py keeps its WeasyPrint import commented out with the disabled PDF output. These
+tests touch only the data handling, and they stub that module so that restoring the import does
+not make them need its native libraries.
 """
+import json
+import os
 import re
 import sys
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -196,6 +199,38 @@ class CustomFocusAreas(unittest.TestCase):
         domains = report.load_custom_risk_domains()
         self.assertEqual(set(domains), ids, "every category sits under a FOCUS AREA banner")
         self.assertLessEqual(set(domains.values()), set(report.DOMAIN_ORDER))
+
+
+class ScoredAssets(unittest.TestCase):
+    def test_the_asset_table_takes_ratings_and_technologies_from_the_fork(self):
+        scored = {"app": {"raa": 41.5, "confidentiality": "restricted", "integrity": "critical",
+                          "availability": "important", "technologies": [{"name": "web-application"}, {"name": "vault"}]},
+                  "bare": {"raa": 1.0, "confidentiality": "public", "integrity": "archive",
+                           "availability": "archive"}}
+        with tempfile.TemporaryDirectory() as directory:
+            Path(directory, "technical-assets.json").write_text(json.dumps(scored), encoding="utf-8")
+            loaded = report.load_scored_assets(directory)
+        self.assertEqual(loaded["app"], {"raa": 41.5, "confidentiality": "restricted", "integrity": "critical",
+                                         "availability": "important", "technology": "web-application, vault"})
+        self.assertEqual(loaded["bare"]["technology"], "")
+
+    def test_a_tracking_entry_that_matches_no_finding_is_reported(self):
+        model = {"risk_tracking": {"missing-vault@app": {}, "missing-vault@gone": {}, "missing-*@*": {}}}
+        self.assertEqual(report.orphaned_tracking_keys(model, [{"synthetic_id": "missing-vault@app"}]),
+                         ["missing-vault@gone"])
+        self.assertEqual(report.orphaned_tracking_keys({"risk_tracking": None}, []), [])
+
+
+FORK_SCRIPTS = Path(os.environ.get("THREAGILE_FORK", Path(__file__).resolve().parents[5] / "threagile"),
+                    "pkg", "risks", "scripts")
+
+
+class ForkFocusAreas(unittest.TestCase):
+    @unittest.skipUnless(FORK_SCRIPTS.is_dir(), "the Threagile fork is not checked out")
+    def test_every_fork_script_rule_has_a_focus_area(self):
+        # A rule missing from the map prints its findings under the fallback focus area.
+        scripts = {path.stem for path in FORK_SCRIPTS.glob("*.yaml")}
+        self.assertEqual(scripts, set(report.THREAGILE_FORK_SCRIPT_DOMAIN_MAP))
 
 
 class LinkLabels(unittest.TestCase):

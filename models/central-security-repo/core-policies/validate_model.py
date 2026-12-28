@@ -206,6 +206,38 @@ def checklist_warnings(model: dict, items: list = None) -> list:
     return warnings
 
 
+def inert_tag_warnings(model: dict, groups: list = None) -> list:
+    """Tags that raise a finding only on a technical asset, placed where no rule reads them.
+
+    The custom engine reads a tag from an in-scope technical asset and nowhere else. A tag on a
+    data asset, link, boundary, or runtime is reported when one of the findings it raises has no
+    tag of its own on an in-scope asset, since the finding the author expects is then never
+    raised."""
+    if groups is None:
+        import inject_risks
+        groups = inject_risks.finding_tag_groups()
+    assets = (model.get("technical_assets") or {}).values()
+    on_assets = {tag for a in assets if not a.get("out_of_scope") for tag in a.get("tags") or []}
+    placed = {}
+    for section, kind in (("data_assets", "data asset"), ("trust_boundaries", "trust boundary"),
+                          ("shared_runtimes", "shared runtime")):
+        for title, node in (model.get(section) or {}).items():
+            for tag in node.get("tags") or []:
+                placed.setdefault(tag, f"{kind} '{title}'")
+    for asset in assets:
+        for title, link in (asset.get("communication_links") or {}).items():
+            for tag in link.get("tags") or []:
+                placed.setdefault(tag, f"link '{title}'")
+    warnings = []
+    for tag, where in sorted(placed.items()):
+        raising = [group for group in groups if tag in group]
+        if any(not group & on_assets for group in raising):
+            warnings.append(f"the tag {tag} sits on {where}, but it raises a finding only on an in-scope "
+                            f"technical asset, and none carries it. Place it on the asset that the "
+                            f"finding concerns as well")
+    return warnings
+
+
 def control_ids(title: str) -> list:
     """The control IDs a requirement section's title is keyed on, as generate_report.py reads them:
     'CP-9 / AC-5: Backups' gives ['CP-9', 'AC-5']."""
@@ -273,6 +305,65 @@ def retired_field_errors(technical_assets: dict) -> list:
     return sorted(errors)
 
 
+NODE_SECTIONS = {"technical_assets": "05-tech-assets.yml", "data_assets": "04-data-assets.yml",
+                 "trust_boundaries": "06-boundaries.yml", "shared_runtimes": "07-shared-runtimes.yml"}
+LIST_FIELDS = ("tags", "technologies", "data_assets_processed", "data_assets_stored", "data_assets_sent",
+               "data_assets_received", "technical_assets_inside", "trust_boundaries_nested",
+               "technical_assets_running")
+
+
+def shape_errors(model: dict) -> list:
+    """Entries whose YAML shape the later checks cannot read, such as an asset with nothing under
+    its name or a tag list written as one string. Each is reported by file and entry, since the
+    checks that follow assume these shapes and would otherwise stop with a traceback."""
+    errors = []
+
+    def check_lists(where, node):
+        for field in LIST_FIELDS:
+            value = node.get(field)
+            if value is not None and not (isinstance(value, list) and all(isinstance(v, str) for v in value)):
+                errors.append(f"{where} has a '{field}' that is not a list of names")
+
+    for section, fname in NODE_SECTIONS.items():
+        nodes = model.get(section)
+        if nodes is None:
+            continue
+        if not isinstance(nodes, dict):
+            errors.append(f"{fname}: '{section}' must map each entry's title to its fields")
+            continue
+        seen = {}
+        for title, node in nodes.items():
+            where = f"{fname}: {section}.'{title}'"
+            if not isinstance(node, dict):
+                errors.append(f"{where} has no fields under it")
+                continue
+            check_lists(where, node)
+            if node.get("id") is not None and not isinstance(node["id"], str):
+                errors.append(f"{where} has an 'id' that is not a single name")
+            elif node.get("id") is not None:
+                if node["id"] in seen:
+                    errors.append(f"{where} repeats the id '{node['id']}' of '{seen[node['id']]}'")
+                seen.setdefault(node["id"], title)
+            links = node.get("communication_links")
+            if links is not None and not isinstance(links, dict):
+                errors.append(f"{where} has 'communication_links' that do not map each link's title to its fields")
+                continue
+            for link_title, link in (links or {}).items():
+                if not isinstance(link, dict):
+                    errors.append(f"{where} has a link '{link_title}' with no fields under it")
+                    continue
+                check_lists(f"{where}, link '{link_title}'", link)
+                if link.get("target") is not None and not isinstance(link["target"], str):
+                    errors.append(f"{where} has a link '{link_title}' whose 'target' is not a single id")
+    design = model.get("security_design")
+    if isinstance(design, dict):
+        for area, rows in design.items():
+            if rows is not None and not (isinstance(rows, list) and all(isinstance(r, dict) for r in rows)):
+                errors.append(f"02-abuse-and-reqs.yml: security_design.'{area}' must be a list of rows, each "
+                              f"with its own fields")
+    return errors
+
+
 def validate_app(app_dir: str) -> tuple:
     """Returns (errors, warnings) as lists of human-readable strings. The app passes when errors is
     empty."""
@@ -308,6 +399,10 @@ def validate_app(app_dir: str) -> tuple:
                 errors.append(f"{fname}: does not parse as YAML: {e}")
                 return errors, []
         deep_merge(model, data)
+
+    errors.extend(shape_errors(model))
+    if errors:
+        return errors, []
 
     technical_assets = model.get("technical_assets") or {}
     data_assets = model.get("data_assets") or {}
@@ -443,7 +538,8 @@ def validate_app(app_dir: str) -> tuple:
 
     areas, elements = design_library()
     errors.extend(retired_field_errors(technical_assets))
-    return errors, security_design_warnings(model, areas, elements) + checklist_warnings(model)
+    return errors, (security_design_warnings(model, areas, elements) + checklist_warnings(model)
+                    + inert_tag_warnings(model))
 
 
 def main():

@@ -185,6 +185,9 @@ THREAGILE_FORK_SCRIPT_DOMAIN_MAP = {
     "ai-telemetry-prompt-log-leakage": "Artificial Intelligence",
     "ai-unsafe-nl-data-gateway": "Artificial Intelligence",
     "ai-vector-store-exposure": "Artificial Intelligence",
+    "ai-third-party-tool-server-trust": "Artificial Intelligence",
+    "ai-shared-accelerator-isolation": "Artificial Intelligence",
+    "ai-coding-agent-delivery-write-access": "Artificial Intelligence",
     # Data (incl. secrets/crypto/data lifecycle, matching THREAGILE_BUILTIN_DOMAIN_MAP's own grouping)
     "cui-telemetry-spillage": "Data",
     "hardcoded-credentials-secrets-sprawl": "Data",
@@ -200,255 +203,17 @@ THREAGILE_FORK_SCRIPT_DOMAIN_MAP = {
     "security-control-tamper-resistance-gap": "Detection",
 }
 
-# The focus area of each library abuse case and requirement, keyed by exact title, since a few
-# control IDs (such as SC-7) appear in more than one focus area. An author's own entry falls back
-# to FALLBACK_DOMAIN. Regenerate it from 02-abuse-and-reqs-lib.yml when that file changes.
-SVS_REQUIREMENT_DOMAIN_MAP = {
-    # Identity
-    "ASVS V6.3: Credential Stuffing and Authentication Endpoint Abuse": "Identity",
-    "ASVS V7.2: Post-Authentication Session Hijacking": "Identity",
-    "ASVS V7.5: Session Token Replay via AiTM Proxy or Infostealer": "Identity",
-    "ASVS V8.2: Vertical Privilege Escalation": "Identity",
-    "ASVS V8.3: Horizontal Privilege Escalation (IDOR)": "Identity",
-    "ASVS V8.4: Multi-Tenant Data Isolation Failure": "Identity",
-    "ASVS V9.1: JWT Algorithm Confusion and Signature Bypass": "Identity",
-    "ASVS V10.1: OAuth and SAML Authentication Flow Abuse": "Identity",
-    "ASVS V10.7: OAuth Illicit Consent Grant via Malicious Application": "Identity",
-    "AC-2(7): Self-Managed Directory Tier-0 Compromise": "Identity",
-    "AC-2(6): Standing Credential Theft from a General-Purpose Endpoint": "Identity",
-    "ASVS V6.1: Authentication Documentation": "Identity",
-    "ASVS V6.2: Password Security": "Identity",
-    "ASVS V6.3: General Authentication Security": "Identity",
-    "ASVS V6.4: Authentication Factor Lifecycle and Recovery": "Identity",
-    "ASVS V6.5: General Multi-factor authentication requirements": "Identity",
-    "ASVS V6.6: Out-of-Band authentication mechanisms": "Identity",
-    "ASVS V6.7: Cryptographic authentication mechanism": "Identity",
-    "ASVS V6.8: Authentication with an Identity Provider": "Identity",
-    "ASVS V7.1: Session Management Documentation": "Identity",
-    "ASVS V7.2: Fundamental Session Management Security": "Identity",
-    "ASVS V7.3: Session Timeout": "Identity",
-    "ASVS V7.4: Session Termination": "Identity",
-    "ASVS V7.5: Defenses Against Session Abuse": "Identity",
-    "ASVS V7.6: Federated Re-authentication": "Identity",
-    "ASVS V8.1: Authorization Documentation": "Identity",
-    "ASVS V8.2: General Authorization Design": "Identity",
-    "ASVS V8.3: Operation Level Authorization": "Identity",
-    "ASVS V8.4: Other Authorization Considerations": "Identity",
-    "ASVS V9.1: Token source and integrity": "Identity",
-    "ASVS V9.2: Token content": "Identity",
-    "ASVS V10.1: Generic OAuth and OIDC Security": "Identity",
-    "ASVS V10.2: OAuth Client": "Identity",
-    "ASVS V10.3: OAuth Resource Server": "Identity",
-    "ASVS V10.4: OAuth Authorization Server": "Identity",
-    "ASVS V10.5: OIDC Client": "Identity",
-    "ASVS V10.6: OpenID Provider": "Identity",
-    "ASVS V10.7: Consent Management": "Identity",
-    "AC-2(7): Self-Managed Directory and PKI Hardening": "Identity",
-    "AC-2(6): Self-Managed Privileged Access Management": "Identity",
-    # Device and Infrastructure
-    "CM-7: Container Breakout and Host Takeover": "Device and Infrastructure",
-    "SC-7(21): Cloud Metadata API Abuse (IMDS)": "Device and Infrastructure",
-    "AC-6(1): Kubernetes Service Account Token Theft": "Device and Infrastructure",
-    "SC-7(21): East-West Lateral Movement": "Device and Infrastructure",
-    "SC-5: Shared Runtime Resource Exhaustion (Noisy Neighbor)": "Device and Infrastructure",
-    "CM-14: Container Supply Chain Poisoning": "Device and Infrastructure",
-    "AC-17: Administrative Interface Brute-Force and Credential Stuffing": "Device and Infrastructure",
-    "SI-2: Persistent Rootkit and Malware Installation": "Device and Infrastructure",
-    "AC-6(5): Lateral Movement via Local Managed Identity": "Device and Infrastructure",
-    "SC-28: Offline Data Disk Exfiltration": "Device and Infrastructure",
-    "SC-7: Host-to-VNet Pivot and Internal Scanning": "Device and Infrastructure",
-    "PE-3: Physical Host Compromise via Default BMC Credentials": "Device and Infrastructure",
-    "CM-14: Immutable and Trusted Image Supply Chain": "Device and Infrastructure",
-    "CM-7: Least-Privilege, Read-Only Container Execution": "Device and Infrastructure",
-    "SC-7(21): Zero-Trust Network Micro-Segmentation": "Device and Infrastructure",
-    "SC-5: Resource Quotas and Limit Enforcement": "Device and Infrastructure",
-    "AC-6: Least-Privilege Workload and Node Identity": "Device and Infrastructure",
-    "CM-6: Hardened Baseline Operating System Configuration": "Device and Infrastructure",
-    "SI-2: Automated Vulnerability and Patch Management": "Device and Infrastructure",
-    "SI-4: Continuous Endpoint Monitoring": "Device and Infrastructure",
-    "AC-17: Secure Administrative Access (JIT and Bastion)": "Device and Infrastructure",
-    "SC-28: Host-Level Data-at-Rest Encryption": "Device and Infrastructure",
-    "PE-3 / SI-7: Self-Managed Physical Host Hardening": "Device and Infrastructure",
-    # Network and Environment
-    "ASVS V12.1: TLS Downgrade and Weak Cipher Exploitation": "Network and Environment",
-    "ASVS V12.3: Internal Service-to-Service Traffic Left Unencrypted": "Network and Environment",
-    "SC-7: Lateral Movement on a Flat Self-Managed Network": "Network and Environment",
-    "AC-18: Rogue Access Point and Evil-Twin Credential Harvesting": "Network and Environment",
-    "AC-4(19): Classification Marking Validation Bypass": "Network and Environment",
-    "AC-4(6): Intentional Misclassification for Unauthorized Exfiltration": "Network and Environment",
-    "AC-4(8): Malicious Content Injection via Inbound Transfer Channel": "Network and Environment",
-    "AC-3: Transfer Broker Queue Injection": "Network and Environment",
-    "AC-4(25): Inadvertent Classified Content Inclusion in Downward Release": "Network and Environment",
-    "AC-4(9): Release Authority Bypass on High-Side Downward Transfer": "Network and Environment",
-    "SC-31: Cross-Domain Covert Channel via Transfer Pattern": "Network and Environment",
-    "MP-8: Media Downgraded Without a Verified Downgrading Procedure": "Network and Environment",
-    "ASVS V12.1: General TLS Security Guidance": "Network and Environment",
-    "ASVS V12.2: HTTPS Communication with External Facing Services": "Network and Environment",
-    "ASVS V12.3: General Service to Service Communication Security": "Network and Environment",
-    "SC-7: Self-Managed Network Segmentation": "Network and Environment",
-    "AC-18: Self-Managed Wireless Access Control": "Network and Environment",
-    "AC-4(19): Server-Side Classification Marking Validation": "Network and Environment",
-    "AU-9: Tamper-Evident Transfer Audit Trail": "Network and Environment",
-    "AC-4(8) / SI-3: Defense-in-Depth Validation of Inbound CDS Content": "Network and Environment",
-    "AC-3: Transfer Broker Access Control and Integrity": "Network and Environment",
-    "AC-4(25) / AC-4(9): High-Side Sanitization and Release Authority Gating": "Network and Environment",
-    "SI-7: High-Side Inbound Content Integrity Validation": "Network and Environment",
-    "SC-31: Covert Channel Analysis and Transfer Rate Controls": "Network and Environment",
-    "MP-8: Verified Media Downgrading Procedure": "Network and Environment",
-    "CA-3: Current Interconnection Security Agreement": "Network and Environment",
-    # Application
-    "ASVS V1.3: Server-Side PDF Generator Exploitation": "Application",
-    "ASVS V1.3: Server-Side Template Injection and RCE": "Application",
-    "ASVS V2.3: Bulk Export Scope Bypass": "Application",
-    "ASVS V2.3: Business Workflow Step Skipping": "Application",
-    "ASVS V2.4: Application-Layer Data Exfiltration": "Application",
-    "ASVS V3.2: Stored XSS via Unsanitized Rich-Text or Markdown Content": "Application",
-    "ASVS V4.1: Asymmetric Application Denial of Service": "Application",
-    "ASVS V4.2: Webhook and Callback Spoofing": "Application",
-    "ASVS V5.2: Malicious Payload Distribution via File Upload": "Application",
-    "ASVS V13.3: Hardcoded Secret Discovered in Build Artifact or Config": "Application",
-    "ASVS V13.3: Software-Only Key Theft via Host Compromise": "Application",
-    "ASVS V15.2: Known-Vulnerable Dependency Exploited for RCE": "Application",
-    "ASVS V17.1: Unauthenticated TURN Relay Abused for Amplification": "Application",
-    "ASVS V1.1: Encoding and Sanitization Architecture": "Application",
-    "ASVS V1.2: Injection Prevention": "Application",
-    "ASVS V1.3: Sanitization": "Application",
-    "ASVS V1.4: Memory, String, and Unmanaged Code": "Application",
-    "ASVS V1.5: Safe Deserialization": "Application",
-    "ASVS V2.1: Validation and Business Logic Documentation": "Application",
-    "ASVS V2.2: Input Validation": "Application",
-    "ASVS V2.3: Business Logic Security": "Application",
-    "ASVS V2.4: Anti-automation": "Application",
-    "ASVS V3.1: Web Frontend Security Documentation": "Application",
-    "ASVS V3.2: Unintended Content Interpretation": "Application",
-    "ASVS V3.3: Cookie Setup": "Application",
-    "ASVS V3.4: Browser Security Mechanism Headers": "Application",
-    "ASVS V3.5: Browser Origin Separation": "Application",
-    "ASVS V3.6: External Resource Integrity": "Application",
-    "ASVS V3.7: Other Browser Security Considerations": "Application",
-    "ASVS V4.1: Generic Web Service Security": "Application",
-    "ASVS V4.2: HTTP Message Structure Validation": "Application",
-    "ASVS V4.3: GraphQL": "Application",
-    "ASVS V4.4: WebSocket": "Application",
-    "ASVS V5.1: File Handling Documentation": "Application",
-    "ASVS V5.2: File Upload and Content": "Application",
-    "ASVS V5.3: File Storage": "Application",
-    "ASVS V5.4: File Download": "Application",
-    "ASVS V13.1: Configuration Documentation": "Application",
-    "ASVS V13.2: Backend Communication Configuration": "Application",
-    "ASVS V13.3: Secret Management": "Application",
-    "ASVS V13.4: Unintended Information Leakage": "Application",
-    "ASVS V15.1: Secure Coding and Architecture Documentation": "Application",
-    "ASVS V15.2: Security Architecture and Dependencies": "Application",
-    "ASVS V15.3: Defensive Coding": "Application",
-    "ASVS V15.4: Safe Concurrency": "Application",
-    "ASVS V17.1: TURN Server": "Application",
-    "ASVS V17.2: Media": "Application",
-    "ASVS V17.3: Signaling": "Application",
-    # Artificial Intelligence
-    "AISVS C1.3: Training Data Poisoning and Backdoor Insertion": "Artificial Intelligence",
-    "AISVS C2.1: Direct Prompt Injection and LLM Jailbreak": "Artificial Intelligence",
-    "AISVS C2.1: Indirect Prompt Injection via External Content": "Artificial Intelligence",
-    "AISVS C3.1: Model Substitution Inside a Disconnected Enclave": "Artificial Intelligence",
-    "AISVS C3.1: Undetected Model Swap or Guardrail Disablement": "Artificial Intelligence",
-    "AISVS C3.2: Evaluation Pipeline Manipulation": "Artificial Intelligence",
-    "AISVS C3.5: Insider Hyperparameter Sabotage": "Artificial Intelligence",
-    "AISVS C4.3: Physical Model Extraction from Edge Hardware": "Artificial Intelligence",
-    "AISVS C5.2: Vendor Model API Data Exposure via Overlooked RAG Context": "Artificial Intelligence",
-    "AISVS C6.1: ML Model Supply Chain Compromise": "Artificial Intelligence",
-    "AISVS C6.2: AI Agent Framework Supply Chain Attack": "Artificial Intelligence",
-    "AISVS C7.3: AI-Triggered Actuation Without Human Authorization": "Artificial Intelligence",
-    "AISVS C8.2: RAG Knowledge Base Poisoning": "Artificial Intelligence",
-    "AISVS C9.1: Inference API Cost Harvesting and Denial of AI Service": "Artificial Intelligence",
-    "AISVS C9.3: AI Agent Tool Abuse and Privilege Escalation": "Artificial Intelligence",
-    "AISVS C10.1: Malicious or Compromised MCP Server Grants Unintended Access": "Artificial Intelligence",
-    "AISVS C11.3: Model Extraction and Intellectual Property Theft": "Artificial Intelligence",
-    "AISVS C1.1: Training Data Origin & Data Security": "Artificial Intelligence",
-    "AISVS C1.2: Data Labeling and Annotation Security": "Artificial Intelligence",
-    "AISVS C1.3: Training Data Quality and Security Assurance": "Artificial Intelligence",
-    "AISVS C2.1: Prompt Injection Defenses": "Artificial Intelligence",
-    "AISVS C2.2: Content & Policy Screening": "Artificial Intelligence",
-    "AISVS C3.1: Model Authorization & Integrity": "Artificial Intelligence",
-    "AISVS C3.2: Model Validation & Testing": "Artificial Intelligence",
-    "AISVS C3.3: Controlled Deployment & Rollback": "Artificial Intelligence",
-    "AISVS C3.4: Secure Development Practices": "Artificial Intelligence",
-    "AISVS C3.5: Pipeline Fine-Tuning": "Artificial Intelligence",
-    "AISVS C4.1: AI Workload Sandboxing & Validation": "Artificial Intelligence",
-    "AISVS C4.2: AI Hardware Security": "Artificial Intelligence",
-    "AISVS C4.3: Edge & Distributed AI Security": "Artificial Intelligence",
-    "AISVS C5.1: Authentication": "Artificial Intelligence",
-    "AISVS C5.2: AI Resource Authorization & Classification": "Artificial Intelligence",
-    "AISVS C5.3: Multi-Tenant Isolation": "Artificial Intelligence",
-    "AISVS C6.1: Model Artifact Integrity": "Artificial Intelligence",
-    "AISVS C6.2: AI BOM & Supply Chain Monitoring": "Artificial Intelligence",
-    "AISVS C7.1: Output Format Enforcement": "Artificial Intelligence",
-    "AISVS C7.2: Hallucination Detection & Mitigation": "Artificial Intelligence",
-    "AISVS C7.3: Output Safety": "Artificial Intelligence",
-    "AISVS C7.4: Source Attribution & Citation Integrity": "Artificial Intelligence",
-    "AISVS C8.1: Access Controls on Memory & RAG Indices": "Artificial Intelligence",
-    "AISVS C8.2: Embedding Sanitization & Validation": "Artificial Intelligence",
-    "AISVS C8.3: Memory Expiry & Revocation": "Artificial Intelligence",
-    "AISVS C9.1: Execution Budgets, Loop Control, and Circuit Breakers": "Artificial Intelligence",
-    "AISVS C9.2: High-Impact Action Approval and Irreversibility Controls": "Artificial Intelligence",
-    "AISVS C9.3: Component Isolation and Tool Authorization": "Artificial Intelligence",
-    "AISVS C9.4: Agent and Orchestrator Identity": "Artificial Intelligence",
-    "AISVS C9.5: Agent Authorization, Delegation, and Continuous Enforcement": "Artificial Intelligence",
-    "AISVS C9.6: Shutdown and Graceful Degradation": "Artificial Intelligence",
-    "AISVS C10.1: Component Integrity": "Artificial Intelligence",
-    "AISVS C10.2: Authentication & Authorization": "Artificial Intelligence",
-    "AISVS C10.3: Secure Transport": "Artificial Intelligence",
-    "AISVS C10.4: Schema, Message, and Input Validation": "Artificial Intelligence",
-    "AISVS C11.1: Model Alignment, Safety, and Robustness Testing and Training": "Artificial Intelligence",
-    "AISVS C11.2: Membership-Inference and Model-Inversion Mitigation": "Artificial Intelligence",
-    "AISVS C11.3: Model-Extraction Defense": "Artificial Intelligence",
-    # Data
-    "ASVS V11.1: Self-Authorized Key Misuse and Trace Removal": "Data",
-    "ASVS V11.2: Custom Cryptography Exploitation": "Data",
-    "ASVS V14.1: Exfiltration from an Unclassified Data Store": "Data",
-    "ASVS V14.2: Substituted Content in an Unverified External Feed": "Data",
-    "ASVS V14.2: Bulk Exfiltration via an Uninspected Export Path": "Data",
-    "ASVS V14.2: Re-Identification of a Released De-Identified Dataset": "Data",
-    "ASVS V11.1: Cryptographic Inventory and Documentation": "Data",
-    "ASVS V11.2: Secure Cryptography Implementation": "Data",
-    "ASVS V11.3: Encryption Algorithms": "Data",
-    "ASVS V11.4: Hashing and Hash-based Functions": "Data",
-    "ASVS V11.5: Random Values": "Data",
-    "ASVS V11.6: Public Key Cryptography": "Data",
-    "ASVS V11.7: In-Use Data Cryptography": "Data",
-    "ASVS V14.1: Data Protection Documentation": "Data",
-    "ASVS V14.2: General Data Protection": "Data",
-    "ASVS V14.3: Client-side Data Protection": "Data",
-    # Detection
-    "ASVS V16.3: Enumeration Paced Under the Rate Limit": "Detection",
-    "ASVS V16.4: Audit Trail Evasion and Tampering": "Detection",
-    "AISVS C12.3: Model Drift Masked by Absence of Behavioral Baseline Monitoring": "Detection",
-    "ASVS V16.1: Security Logging Documentation": "Detection",
-    "ASVS V16.2: General Logging": "Detection",
-    "ASVS V16.3: Security Events": "Detection",
-    "ASVS V16.4: Log Protection": "Detection",
-    "ASVS V16.5: Error Handling": "Detection",
-    "AISVS C11.4: Model Runtime Anomaly Detection": "Detection",
-    "AISVS C12.1: Request & Response Logging": "Detection",
-    "AISVS C12.2: Detection and Alerting": "Detection",
-    "AISVS C12.3: Model, Data, and Performance Drift Detection": "Detection",
-    "AISVS C12.4: Proactive Security Behavior Monitoring": "Detection",
-    "AISVS C12.5: Training Data & Model Lifecycle Audit": "Detection",
-    # Response
-    "IR-4: Incomplete Credential Rotation After a Breach": "Response",
-    "IR-3: Incident Response Plan Fails Under Real Conditions": "Response",
-    "IR-4: Containment Disposition": "Response",
-    "IR-4: Credential Inventory for Incident-Driven Rotation": "Response",
-    "IR-3: Regularly Tested Incident Response Plan": "Response",
-    "IR-6: Mandatory Incident Reporting Timeline": "Response",
-    # Recovery
-    "CP-9: Ransomware Deletes Co-Administered Backups": "Recovery",
-    "CP-4: Undiscovered Restoration Gap During an Actual Incident": "Recovery",
-    "CP-9 / AC-5: Backup Access Separation and Immutability": "Recovery",
-    "CP-2: Criticality-Derived Recovery Objectives": "Recovery",
-    "CP-4: Tested Restoration Procedure": "Recovery",
-    "SA-9: Independent Export for SaaS and Vendor-Hosted Services": "Recovery",
-    "SC-12: Backup Encryption Key Rotation and Retention": "Recovery",
-}
+def load_requirement_domains() -> dict:
+    """The focus area of each library abuse case and requirement, keyed by exact title, since a few
+    control IDs (such as SC-7) appear in more than one focus area. An author's own entry is not in
+    the library and falls back to FALLBACK_DOMAIN."""
+    library = yaml.safe_load((LIBRARIES_DIR / "02-abuse-and-reqs-lib.yml").read_text(encoding="utf-8"))
+    return {title: category["name"] for category in library["categories"]
+            for section in ("abuse_cases", "security_requirements")
+            for title in category.get(section) or {}}
+
+
+SVS_REQUIREMENT_DOMAIN_MAP = load_requirement_domains()
 
 def load_checklist_library() -> dict:
     """{feature: details} for the feature checklist in 01-metadata-lib.yml, which the report reads
@@ -540,12 +305,18 @@ def load_risks_json(output_dir: str) -> list:
     return findings
 
 
-def load_raa_by_id(output_dir: str) -> dict:
-    """Returns {asset_id: RAA}, the Relative Attacker Attractiveness that Threagile computes for
-    each asset in its analysis output (technical-assets.json, under the key "raa")."""
+def load_scored_assets(output_dir: str) -> dict:
+    """Returns {asset_id: fields}, what the fork scored each asset on (technical-assets.json): its
+    RAA, its ratings after they are raised to the highest among its data, and every technology
+    from both of its technology fields. The report prints these, so that its asset table shows
+    the values that explain a finding's score."""
     with open(os.path.join(output_dir, "technical-assets.json"), encoding="utf-8") as f:
         data = json.load(f)
-    return {aid: a["raa"] for aid, a in data.items()}
+    return {aid: {"raa": a["raa"],
+                  "confidentiality": a["confidentiality"], "integrity": a["integrity"],
+                  "availability": a["availability"],
+                  "technology": ", ".join(t["name"] for t in a.get("technologies") or [])}
+            for aid, a in data.items()}
 
 
 def load_risks_xlsx(output_dir: str) -> dict:
@@ -1138,8 +909,21 @@ def parse_svs_rows(text: str) -> list | None:
     return rows
 
 
+def orphaned_tracking_keys(model: dict, risks_json: list) -> list:
+    """The risk_tracking keys that match no finding. The analysis runs with
+    --ignore-orphaned-risk-tracking, so a mistyped key or a renamed asset detaches a decision
+    without a message, and the finding it covered is open again. A wildcard key is left out,
+    since it may match nothing in a given run by design."""
+    finding_ids = {risk["synthetic_id"] for risk in risks_json}
+    return sorted(key for key in model.get("risk_tracking") or {}
+                  if "*" not in str(key) and key not in finding_ids)
+
+
 def build_context(model: dict, output_dir: str) -> dict:
     risks_json = load_risks_json(output_dir)
+    for key in orphaned_tracking_keys(model, risks_json):
+        print(f"WARNING: risk_tracking entry '{key}' matches no finding, so its decision applies to "
+              f"nothing. Correct the key, or remove the entry if the finding is gone.")
     xlsx_by_id = load_risks_xlsx(output_dir)
     custom_defs = {**load_custom_risk_defs(), **load_builtin_risk_defs()}
     custom_domains = load_custom_risk_domains()
@@ -1254,9 +1038,9 @@ def build_context(model: dict, output_dir: str) -> dict:
     accepted_domain_groups = group_by_domain(accepted_categories)
     closed_domain_groups = group_by_domain(closed_categories)
 
-    raa_by_id = load_raa_by_id(output_dir)
+    scored = load_scored_assets(output_dir)
     asset_list = sorted(
-        ({**node, "title": title, "raa": raa_by_id.get(node["id"])}
+        ({**node, "title": title, "raa": None, **scored.get(node["id"], {})}
          for title, node in technical_assets.items()),
         key=lambda a: a["title"],
     )
