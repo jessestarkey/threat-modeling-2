@@ -719,18 +719,18 @@ its gate is answered Yes, and writes the answers as the `questions:` block to pa
 `01-metadata.yml`. A test fails when the page and the library differ, so the page is rebuilt
 whenever the checklist changes.
 
-The validator checks the answers against the model in both directions
-(`checklist_warnings` in `validate_model.py`). First, a selected option must show in the model:
-each tag it implies must be on something, and each field value in its `asset_fields` must hold on
-some asset. Second, a tag or field value that an option implies must not appear on the
-application's own parts while every option that implies it is unselected. A field value counts in
-this second direction when an in-scope asset holds it. A tag counts when it sits on (1) an
-in-scope asset, (2) a link that starts or ends on one, (3) data that such an asset or link
-handles, or (4) a trust boundary or shared runtime that holds one. An out-of-scope asset's own
-tags do not count, since they describe an outside party's system. Additionally, a checklist item
-with no answer is reported. Each mismatch is a warning and not an error, since the answer and the
-model can both be defensible, and a reviewer decides which one to change. However, the check
-cannot tell whether a tag sits on the right asset, which remains a review task.
+The validator checks the answers against the model in both directions (`checklist_warnings` in
+`validate_model.py`). First, a selected option must show in the model: each tag it implies must be
+on one of the application's own parts, and each field value in its `asset_fields` must hold on some
+asset. Second, a tag or field value that an option implies must not appear on the application's own
+parts while every option that implies it is unselected. A field value counts in this second
+direction when an in-scope asset holds it. A tag counts in either direction when it sits on (1) an
+in-scope asset, (2) a link that starts or ends on one, (3) data that such an asset or link handles,
+or (4) a trust boundary or shared runtime that holds one. An out-of-scope asset's own tags do not
+count, since they describe an outside party's system. Additionally, a checklist item with no answer
+is reported. Each mismatch is a warning and not an error, since the answer and the model can both
+be defensible, and a reviewer decides which one to change. However, the check cannot tell whether a
+tag sits on the right asset, which remains a review task.
 
 The validator also warns about a tag that is placed where no rule reads it (`inert_tag_warnings`
 in `validate_model.py`). The custom engine reads a tag from an in-scope technical asset and
