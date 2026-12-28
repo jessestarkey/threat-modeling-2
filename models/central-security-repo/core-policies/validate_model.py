@@ -305,6 +305,65 @@ def retired_field_errors(technical_assets: dict) -> list:
     return sorted(errors)
 
 
+NODE_SECTIONS = {"technical_assets": "05-tech-assets.yml", "data_assets": "04-data-assets.yml",
+                 "trust_boundaries": "06-boundaries.yml", "shared_runtimes": "07-shared-runtimes.yml"}
+LIST_FIELDS = ("tags", "technologies", "data_assets_processed", "data_assets_stored", "data_assets_sent",
+               "data_assets_received", "technical_assets_inside", "trust_boundaries_nested",
+               "technical_assets_running")
+
+
+def shape_errors(model: dict) -> list:
+    """Entries whose YAML shape the later checks cannot read, such as an asset with nothing under
+    its name or a tag list written as one string. Each is reported by file and entry, since the
+    checks that follow assume these shapes and would otherwise stop with a traceback."""
+    errors = []
+
+    def check_lists(where, node):
+        for field in LIST_FIELDS:
+            value = node.get(field)
+            if value is not None and not (isinstance(value, list) and all(isinstance(v, str) for v in value)):
+                errors.append(f"{where} has a '{field}' that is not a list of names")
+
+    for section, fname in NODE_SECTIONS.items():
+        nodes = model.get(section)
+        if nodes is None:
+            continue
+        if not isinstance(nodes, dict):
+            errors.append(f"{fname}: '{section}' must map each entry's title to its fields")
+            continue
+        seen = {}
+        for title, node in nodes.items():
+            where = f"{fname}: {section}.'{title}'"
+            if not isinstance(node, dict):
+                errors.append(f"{where} has no fields under it")
+                continue
+            check_lists(where, node)
+            if node.get("id") is not None and not isinstance(node["id"], str):
+                errors.append(f"{where} has an 'id' that is not a single name")
+            elif node.get("id") is not None:
+                if node["id"] in seen:
+                    errors.append(f"{where} repeats the id '{node['id']}' of '{seen[node['id']]}'")
+                seen.setdefault(node["id"], title)
+            links = node.get("communication_links")
+            if links is not None and not isinstance(links, dict):
+                errors.append(f"{where} has 'communication_links' that do not map each link's title to its fields")
+                continue
+            for link_title, link in (links or {}).items():
+                if not isinstance(link, dict):
+                    errors.append(f"{where} has a link '{link_title}' with no fields under it")
+                    continue
+                check_lists(f"{where}, link '{link_title}'", link)
+                if link.get("target") is not None and not isinstance(link["target"], str):
+                    errors.append(f"{where} has a link '{link_title}' whose 'target' is not a single id")
+    design = model.get("security_design")
+    if isinstance(design, dict):
+        for area, rows in design.items():
+            if rows is not None and not (isinstance(rows, list) and all(isinstance(r, dict) for r in rows)):
+                errors.append(f"02-abuse-and-reqs.yml: security_design.'{area}' must be a list of rows, each "
+                              f"with its own fields")
+    return errors
+
+
 def validate_app(app_dir: str) -> tuple:
     """Returns (errors, warnings) as lists of human-readable strings. The app passes when errors is
     empty."""
@@ -340,6 +399,10 @@ def validate_app(app_dir: str) -> tuple:
                 errors.append(f"{fname}: does not parse as YAML: {e}")
                 return errors, []
         deep_merge(model, data)
+
+    errors.extend(shape_errors(model))
+    if errors:
+        return errors, []
 
     technical_assets = model.get("technical_assets") or {}
     data_assets = model.get("data_assets") or {}

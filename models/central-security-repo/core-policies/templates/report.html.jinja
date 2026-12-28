@@ -597,10 +597,12 @@
   <strong>Technology</strong> (its technical classification), <strong>Machine</strong> (physical,
   virtual, container, or serverless), and <strong>Encryption</strong>. Confidentiality, Integrity, and
   Availability use the scale defined in Data Assets, applied to the asset itself rather than to a
-  specific payload.</p>
+  specific payload. The ratings shown are the ones that scoring uses: an asset is never rated below
+  the data it stores, processes, or carries over its own links, so a rating can be higher than the
+  one the model declares.</p>
   <p>Relative Attacker Attractiveness (RAA) is a score that Threagile computes for each asset from its
-  exposure, size, and CIA ratings, and it estimates how appealing a target the asset is relative to
-  the rest of the model. Both rule sources use RAA in their likelihood scoring, so it helps explain
+  ratings, the data it handles, and its technology, and it estimates how appealing a target the asset
+  is relative to the rest of the model. Both rule sources use RAA in their likelihood scoring, so it helps explain
   why some findings are rated more severely than others.</p>
   {% macro raa_badge(raa) -%}
   {%- if raa is none -%}

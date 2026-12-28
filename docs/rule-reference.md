@@ -4702,7 +4702,9 @@ internet exposure.
 
 **False positives.** After code review, servers can be treated as false positives when their
 outgoing request destinations are fixed in server-side configuration, with no caller influence over
-the scheme, host, port, or path. An asset that takes in no data is left out, meaning one with (1) no
+the scheme, host, port, or path. That includes a link that the cloud platform sends on the
+resource's behalf, such as a diagnostic setting that writes logs to a workspace, since the asset
+builds no request for it. An asset that takes in no data is left out, meaning one with (1) no
 incoming link, and (2) no data received over an outgoing link, since nothing upstream can steer its
 fetches (CWE-918).
 
@@ -7717,14 +7719,16 @@ broadly accessible repository.
 **False positives.** Every credential reference in the source code is confirmed to point only to a
 vault path or an environment variable name, with no literal secret values present, as validated by
 automated secret scanning with zero findings. In that case, dispose of the finding through
-risk_tracking. This rule fires on any in-scope asset, other than a vault-technology asset, that has
-an outgoing communication link whose authentication is `credentials` or `client-certificate`, the
-two Threagile authentication values that require the asset itself to hold a static secret. By
-contrast, `token` does not fire, since Threagile defines it as a server-generated token, meaning one
-issued at runtime rather than stored. Thus, model a static API key or shared secret as
-`credentials`, not `token`, or this rule cannot see it. Additionally, likelihood steps down one
-level when the asset also has an outgoing link to a vault, which is the model's signal that secrets
-are fetched at runtime rather than embedded.
+risk_tracking. The same applies to a certificate or credential that the platform issues and rotates
+on its own, such as a kubelet or mesh workload certificate, since nobody writes that secret down.
+This rule fires on any in-scope asset, other than a vault-technology asset, that has an outgoing
+communication link whose authentication is `credentials` or `client-certificate`, the two Threagile
+authentication values that require the asset itself to hold a static secret. By contrast, `token`
+does not fire, since Threagile defines it as a server-generated token, meaning one issued at runtime
+rather than stored. Thus, model a static API key or shared secret as `credentials`, not `token`, or
+this rule cannot see it. Additionally, likelihood steps down one level when the asset also has an
+outgoing link to a vault, which is the model's signal that secrets are fetched at runtime rather
+than embedded.
 
 **ASVS.** V13 - Configuration
 

@@ -237,6 +237,32 @@ class ChecklistWarnings(unittest.TestCase):
         self.assertIn("data:release-candidate", tags)
         self.assertIn("feature:websocket", tags)
 
+    def test_a_half_written_entry_is_an_error_that_names_it(self):
+        asset = {"id": "app", "tags": ["zone:dmz"], "communication_links": {"Call": {"target": "app"}}}
+        self.assertEqual([], validate_model.shape_errors(
+            {"technical_assets": {"App": asset}, "data_assets": None, "security_design": {"Identity": [{}]}}))
+        for name, model, expected in (
+                ("an asset with nothing under it", {"technical_assets": {"New": None}}, "'New' has no fields"),
+                ("a section that is a list", {"data_assets": ["x"]}, "'data_assets' must map"),
+                ("tags written as one string", {"technical_assets": {"App": dict(asset, tags="zone:dmz")}},
+                 "'tags' that is not a list"),
+                ("a link with nothing under it",
+                 {"technical_assets": {"App": dict(asset, communication_links={"Call": None})}}, "link 'Call'"),
+                ("a link's data written as one string",
+                 {"technical_assets": {"App": dict(asset, communication_links={
+                     "Call": {"target": "app", "data_assets_sent": "records"}})}}, "'data_assets_sent'"),
+                ("a repeated id", {"technical_assets": {"App": asset, "Copy": dict(asset)}}, "repeats the id 'app'"),
+                ("an id written as a list", {"data_assets": {"Records": {"id": ["records"]}}}, "'id' that is not"),
+                ("a link target written as a list",
+                 {"technical_assets": {"App": dict(asset, communication_links={"Call": {"target": ["app"]}})}},
+                 "'target' is not"),
+                ("a boundary with nothing under it", {"trust_boundaries": {"Net": None}}, "'Net' has no fields"),
+                ("a design row that is a string", {"security_design": {"Identity": ["row"]}}, "must be a list of rows")):
+            with self.subTest(name):
+                found = validate_model.shape_errors(model)
+                self.assertEqual(1, len(found), found)
+                self.assertIn(expected, found[0])
+
     def test_an_unanswered_item_is_reported_once(self):
         found = self.warnings({"Compute": "Virtual machines"},
                               {"App": {"machine": "virtual", "tags": ["feature:file-upload-processing"]}})

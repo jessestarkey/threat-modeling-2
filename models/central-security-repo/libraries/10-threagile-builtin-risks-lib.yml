@@ -1075,7 +1075,9 @@ builtin_risks:
     false_positives: >
       After code review, servers can be treated as false positives when their outgoing request
       destinations are fixed in server-side configuration, with no caller influence over the scheme,
-      host, port, or path. An asset that takes in no data is left out, meaning one with (1) no
+      host, port, or path. That includes a link that the cloud platform sends on the resource's
+      behalf, such as a diagnostic setting that writes logs to a workspace, since the asset builds
+      no request for it. An asset that takes in no data is left out, meaning one with (1) no
       incoming link, and (2) no data received over an outgoing link, since nothing upstream can
       steer its fetches (CWE-918).
     detection_logic: >

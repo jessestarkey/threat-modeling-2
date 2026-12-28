@@ -260,21 +260,23 @@ class TagBehaviour(unittest.TestCase):
 
     def test_no_tag_stops_a_finding(self):
         # A confirmed control is recorded in risk_tracking, which carries its evidence, so adding a
-        # tag to an asset can only add findings. The exception is ai:indirect-prompt-input, which
-        # renames the indirect-injection finding that a RAG pipeline's technology already raises.
-        # The model is mission-critical with a browser caller, so the branches that read native
-        # fields are live as well.
+        # tag to an asset can only add findings. A finding is identified as Threagile identifies
+        # it, by its category and asset, since a tag may change the title that an asset's one
+        # finding in a category carries. The model is mission-critical with a browser caller, so
+        # the branches that read native fields are live as well.
         browser = probe_asset([], id="browser", technology="browser", type="external-entity", out_of_scope=True,
                               communication_links={"Use": link("probe")})
 
         def run(tags):
-            return findings(run_engine(probe_asset(tags, internet=True, technology="ai-rag-pipeline"), browser,
-                                       mission_criticality="mission-critical"))
+            result = run_engine(probe_asset(tags, internet=True, technology="ai-rag-pipeline"), browser,
+                                mission_criticality="mission-critical")
+            return {(title, risk.get("most_relevant_technical_asset"))
+                    for title, risks in result.items() for risk in risks.values()}
 
         documented = {tag for tag in DOCUMENTED_TAGS if not tag.startswith(("icon:", "path:"))}
         everything = run(documented)
         self.assertTrue(everything)
-        for tag in sorted(documented - {"ai:indirect-prompt-input"}):
+        for tag in sorted(documented):
             with self.subTest(tag=tag):
                 self.assertEqual(sorted(run(documented - {tag}) - everything), [], f"{tag!r} stops a finding")
         self.assertNotIn(" not in tags", ENGINE_SOURCE.replace("'ai:indirect-prompt-input' not in tags", ""))
@@ -348,7 +350,6 @@ def internet_edge(target="probe"):
                        communication_links={"Forward": {"target": target, "usage": "business", "readonly": True}})
 
 
-@mock.patch.object(inject_risks, "compute_raa_by_id", lambda model: {})
 class LikelihoodSteps(unittest.TestCase):
     """Steps that branches take from model facts. RAA is pinned (every asset gets the default 1.0,
     one level below baseline) so only the step under test varies."""
@@ -418,9 +419,23 @@ class LikelihoodSteps(unittest.TestCase):
 
 
 
-@mock.patch.object(inject_risks, "compute_raa_by_id", lambda model: {})
 class ReviewRegressions(unittest.TestCase):
     """Cases the independent review reproduced as wrong output."""
+
+    def test_an_asset_keeps_one_finding_per_category(self):
+        # Threagile identifies a finding by its category and asset, so two conditions that both
+        # hold on one asset must not give two findings under two titles.
+        for name, asset in (
+                ("three AI technologies", probe_asset([], technologies=[
+                    "ai-agent-orchestrator", "ai-rag-pipeline", "ai-multi-agent-gateway"])),
+                ("both submitter roles", probe_asset(["cds:low-side-submitter", "cds:high-side-submitter"]))):
+            with self.subTest(name):
+                result = run_engine(asset, raw=True)
+                self.assertTrue(result)
+                for category in result:
+                    risks = category.get("risks_identified") or {}
+                    assets = [risk.get("most_relevant_technical_asset") for risk in risks.values()]
+                    self.assertEqual(len(assets), len(set(assets)), sorted(risks))
 
     def test_tagged_rag_pipeline_gets_one_indirect_injection_finding(self):
         result = run_engine(probe_asset(["ai:indirect-prompt-input"], technology="ai-rag-pipeline"))
@@ -655,6 +670,20 @@ FORK_TECHNOLOGIES = os.path.join(
     "pkg", "types", "technologies.yaml")
 
 
+class ForkReadsNoTag(unittest.TestCase):
+    @unittest.skipUnless(os.path.isfile(FORK_TECHNOLOGIES), "the Threagile fork is not checked out")
+    def test_no_fork_rule_names_a_documented_tag(self):
+        # A rule that reads a tag belongs in this engine, where test_no_tag_stops_a_finding covers
+        # it. The fork's rules read native model fields only.
+        rules = Path(FORK_TECHNOLOGIES).parents[1] / "risks"
+        sources = [path for pattern in ("builtin/*.go", "scripts/*.yaml") for path in rules.glob(pattern)
+                   if not path.name.endswith("_test.go")]
+        self.assertTrue(sources)
+        for path in sources:
+            text = path.read_text(encoding="utf-8")
+            self.assertEqual(sorted(tag for tag in DOCUMENTED_TAGS if tag in text), [], path.name)
+
+
 class OpenPathWalk(unittest.TestCase):
     """derive_internet_reachable, which mirrors the fork's applyOpenPath."""
 
@@ -705,27 +734,14 @@ class OpenPathWalk(unittest.TestCase):
                         communication_links={"a": self.business("a"), "b": self.business("edge")})))
         self.assertEqual(reachable, {"a", "b"})
 
-    def test_the_local_raa_reads_a_technology_from_either_field(self):
-        asset = {"id": "a", "confidentiality": "restricted", "integrity": "critical", "availability": "critical"}
-        plain = inject_risks._raa_raw_attractiveness(asset, {})
-        for fields, factor in (({"technology": "vault"}, 2), ({"technologies": ["vault"]}, 2),
-                               ({"technology": "web-application", "technologies": ["vault"]}, 2),
-                               # The fork tests a conduit first, so it wins over a later row.
-                               ({"technology": "vault", "technologies": ["reverse-proxy"]}, 1 / 5.5)):
-            with self.subTest(fields):
-                self.assertAlmostEqual(plain * factor, inject_risks._raa_raw_attractiveness(dict(asset, **fields), {}))
-
-    def test_a_model_with_an_empty_asset_section_has_no_raa(self):
-        self.assertEqual({}, inject_risks.compute_raa_by_id({"technical_assets": None}))
-
-    def test_the_fork_output_overrides_the_local_walk_and_the_local_raa(self):
+    def test_the_fork_output_sets_the_raa_and_overrides_the_local_walk(self):
         title = "Agent Memory and Context Poisoning"
-        # The local walk finds no exposure and the pinned local RAA steps down: unlikely.
-        # The file gives a high RAA (+1) and exposure (+1) on the baseline of possible.
-        with mock.patch.object(inject_risks, "compute_raa_by_id", lambda model: {}):
-            local = likelihood_of(run_engine(probe_asset(["ai:agent-memory"])), title)
-            fork = likelihood_of(run_engine(probe_asset(["ai:agent-memory"]),
-                                            raa={"probe": fork_entry(raa=55.0, internet_exposed=True)}), title)
+        # Without the file, the walk finds no exposure and the asset takes the lowest RAA, which
+        # steps down: unlikely. The file gives a high RAA (+1) and exposure (+1) on the baseline
+        # of possible.
+        local = likelihood_of(run_engine(probe_asset(["ai:agent-memory"])), title)
+        fork = likelihood_of(run_engine(probe_asset(["ai:agent-memory"]),
+                                        raa={"probe": fork_entry(raa=55.0, internet_exposed=True)}), title)
         self.assertEqual((local, fork), ("unlikely", "very-likely"))
 
     def test_a_file_that_does_not_cover_the_model_is_an_error(self):

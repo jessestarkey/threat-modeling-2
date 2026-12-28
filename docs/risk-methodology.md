@@ -60,12 +60,10 @@ drift tests (see [Drift checks](#drift-checks)).
 RAA estimates how appealing an asset is as a target, relative to the rest of the model, and every
 layer uses it for the Likelihood step. The fork computes RAA in `pkg/model/raa.go`, and its
 `analyze-raa` command writes the scores to `raa.json` before the custom findings are injected, so
-`inject_risks.py` reads the same values that the fork's rules read. `compute_raa_by_id()` keeps a
-copy of the formula, which runs when no `raa.json` is given, as in the unit tests. The copy does
-not reproduce every step below, so the fork's scores are the authority. An out-of-scope asset
-scores 0 before normalization and takes no pivoting adjustment. For every other asset, the formula
-has eight steps, and each step below gives the term it adds. Together, the eight steps
-reproduce the fork's `raa.json` on both fixtures to within floating-point rounding.
+`inject_risks.py` reads the same values that the fork's rules read. The custom engine keeps no
+copy of the formula, so the fork's scores are the only ones. An out-of-scope asset scores 0 before
+normalization and takes no pivoting adjustment. For every other asset, the formula has eight
+steps, and each step below gives the term it adds.
 
 ### Step 1: The asset's own ratings
 
@@ -80,12 +78,12 @@ them for RAA):
 
 | Rank | 0 | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|---|
-| `CONF_ASSET`: the asset's own Confidentiality | 8 | 13 | 21 | 34 | 55 |
-| `CRIT_ASSET`: the asset's own Integrity and Availability | 5 | 8 | 13 | 21 | 34 |
-| `CONF_PROCESSED_OR_STORED`: a data asset it processes or stores | 5 | 8 | 13 | 21 | 34 |
-| `CRIT_PROCESSED_OR_STORED`: the same, Integrity and Availability | 3 | 5 | 8 | 13 | 21 |
-| `CONF_TRANSFERRED`: a data asset sent or received over a link | 2 | 3 | 5 | 8 | 13 |
-| `CRIT_TRANSFERRED`: the same, Integrity and Availability | 2 | 3 | 5 | 8 | 13 |
+| The asset's own Confidentiality | 8 | 13 | 21 | 34 | 55 |
+| The asset's own Integrity and Availability | 5 | 8 | 13 | 21 | 34 |
+| Confidentiality of a data asset it processes or stores | 5 | 8 | 13 | 21 | 34 |
+| The same, Integrity and Availability | 3 | 5 | 8 | 13 | 21 |
+| Confidentiality of a data asset sent or received over a link | 2 | 3 | 5 | 8 | 13 |
+| The same over a link, Integrity and Availability | 2 | 3 | 5 | 8 | 13 |
 
 All six rows are windows onto one sequence (2, 3, 5, 8, 13, 21, 34, 55). An asset's own rating
 starts three steps further in than data it only transfers, so an asset counts for more than the data
@@ -94,7 +92,7 @@ measures what makes an asset worth attacking to read or steal. The exception is 
 tier, where the two are equal, so intercepting data in transit counts the same for disclosure and
 corruption.
 
-With $(c, i, a)$ as the asset's raised ranks, $C_A$ as `CONF_ASSET`, and $K_A$ as `CRIT_ASSET`, this
+With $(c, i, a)$ as the asset's raised ranks, $C_A$ as the first row, and $K_A$ as the second, this
 step contributes:
 
 $$C_A[c] + K_A[i] + K_A[a]$$
@@ -110,7 +108,7 @@ asset the asset stores, every data asset on its own links, and every data asset 
 targets it. A stored data asset therefore counts twice, once as stored and once as processed.
 
 A data asset $d$ has ranks $(c_d, i_d, a_d)$ and quantity factor $q_d$. With $C_{PS}$ as
-`CONF_PROCESSED_OR_STORED` and $K_{PS}$ as `CRIT_PROCESSED_OR_STORED`, its weight is:
+the third row and $K_{PS}$ as the fourth, its weight is:
 
 $$w_{PS}(d) = q_d \, C_{PS}[c_d] + q_d \, K_{PS}[i_d] + K_{PS}[a_d]$$
 
@@ -122,8 +120,8 @@ $$\sum_{d \in P(x)} w_{PS}(d) + \sum_{d \in S(x)} w_{PS}(d)$$
 ### Step 3: Data the asset transfers
 
 Each data asset sent or received over the asset's links adds a smaller contribution from the
-transferred tables, scaled the same way. With $C_T$ as `CONF_TRANSFERRED` and $K_T$ as
-`CRIT_TRANSFERRED`, the weight of data asset $d$ is:
+transferred tables, scaled the same way. With $C_T$ as the fifth row and $K_T$ as the
+sixth, the weight of data asset $d$ is:
 
 $$w_{T}(d) = q_d \, C_{T}[c_d] + q_d \, K_{T}[i_d] + K_{T}[a_d]$$
 
@@ -134,11 +132,12 @@ $$\sum_{e \in L(x)} \sum_{d \in D(e)} w_{T}(d)$$
 
 ### Step 4: Technology multiplier
 
-The sum is scaled by the asset's technology. A reverse proxy or load balancer is divided by 5.5 and
-a monitoring asset by 5, since each is a conduit. In contrast, a database, vault, build pipeline,
-source repository, or artifact registry is doubled, an identity provider or identity store is
-multiplied by 2.5, and a container platform by 5. A datastore with no more specific multiplier is
-doubled. The multiplier is written $m(x)$, and it is 1 for an asset that this step does not name.
+The sum is scaled by the asset's technology. A reverse proxy, load balancer, or private endpoint is
+divided by 5.5 and a monitoring asset by 5, since each is a conduit. In contrast, a vault, build
+pipeline, source repository, or artifact registry is doubled, an identity provider or identity
+store is multiplied by 2.5, and a container platform by 5. An asset of type datastore with no more
+specific multiplier is doubled. The multiplier is written $m(x)$, and it is 1 for an asset that
+this step does not name.
 
 ### Step 5: Multi-tenancy
 
@@ -790,8 +789,8 @@ V6.2 (Password Security) remains in scope for that account.
 
 | Topic | Where |
 |---|---|
-| The custom engine's scoring | `models/central-security-repo/core-policies/inject_risks.py`: `compute_likelihood()`, `compute_impact()`, `compute_severity()`, and `compute_raa_by_id()` |
-| RAA weight tables | The same file: `CONF_ASSET`, `CRIT_ASSET`, `CONF_PROCESSED_OR_STORED`, `CRIT_PROCESSED_OR_STORED`, `CONF_TRANSFERRED`, `CRIT_TRANSFERRED`, `QTY_FACTOR`, and `RAA_TECHNOLOGY_MULTIPLIER` |
+| The custom engine's scoring | `models/central-security-repo/core-policies/inject_risks.py`: `compute_likelihood()`, `compute_impact()`, and `compute_severity()` |
+| RAA | `jessestarkey/threagile`: `pkg/model/raa.go` for the formula and the technology multiplier, `pkg/types/confidentiality.go` and `pkg/types/criticality.go` for the weight tables, and `pkg/types/quantity.go` for the quantity factor |
 | The custom engine's thresholds and weights | The same file: `RAA_LIKELIHOOD_THRESHOLD`, `RAA_LIKELIHOOD_LOW_THRESHOLD`, `CIA_RANK_TO_DELTA`, `STRIDE_TO_CIA_DIMENSION`, `WEIGHT`, and `SEVERITY_THRESHOLDS` |
 | Custom baselines | `models/central-security-repo/libraries/09-custom-risks-lib.yml`: each entry's `baseline_likelihood` and `baseline_impact` |
 | The fork's shared scoring | `jessestarkey/threagile`: `pkg/types/risk_scoring.go` for the RAA thresholds, CIA steps, and clamping, `pkg/types/model.go`'s `CalculateSeverity()` for the severity thresholds, and the likelihood and impact types for the weights |
