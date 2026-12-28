@@ -733,6 +733,14 @@ with no answer is reported. Each mismatch is a warning and not an error, since t
 model can both be defensible, and a reviewer decides which one to change. However, the check
 cannot tell whether a tag sits on the right asset, which remains a review task.
 
+The validator also warns about a tag that is placed where no rule reads it (`inert_tag_warnings`
+in `validate_model.py`). The custom engine reads a tag from an in-scope technical asset and
+nowhere else. Thus, a tag such as `data:pii` on a data asset alone raises nothing. The warning
+fires when one of the findings that the tag raises has no tag of its own on an in-scope asset. For
+example, `data:credential` and `sec:secrets-broker` raise the same finding, so either one on an
+in-scope asset is enough. A data asset may still carry such a tag as its classification, as long
+as the asset that the finding concerns carries it too.
+
 Two items are gates. "AI or machine learning use" is answered first, and when it is No, the five
 other items in the Artificial Intelligence focus area are left out of the model and count as
 answered with nothing selected. "Cross-domain solution use" does the same for the cross-domain

@@ -15,6 +15,10 @@
 #      declared there.
 #   3. Each tag's trailing comment gives its meaning and, where relevant, the
 #      risk it triggers.
+#   4. A tag that triggers a risk raises it only on an in-scope technical
+#      asset. A data asset, link, boundary, or runtime may carry the same tag
+#      as a description, but the asset that the finding concerns must carry it
+#      too. validate_model.py warns when it does not.
 #
 # NO TAG STOPS A FINDING:
 #   A tag records what an asset is or does, and never that a control is in
@@ -36,7 +40,8 @@ tags_available:
   # CLASSIFICATION TAGS
   # These tags describe what an asset IS and what data it handles.
   # They are used for documentation, data flow annotation, and as inputs to
-  # risk triggers. They do not fire risks directly on their own.
+  # risk triggers. Most raise no risk on their own, and a comment says so
+  # where one does.
   # =============================================================================
 
   # --- Data Asset Classification ---
@@ -52,8 +57,8 @@ tags_available:
   - net:ingress-path   # Asset is part of the traffic inspection and routing chain from the perimeter to the cluster
   - net:egress-path    # Asset initiates outbound connections to external entities
   - net:external-api-consumer # Asset sends requests to and trusts responses from an external, non-AI third-party API (the ai:third-party-model-api tag covers the AI-specific case). Trigger for the unsafe-api-consumption risk
-  - net:tls-terminator # Asset is where encryption-in-transit is decrypted (plaintext exists in memory here)
-  - sec:secrets-broker # Asset fetches, caches, or distributes credentials on behalf of other services
+  - net:tls-terminator # Asset is where encryption-in-transit is decrypted (plaintext exists in memory here). Trigger for the weak TLS configuration, FIPS compliance check, and post-quantum migration plan risks
+  - sec:secrets-broker # Asset fetches, caches, or distributes credentials on behalf of other services. Trigger (with data:credential) for the credential blast radius risk
 
   # --- Trust Boundary Classification ---
   - zone:dmz           # Internet-facing or untrusted transit network. Asset is expected to handle hostile traffic. Selects requirements and abuse cases. Risk triggers read the native internet field instead

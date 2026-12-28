@@ -4,6 +4,7 @@ generate_report.py imports WeasyPrint at module level, which needs native GTK li
 installs but a developer machine may not; these tests touch only the data handling, so they stub
 that one import.
 """
+import os
 import re
 import sys
 import types
@@ -196,6 +197,18 @@ class CustomFocusAreas(unittest.TestCase):
         domains = report.load_custom_risk_domains()
         self.assertEqual(set(domains), ids, "every category sits under a FOCUS AREA banner")
         self.assertLessEqual(set(domains.values()), set(report.DOMAIN_ORDER))
+
+
+FORK_SCRIPTS = Path(os.environ.get("THREAGILE_FORK", Path(__file__).resolve().parents[5] / "threagile"),
+                    "pkg", "risks", "scripts")
+
+
+class ForkFocusAreas(unittest.TestCase):
+    @unittest.skipUnless(FORK_SCRIPTS.is_dir(), "the Threagile fork is not checked out")
+    def test_every_fork_script_rule_has_a_focus_area(self):
+        # A rule missing from the map prints its findings under the fallback focus area.
+        scripts = {path.stem for path in FORK_SCRIPTS.glob("*.yaml")}
+        self.assertEqual(scripts, set(report.THREAGILE_FORK_SCRIPT_DOMAIN_MAP))
 
 
 class LinkLabels(unittest.TestCase):

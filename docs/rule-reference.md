@@ -21,13 +21,12 @@ match.
 - [Device and Infrastructure](#device-and-infrastructure) (18 rules)
 - [Network and Environment](#network-and-environment) (28 rules)
 - [Application](#application) (39 rules)
-- [Artificial Intelligence](#artificial-intelligence) (36 rules)
+- [Artificial Intelligence](#artificial-intelligence) (39 rules)
 - [Data](#data) (20 rules)
 - [Detection](#detection) (6 rules)
 - [Response](#response) (5 rules)
 - [Recovery](#recovery) (7 rules)
 - [Governance](#governance) (1 rule)
-- [Uncategorized](#uncategorized) (3 rules)
 
 ## Identity
 
@@ -5527,6 +5526,67 @@ internet-facing or has a non-readonly incoming link from another boundary.
 AML.T0080.001 (Thread), AML.T0081 (Modify AI Agent Configuration), AML.T0092 (Manipulate User LLM
 Chat History); OWASP Top 10 for Agentic Applications 2026 ASI06 (Memory and Context Poisoning)
 
+### AI Coding Agent Write Access to Source and Build
+
+*`ai-coding-agent-delivery-write-access`. Script rule. STRIDE tampering. CWE-269.*
+
+**Description.** An AI coding agent can write to a source repository, a build pipeline, or an
+artifact registry. The agent reads content it did not write, such as issues, dependencies, and web
+pages, and any of it can steer what the agent commits or runs. Thus, unless a person reviews each
+change before it is merged or built, injected instructions can reach the software that this system
+ships.
+
+**Impact.** If this risk remains unmitigated, an adversary who influences the agent can add a
+backdoor, weaken a check, change a build step, or publish an altered artifact under the agent's
+identity, and the change then deploys through the organization's own trusted pipeline.
+
+**Mitigation.** Limit each coding agent to proposing changes, and require human review before
+anything it writes is merged, built, or published.
+
+- Give the agent its own identity with the least access its task needs, so that it can open a pull
+  request and cannot push to a protected branch, change pipeline definitions, or publish artifacts.
+- Require review and approval by a person other than the one who started the agent before its change
+  is merged, and enforce this with branch protection.
+- Run the agent in an isolated, ephemeral environment without production credentials or long-lived
+  secrets, and restrict its network access to an allowlist.
+- Treat issues, pull-request comments, dependency content, and web pages as untrusted input to the
+  agent, and review its instruction and rules files like code.
+- Sign commits and artifacts, and record which changes an agent authored, so that its work can be
+  traced and reverted.
+
+**Detection logic.** List the identities that coding agents use and the repositories, pipelines, and
+registries each can write to. Then, check branch protection and pipeline permissions for a path that
+lets an agent merge, build, or publish without human approval, and review the history for
+agent-authored changes that were merged unreviewed.
+
+**Risk assessment.** Likelihood starts at Possible, and impact starts at High. Impact steps on the
+highest integrity rating across the agent and the repositories, pipelines, and registries it can
+write to, moving one level up at Critical or above and one level down at Operational or below.
+Additionally, likelihood moves with the asset's attractiveness (RAA) and internet exposure. Once the
+condition is confirmed, the finding is Critical when the agent can merge or publish with no human
+review. However, it is Medium when the agent can only open pull requests that a person must approve.
+
+**False positives.** This rule fires on an in-scope ai-coding-agent that has an outgoing
+communication link that is not readonly to a sourcecode-repository, a build-pipeline, or an
+artifact-registry. A coding agent whose links to those assets are all readonly does not fire.
+Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is
+confirmed that branch protection and pipeline permissions prevent the agent from merging, building,
+or publishing without human approval.
+
+**ASVS.** V15 - Secure Coding and Architecture
+
+**AISVS.** C9.2 - High-Impact Action Approval and Irreversibility Controls / C9.5 - Agent
+Authorization, Delegation, and Continuous Enforcement
+
+**Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html
+
+**References.** OWASP Top 10 for Agentic Applications 2026 ASI02 (Tool Misuse and Exploitation) and
+ASI04 (Agentic Supply Chain); OWASP LLM Top 10 2026 LLM01 (Prompt Injection) and LLM03 (Excessive
+Agency); OWASP Top 10 CI/CD Security Risks CICD-SEC-1 (Insufficient Flow Control Mechanisms) and
+CICD-SEC-4 (Poisoned Pipeline Execution); MITRE ATLAS AML.T0119 (Exploit Automated Artifact
+Processing Pipeline) and AML.T0112.000 (Local AI Agent); MITRE ATT&CK T1195.002 (Compromise Software
+Supply Chain); NIST SP 800-218 PS.1 and PW.7; CWE-269; NIST SP 800-53 CM-3, CM-5, and SA-10
+
 ### AI Operational Control Gap
 
 *`ai-operational-control-gap`. Script rule. STRIDE tampering. CWE-693.*
@@ -6866,6 +6926,63 @@ AML.T0024; MAESTRO layers 1, 2, and 5; CWE-200; CWE-201; CWE-359; NIST SP 800-53
 and SI-4; Mappings from the OWASP GenAI Security Crosswalk 2026-Q3
 (https://github.com/GenAI-Security-Project/crosswalk)
 
+### Shared AI Accelerator Isolation Gap
+
+*`ai-shared-accelerator-isolation`. Script rule. STRIDE information disclosure. CWE-226.*
+
+**Description.** This asset runs model inference or training for more than one tenant on shared
+compute. Tenants then share accelerator memory, and often a prompt or key-value cache, and neither
+is cleared or partitioned by default. Thus, one tenant's workload can read what another tenant's
+workload left behind, or infer it from timing.
+
+**Impact.** If this risk remains unmitigated, one tenant can recover another tenant's prompts,
+responses, intermediate activations, or model parameters from accelerator memory, or learn from
+cache timing what another tenant submitted.
+
+**Mitigation.** Isolate each tenant on the accelerator and in every inference cache, and clear
+accelerator memory between workloads.
+
+- Give each tenant a dedicated accelerator or a hardware-enforced partition, and do not rely on time
+  slicing alone to separate tenants.
+- Clear accelerator memory between workloads, and confirm that the driver and firmware versions in
+  use zero memory on allocation.
+- Scope every prompt cache, key-value cache, and batch to one tenant, so that neither cached content
+  nor response timing crosses a tenant boundary.
+- Run workloads that process the most sensitive data on dedicated hosts or in a trusted execution
+  environment that covers the accelerator.
+- Pin and attest accelerator firmware, and restrict accelerator interconnects to approved endpoints.
+
+**Detection logic.** List the accelerators that serve more than one tenant and how each one is
+shared (dedicated, partitioned, or time sliced). Then, confirm that memory is cleared between
+workloads, and list each prompt cache, key-value cache, and batching layer with the key that scopes
+it to a tenant.
+
+**Risk assessment.** Likelihood starts at Unlikely, and impact starts at Medium. Impact steps on the
+asset's confidentiality rating, moving one level up at Confidential/Critical or above and one level
+down at Internal/Operational or below. Additionally, likelihood moves with the asset's
+attractiveness (RAA) and internet exposure. Once the condition is confirmed, the finding is High
+when tenants at different classification levels or from different organizations share an accelerator
+with no partition. However, it is Medium when tenants share only a cache that is not scoped to a
+tenant.
+
+**False positives.** This rule fires on an in-scope ai-model-serving or ai-training-pipeline asset
+that is multi_tenant, since those are the assets that run on accelerators. A managed model API that
+the provider shares among its customers is not multi_tenant in this sense. Dispose of a
+confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that
+tenants are isolated on the accelerator, that its memory is cleared between workloads, and that
+every inference cache is scoped to one tenant.
+
+**AISVS.** C4.2 - AI Hardware Security / C5.3 - Multi-Tenant Isolation
+
+**Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
+**References.** MITRE ATLAS AML.T0153 (Collect Data from Accelerator Memory) and AML.T0150 (Analyze
+AI Side Channels); OWASP GenAI Data Security 2026 DSGAI11 (Cross-Context Conversation Bleed); Trail
+of Bits, "LeftoverLocals: Listening to LLM responses through leaked GPU local memory" (January
+2024), CVE-2023-4969; Gu et al., "Auditing Prompt Caching in Language Model APIs" (2025); CWE-226;
+CWE-203; CWE-1189; NIST SP 800-53 SC-4 (Information in Shared System Resources) and SC-39 (Process
+Isolation)
+
 ### Synthetic Data and Anonymization Pitfalls
 
 *`ai-synthetic-data-leakage`. Script rule. STRIDE information disclosure. CWE-359.*
@@ -6918,6 +7035,61 @@ confirmed.
 MITRE ATLAS AML.T0137.000 (Infer Membership) and AML.T0025; MAESTRO layers 1 and 2; CWE-359;
 CWE-330; NIST SP 800-53 SI-4, RA-5, and CA-7; Mappings from the OWASP GenAI Security Crosswalk
 2026-Q3 (https://github.com/GenAI-Security-Project/crosswalk)
+
+### Third-Party Tool Server Trust
+
+*`ai-third-party-tool-server-trust`. Script rule. STRIDE elevation of privilege. CWE-829.*
+
+**Description.** This agent calls a tool server that another party operates. The agent's model reads
+that server's tool names, descriptions, and results as trusted context, and the operator can change
+them at any time. Thus, a compromised or dishonest server can instruct the agent through its tool
+definitions, with no change to anything this organization deploys.
+
+**Impact.** If this risk remains unmitigated, whoever controls the tool server can steer the agent
+to misuse its other tools, disclose the data in its context, or act on a user's behalf, and a
+definition that was reviewed once can be replaced later without notice.
+
+**Mitigation.** Pin and review the tool definitions of every third-party tool server, and treat its
+definitions and results as untrusted input.
+
+- Record a hash of each third-party tool's full definition (name, description, and schema) at
+  review, and refuse or re-review the tool when the definition changes.
+- Connect only to tool servers on an approved list, and authenticate each one.
+- Treat tool descriptions and tool results as untrusted content: keep them out of the instruction
+  channel, and screen them like any retrieved document.
+- Keep a third-party tool server in its own session or agent, apart from tools that reach
+  confidential data or write to other systems.
+- Show the user the full tool definition and each call's arguments, since a description the model
+  reads is otherwise invisible to the person approving it.
+
+**Detection logic.** List the tool servers each agent connects to and who operates each one. Then,
+compare each tool's current definition with the reviewed one, and review the agent's logs for tool
+calls that followed a change in a definition or that no user turn requested.
+
+**Risk assessment.** Likelihood starts at Possible, and impact starts at Medium. Impact steps on the
+highest of the agent's confidentiality, integrity, and availability ratings, moving one level up at
+Confidential/Critical or above and one level down at Internal/Operational or below. Additionally,
+likelihood moves with the asset's attractiveness (RAA) and internet exposure. Once the condition is
+confirmed, the finding is High when the agent also holds tools that reach confidential data or write
+to other systems. However, it is Medium when the third-party server is the agent's only tool and the
+agent holds no sensitive data.
+
+**False positives.** This rule fires on an in-scope ai-agent-orchestrator or ai-coding-agent that
+has an outgoing communication link to an ai-tool-server marked out_of_scope, which is how a tool
+server that another party operates is modeled. A tool server that this organization runs is in scope
+and does not fire. Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once it is confirmed that the server's tool definitions are pinned, re-reviewed on change,
+and isolated from sensitive tools.
+
+**AISVS.** C10.1 - Component Integrity / C10.4 - Schema, Message, and Input Validation
+
+**Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
+**References.** OWASP MCP Top 10 MCP03:2025 (Tool Poisoning); OWASP Top 10 for Agentic Applications
+2026 ASI04 (Agentic Supply Chain); OWASP LLM Top 10 2026 LLM01 (Prompt Injection) and LLM04 (Supply
+Chain); MITRE ATLAS AML.T0110 (AI Agent Tool Poisoning), AML.T0109 (AI Supply Chain Rug Pull), and
+AML.T0053 (AI Agent Tool Invocation); Invariant Labs, "MCP Security Notification: Tool Poisoning
+Attacks" (April 2025); CVE-2025-54136; CWE-829; NIST SP 800-53 SA-9 and SR-3
 
 ### Training and Fine-Tuning Data and Model Poisoning
 
@@ -9036,178 +9208,3 @@ must be on file.
 
 **References.** DISA Application Security and Development STIG; NIST SP 800-53 SI-2 (Flaw
 Remediation); NIST SP 800-218 (SSDF 1.1) PW.4, RV.2; DoD RMF Process Guide
-
-## Uncategorized
-
-### AI Coding Agent Write Access to Source and Build
-
-*`ai-coding-agent-delivery-write-access`. Script rule. STRIDE tampering. CWE-269.*
-
-**Description.** An AI coding agent can write to a source repository, a build pipeline, or an
-artifact registry. The agent reads content it did not write, such as issues, dependencies, and web
-pages, and any of it can steer what the agent commits or runs. Thus, unless a person reviews each
-change before it is merged or built, injected instructions can reach the software that this system
-ships.
-
-**Impact.** If this risk remains unmitigated, an adversary who influences the agent can add a
-backdoor, weaken a check, change a build step, or publish an altered artifact under the agent's
-identity, and the change then deploys through the organization's own trusted pipeline.
-
-**Mitigation.** Limit each coding agent to proposing changes, and require human review before
-anything it writes is merged, built, or published.
-
-- Give the agent its own identity with the least access its task needs, so that it can open a pull
-  request and cannot push to a protected branch, change pipeline definitions, or publish artifacts.
-- Require review and approval by a person other than the one who started the agent before its change
-  is merged, and enforce this with branch protection.
-- Run the agent in an isolated, ephemeral environment without production credentials or long-lived
-  secrets, and restrict its network access to an allowlist.
-- Treat issues, pull-request comments, dependency content, and web pages as untrusted input to the
-  agent, and review its instruction and rules files like code.
-- Sign commits and artifacts, and record which changes an agent authored, so that its work can be
-  traced and reverted.
-
-**Detection logic.** List the identities that coding agents use and the repositories, pipelines, and
-registries each can write to. Then, check branch protection and pipeline permissions for a path that
-lets an agent merge, build, or publish without human approval, and review the history for
-agent-authored changes that were merged unreviewed.
-
-**Risk assessment.** Likelihood starts at Possible, and impact starts at High. Impact steps on the
-highest integrity rating across the agent and the repositories, pipelines, and registries it can
-write to, moving one level up at Critical or above and one level down at Operational or below.
-Additionally, likelihood moves with the asset's attractiveness (RAA) and internet exposure. Once the
-condition is confirmed, the finding is Critical when the agent can merge or publish with no human
-review. However, it is Medium when the agent can only open pull requests that a person must approve.
-
-**False positives.** This rule fires on an in-scope ai-coding-agent that has an outgoing
-communication link that is not readonly to a sourcecode-repository, a build-pipeline, or an
-artifact-registry. A coding agent whose links to those assets are all readonly does not fire.
-Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is
-confirmed that branch protection and pipeline permissions prevent the agent from merging, building,
-or publishing without human approval.
-
-**ASVS.** V15 - Secure Coding and Architecture
-
-**AISVS.** C9.2 - High-Impact Action Approval and Irreversibility Controls / C9.5 - Agent
-Authorization, Delegation, and Continuous Enforcement
-
-**Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html
-
-**References.** OWASP Top 10 for Agentic Applications 2026 ASI02 (Tool Misuse and Exploitation) and
-ASI04 (Agentic Supply Chain); OWASP LLM Top 10 2026 LLM01 (Prompt Injection) and LLM03 (Excessive
-Agency); OWASP Top 10 CI/CD Security Risks CICD-SEC-1 (Insufficient Flow Control Mechanisms) and
-CICD-SEC-4 (Poisoned Pipeline Execution); MITRE ATLAS AML.T0119 (Exploit Automated Artifact
-Processing Pipeline) and AML.T0112.000 (Local AI Agent); MITRE ATT&CK T1195.002 (Compromise Software
-Supply Chain); NIST SP 800-218 PS.1 and PW.7; CWE-269; NIST SP 800-53 CM-3, CM-5, and SA-10
-
-### Shared AI Accelerator Isolation Gap
-
-*`ai-shared-accelerator-isolation`. Script rule. STRIDE information disclosure. CWE-226.*
-
-**Description.** This asset runs model inference or training for more than one tenant on shared
-compute. Tenants then share accelerator memory, and often a prompt or key-value cache, and neither
-is cleared or partitioned by default. Thus, one tenant's workload can read what another tenant's
-workload left behind, or infer it from timing.
-
-**Impact.** If this risk remains unmitigated, one tenant can recover another tenant's prompts,
-responses, intermediate activations, or model parameters from accelerator memory, or learn from
-cache timing what another tenant submitted.
-
-**Mitigation.** Isolate each tenant on the accelerator and in every inference cache, and clear
-accelerator memory between workloads.
-
-- Give each tenant a dedicated accelerator or a hardware-enforced partition, and do not rely on time
-  slicing alone to separate tenants.
-- Clear accelerator memory between workloads, and confirm that the driver and firmware versions in
-  use zero memory on allocation.
-- Scope every prompt cache, key-value cache, and batch to one tenant, so that neither cached content
-  nor response timing crosses a tenant boundary.
-- Run workloads that process the most sensitive data on dedicated hosts or in a trusted execution
-  environment that covers the accelerator.
-- Pin and attest accelerator firmware, and restrict accelerator interconnects to approved endpoints.
-
-**Detection logic.** List the accelerators that serve more than one tenant and how each one is
-shared (dedicated, partitioned, or time sliced). Then, confirm that memory is cleared between
-workloads, and list each prompt cache, key-value cache, and batching layer with the key that scopes
-it to a tenant.
-
-**Risk assessment.** Likelihood starts at Unlikely, and impact starts at Medium. Impact steps on the
-asset's confidentiality rating, moving one level up at Confidential/Critical or above and one level
-down at Internal/Operational or below. Additionally, likelihood moves with the asset's
-attractiveness (RAA) and internet exposure. Once the condition is confirmed, the finding is High
-when tenants at different classification levels or from different organizations share an accelerator
-with no partition. However, it is Medium when tenants share only a cache that is not scoped to a
-tenant.
-
-**False positives.** This rule fires on an in-scope ai-model-serving or ai-training-pipeline asset
-that is multi_tenant, since those are the assets that run on accelerators. A managed model API that
-the provider shares among its customers is not multi_tenant in this sense. Dispose of a
-confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that
-tenants are isolated on the accelerator, that its memory is cleared between workloads, and that
-every inference cache is scoped to one tenant.
-
-**AISVS.** C4.2 - AI Hardware Security / C5.3 - Multi-Tenant Isolation
-
-**Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
-
-**References.** MITRE ATLAS AML.T0153 (Collect Data from Accelerator Memory) and AML.T0150 (Analyze
-AI Side Channels); OWASP GenAI Data Security 2026 DSGAI11 (Cross-Context Conversation Bleed); Trail
-of Bits, "LeftoverLocals: Listening to LLM responses through leaked GPU local memory" (January
-2024), CVE-2023-4969; Gu et al., "Auditing Prompt Caching in Language Model APIs" (2025); CWE-226;
-CWE-203; CWE-1189; NIST SP 800-53 SC-4 (Information in Shared System Resources) and SC-39 (Process
-Isolation)
-
-### Third-Party Tool Server Trust
-
-*`ai-third-party-tool-server-trust`. Script rule. STRIDE elevation of privilege. CWE-829.*
-
-**Description.** This agent calls a tool server that another party operates. The agent's model reads
-that server's tool names, descriptions, and results as trusted context, and the operator can change
-them at any time. Thus, a compromised or dishonest server can instruct the agent through its tool
-definitions, with no change to anything this organization deploys.
-
-**Impact.** If this risk remains unmitigated, whoever controls the tool server can steer the agent
-to misuse its other tools, disclose the data in its context, or act on a user's behalf, and a
-definition that was reviewed once can be replaced later without notice.
-
-**Mitigation.** Pin and review the tool definitions of every third-party tool server, and treat its
-definitions and results as untrusted input.
-
-- Record a hash of each third-party tool's full definition (name, description, and schema) at
-  review, and refuse or re-review the tool when the definition changes.
-- Connect only to tool servers on an approved list, and authenticate each one.
-- Treat tool descriptions and tool results as untrusted content: keep them out of the instruction
-  channel, and screen them like any retrieved document.
-- Keep a third-party tool server in its own session or agent, apart from tools that reach
-  confidential data or write to other systems.
-- Show the user the full tool definition and each call's arguments, since a description the model
-  reads is otherwise invisible to the person approving it.
-
-**Detection logic.** List the tool servers each agent connects to and who operates each one. Then,
-compare each tool's current definition with the reviewed one, and review the agent's logs for tool
-calls that followed a change in a definition or that no user turn requested.
-
-**Risk assessment.** Likelihood starts at Possible, and impact starts at Medium. Impact steps on the
-highest of the agent's confidentiality, integrity, and availability ratings, moving one level up at
-Confidential/Critical or above and one level down at Internal/Operational or below. Additionally,
-likelihood moves with the asset's attractiveness (RAA) and internet exposure. Once the condition is
-confirmed, the finding is High when the agent also holds tools that reach confidential data or write
-to other systems. However, it is Medium when the third-party server is the agent's only tool and the
-agent holds no sensitive data.
-
-**False positives.** This rule fires on an in-scope ai-agent-orchestrator or ai-coding-agent that
-has an outgoing communication link to an ai-tool-server marked out_of_scope, which is how a tool
-server that another party operates is modeled. A tool server that this organization runs is in scope
-and does not fire. Dispose of a confirmed-compliant asset through risk_tracking, logging it as
-mitigated once it is confirmed that the server's tool definitions are pinned, re-reviewed on change,
-and isolated from sensitive tools.
-
-**AISVS.** C10.1 - Component Integrity / C10.4 - Schema, Message, and Input Validation
-
-**Cheat sheet.** https://owasp.org/www-project-top-10-for-large-language-model-applications/
-
-**References.** OWASP MCP Top 10 MCP03:2025 (Tool Poisoning); OWASP Top 10 for Agentic Applications
-2026 ASI04 (Agentic Supply Chain); OWASP LLM Top 10 2026 LLM01 (Prompt Injection) and LLM04 (Supply
-Chain); MITRE ATLAS AML.T0110 (AI Agent Tool Poisoning), AML.T0109 (AI Supply Chain Rug Pull), and
-AML.T0053 (AI Agent Tool Invocation); Invariant Labs, "MCP Security Notification: Tool Poisoning
-Attacks" (April 2025); CVE-2025-54136; CWE-829; NIST SP 800-53 SA-9 and SR-3

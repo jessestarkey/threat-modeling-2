@@ -393,6 +393,23 @@ SYSTEM_CHECKS = (
 )
 
 
+# The tags that this module's own conditions read, beside the library's `triggers`. Every one is
+# read from a technical asset, so validate_model.py warns when one sits only somewhere else.
+CODE_READ_TAGS = frozenset({
+    "ai:agent-memory", "ai:code-execution", "ai:indirect-prompt-input", "ai:user-prompt-input",
+    "data:external-feed-ingest", "data:pii", "exception:direct-admin-access", "feature:search-index",
+    "feature:websocket", "mgmt:self-managed-hardware", "mgmt:self-managed-network", "net:tls-terminator",
+})
+
+
+def finding_tag_groups() -> list:
+    """The sets of tags that raise a finding. A library trigger fires on any one of its tags, so
+    its tags form one set, while a tag that a condition in this module reads stands alone."""
+    groups = [set(trigger["tags"]) for definition in load_risk_definitions().values()
+              for trigger in definition.get("triggers") or []]
+    return groups + [{tag} for tag in sorted(CODE_READ_TAGS)]
+
+
 def system_name(model: dict) -> str:
     """The system a whole-system finding names, from the model title, which the template sets as
     "[Application] Threat Model" (so "Confluence Threat Model" gives "Confluence System"). The

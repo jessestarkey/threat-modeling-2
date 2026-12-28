@@ -1,19 +1,25 @@
 name: Custom Risk Engine Tests
 
-# Fast unit tests for inject_risks.py and the libraries it reads (09-custom-risks-lib.yml,
-# 03-tags-lib.yml). Kept separate from the modular pipeline so a library or engine change gets
-# checked in seconds without a full Threagile/report run.
+# Fast unit tests for the pipeline's scripts and the libraries, fixtures, and generated documents
+# they read. They are kept separate from the modular pipeline so that a change is checked without
+# a full Threagile and report run.
 on:
   push:
     paths:
       - 'models/central-security-repo/core-policies/**'
       - 'models/central-security-repo/libraries/**'
+      - 'models/modular-apps-repo/**'
+      - 'docs/**'
       - '.github/workflows/custom-risk-engine-tests.yml'
+      - '.github/workflows/threagile-modular.yml'
   pull_request:
     paths:
       - 'models/central-security-repo/core-policies/**'
       - 'models/central-security-repo/libraries/**'
+      - 'models/modular-apps-repo/**'
+      - 'docs/**'
       - '.github/workflows/custom-risk-engine-tests.yml'
+      - '.github/workflows/threagile-modular.yml'
   workflow_dispatch:
 
 permissions:
@@ -25,6 +31,23 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      # Several tests compare this repository with the fork (the rule reference, the focus area
+      # of each script rule, the forwarding technologies), and they are skipped without it. The
+      # commit is the one the modular pipeline builds, so a pin whose rules differ from the rule
+      # reference or the focus area map fails here.
+      - name: Checkout the pinned Threagile fork
+        run: |
+          ref=$(sed -n 's/^ *THREAGILE_FORK_REF: *\([0-9a-f]\{40\}\).*/\1/p' .github/workflows/threagile-modular.yml)
+          test -n "$ref"
+          fork="$RUNNER_TEMP/threagile"
+          git init -q "$fork"
+          git -C "$fork" fetch -q --depth 1 https://github.com/jessestarkey/threagile.git "$ref"
+          git -C "$fork" checkout -q FETCH_HEAD
+          # The tests skip when these paths are missing, so a moved path fails here.
+          test -d "$fork/pkg/risks/scripts"
+          test -f "$fork/pkg/types/technologies.yaml"
+          echo "THREAGILE_FORK=$fork" >> "$GITHUB_ENV"
 
       - name: Setup Python
         uses: actions/setup-python@v5

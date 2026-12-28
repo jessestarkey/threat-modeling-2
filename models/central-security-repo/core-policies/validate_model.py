@@ -206,6 +206,38 @@ def checklist_warnings(model: dict, items: list = None) -> list:
     return warnings
 
 
+def inert_tag_warnings(model: dict, groups: list = None) -> list:
+    """Tags that raise a finding only on a technical asset, placed where no rule reads them.
+
+    The custom engine reads a tag from an in-scope technical asset and nowhere else. A tag on a
+    data asset, link, boundary, or runtime is reported when one of the findings it raises has no
+    tag of its own on an in-scope asset, since the finding the author expects is then never
+    raised."""
+    if groups is None:
+        import inject_risks
+        groups = inject_risks.finding_tag_groups()
+    assets = (model.get("technical_assets") or {}).values()
+    on_assets = {tag for a in assets if not a.get("out_of_scope") for tag in a.get("tags") or []}
+    placed = {}
+    for section, kind in (("data_assets", "data asset"), ("trust_boundaries", "trust boundary"),
+                          ("shared_runtimes", "shared runtime")):
+        for title, node in (model.get(section) or {}).items():
+            for tag in node.get("tags") or []:
+                placed.setdefault(tag, f"{kind} '{title}'")
+    for asset in assets:
+        for title, link in (asset.get("communication_links") or {}).items():
+            for tag in link.get("tags") or []:
+                placed.setdefault(tag, f"link '{title}'")
+    warnings = []
+    for tag, where in sorted(placed.items()):
+        raising = [group for group in groups if tag in group]
+        if any(not group & on_assets for group in raising):
+            warnings.append(f"the tag {tag} sits on {where}, but it raises a finding only on an in-scope "
+                            f"technical asset, and none carries it. Place it on the asset that the "
+                            f"finding concerns as well")
+    return warnings
+
+
 def control_ids(title: str) -> list:
     """The control IDs a requirement section's title is keyed on, as generate_report.py reads them:
     'CP-9 / AC-5: Backups' gives ['CP-9', 'AC-5']."""
@@ -443,7 +475,8 @@ def validate_app(app_dir: str) -> tuple:
 
     areas, elements = design_library()
     errors.extend(retired_field_errors(technical_assets))
-    return errors, security_design_warnings(model, areas, elements) + checklist_warnings(model)
+    return errors, (security_design_warnings(model, areas, elements) + checklist_warnings(model)
+                    + inert_tag_warnings(model))
 
 
 def main():

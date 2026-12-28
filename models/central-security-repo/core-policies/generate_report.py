@@ -185,6 +185,9 @@ THREAGILE_FORK_SCRIPT_DOMAIN_MAP = {
     "ai-telemetry-prompt-log-leakage": "Artificial Intelligence",
     "ai-unsafe-nl-data-gateway": "Artificial Intelligence",
     "ai-vector-store-exposure": "Artificial Intelligence",
+    "ai-third-party-tool-server-trust": "Artificial Intelligence",
+    "ai-shared-accelerator-isolation": "Artificial Intelligence",
+    "ai-coding-agent-delivery-write-access": "Artificial Intelligence",
     # Data (incl. secrets/crypto/data lifecycle, matching THREAGILE_BUILTIN_DOMAIN_MAP's own grouping)
     "cui-telemetry-spillage": "Data",
     "hardcoded-credentials-secrets-sprawl": "Data",

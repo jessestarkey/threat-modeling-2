@@ -280,6 +280,14 @@ class TagBehaviour(unittest.TestCase):
         self.assertNotIn(" not in tags", ENGINE_SOURCE.replace("'ai:indirect-prompt-input' not in tags", ""))
         self.assertFalse([key for key, trigger in LIBRARY_TRIGGERS if set(trigger) - {"title", "tags"}])
 
+    def test_the_tags_the_code_reads_are_declared(self):
+        # validate_model.py warns about a finding tag that sits where the engine does not read it,
+        # and it takes the tags from CODE_READ_TAGS and the library triggers.
+        start = ENGINE_SOURCE.index("CODE_READ_TAGS = frozenset(")
+        code = ENGINE_SOURCE[:start] + ENGINE_SOURCE[ENGINE_SOURCE.index("})", start):]
+        named = {tag for tag in re.findall(r"""['"]([a-z]+:[a-z0-9-]+)['"]""", code) if tag in DOCUMENTED_TAGS}
+        self.assertEqual(named, set(inject_risks.CODE_READ_TAGS))
+
     def test_out_of_scope_asset_gets_nothing(self):
         self.assertEqual(run_engine(probe_asset(ENGINE_TAGS, out_of_scope=True)), {})
 
