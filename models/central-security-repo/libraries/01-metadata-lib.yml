@@ -174,13 +174,13 @@ categories:
             tags: [feature:oauth-oidc-provider]
           - option: "OAuth authorization server"
             ask: "Does the application issue OAuth 2.0 tokens itself?"
-            tags: [feature:oauth-oidc-provider]
+            tags: [feature:oauth-oidc-provider, feature:oauth-token-issuer]
           - option: "OIDC client"
             ask: "Does the application sign users in through OpenID Connect with an identity provider, such as Entra ID or Keycloak?"
             tags: [feature:oauth-oidc-provider]
           - option: "OpenID provider"
             ask: "Does the application act as an OpenID Connect identity provider for other applications?"
-            tags: [feature:oauth-oidc-provider]
+            tags: [feature:oauth-oidc-provider, feature:oauth-token-issuer]
           - option: "SAML service provider"
             ask: "Does the application accept SAML sign-in assertions from an outside identity provider, such as CAC/PIV federation through ADFS, Okta, or Shibboleth?"
             tags: [feature:saml-sp]
@@ -193,8 +193,9 @@ categories:
           (OAuth resource server), V10.4 (OAuth authorization server), V10.5 (OIDC client),
           V10.6 (OpenID provider), and V10.7 (Consent management). V9 and V10.1 apply whenever
           any OAuth or OIDC role is selected. Place feature:oauth-oidc-provider on each asset
-          that issues or validates the tokens, and feature:saml-sp on each asset in the SAML
-          exchange.
+          that issues or validates the tokens, feature:oauth-token-issuer on each asset that
+          issues them (an authorization server or an OpenID provider), and feature:saml-sp on
+          each asset in the SAML exchange.
 
       - feature: "Administrative and support access"
         select: multiple
