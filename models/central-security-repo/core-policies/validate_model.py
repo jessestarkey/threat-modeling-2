@@ -118,8 +118,9 @@ def checklist_warnings(model: dict, items: list = None) -> list:
     A selected option must show in the model: each tag it implies must be on something, and each
     of its asset_fields must hold on some asset. Conversely, a tag or field value that an option
     implies must not appear in the model while every option that implies it is unselected. Only
-    in-scope assets, with their data and links, count in that second direction, since an outside
-    party's asset says nothing about what this application has."""
+    the application's own parts count in that second direction (in-scope assets, with their data,
+    links, boundaries, and runtimes), since an outside party's asset says nothing about what this
+    application has."""
     items = checklist_library() if items is None else items
     # An unquoted Yes or No is a YAML boolean, so it is read back as the option it names.
     as_text = lambda value: {True: "Yes", False: "No"}.get(value, value) if isinstance(value, bool) else value or ""
@@ -129,23 +130,34 @@ def checklist_warnings(model: dict, items: list = None) -> list:
     assets = model.get("technical_assets") or {}
     in_scope = [a for a in assets.values() if not a.get("out_of_scope")]
     # A selected option is shown by a tag anywhere in the model. A tag that asks for a selection
-    # must belong to the application itself: an in-scope asset, the data one processes or stores,
-    # a link that starts or ends on one, or a boundary or runtime the model uses.
-    in_scope_ids = {a.get("id") for a in in_scope}
-    own_data = {d for a in in_scope
-                for d in (a.get("data_assets_processed") or []) + (a.get("data_assets_stored") or [])}
+    # must belong to the application itself: an in-scope asset, a link that starts or ends on
+    # one, the data such an asset or link handles, or a boundary or runtime that holds one.
+    in_scope_ids = {a["id"] for a in in_scope if a.get("id")}
+    own_links = [link for a in assets.values() for link in (a.get("communication_links") or {}).values()
+                 if not a.get("out_of_scope") or link.get("target") in in_scope_ids]
+    own_data = {d for node in in_scope + own_links
+                for key in ("data_assets_processed", "data_assets_stored", "data_assets_sent", "data_assets_received")
+                for d in node.get(key) or []}
+    boundaries = {b.get("id"): b for b in (model.get("trust_boundaries") or {}).values()}
+    def holds_in_scope(boundary, path=()):
+        if in_scope_ids & set(boundary.get("technical_assets_inside") or []):
+            return True
+        nested = [n for n in boundary.get("trust_boundaries_nested") or [] if n in boundaries and n not in path]
+        return any(holds_in_scope(boundaries[n], path + (n,)) for n in nested)
+    is_own = {"technical_assets": lambda node: not node.get("out_of_scope"),
+              "data_assets": lambda node: bool(node.get("id")) and node["id"] in own_data,
+              "trust_boundaries": holds_in_scope,
+              "shared_runtimes": lambda node: bool(in_scope_ids & set(node.get("technical_assets_running") or []))}
     used_tags, own_tags = set(), set()
-    for section in ("technical_assets", "data_assets", "trust_boundaries", "shared_runtimes"):
+    for section, own in is_own.items():
         for node in (model.get(section) or {}).values():
-            own = {"technical_assets": not node.get("out_of_scope"),
-                   "data_assets": node.get("id") in own_data}.get(section, True)
             used_tags.update(node.get("tags") or [])
-            if own:
+            if own(node):
                 own_tags.update(node.get("tags") or [])
             for link in (node.get("communication_links") or {}).values():
                 used_tags.update(link.get("tags") or [])
-                if own or link.get("target") in in_scope_ids:
-                    own_tags.update(link.get("tags") or [])
+    for link in own_links:
+        own_tags.update(link.get("tags") or [])
 
     where = "01-metadata.yml: checklist item"
     warnings = []

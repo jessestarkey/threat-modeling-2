@@ -152,12 +152,56 @@ class ChecklistWarnings(unittest.TestCase):
         self.assertEqual(1, len(found))
         self.assertIn("the model carries the tag feature:file-upload-processing", found[0])
 
+    def test_a_link_with_no_target_is_not_the_applications(self):
+        assets = {"Partner": {"id": "partner", "out_of_scope": True,
+                              "communication_links": {"x": {"tags": ["feature:file-upload-processing"]}}},
+                  "App": {"machine": "virtual"}}
+        self.assertEqual([], self.warnings({"Content handling": "None", "Compute": "Virtual machines"},
+                                           assets))
+
     def test_a_technology_counts_from_either_field(self):
         self.assertTrue(validate_model.asset_matches({"technology": "vault", "technologies": ["hsm"]},
                                                      "technology", "vault"))
         self.assertTrue(validate_model.asset_matches({"technology": "vault", "technologies": ["hsm"]},
                                                      "technology", "hsm"))
         self.assertFalse(validate_model.asset_matches({"technology": "vault"}, "technology", "hsm"))
+
+    def test_data_counts_when_an_in_scope_asset_or_its_link_handles_it(self):
+        answers = {"Content handling": "None", "Compute": "Virtual machines"}
+        tagged = {"Upload": {"id": "upload", "tags": ["feature:file-upload-processing"]}}
+        app, partner = {"id": "app", "machine": "virtual"}, {"id": "partner", "out_of_scope": True}
+        sends = {"x": {"target": "partner", "data_assets_sent": ["upload"]}}
+        for name, assets, expected in (
+                ("an outside party's data", {"App": app, "Partner": dict(partner, data_assets_stored=["upload"])}, 0),
+                ("data an in-scope asset stores", {"App": dict(app, data_assets_stored=["upload"])}, 1),
+                ("data an in-scope asset's link sends", {"App": dict(app, communication_links=sends), "Partner": partner}, 1)):
+            with self.subTest(name):
+                found = validate_model.checklist_warnings(
+                    {"questions": {f"Feature: {k}": v for k, v in answers.items()},
+                     "technical_assets": assets, "data_assets": tagged}, self.ITEMS)
+                self.assertEqual(expected, len(found), found)
+
+    def test_a_boundary_or_runtime_counts_when_it_holds_an_in_scope_asset(self):
+        answers = {"Content handling": "None", "Compute": "Virtual machines"}
+        assets = {"App": {"id": "app", "machine": "virtual"}, "Partner": {"id": "partner", "out_of_scope": True}}
+        tag = ["feature:file-upload-processing"]
+        for name, extra, expected in (
+                ("an outside party's boundary",
+                 {"trust_boundaries": {"B": {"id": "b", "tags": tag, "technical_assets_inside": ["partner"]}}}, 0),
+                ("a boundary around an in-scope asset",
+                 {"trust_boundaries": {"B": {"id": "b", "tags": tag, "technical_assets_inside": ["app"]}}}, 1),
+                ("a boundary that nests one around an in-scope asset",
+                 {"trust_boundaries": {"Outer": {"id": "outer", "tags": tag, "trust_boundaries_nested": ["inner"]},
+                                       "Inner": {"id": "inner", "technical_assets_inside": ["app"]}}}, 1),
+                ("an outside party's runtime",
+                 {"shared_runtimes": {"R": {"id": "r", "tags": tag, "technical_assets_running": ["partner"]}}}, 0),
+                ("a runtime that runs an in-scope asset",
+                 {"shared_runtimes": {"R": {"id": "r", "tags": tag, "technical_assets_running": ["app", "partner"]}}}, 1)):
+            with self.subTest(name):
+                found = validate_model.checklist_warnings(
+                    dict({"questions": {f"Feature: {k}": v for k, v in answers.items()},
+                          "technical_assets": assets}, **extra), self.ITEMS)
+                self.assertEqual(expected, len(found), found)
 
     def test_an_unanswered_item_is_reported_once(self):
         found = self.warnings({"Compute": "Virtual machines"},

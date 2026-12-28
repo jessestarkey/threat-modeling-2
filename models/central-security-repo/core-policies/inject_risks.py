@@ -244,9 +244,11 @@ def _raa_raw_attractiveness(asset_data: dict, data_assets_by_id: dict) -> float:
                 qf = QTY_FACTOR.get(str(da.get("quantity", "")).strip(), 1)
                 score += CONF_TRANSFERRED[dc] * qf + CRIT_TRANSFERRED[di] * qf + CRIT_TRANSFERRED[da_a]
 
-    technology = str(asset_data.get("technology", "")).strip()
-    if technology in RAA_TECHNOLOGY_MULTIPLIER:
-        score *= RAA_TECHNOLOGY_MULTIPLIER[technology]
+    # The table is in the fork's order of precedence, and the first technology it names wins.
+    technologies = asset_technologies(asset_data)
+    multiplier = next((m for name, m in RAA_TECHNOLOGY_MULTIPLIER.items() if name in technologies), None)
+    if multiplier is not None:
+        score *= multiplier
     elif asset_data.get("type") == "datastore":
         score *= 2
 
@@ -271,7 +273,7 @@ def compute_raa_by_id(model: dict) -> dict:
     """{technical_asset_id: RAA percent}, as Threagile computes it: raw attractiveness, normalized
     once, then a pivoting pass that adds up to a third of the gap to the most attractive asset
     each one can reach, then normalized again."""
-    tech_assets = model.get("technical_assets", {})
+    tech_assets = model.get("technical_assets") or {}
     data_assets_by_id = {da["id"]: da for da in (model.get("data_assets") or {}).values() if da.get("id")}
     id_to_asset = {a["id"]: a for a in tech_assets.values() if a.get("id")}
 
@@ -469,7 +471,7 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
         raa_by_id = compute_raa_by_id(model)
         exposed_ids = derive_internet_reachable(model)
 
-    tech_assets = model.get('technical_assets', {})
+    tech_assets = model.get('technical_assets') or {}
 
     # Graph indexes for the few branches that read links or trust boundaries: each asset's
     # technology, its directly containing trust boundary, and incoming links by target id.

@@ -697,6 +697,19 @@ class OpenPathWalk(unittest.TestCase):
                         communication_links={"a": self.business("a"), "b": self.business("edge")})))
         self.assertEqual(reachable, {"a", "b"})
 
+    def test_the_local_raa_reads_a_technology_from_either_field(self):
+        asset = {"id": "a", "confidentiality": "restricted", "integrity": "critical", "availability": "critical"}
+        plain = inject_risks._raa_raw_attractiveness(asset, {})
+        for fields, factor in (({"technology": "vault"}, 2), ({"technologies": ["vault"]}, 2),
+                               ({"technology": "web-application", "technologies": ["vault"]}, 2),
+                               # The fork tests a conduit first, so it wins over a later row.
+                               ({"technology": "vault", "technologies": ["reverse-proxy"]}, 1 / 5.5)):
+            with self.subTest(fields):
+                self.assertAlmostEqual(plain * factor, inject_risks._raa_raw_attractiveness(dict(asset, **fields), {}))
+
+    def test_a_model_with_an_empty_asset_section_has_no_raa(self):
+        self.assertEqual({}, inject_risks.compute_raa_by_id({"technical_assets": None}))
+
     def test_the_fork_output_overrides_the_local_walk_and_the_local_raa(self):
         title = "Agent Memory and Context Poisoning"
         # The local walk finds no exposure and the pinned local RAA steps down: unlikely.
