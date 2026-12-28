@@ -591,7 +591,7 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
         # Every custom category asks about a control that this organization owns, which does not
         # apply to an out-of-scope asset that it neither owns nor controls.
         if asset_data.get('out_of_scope'): continue
-        tags = asset_data.get('tags', [])
+        tags = asset_data.get('tags') or []
         asset_techs = technologies_by_id.get(asset_data.get('id'), set())
         asset_id = asset_data.get('id')
         asset_is_internet_reachable = asset_id in exposed_ids and not asset_data.get('internet')

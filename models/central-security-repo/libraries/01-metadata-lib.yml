@@ -584,7 +584,9 @@ categories:
         options:
           - option: "File uploads"
             ask: "Can users upload files to the application, such as documents, images, or attachments, which can carry malware?"
-            tags: [feature:file-upload-processing, risk:malware-vector]
+            tags: [feature:file-upload-processing]
+            fields:
+              - "risk:malware-vector on the data asset that holds the uploaded content"
           - option: "Bulk import or export"
             ask: "Can users bulk-import or bulk-export data, such as a CSV or Excel upload, a full dataset download, or a generated report?"
             tags: [feature:import-export]
@@ -602,6 +604,8 @@ categories:
         scoping: >
           If no option other than None is selected, mark ASVS V5 not applicable. File uploads
           also implies risk:malware-vector on the data asset that holds the uploaded content.
+          That tag is not the option's alone, since packages and email attachments carry
+          malware too, so a model may hold it without selecting File uploads.
 
       - feature: "Platform features"
         select: multiple

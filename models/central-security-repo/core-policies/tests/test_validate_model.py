@@ -135,6 +135,30 @@ class ChecklistWarnings(unittest.TestCase):
         self.assertEqual([], self.warnings({"Content handling": "None", "Compute": "Virtual machines"},
                                            assets))
 
+    def test_an_out_of_scope_assets_tags_do_not_require_a_selection(self):
+        assets = {"Partner": {"id": "partner", "out_of_scope": True, "tags": ["feature:file-upload-processing"],
+                              "communication_links": {"x": {"target": "partner",
+                                                            "tags": ["feature:file-upload-processing"]}}},
+                  "App": {"id": "app", "machine": "virtual"}}
+        self.assertEqual([], self.warnings({"Content handling": "None", "Compute": "Virtual machines"},
+                                           assets))
+
+    def test_a_link_into_the_application_requires_a_selection(self):
+        assets = {"Partner": {"id": "partner", "out_of_scope": True,
+                              "communication_links": {"x": {"target": "app",
+                                                            "tags": ["feature:file-upload-processing"]}}},
+                  "App": {"id": "app", "machine": "virtual"}}
+        found = self.warnings({"Content handling": "None", "Compute": "Virtual machines"}, assets)
+        self.assertEqual(1, len(found))
+        self.assertIn("the model carries the tag feature:file-upload-processing", found[0])
+
+    def test_a_technology_counts_from_either_field(self):
+        self.assertTrue(validate_model.asset_matches({"technology": "vault", "technologies": ["hsm"]},
+                                                     "technology", "vault"))
+        self.assertTrue(validate_model.asset_matches({"technology": "vault", "technologies": ["hsm"]},
+                                                     "technology", "hsm"))
+        self.assertFalse(validate_model.asset_matches({"technology": "vault"}, "technology", "hsm"))
+
     def test_an_unanswered_item_is_reported_once(self):
         found = self.warnings({"Compute": "Virtual machines"},
                               {"App": {"machine": "virtual", "tags": ["feature:file-upload-processing"]}})
