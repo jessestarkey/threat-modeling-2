@@ -20,6 +20,7 @@ Usage:
 
 import argparse
 import base64
+from html import escape as html_escape
 import json
 import os
 import re
@@ -1277,7 +1278,7 @@ def render_html(context: dict, output_dir: str) -> str:
         with open(os.path.join(output_dir, context["logo"]), "rb") as f:
             encoded = base64.b64encode(f.read()).decode("ascii")
         page["logo_html"] = (f'<img src="data:image/svg+xml;base64,{encoded}" '
-                             f'alt="{context["application_name"]} logo">')
+                             f'alt="{html_escape(context["application_name"], quote=True)} logo">')
     html = env.get_template("report.html.jinja").render(**page)
     styles = "".join(
         f'<style{media}>\n{(TEMPLATES_DIR / name).read_text(encoding="utf-8")}\n</style>\n'
