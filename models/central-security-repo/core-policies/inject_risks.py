@@ -371,6 +371,7 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
     else:
         # The unit tests run without the fork. RAA has no copy here, so every asset then takes
         # the lowest RAA, while the exposure walk and the raised ratings come from this module.
+        print("No analyze-raa output was given, so every asset takes the lowest RAA")
         ranks_by_id = raised_cia_ranks(model)
         raa_by_id = {}
         exposed_ids = derive_internet_reachable(model)

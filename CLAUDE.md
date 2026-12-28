@@ -8,8 +8,9 @@ These notes cover what a change must respect and how to check it. The methodolog
 This framework has five rules that the code does not state in one place.
 
 - The Threagile fork (`jessestarkey/threagile`, expected as a sibling checkout named `threagile`)
-  reads no tags. A rule that reads a tag belongs in `09-custom-risks-lib.yml` and
-  `inject_risks.py`, while a rule that reads only native model fields can be a fork script rule.
+  reads none of this framework's tags. A rule that reads a tag belongs in `09-custom-risks-lib.yml`
+  and `inject_risks.py`, while a rule that reads only native model fields can be a fork script
+  rule.
 - No tag stops a finding. A control that is in place is recorded in `08-risk-tracking.yml` as
   mitigated, and the validator rejects any tag that `03-tags-lib.yml` does not document.
 - The applications under `models/modular-apps-repo/` are test fixtures. Rule design follows the

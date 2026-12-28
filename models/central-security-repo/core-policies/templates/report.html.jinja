@@ -288,6 +288,17 @@
   or unnecessary assets and incomplete boundary or link content. These findings do not indicate an
   architecture risk. Instead, they flag problems in how the model was authored, so the fix is to
   correct the model rather than to add mitigating controls.</p>
+  {% if orphaned_tracking %}
+  <h2>Risk Tracking Entries That Match No Finding</h2>
+  <p>Each entry below records a decision for a finding that this run did not raise, so the decision
+  applies to nothing. The usual cause is a mistyped key or a renamed asset, in which case the finding
+  it was meant for is open again. Correct the key, or remove the entry if the finding is gone.</p>
+  <ul>
+    {% for key in orphaned_tracking %}
+    <li><code>{{ key }}</code></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
   {% if model_failure_categories %}
   {% for cat in model_failure_categories %}
   <h2>{{ cat.title }}</h2>

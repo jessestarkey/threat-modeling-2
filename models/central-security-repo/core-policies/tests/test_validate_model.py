@@ -117,7 +117,7 @@ class ChecklistWarnings(unittest.TestCase):
         found = self.warnings({"Content handling": "File uploads", "Compute": "Containers"},
                               {"App": {"machine": "virtual"}})
         self.assertEqual(3, len(found))
-        self.assertIn("nothing in the model carries the tag feature:file-upload-processing", found[0])
+        self.assertIn("nothing of the application's own carries the tag feature:file-upload-processing", found[0])
         self.assertIn("no asset has machine: container", found[1])
         self.assertIn("'Virtual machines' under 'Compute'", found[2])
 
@@ -142,6 +142,16 @@ class ChecklistWarnings(unittest.TestCase):
                   "App": {"id": "app", "machine": "virtual"}}
         self.assertEqual([], self.warnings({"Content handling": "None", "Compute": "Virtual machines"},
                                            assets))
+
+    def test_an_out_of_scope_assets_tag_does_not_show_a_selection(self):
+        assets = {"Partner": {"id": "partner", "out_of_scope": True, "tags": ["feature:file-upload-processing"]},
+                  "App": {"id": "app", "machine": "virtual"}}
+        answers = {"Content handling": "File uploads", "Compute": "Virtual machines"}
+        found = self.warnings(answers, assets)
+        self.assertEqual(1, len(found), found)
+        self.assertIn("nothing of the application's own carries the tag feature:file-upload-processing", found[0])
+        assets["App"]["tags"] = ["feature:file-upload-processing"]
+        self.assertEqual([], self.warnings(answers, assets))
 
     def test_a_link_into_the_application_requires_a_selection(self):
         assets = {"Partner": {"id": "partner", "out_of_scope": True,
@@ -257,7 +267,11 @@ class ChecklistWarnings(unittest.TestCase):
                  {"technical_assets": {"App": dict(asset, communication_links={"Call": {"target": ["app"]}})}},
                  "'target' is not"),
                 ("a boundary with nothing under it", {"trust_boundaries": {"Net": None}}, "'Net' has no fields"),
-                ("a design row that is a string", {"security_design": {"Identity": ["row"]}}, "must be a list of rows")):
+                ("a design row that is a string", {"security_design": {"Identity": ["row"]}}, "must be a list of rows"),
+                ("a design row whose requirements is a string",
+                 {"security_design": {"Identity": [{"requirements": "AC-2"}]}}, "'requirements' is not a list"),
+                ("questions written as a list", {"questions": ["Feature: Compute"]}, "'questions' must map"),
+                ("requirements written as a list", {"security_requirements": ["AC-2"]}, "'security_requirements' must map")):
             with self.subTest(name):
                 found = validate_model.shape_errors(model)
                 self.assertEqual(1, len(found), found)

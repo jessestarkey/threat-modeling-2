@@ -69,14 +69,15 @@
 #   the tags and fields its selections imply.
 #
 #   validate_model.py checks the answers against the model. A selected option
-#   must show in the model: each of its tags must be on something, and each
-#   entry in its `asset_fields` (a field and the value some asset must hold,
-#   such as {machine: container} or {technology: vault}) must match an asset.
-#   Conversely, a tag or field value that an option implies must not appear
-#   on the application's own parts while every option that implies it is
-#   unselected. A field value counts there when an in-scope asset holds it.
-#   A tag counts when it sits on an in-scope asset, on a link that starts or
-#   ends on one, on data such an asset or link handles, or on a boundary or
+#   must show in the model: each of its tags must be on one of the
+#   application's own parts, and each entry in its `asset_fields` (a field
+#   and the value some asset must hold, such as {machine: container} or
+#   {technology: vault}) must match an asset. Conversely, a tag or field
+#   value that an option implies must not appear on the application's own
+#   parts while every option that implies it is unselected. A field value
+#   counts there when an in-scope asset holds it. In both directions, a tag
+#   counts when it sits on an in-scope asset, on a link that starts or ends
+#   on one, on data such an asset or link handles, or on a boundary or
 #   runtime that holds one.
 #   `fields` is the same guidance in prose for the report, and it also covers
 #   what the validator cannot check, such as a link that must exist.

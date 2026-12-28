@@ -921,7 +921,8 @@ def orphaned_tracking_keys(model: dict, risks_json: list) -> list:
 
 def build_context(model: dict, output_dir: str) -> dict:
     risks_json = load_risks_json(output_dir)
-    for key in orphaned_tracking_keys(model, risks_json):
+    orphaned_tracking = orphaned_tracking_keys(model, risks_json)
+    for key in orphaned_tracking:
         print(f"WARNING: risk_tracking entry '{key}' matches no finding, so its decision applies to "
               f"nothing. Correct the key, or remove the entry if the finding is gone.")
     xlsx_by_id = load_risks_xlsx(output_dir)
@@ -1082,6 +1083,7 @@ def build_context(model: dict, output_dir: str) -> dict:
         "accepted_categories": accepted_categories,
         "closed_categories": closed_categories,
         "model_failure_categories": model_failure_categories,
+        "orphaned_tracking": orphaned_tracking,
         "all_domain_groups": all_domain_groups,
         "remaining_domain_groups": remaining_domain_groups,
         "remaining_weakness_domain_groups": group_by_domain(remaining_weakness_categories),

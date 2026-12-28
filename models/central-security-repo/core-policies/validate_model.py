@@ -115,12 +115,12 @@ def asset_matches(asset: dict, field: str, value) -> bool:
 def checklist_warnings(model: dict, items: list = None) -> list:
     """Compares the feature checklist's answers with the model, in both directions.
 
-    A selected option must show in the model: each tag it implies must be on something, and each
-    of its asset_fields must hold on some asset. Conversely, a tag or field value that an option
-    implies must not appear in the model while every option that implies it is unselected. Only
-    the application's own parts count in that second direction (in-scope assets, with their data,
-    links, boundaries, and runtimes), since an outside party's asset says nothing about what this
-    application has."""
+    A selected option must show in the model: each tag it implies must be on one of the
+    application's own parts, and each of its asset_fields must hold on some asset. Conversely, a tag or field value that an option
+    implies must not appear in the model while every option that implies it is unselected. A tag
+    counts in both directions only on the application's own parts (in-scope assets, with their
+    data, links, boundaries, and runtimes), since an outside party's asset says nothing about
+    what this application has."""
     items = checklist_library() if items is None else items
     # An unquoted Yes or No is a YAML boolean, so it is read back as the option it names.
     as_text = lambda value: {True: "Yes", False: "No"}.get(value, value) if isinstance(value, bool) else value or ""
@@ -129,9 +129,9 @@ def checklist_warnings(model: dict, items: list = None) -> list:
                if str(key).startswith(FEATURE_PREFIX)}
     assets = model.get("technical_assets") or {}
     in_scope = [a for a in assets.values() if not a.get("out_of_scope")]
-    # A selected option is shown by a tag anywhere in the model. A tag that asks for a selection
-    # must belong to the application itself: an in-scope asset, a link that starts or ends on
-    # one, the data such an asset or link handles, or a boundary or runtime that holds one.
+    # A tag counts when it belongs to the application itself: an in-scope asset, a link that
+    # starts or ends on one, the data such an asset or link handles, or a boundary or runtime
+    # that holds one.
     in_scope_ids = {a["id"] for a in in_scope if a.get("id")}
     own_links = [link for a in assets.values() for link in (a.get("communication_links") or {}).values()
                  if not a.get("out_of_scope") or link.get("target") in in_scope_ids]
@@ -148,16 +148,11 @@ def checklist_warnings(model: dict, items: list = None) -> list:
               "data_assets": lambda node: bool(node.get("id")) and node["id"] in own_data,
               "trust_boundaries": holds_in_scope,
               "shared_runtimes": lambda node: bool(in_scope_ids & set(node.get("technical_assets_running") or []))}
-    used_tags, own_tags = set(), set()
+    own_tags = {tag for link in own_links for tag in link.get("tags") or []}
     for section, own in is_own.items():
         for node in (model.get(section) or {}).values():
-            used_tags.update(node.get("tags") or [])
             if own(node):
                 own_tags.update(node.get("tags") or [])
-            for link in (node.get("communication_links") or {}).values():
-                used_tags.update(link.get("tags") or [])
-    for link in own_links:
-        own_tags.update(link.get("tags") or [])
 
     where = "01-metadata.yml: checklist item"
     warnings = []
@@ -182,9 +177,9 @@ def checklist_warnings(model: dict, items: list = None) -> list:
                 selected_tags.update(option["tags"])
                 selected_fields.update(fields)
                 for tag in option["tags"]:
-                    if tag not in used_tags:
+                    if tag not in own_tags:
                         warnings.append(f"{where} '{feature}' selects '{option['option']}', but nothing "
-                                        f"in the model carries the tag {tag}")
+                                        f"of the application's own carries the tag {tag}")
                 for field, value in fields:
                     if not any(asset_matches(a, field, value) for a in assets.values()):
                         warnings.append(f"{where} '{feature}' selects '{option['option']}', but no "
@@ -307,6 +302,8 @@ def retired_field_errors(technical_assets: dict) -> list:
 
 NODE_SECTIONS = {"technical_assets": "05-tech-assets.yml", "data_assets": "04-data-assets.yml",
                  "trust_boundaries": "06-boundaries.yml", "shared_runtimes": "07-shared-runtimes.yml"}
+MAPPING_SECTIONS = {"questions": "01-metadata.yml", "abuse_cases": "02-abuse-and-reqs.yml",
+                    "security_requirements": "02-abuse-and-reqs.yml", "risk_tracking": "08-risk-tracking.yml"}
 LIST_FIELDS = ("tags", "technologies", "data_assets_processed", "data_assets_stored", "data_assets_sent",
                "data_assets_received", "technical_assets_inside", "trust_boundaries_nested",
                "technical_assets_running")
@@ -355,12 +352,18 @@ def shape_errors(model: dict) -> list:
                 check_lists(f"{where}, link '{link_title}'", link)
                 if link.get("target") is not None and not isinstance(link["target"], str):
                     errors.append(f"{where} has a link '{link_title}' whose 'target' is not a single id")
+    for section, fname in MAPPING_SECTIONS.items():
+        if model.get(section) is not None and not isinstance(model[section], dict):
+            errors.append(f"{fname}: '{section}' must map each entry's title to its content")
     design = model.get("security_design")
     if isinstance(design, dict):
         for area, rows in design.items():
             if rows is not None and not (isinstance(rows, list) and all(isinstance(r, dict) for r in rows)):
                 errors.append(f"02-abuse-and-reqs.yml: security_design.'{area}' must be a list of rows, each "
                               f"with its own fields")
+            elif any(not isinstance(row.get("requirements") or [], list) for row in rows or []):
+                errors.append(f"02-abuse-and-reqs.yml: security_design.'{area}' has a row whose "
+                              f"'requirements' is not a list of control IDs")
     return errors
 
 
@@ -398,6 +401,9 @@ def validate_app(app_dir: str) -> tuple:
             except yaml.YAMLError as e:
                 errors.append(f"{fname}: does not parse as YAML: {e}")
                 return errors, []
+        if not isinstance(data, dict):
+            errors.append(f"{fname}: must hold top-level keys, not a list or a single value")
+            return errors, []
         deep_merge(model, data)
 
     errors.extend(shape_errors(model))
