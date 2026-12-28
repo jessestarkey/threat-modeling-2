@@ -105,7 +105,11 @@ check.
 **False positives.** This rule fires on every in-scope request-serving API asset by design, so no
 tag suppresses it. Instead, dispose of a confirmed-compliant asset through risk_tracking, logging it
 as mitigated once every API endpoint is confirmed to enforce server-side role verification through a
-centralized authorization middleware.
+centralized authorization middleware. A service that a vendor runs, such as a managed identity
+provider or a hosted model endpoint, gives the program no API code to change. For such an asset,
+record the finding as false-positive, with a justification that names the provider's authorization
+as the inherited control, or as mitigated where the program's own access configuration, such as its
+role assignments, answers it.
 
 **ASVS.** V8 - Authorization
 
@@ -152,7 +156,10 @@ filtering.
 **False positives.** This rule fires on every in-scope request-serving API asset by design, so no
 tag suppresses it. Instead, dispose of a confirmed-compliant asset through risk_tracking, logging it
 as mitigated once every endpoint is confirmed to use explicit, per-endpoint request and response
-DTOs with a documented, server-enforced allow-list.
+DTOs with a documented, server-enforced allow-list. A service that a vendor runs, such as a managed
+identity provider or a hosted model endpoint, gives the program no API code to change. For such an
+asset, record the finding as false-positive, with a justification that names the provider's
+authorization as the inherited control.
 
 **ASVS.** V15 - Secure Coding and Architecture / V8 - Authorization
 
@@ -199,7 +206,11 @@ a single-tenant deployment where every authenticated user is authorized to acces
 **False positives.** This rule fires on every in-scope request-serving API asset by design, so no
 tag suppresses it. Instead, dispose of a confirmed-compliant asset through risk_tracking, logging it
 as mitigated once server-side verification of object ownership is confirmed on every endpoint that
-accepts a resource identifier.
+accepts a resource identifier. A service that a vendor runs, such as a managed identity provider or
+a hosted model endpoint, gives the program no API code to change. For such an asset, record the
+finding as false-positive, with a justification that names the provider's authorization as the
+inherited control, or as mitigated where the program's own access configuration, such as its role
+assignments, answers it.
 
 **ASVS.** V8 - Authorization
 
@@ -1517,7 +1528,9 @@ Architecture (the Device pillar)
 **Description.** This asset's Relative Attacker Attractiveness (RAA) is at or above 55%, or 40% for
 high-value types such as data stores and identity providers, yet it is not modeled as hardened
 against a recognized baseline. Default vendor configurations commonly leave unused services, default
-accounts, and weak protocols in place.
+accounts, and weak protocols in place. On a virtual machine, unhardened-os-missing-patch-management
+tracks the operating system baseline and its patching, so the evidence recorded there answers the
+operating system layer of this finding, and this finding stays open for the layers above it.
 
 **Impact.** If this risk remains unmitigated, every default weakness on the asset that attackers
 most want, such as default credentials and exposed management interfaces, stays available to them.
@@ -1930,7 +1943,10 @@ vulnerabilities.
 **False positives.** This rule fires on every in-scope virtual machine asset by design, so no tag
 suppresses it. Instead, dispose of a confirmed-compliant asset through risk_tracking, logging it as
 mitigated once the VM is confirmed to be provisioned from a STIG-compliant baseline image and
-enrolled in automated patching.
+enrolled in automated patching. Where missing-hardening fires on the same virtual machine, the two
+findings share the operating system layer. The evidence recorded here answers that layer of
+missing-hardening, which stays open for the layers above it, such as the database, the middleware,
+and the application.
 
 **Cheat sheet.** https://cheatsheetseries.owasp.org/cheatsheets/Vulnerable_Dependency_Management_Cheat_Sheet.html
 
