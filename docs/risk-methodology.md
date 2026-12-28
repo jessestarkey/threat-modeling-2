@@ -803,18 +803,21 @@ V6.2 (Password Security) remains in scope for that account.
 
 The drift checks enforce the calibrated ratings, classes, and dimensions (see
 [Drift checks](#drift-checks)), so a change to a baseline, step, or class fails a test until the
-appendix table and the matching test change with it. However, four texts describe the scoring
+appendix table and the matching test change with it. However, five texts describe the scoring
 in prose, and they must be kept to it by hand: (1) each built-in's `RiskAssessment` in the fork,
 (2) each built-in's `risk_assessment` in `10-threagile-builtin-risks-lib.yml` (which
 `test_calibration.py` checks for the approved starting rating), (3) each script rule's
-`risk_assessment` in the fork, and (4) the threat catalog's per-rule justifications and
-calibration notes.
+`risk_assessment` in the fork, (4) the threat catalog's per-rule justifications and calibration
+notes, and (5) the fork's own `docs/risk-methodology.md`. That last text is a short summary of
+this document for a reader of the fork, and a test in the fork holds its thresholds, impact step
+table, and severity matrix to the fork's code.
 
 Additionally, the Rule Reference (`docs/rule-reference.md`) holds the full text of every rule,
 generated from library 09, library 10, and the fork's Go and script rules by
 `build_rule_reference.py`. After a change to any rule's text, rerun the script.
-`test_rule_reference.py` fails until the document matches, although it runs only where the fork is
-checked out next to this repository, so CI skips it.
+`test_rule_reference.py` fails until the document matches. It needs the fork, which the unit-test
+workflow checks out at the commit in `THREAGILE_FORK_REF`, so the reference must match the pinned
+fork and not a newer one.
 
 Finally, the rules' MITRE ATLAS citations are checked against the latest ATLAS release by
 `check_atlas_citations.py`, which the `atlas-citation-check.yml` workflow runs monthly. The check
