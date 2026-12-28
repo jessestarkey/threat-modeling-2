@@ -579,7 +579,10 @@ builtin_risks:
       This asset's Relative Attacker Attractiveness (RAA) is at or above 55%, or 40% for high-value
       types such as data stores and identity providers, yet it is not modeled as hardened against a
       recognized baseline. Default vendor configurations commonly leave unused services, default
-      accounts, and weak protocols in place.
+      accounts, and weak protocols in place. On a virtual machine,
+      unhardened-os-missing-patch-management tracks the operating system baseline and its patching,
+      so the evidence recorded there answers the operating system layer of this finding, and this
+      finding stays open for the layers above it.
     impact: >
       If this risk remains unmitigated, every default weakness on the asset that attackers most
       want, such as default credentials and exposed management interfaces, stays available to them.

@@ -594,6 +594,12 @@ Several subjects could fall to more than one rule, so each has one owner:
   - `insufficient-audit-logging` ("Insufficient Security Event Logging (AU-2 / AU-6 Gap)") covers
     security event logging on app-tier assets, and it leaves a datastore to
     `data-store-audit-detection-gap`, which raises the same control there.
+  - The built-in `missing-hardening` asks for every layer of a high-RAA asset to be hardened
+    (NIST SP 800-53 CM-6 and CM-7), while `unhardened-os-missing-patch-management` asks every
+    virtual machine for a hardened operating system image and automated patching (SI-2 and CM-6).
+    Both can fire on one virtual machine, where they share the operating system layer. The
+    evidence recorded on the operating system rule answers that layer of `missing-hardening`,
+    which stays open for the layers above it.
   - The built-in `accidental-secret-leak` covers secrets in repositories and registries, and the
     built-in `unencrypted-asset` covers encryption at rest.
   - The built-in `untrusted-deserialization` reads `data_formats_accepted: serialization`, and
