@@ -112,7 +112,7 @@ def main() -> int:
     else:
         # The diagrams need Graphviz, so without it on this machine the report runs in a container.
         script = ("apt-get update -qq >/dev/null && apt-get install -y -qq --no-install-recommends "
-                  "graphviz fonts-liberation >/dev/null 2>&1 && pip install -q "
+                  "graphviz fonts-liberation fonts-freefont-ttf >/dev/null 2>&1 && pip install -q "
                   + " ".join(report_packages()) + " 2>/dev/null && cd /work && python "
                   "/models/central-security-repo/core-policies/" + " ".join(report)
                   + " --logo /models/" + logo.replace(os.sep, "/"))

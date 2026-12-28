@@ -690,12 +690,12 @@ security_requirements:
   # RESPONSE
   # ----------------------------------------------------------------------------
 
-  "IR-4: Containment Disposition": |
-    1 | Mission-essential, mission-critical, internet-facing, exception-bearing, and CDS-interface assets MUST have a documented containment disposition (auto-isolation permitted / human approval required / prohibited) agreed in advance by the asset owner and the response team. | 1
-
   "IR-4: Credential Inventory for Incident-Driven Rotation": |
     1 | A current inventory of every credential/secret an asset consumes or issues MUST exist, sufficient to identify every consumer and complete a full rotation without an extended outage. | 1
     2 | The rotation procedure MUST be exercised, not merely documented, within the current ATO period. | 3
+
+  "IR-4: Containment Disposition": |
+    1 | Mission-essential, mission-critical, internet-facing, exception-bearing, and CDS-interface assets MUST have a documented containment disposition (auto-isolation permitted / human approval required / prohibited) agreed in advance by the asset owner and the response team. | 1
 
   "IR-3: Regularly Tested Incident Response Plan": |
     1 | A plan that has only been reviewed on paper does not satisfy this requirement. | 1

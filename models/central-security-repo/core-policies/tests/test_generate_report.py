@@ -60,6 +60,19 @@ class AbuseCasePairing(unittest.TestCase):
             with self.subTest(block=block["name"]):
                 self.assertEqual([t for t, _ in unmapped], [])
 
+    def test_two_requirements_with_one_control_id_pair_with_the_right_abuse_case(self):
+        # The first requirement that carries the control ID takes the abuse case, so the order of
+        # the two IR-4 requirements in the library decides the pairing.
+        import yaml
+        library = Path(__file__).resolve().parents[2] / "libraries" / "02-abuse-and-reqs-lib.yml"
+        abuse = "IR-4: Incomplete Credential Rotation After a Breach"
+        block = next(b for b in yaml.safe_load(library.read_text(encoding="utf-8"))["categories"]
+                     if abuse in (b.get("abuse_cases") or {}))
+        titles = list(block["security_requirements"])
+        attached, _ = report.pair_abuse_cases([req(t) for t in titles], list(block["abuse_cases"].items()))
+        paired = next(titles[i] for i, cases in attached.items() if abuse in [t for t, _ in cases])
+        self.assertEqual(paired, "IR-4: Credential Inventory for Incident-Driven Rotation")
+
 
 class Scoping(unittest.TestCase):
     def test_not_applicable_sections_carry_their_reason(self):
@@ -240,6 +253,13 @@ class LinkLabels(unittest.TestCase):
                          "App Gateway → Log Forwarding")
         self.assertEqual(report.link_label("fw>log-forwarding", "Log Forwarding", "fw", titles), "Log Forwarding")
         self.assertEqual(report.link_label("", "", "law", titles), "")
+    def test_two_links_between_one_pair_of_assets_keep_their_own_labels(self):
+        dot = ('1 -> 2 [ xlabel="jdbc-encrypted" color="#000000" ];\n'
+               '1 -> 2 [ xlabel="ssh" color="#000000" ];\n'
+               '2 -> 3 [ xlabel="https" ];\n')
+        self.assertEqual(report.dfd.parse_dot_edge_xlabels(dot),
+                         {("1", "2", 0): "jdbc-encrypted", ("1", "2", 1): "ssh", ("2", "3", 0): "https"})
+
 
 class FindingClasses(unittest.TestCase):
     def test_class_comes_from_the_findings_then_the_category_export(self):

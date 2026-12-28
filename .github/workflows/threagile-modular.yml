@@ -18,7 +18,7 @@ permissions:
 # that a report can be regenerated identically later, and a fork change reaches the reports only
 # when this value is bumped. Each action is pinned to a commit for the same reason.
 env:
-  THREAGILE_FORK_REF: 618ad8cbc809cee8764060ef8f247312d1c4ddab
+  THREAGILE_FORK_REF: a48642a4ab0161e776c43c917734a27370fc9e9f
 
 jobs:
   discover_apps:

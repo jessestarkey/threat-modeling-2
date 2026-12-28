@@ -778,14 +778,25 @@ def parse_dot_cluster_attrs(dot_source: str) -> list:
     return clusters
 
 
-def parse_dot_edge_xlabels(dot_source: str) -> dict:
-    """Extract xlabel attributes from edges in DOT source. Returns {(tail,head): label}."""
-    xlabels = {}
+def _edges_in_order(dot_source: str):
+    """Yields ((tail, head, n), attributes) for each edge in DOT source, where n counts the edges
+    between that pair so far. Two links between the same pair of assets are separate edges, and
+    dot keeps their order in every output format, so n tells them apart."""
+    seen = {}
     for m in re.finditer(r'(\d+)\s*->\s*(\d+)\s*\[([^\]]+)\]', dot_source, re.DOTALL):
-        tail, head = m.group(1), m.group(2)
-        xl = re.search(r'xlabel\s*=\s*"([^"]+)"', m.group(3))
+        pair = (m.group(1), m.group(2))
+        n = seen.get(pair, 0)
+        seen[pair] = n + 1
+        yield pair + (n,), m.group(3)
+
+
+def parse_dot_edge_xlabels(dot_source: str) -> dict:
+    """Extract xlabel attributes from edges in DOT source. Returns {(tail,head,n): label}."""
+    xlabels = {}
+    for key, attrs in _edges_in_order(dot_source):
+        xl = re.search(r'xlabel\s*=\s*"([^"]+)"', attrs)
         if xl:
-            xlabels[(tail, head)] = xl.group(1)
+            xlabels[key] = xl.group(1)
     return xlabels
 
 
@@ -793,7 +804,7 @@ def parse_dot_cluster_bbs(dot_source: str) -> tuple:
     """
     Run dot -Tdot to get:
       - bb= bounding boxes for all clusters  → dict {cluster_id: [x0,y0,x1,y1]}
-      - xlp= label positions for all edges   → dict {(tail,head): (x,y)} in points
+      - xlp= label positions for all edges   → dict {(tail,head,n): (x,y)} in points
 
     Returns (bbs, xlp_positions).
     """
@@ -824,16 +835,12 @@ def parse_dot_cluster_bbs(dot_source: str) -> tuple:
 
     # Edge xlabel positions (xlp attribute in dot -Tdot output)
     xlp = {}
-    for m in re.finditer(
-        r'(\d+)\s*->\s*(\d+)\s*\[([^\]]*xlp\s*=\s*"[^"]*"[^\]]*)\]',
-        annotated, re.DOTALL
-    ):
-        tail, head, attrs = m.group(1), m.group(2), m.group(3)
+    for key, attrs in _edges_in_order(annotated):
         xlp_m = re.search(r'xlp\s*=\s*"([^"]+)"', attrs)
         if xlp_m:
             coords = [float(v) for v in xlp_m.group(1).split(",")]
             if len(coords) == 2:
-                xlp[(tail, head)] = (coords[0], coords[1])
+                xlp[key] = (coords[0], coords[1])
 
     return bbs, xlp
 
@@ -1581,6 +1588,7 @@ def build_svg(dot_source: str, title: str = "Data Flow Diagram",
             pts_px[ctrl_pos] = (cx2 + dx, cy2 + dy)
 
     # Edges first (under nodes)
+    edges_seen = {}
     for edge in layout["edges"]:
         pts_px = [(tx(px), ty(py)) for px, py in edge["points"]]
         if len(pts_px) >= 2:
@@ -1591,7 +1599,9 @@ def build_svg(dot_source: str, title: str = "Data Flow Diagram",
             if head_box:
                 _clip_and_shift(pts_px, -1, -2, head_box, from_end=True)
         e2 = dict(edge, points=pts_px)
-        key = (edge["tail"], edge["head"])
+        pair = (edge["tail"], edge["head"])
+        key = pair + (edges_seen.get(pair, 0),)
+        edges_seen[pair] = key[2] + 1
 
         # Use exact xlp position from dot -Tdot (Graphviz-computed, never overlaps)
         if key in edge_xlp:
