@@ -140,7 +140,7 @@ has eight steps, and each step below ends with the term it adds.
    step 7 comparable values. The normalization of a score $s$ is taken over the raw scores of
    every asset $v$ in the model, and the denominator is 1 when every raw score is equal:
 
-   $$N(s) = \begin{cases} p & p > 0 \\ 1 & \text{otherwise} \end{cases} \qquad p = 100 \cdot \frac{s - \min_v R(v)}{\max_v R(v) - \min_v R(v)}$$
+   $$p = 100 \cdot \frac{s - \min_v R(v)}{\max_v R(v) - \min_v R(v)} \qquad N(s) = p \text{ if } p > 0, \text{ and } 1 \text{ otherwise}$$
 7. **Pivoting.** An asset inherits up to a third of the gap between its normalized score and that
    of the most attractive asset it can reach directly over its links. As a result, a plain-looking
    front-door asset with a path to a vault or identity provider scores higher than its own ratings
@@ -174,7 +174,7 @@ Likely). With the levels numbered 0 to 3 from Unlikely, a finding on asset $x$ t
 
 $$\ell = \mathrm{clamp}_{[0,3]}\Big( \ell_0 + \delta_{\mathrm{RAA}}(x) + \delta_{\mathrm{net}}(x) + \delta_{\mathrm{rule}} \Big)$$
 
-$$\delta_{\mathrm{RAA}}(x) = \begin{cases} +1 & \mathrm{RAA}(x) \ge 40.0 \\ -1 & \mathrm{RAA}(x) < 15.0 \\ 0 & \text{otherwise} \end{cases} \qquad \delta_{\mathrm{net}}(x) = \begin{cases} +1 & x \text{ sets internet or sits on an open path} \\ 0 & \text{otherwise} \end{cases}$$
+$$\delta_{\mathrm{RAA}}(x) = \begin{cases} +1 & \mathrm{RAA}(x) \ge 40.0 \cr -1 & \mathrm{RAA}(x) < 15.0 \cr 0 & \text{otherwise} \end{cases} \qquad \delta_{\mathrm{net}}(x) = \begin{cases} +1 & x \text{ sets internet or sits on an open path} \cr 0 & \text{otherwise} \end{cases}$$
 
 - $\ell_0$ is the rule's `baseline_likelihood`.
 - $\delta_{\mathrm{rule}}$ is the sum of any steps a rule takes from model facts, such as $-1$ on a
@@ -240,7 +240,7 @@ A finding's Impact starts from its rule's baseline and takes one symmetric step 
 clamped to the four-level scale (Low, Medium, High, Very High). With the levels numbered 0 to 3
 from Low, and the asset's rank $k$ on the threatened dimension numbered 0 to 4, a finding takes:
 
-$$j = \mathrm{clamp}_{[0,3]}\Big( j_0 + \delta_{\mathrm{CIA}}(k) \Big) \qquad \delta_{\mathrm{CIA}}(k) = \begin{cases} -1 & k \le 1 \\ 0 & k = 2 \\ +1 & k \ge 3 \end{cases}$$
+$$j = \mathrm{clamp}_{[0,3]}\Big( j_0 + \delta_{\mathrm{CIA}}(k) \Big) \qquad \delta_{\mathrm{CIA}}(k) = \begin{cases} -1 & k \le 1 \cr 0 & k = 2 \cr +1 & k \ge 3 \end{cases}$$
 
 - $j_0$ is the rule's `baseline_impact`.
 - The threatened dimension is `STRIDE_TO_CIA_DIMENSION[stride]`, and $k$ is the highest of the
@@ -326,7 +326,7 @@ anything higher is Critical. With Likelihood level $\ell$ and Impact level $j$ e
 
 $$p = W[\ell] \cdot W[j], \qquad W = (1, 2, 3, 5)$$
 
-$$\mathrm{Severity} = \begin{cases} \text{Low} & p \le 1 \\ \text{Medium} & 1 < p \le 3 \\ \text{Elevated} & 3 < p \le 6 \\ \text{High} & 6 < p \le 15 \\ \text{Critical} & p > 15 \end{cases}$$
+$$\mathrm{Severity} = \begin{cases} \text{Low} & p \le 1 \cr \text{Medium} & 1 < p \le 3 \cr \text{Elevated} & 3 < p \le 6 \cr \text{High} & 6 < p \le 15 \cr \text{Critical} & p > 15 \end{cases}$$
 
 | | Low (1) | Medium (2) | High (3) | Very-High (5) |
 |---|---|---|---|---|
