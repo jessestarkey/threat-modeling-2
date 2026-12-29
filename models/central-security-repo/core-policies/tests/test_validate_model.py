@@ -36,6 +36,19 @@ class RetiredFields(unittest.TestCase):
         self.assertEqual(validate_model.retired_field_errors(assets), [])
 
 
+class IdCase(unittest.TestCase):
+    def test_two_ids_that_differ_only_by_case_are_an_error(self):
+        model = {"data_assets": {"Records": {"id": "PII"}, "Other records": {"id": "pii"}},
+                 "technical_assets": {"App": asset("pii")}}
+        errors = validate_model.id_case_errors(model)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("04-data-assets.yml: the ids ['PII', 'pii'] differ only by case", errors[0])
+
+    def test_an_id_with_capitals_alone_passes(self):
+        model = {"data_assets": {"Records": {"id": "PII"}}, "technical_assets": {"App": asset("App")}}
+        self.assertEqual(validate_model.id_case_errors(model), [])
+
+
 class SecurityDesignWarnings(unittest.TestCase):
     MODEL = {"security_requirements": {
         "ASVS V6.1: Authentication Documentation": "6.1.1 | Verify ... | 1",

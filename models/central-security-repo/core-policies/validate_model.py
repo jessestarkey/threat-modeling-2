@@ -309,6 +309,21 @@ LIST_FIELDS = ("tags", "technologies", "data_assets_processed", "data_assets_sto
                "technical_assets_running")
 
 
+def id_case_errors(model: dict) -> list:
+    """An error for each pair of ids in one section that differ only by case. The fork's script
+    rules look an id up without regard to case, so such a pair can resolve to the wrong entry."""
+    errors = []
+    for section, filename in NODE_SECTIONS.items():
+        by_lower = {}
+        for node in (model.get(section) or {}).values():
+            if isinstance(node, dict) and isinstance(node.get("id"), str):
+                by_lower.setdefault(node["id"].lower(), set()).add(node["id"])
+        for ids in by_lower.values():
+            if len(ids) > 1:
+                errors.append(f"{filename}: the ids {sorted(ids)} differ only by case. Rename one.")
+    return sorted(errors)
+
+
 def shape_errors(model: dict) -> list:
     """Entries whose YAML shape the later checks cannot read, such as an asset with nothing under
     its name or a tag list written as one string. Each is reported by file and entry, since the
@@ -550,6 +565,7 @@ def validate_app(app_dir: str) -> tuple:
 
     areas, elements = design_library()
     errors.extend(retired_field_errors(technical_assets))
+    errors.extend(id_case_errors(model))
     return errors, (security_design_warnings(model, areas, elements) + checklist_warnings(model)
                     + inert_tag_warnings(model))
 
