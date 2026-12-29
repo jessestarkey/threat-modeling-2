@@ -294,50 +294,50 @@ security_requirements:
 
   "ASVS V6.1: Authentication Documentation": |
     6.1.1 | Verify that application documentation defines how controls such as rate limiting, anti-automation, and adaptive response, are used to defend against attacks such as credential stuffing and password brute force. The documentation must make clear how these controls are configured and prevent malicious account lockout. | 1
-    6.1.2 | Verify that a list of context-specific words is documented in order to prevent their use in passwords. | 2
+    6.1.2 | Verify that a list of context-specific words is documented in order to prevent their use in passwords. The list could include permutations of organization names, product names, system identifiers, project codenames, department or role names, and similar. | 2
     6.1.3 | Verify that, if the application includes multiple authentication pathways, these are all documented together with the security controls and authentication strength which must be consistently enforced across them. | 2
 
   "ASVS V6.2: Password Security": |
     6.2.1 | Verify that user set passwords are at least 8 characters in length although a minimum of 15 characters is strongly recommended. | 1
     6.2.2 | Verify that users can change their password. | 1
     6.2.3 | Verify that password change functionality requires the user's current and new password. | 1
-    6.2.4 | Verify that passwords submitted during account registration or password change are checked against an available set of, at least, the top 3000 passwords which match the application's password policy. | 1
-    6.2.5 | Verify that passwords of any composition can be used, without rules limiting the type of characters permitted. | 1
-    6.2.6 | Verify that password input fields use type=password to mask the entry. | 1
+    6.2.4 | Verify that passwords submitted during account registration or password change are checked against an available set of, at least, the top 3000 passwords which match the application's password policy, e.g. minimum length. | 1
+    6.2.5 | Verify that passwords of any composition can be used, without rules limiting the type of characters permitted. There must be no requirement for a minimum number of upper or lower case characters, numbers, or special characters. | 1
+    6.2.6 | Verify that password input fields use type=password to mask the entry. Applications may allow the user to temporarily view the entire masked password, or the last typed character of the password. | 1
     6.2.7 | Verify that "paste" functionality, browser password helpers, and external password managers are permitted. | 1
     6.2.8 | Verify that the application verifies the user's password exactly as received from the user, without any modifications such as truncation or case transformation. | 1
     6.2.9 | Verify that passwords of at least 64 characters are permitted. | 2
-    6.2.10 | Verify that a user's password stays valid until it is discovered to be compromised or the user rotates it. | 2
+    6.2.10 | Verify that a user's password stays valid until it is discovered to be compromised or the user rotates it. The application must not require periodic credential rotation. | 2
     6.2.11 | Verify that the documented list of context specific words is used to prevent easy to guess passwords being created. | 2
     6.2.12 | Verify that passwords submitted during account registration or password changes are checked against a set of breached passwords. | 2
 
   "ASVS V6.3: General Authentication Security": |
     6.3.1 | Verify that controls to prevent attacks such as credential stuffing and password brute force are implemented according to the application's security documentation. | 1
     6.3.2 | Verify that default user accounts (e.g., "root", "admin", or "sa") are not present in the application or are disabled. | 1
-    6.3.3 | Verify that either a multi-factor authentication mechanism or a combination of single-factor authentication mechanisms, must be used in order to access the application. | 2
+    6.3.3 | Verify that either a multi-factor authentication mechanism or a combination of single-factor authentication mechanisms, must be used in order to access the application. For L3, one of the factors must be a hardware-based authentication mechanism which provides compromise and impersonation resistance against phishing attacks while verifying the intent to authenticate by requiring a user-initiated action (such as a button press on a FIDO hardware key or a mobile phone). Relaxing any of the considerations in this requirement requires a fully documented rationale and a comprehensive set of mitigating controls. | 2
     6.3.4 | Verify that, if the application includes multiple authentication pathways, there are no undocumented pathways and that security controls and authentication strength are enforced consistently. | 2
-    6.3.5 | Verify that users are notified of suspicious authentication attempts (successful or unsuccessful). | 3
+    6.3.5 | Verify that users are notified of suspicious authentication attempts (successful or unsuccessful). This may include authentication attempts from an unusual location or client, partially successful authentication (only one of multiple factors), an authentication attempt after a long period of inactivity or a successful authentication after several unsuccessful attempts. | 3
     6.3.6 | Verify that email is not used as either a single-factor or multi-factor authentication mechanism. | 3
-    6.3.7 | Verify that users are notified after updates to authentication details. | 3
-    6.3.8 | Verify that valid users cannot be deduced from failed authentication challenges. | 3
+    6.3.7 | Verify that users are notified after updates to authentication details, such as credential resets or modification of the username or email address. | 3
+    6.3.8 | Verify that valid users cannot be deduced from failed authentication challenges, such as by basing on error messages, HTTP response codes, or different response times. Registration and forgot password functionality must also have this protection. | 3
 
   "ASVS V6.4: Authentication Factor Lifecycle and Recovery": |
-    6.4.1 | Verify that system generated initial passwords or activation codes are securely randomly generated, follow the existing password policy, and expire after a short period of time or after they are initially used. | 1
+    6.4.1 | Verify that system generated initial passwords or activation codes are securely randomly generated, follow the existing password policy, and expire after a short period of time or after they are initially used. These initial secrets must not be permitted to become the long term password. | 1
     6.4.2 | Verify that password hints or knowledge-based authentication (so-called "secret questions") are not present. | 1
     6.4.3 | Verify that a secure process for resetting a forgotten password is implemented, that does not bypass any enabled multi-factor authentication mechanisms. | 2
     6.4.4 | Verify that if a multi-factor authentication factor is lost, evidence of identity proofing is performed at the same level as during enrollment. | 2
-    6.4.5 | Verify that renewal instructions for authentication mechanisms which expire are sent with enough time to be carried out before the old authentication mechanism expires. | 3
-    6.4.6 | Verify that administrative users can initiate the password reset process for the user, but that this does not allow them to change or choose the user's password. | 3
+    6.4.5 | Verify that renewal instructions for authentication mechanisms which expire are sent with enough time to be carried out before the old authentication mechanism expires, configuring automated reminders if necessary. | 3
+    6.4.6 | Verify that administrative users can initiate the password reset process for the user, but that this does not allow them to change or choose the user's password. This prevents a situation where they know the user's password. | 3
 
   "ASVS V6.5: General Multi-factor authentication requirements": |
     6.5.1 | Verify that lookup secrets, out-of-band authentication requests or codes, and time-based one-time passwords (TOTPs) are only successfully usable once. | 2
-    6.5.2 | Verify that, when being stored in the application's backend, lookup secrets with less than 112 bits of entropy are hashed with an approved password storage hashing algorithm that incorporates a 32-bit random salt. | 2
-    6.5.3 | Verify that lookup secrets, out-of-band authentication code, and time-based one-time password seeds, are generated using a Cryptographically Secure Pseudorandom Number Generator (CSPRNG). | 2
-    6.5.4 | Verify that lookup secrets and out-of-band authentication codes have a minimum of 20 bits of entropy. | 2
-    6.5.5 | Verify that out-of-band authentication requests, codes, or tokens, as well as TOTPs have a defined lifetime -- 10 minutes max for out-of-band, 30 seconds max for TOTP. | 2
+    6.5.2 | Verify that, when being stored in the application's backend, lookup secrets with less than 112 bits of entropy (19 random alphanumeric characters or 34 random digits) are hashed with an approved password storage hashing algorithm that incorporates a 32-bit random salt. A standard hash function can be used if the secret has 112 bits of entropy or more. | 2
+    6.5.3 | Verify that lookup secrets, out-of-band authentication code, and time-based one-time password seeds, are generated using a Cryptographically Secure Pseudorandom Number Generator (CSPRNG) to avoid predictable values. | 2
+    6.5.4 | Verify that lookup secrets and out-of-band authentication codes have a minimum of 20 bits of entropy (typically 4 random alphanumeric characters or 6 random digits is sufficient). | 2
+    6.5.5 | Verify that out-of-band authentication requests, codes, or tokens, as well as time-based one-time passwords (TOTPs) have a defined lifetime. Out of band requests must have a maximum lifetime of 10 minutes and for TOTP a maximum lifetime of 30 seconds. | 2
     6.5.6 | Verify that any authentication factor (including physical devices) can be revoked in case of theft or other loss. | 3
     6.5.7 | Verify that biometric authentication mechanisms are only used as secondary factors together with either something you have or something you know. | 3
-    6.5.8 | Verify that TOTPs are checked based on a time source from a trusted service and not from an untrusted or client provided time. | 3
+    6.5.8 | Verify that time-based one-time passwords (TOTPs) are checked based on a time source from a trusted service and not from an untrusted or client provided time. | 3
 
   "ASVS V6.6: Out-of-Band authentication mechanisms": |
     Not applicable: no out-of-band codes are used, since logins federate to Entra ID (see the authentication checklist item).
@@ -346,77 +346,77 @@ security_requirements:
     Not applicable: no certificates or hardware keys authenticate users directly (see the authentication checklist item).
 
   "ASVS V6.8: Authentication with an Identity Provider": |
-    6.8.1 | Verify that, if the application supports multiple identity providers (IdPs), the user's identity cannot be spoofed via another supported identity provider. | 2
-    6.8.2 | Verify that the presence and integrity of digital signatures on authentication assertions (JWTs, SAML assertions) are always validated, rejecting any unsigned or invalidly signed assertions. | 2
+    6.8.1 | Verify that, if the application supports multiple identity providers (IdPs), the user's identity cannot be spoofed via another supported identity provider (eg. by using the same user identifier). The standard mitigation would be for the application to register and identify the user using a combination of the IdP ID (serving as a namespace) and the user's ID in the IdP. | 2
+    6.8.2 | Verify that the presence and integrity of digital signatures on authentication assertions (for example on JWTs or SAML assertions) are always validated, rejecting any assertions that are unsigned or have invalid signatures. | 2
     6.8.3 | Verify that SAML assertions are uniquely processed and used only once within the validity period to prevent replay attacks. | 2
-    6.8.4 | Verify that, if an application uses a separate IdP and expects specific authentication strength, methods, or recentness, the application verifies this using the information returned by the IdP. | 2
+    6.8.4 | Verify that, if an application uses a separate Identity Provider (IdP) and expects specific authentication strength, methods, or recentness for specific functions, the application verifies this using the information returned by the IdP. For example, if OIDC is used, this might be achieved by validating ID Token claims such as 'acr', 'amr', and 'auth_time' (if present). If the IdP does not provide this information, the application must have a documented fallback approach that assumes that the minimum strength authentication mechanism was used (for example, single-factor authentication using username and password). | 2
 
   "ASVS V7.1: Session Management Documentation": |
-    7.1.1 | Verify that the user's session inactivity timeout and absolute maximum session lifetime are documented, appropriate in combination with other controls, and justify any deviation from NIST SP 800-63B. | 2
-    7.1.2 | Verify that the documentation defines how many concurrent sessions are allowed for one account and the behavior when the maximum is reached. | 2
-    7.1.3 | Verify that all systems participating in a federated session (such as SSO) are documented along with controls to coordinate session lifetimes and termination. | 2
+    7.1.1 | Verify that the user's session inactivity timeout and absolute maximum session lifetime are documented, are appropriate in combination with other controls, and that the documentation includes justification for any deviations from NIST SP 800-63B re-authentication requirements. | 2
+    7.1.2 | Verify that the documentation defines how many concurrent (parallel) sessions are allowed for one account as well as the intended behaviors and actions to be taken when the maximum number of active sessions is reached. | 2
+    7.1.3 | Verify that all systems that create and manage user sessions as part of a federated identity management ecosystem (such as SSO systems) are documented along with controls to coordinate session lifetimes, termination, and any other conditions that require re-authentication. | 2
 
   "ASVS V7.2: Fundamental Session Management Security": |
     7.2.1 | Verify that the application performs all session token verification using a trusted, backend service. | 1
-    7.2.2 | Verify that the application uses dynamically generated tokens for session management, not static API secrets and keys. | 1
-    7.2.3 | Verify that reference tokens representing user sessions are unique, CSPRNG-generated, and possess at least 128 bits of entropy. | 1
-    7.2.4 | Verify that the application generates a new session token on user authentication/re-authentication and terminates the current session token. | 1
+    7.2.2 | Verify that the application uses either self-contained or reference tokens that are dynamically generated for session management, i.e. not using static API secrets and keys. | 1
+    7.2.3 | Verify that if reference tokens are used to represent user sessions, they are unique and generated using a cryptographically secure pseudo-random number generator (CSPRNG) and possess at least 128 bits of entropy. | 1
+    7.2.4 | Verify that the application generates a new session token on user authentication, including re-authentication, and terminates the current session token. | 1
 
   "ASVS V7.3: Session Timeout": |
     7.3.1 | Verify that there is an inactivity timeout such that re-authentication is enforced according to risk analysis and documented security decisions. | 2
     7.3.2 | Verify that there is an absolute maximum session lifetime such that re-authentication is enforced according to risk analysis and documented security decisions. | 2
 
   "ASVS V7.4: Session Termination": |
-    7.4.1 | Verify that when session termination is triggered, the application disallows any further use of the session. | 1
-    7.4.2 | Verify that the application terminates all active sessions when a user account is disabled or deleted. | 1
-    7.4.3 | Verify that the application gives the option to terminate all other active sessions after a successful change or removal of any authentication factor. | 2
+    7.4.1 | Verify that when session termination is triggered (such as logout or expiration), the application disallows any further use of the session. For reference tokens or stateful sessions, this means invalidating the session data at the application backend. Applications using self-contained tokens will need a solution such as maintaining a list of terminated tokens, disallowing tokens produced before a per-user date and time or rotating a per-user signing key. | 1
+    7.4.2 | Verify that the application terminates all active sessions when a user account is disabled or deleted (such as an employee leaving the company). | 1
+    7.4.3 | Verify that the application gives the option to terminate all other active sessions after a successful change or removal of any authentication factor (including password change via reset or recovery and, if present, an MFA settings update). | 2
     7.4.4 | Verify that all pages that require authentication have easy and visible access to logout functionality. | 2
     7.4.5 | Verify that application administrators are able to terminate active sessions for an individual user or for all users. | 2
 
   "ASVS V7.5: Defenses Against Session Abuse": |
-    7.5.1 | Verify that the application requires full re-authentication before allowing modifications to sensitive account attributes which may affect authentication. | 2
-    7.5.2 | Verify that users are able to view and (having authenticated again) terminate any or all currently active sessions. | 2
-    7.5.3 | Verify that the application requires further authentication before performing highly sensitive transactions or operations. | 3
+    7.5.1 | Verify that the application requires full re-authentication before allowing modifications to sensitive account attributes which may affect authentication such as email address, phone number, MFA configuration, or other information used in account recovery. | 2
+    7.5.2 | Verify that users are able to view and (having authenticated again with at least one factor) terminate any or all currently active sessions. | 2
+    7.5.3 | Verify that the application requires further authentication with at least one factor or secondary verification before performing highly sensitive transactions or operations. | 3
 
   "ASVS V7.6: Federated Re-authentication": |
-    7.6.1 | Verify that session lifetime and termination between Relying Parties and Identity Providers behave as documented, requiring re-authentication as necessary. | 2
-    7.6.2 | Verify that creation of a session requires either the user's consent or an explicit action. | 2
+    7.6.1 | Verify that session lifetime and termination between Relying Parties (RPs) and Identity Providers (IdPs) behave as documented, requiring re-authentication as necessary such as when the maximum time between IdP authentication events is reached. | 2
+    7.6.2 | Verify that creation of a session requires either the user's consent or an explicit action, preventing the creation of new application sessions without user interaction. | 2
 
   "ASVS V8.1: Authorization Documentation": |
     8.1.1 | Verify that authorization documentation defines rules for restricting function-level and data-specific access based on consumer permissions and resource attributes. | 1
-    8.1.2 | Verify that authorization documentation defines rules for field-level access restrictions based on consumer permissions and resource attributes. | 2
-    8.1.3 | Verify that the application's documentation defines the environmental and contextual attributes used to make security decisions. | 3
-    8.1.4 | Verify that authentication and authorization documentation defines how environmental and contextual factors are used in decision-making. | 3
+    8.1.2 | Verify that authorization documentation defines rules for field-level access restrictions (both read and write) based on consumer permissions and resource attributes. Note that these rules might depend on other attribute values of the relevant data object, such as state or status. | 2
+    8.1.3 | Verify that the application's documentation defines the environmental and contextual attributes (including but not limited to, time of day, user location, IP address, or device) that are used in the application to make security decisions, including those pertaining to authentication and authorization. | 3
+    8.1.4 | Verify that authentication and authorization documentation defines how environmental and contextual factors are used in decision-making, in addition to function-level, data-specific, and field-level authorization. This should include the attributes evaluated, thresholds for risk, and actions taken (e.g., allow, challenge, deny, step-up authentication). | 3
 
   "ASVS V8.2: General Authorization Design": |
     8.2.1 | Verify that the application ensures that function-level access is restricted to consumers with explicit permissions. | 1
-    8.2.2 | Verify that the application ensures that data-specific access is restricted to consumers with explicit permissions to specific data items (IDOR/BOLA mitigation). | 1
-    8.2.3 | Verify that the application ensures that field-level access is restricted to consumers with explicit permissions to specific fields (BOPLA mitigation). | 2
-    8.2.4 | Verify that adaptive security controls based on a consumer's environmental and contextual attributes are implemented for authentication and authorization decisions. | 3
+    8.2.2 | Verify that the application ensures that data-specific access is restricted to consumers with explicit permissions to specific data items to mitigate insecure direct object reference (IDOR) and broken object level authorization (BOLA). | 1
+    8.2.3 | Verify that the application ensures that field-level access is restricted to consumers with explicit permissions to specific fields to mitigate broken object property level authorization (BOPLA). | 2
+    8.2.4 | Verify that adaptive security controls based on a consumer's environmental and contextual attributes (such as time of day, location, IP address, or device) are implemented for authentication and authorization decisions, as defined in the application's documentation. These controls must be applied when the consumer tries to start a new session and also during an existing session. | 3
 
   "ASVS V8.3: Operation Level Authorization": |
-    8.3.1 | Verify that the application enforces authorization rules at a trusted service layer and doesn't rely on controls that an untrusted consumer could manipulate. | 1
-    8.3.2 | Verify that changes to values on which authorization decisions are made are applied immediately, or mitigating controls alert on stale decisions. | 3
-    8.3.3 | Verify that access to an object is based on the originating subject's permissions, not on the permissions of any intermediary or service acting on their behalf. | 3
+    8.3.1 | Verify that the application enforces authorization rules at a trusted service layer and doesn't rely on controls that an untrusted consumer could manipulate, such as client-side JavaScript. | 1
+    8.3.2 | Verify that changes to values on which authorization decisions are made are applied immediately. Where changes cannot be applied immediately, (such as when relying on data in self-contained tokens), there must be mitigating controls to alert when a consumer performs an action when they are no longer authorized to do so and revert the change. Note that this alternative would not mitigate information leakage. | 3
+    8.3.3 | Verify that access to an object is based on the originating subject's (e.g. consumer's) permissions, not on the permissions of any intermediary or service acting on their behalf. For example, if a consumer calls a web service using a self-contained token for authentication, and the service then requests data from a different service, the second service will use the consumer's token, rather than a machine-to-machine token from the first service, to make permission decisions. | 3
 
   "ASVS V8.4: Other Authorization Considerations": |
     8.4.1 | Verify that multi-tenant applications use cross-tenant controls to ensure consumer operations will never affect tenants with which they do not have permissions to interact. | 2
-    8.4.2 | Verify that access to administrative interfaces incorporates multiple layers of security rather than relying on network location/trusted endpoints alone. | 3
+    8.4.2 | Verify that access to administrative interfaces incorporates multiple layers of security, including continuous consumer identity verification, device security posture assessment, and contextual risk analysis, ensuring that network location or trusted endpoints are not the sole factors for authorization even though they may reduce the likelihood of unauthorized access. | 3
 
   "ASVS V9.1: Token source and integrity": |
     9.1.1 | Verify that self-contained tokens are validated using their digital signature or MAC to protect against tampering before accepting the token's contents. | 1
-    9.1.2 | Verify that only algorithms on an allowlist can be used to create and verify self-contained tokens, and the allowlist must not include the 'None' algorithm. | 1
-    9.1.3 | Verify that key material used to validate self-contained tokens is from trusted pre-configured sources for the token issuer. | 1
+    9.1.2 | Verify that only algorithms on an allowlist can be used to create and verify self-contained tokens, for a given context. The allowlist must include the permitted algorithms, ideally only either symmetric or asymmetric algorithms, and must not include the 'None' algorithm. If both symmetric and asymmetric must be supported, additional controls will be needed to prevent key confusion. | 1
+    9.1.3 | Verify that key material that is used to validate self-contained tokens is from trusted pre-configured sources for the token issuer, preventing attackers from specifying untrusted sources and keys. For JWTs and other JWS structures, headers such as 'jku', 'x5u', and 'jwk' must be validated against an allowlist of trusted sources. | 1
 
   "ASVS V9.2: Token content": |
-    9.2.1 | Verify that, if a validity time span is present in the token data, the token is accepted only if the verification time is within this validity time span. | 1
-    9.2.2 | Verify that the service receiving a token validates the token to be the correct type and is meant for the intended purpose before accepting the token's contents. | 2
-    9.2.3 | Verify that the service only accepts tokens which are intended for use with that service (audience). | 2
-    9.2.4 | Verify that, if a token issuer uses the same private key for issuing tokens to different audiences, the issued tokens contain an audience restriction that uniquely identifies the intended audiences. | 2
+    9.2.1 | Verify that, if a validity time span is present in the token data, the token and its content are accepted only if the verification time is within this validity time span. For example, for JWTs, the claims 'nbf' and 'exp' must be verified. | 1
+    9.2.2 | Verify that the service receiving a token validates the token to be the correct type and is meant for the intended purpose before accepting the token's contents. For example, only access tokens can be accepted for authorization decisions and only ID Tokens can be used for proving user authentication. | 2
+    9.2.3 | Verify that the service only accepts tokens which are intended for use with that service (audience). For JWTs, this can be achieved by validating the 'aud' claim against an allowlist defined in the service. | 2
+    9.2.4 | Verify that, if a token issuer uses the same private key for issuing tokens to different audiences, the issued tokens contain an audience restriction that uniquely identifies the intended audiences. This will prevent a token from being reused with an unintended audience. If the audience identifier is dynamically provisioned, the token issuer must validate these audiences in order to make sure that they do not result in audience impersonation. | 2
 
   "ASVS V10.1: Generic OAuth and OIDC Security": |
-    10.1.1 | Verify that tokens are only sent to components that strictly need them. | 2
-    10.1.2 | Verify that the client only accepts authorization-server values that result from a flow initiated by the same user agent session and transaction. | 2
+    10.1.1 | Verify that tokens are only sent to components that strictly need them. For example, when using a backend-for-frontend pattern for browser-based JavaScript applications, access and refresh tokens shall only be accessible for the backend. | 2
+    10.1.2 | Verify that the client only accepts values from the authorization server (such as the authorization code or ID Token) if these values result from an authorization flow that was initiated by the same user agent session and transaction. This requires that client-generated secrets, such as the proof key for code exchange (PKCE) 'code_verifier', 'state' or OIDC 'nonce', are not guessable, are specific to the transaction, and are securely bound to both the client and the user agent session in which the transaction was started. | 2
 
   "ASVS V10.2: OAuth Client": |
     Not applicable: Confluence is an OIDC client, not a plain OAuth client, so V10.5 applies instead (see the OAuth, OIDC, and SAML roles checklist item).
@@ -425,17 +425,33 @@ security_requirements:
     Not applicable: Confluence does not accept OAuth access tokens as a resource server (see the OAuth, OIDC, and SAML roles checklist item).
 
   "ASVS V10.4: OAuth Authorization Server": |
-    Not applicable: Confluence issues no OAuth tokens, since Entra ID is the authorization server (see the OAuth, OIDC, and SAML roles checklist item).
+    10.4.1 | Verify that the authorization server validates redirect URIs based on a client-specific allowlist of pre-registered URIs using exact string comparison. | 1
+    10.4.2 | Verify that, if the authorization server returns the authorization code in the authorization response, it can be used only once for a token request. For the second valid request with an authorization code that has already been used to issue an access token, the authorization server must reject a token request and revoke any issued tokens related to the authorization code. | 1
+    10.4.3 | Verify that the authorization code is short-lived. The maximum lifetime can be up to 10 minutes for L1 and L2 applications and up to 1 minute for L3 applications. | 1
+    10.4.4 | Verify that for a given client, the authorization server only allows the usage of grants that this client needs to use. Note that the grants 'token' (Implicit flow) and 'password' (Resource Owner Password Credentials flow) must no longer be used. | 1
+    10.4.5 | Verify that the authorization server mitigates refresh token replay attacks for public clients, preferably using sender-constrained refresh tokens, i.e., Demonstrating Proof of Possession (DPoP) or Certificate-Bound Access Tokens using mutual TLS (mTLS). For L1 and L2 applications, refresh token rotation may be used. If refresh token rotation is used, the authorization server must invalidate the refresh token after usage, and revoke all refresh tokens for that authorization if an already used and invalidated refresh token is provided. | 1
+    10.4.6 | Verify that, if the code grant is used, the authorization server mitigates authorization code interception attacks by requiring proof key for code exchange (PKCE). For authorization requests, the authorization server must require a valid 'code_challenge' value and must not accept a 'code_challenge_method' value of 'plain'. For a token request, it must require validation of the 'code_verifier' parameter. | 2
+    10.4.7 | Verify that if the authorization server supports unauthenticated dynamic client registration, it mitigates the risk of malicious client applications. It must validate client metadata such as any registered URIs, ensure the user's consent, and warn the user before processing an authorization request with an untrusted client application. | 2
+    10.4.8 | Verify that refresh tokens have an absolute expiration, including if sliding refresh token expiration is applied. | 2
+    10.4.9 | Verify that refresh tokens and reference access tokens can be revoked by an authorized user using the authorization server user interface, to mitigate the risk of malicious clients or stolen tokens. | 2
+    10.4.10 | Verify that confidential client is authenticated for client-to-authorized server backchannel requests such as token requests, pushed authorization requests (PAR), and token revocation requests. | 2
+    10.4.11 | Verify that the authorization server configuration only assigns the required scopes to the OAuth client. | 2
+    10.4.12 | Verify that for a given client, the authorization server only allows the 'response_mode' value that this client needs to use. For example, by having the authorization server validate this value against the expected values or by using pushed authorization request (PAR) or JWT-secured Authorization Request (JAR). | 3
+    10.4.13 | Verify that grant type 'code' is always used together with pushed authorization requests (PAR). | 3
+    10.4.14 | Verify that the authorization server issues only sender-constrained (Proof-of-Possession) access tokens, either with certificate-bound access tokens using mutual TLS (mTLS) or DPoP-bound access tokens (Demonstration of Proof of Possession). | 3
+    10.4.15 | Verify that, for a server-side client (which is not executed on the end-user device), the authorization server ensures that the 'authorization_details' parameter value is from the client backend and that the user has not tampered with it. For example, by requiring the usage of pushed authorization request (PAR) or JWT-secured Authorization Request (JAR). | 3
+    10.4.16 | Verify that the client is confidential and the authorization server requires the use of strong client authentication methods (based on public-key cryptography and resistant to replay attacks), such as mutual TLS ('tls_client_auth', 'self_signed_tls_client_auth') or private key JWT ('private_key_jwt'). | 3
 
   "ASVS V10.5: OIDC Client": |
-    10.5.1 | Verify that the client mitigates ID Token replay attacks (e.g. nonce validation). | 2
-    10.5.2 | Verify that the client uniquely identifies the user from ID Token claims that cannot be reassigned to other users. | 2
-    10.5.3 | Verify that the client rejects authorization server metadata whose issuer URL doesn't exactly match the pre-configured value. | 2
-    10.5.4 | Verify that the client validates the ID Token's audience against its own client_id. | 2
-    10.5.5 | Verify that, when using OIDC back-channel logout, the client mitigates forced-logout DoS and cross-JWT confusion. | 2
+    10.5.1 | Verify that the client (as the relying party) mitigates ID Token replay attacks. For example, by ensuring that the 'nonce' claim in the ID Token matches the 'nonce' value sent in the authentication request to the OpenID Provider (in OAuth2 refereed to as the authorization request sent to the authorization server). | 2
+    10.5.2 | Verify that the client uniquely identifies the user from ID Token claims, usually the 'sub' claim, which cannot be reassigned to other users (for the scope of an identity provider). | 2
+    10.5.3 | Verify that the client rejects attempts by a malicious authorization server to impersonate another authorization server through authorization server metadata. The client must reject authorization server metadata if the issuer URL in the authorization server metadata does not exactly match the pre-configured issuer URL expected by the client. | 2
+    10.5.4 | Verify that the client validates that the ID Token is intended to be used for that client (audience) by checking that the 'aud' claim from the token is equal to the 'client_id' value for the client. | 2
+    10.5.5 | Verify that, when using OIDC back-channel logout, the relying party mitigates denial of service through forced logout and cross-JWT confusion in the logout flow. The client must verify that the logout token is correctly typed with a value of 'logout+jwt', contains the 'event' claim with the correct member name, and does not contain a 'nonce' claim. Note that it is also recommended to have a short expiration (e.g., 2 minutes). | 2
 
   "ASVS V10.6: OpenID Provider": |
-    Not applicable: Confluence is a relying party, and Entra ID is the OpenID provider (see the OAuth, OIDC, and SAML roles checklist item).
+    10.6.1 | Verify that the OpenID Provider only allows values 'code', 'ciba', 'id_token', or 'id_token code' for response mode. Note that 'code' is preferred over 'id_token code' (the OIDC Hybrid flow), and 'token' (any Implicit flow) must not be used. | 2
+    10.6.2 | Verify that the OpenID Provider mitigates denial of service through forced logout. By obtaining explicit confirmation from the end-user or, if present, validating parameters in the logout request (initiated by the relying party), such as the 'id_token_hint'. | 2
 
   "ASVS V10.7: Consent Management": |
     Not applicable: Confluence manages no OAuth consent, since its OIDC scopes are fixed (see the OAuth, OIDC, and SAML roles checklist item).
@@ -491,22 +507,22 @@ security_requirements:
   # ----------------------------------------------------------------------------
 
   "ASVS V12.1: General TLS Security Guidance": |
-    12.1.1 | Verify that only the latest recommended versions of the TLS protocol are enabled, such as TLS 1.2 and TLS 1.3. | 1
-    12.1.2 | Verify that only recommended cipher suites are enabled, with the strongest cipher suites set as preferred. | 2
+    12.1.1 | Verify that only the latest recommended versions of the TLS protocol are enabled, such as TLS 1.2 and TLS 1.3. The latest version of the TLS protocol must be the preferred option. | 1
+    12.1.2 | Verify that only recommended cipher suites are enabled, with the strongest cipher suites set as preferred. L3 applications must only support cipher suites which provide forward secrecy. | 2
     12.1.3 | Verify that the application validates that mTLS client certificates are trusted before using the certificate identity for authentication or authorization. | 2
-    12.1.4 | Verify that proper certification revocation, such as OCSP Stapling, is enabled and configured. | 3
-    12.1.5 | Verify that Encrypted Client Hello (ECH) is enabled to prevent exposure of sensitive metadata during TLS handshake. | 3
+    12.1.4 | Verify that proper certification revocation, such as Online Certificate Status Protocol (OCSP) Stapling, is enabled and configured. | 3
+    12.1.5 | Verify that Encrypted Client Hello (ECH) is enabled in the application's TLS settings to prevent exposure of sensitive metadata, such as the Server Name Indication (SNI), during TLS handshake processes. | 3
 
   "ASVS V12.2: HTTPS Communication with External Facing Services": |
-    12.2.1 | Verify that TLS is used for all connectivity between a client and external facing, HTTP-based services, with no fallback to insecure communications. | 1
+    12.2.1 | Verify that TLS is used for all connectivity between a client and external facing, HTTP-based services, and does not fall back to insecure or unencrypted communications. | 1
     12.2.2 | Verify that external facing services use publicly trusted TLS certificates. | 1
 
   "ASVS V12.3: General Service to Service Communication Security": |
-    12.3.1 | Verify that an encrypted protocol such as TLS is used for all inbound and outbound connections to and from the application. | 2
+    12.3.1 | Verify that an encrypted protocol such as TLS is used for all inbound and outbound connections to and from the application, including monitoring systems, management tools, remote access and SSH, middleware, databases, mainframes, partner systems, or external APIs. The server must not fall back to insecure or unencrypted protocols. | 2
     12.3.2 | Verify that TLS clients validate certificates received before communicating with a TLS server. | 2
-    12.3.3 | Verify that TLS or another appropriate transport encryption mechanism is used for all internal, HTTP-based service-to-service connectivity within the application. | 2
-    12.3.4 | Verify that TLS connections between internal services use trusted certificates. | 2
-    12.3.5 | Verify that services communicating internally use strong authentication (e.g. TLS client authentication) to ensure that each endpoint is verified. | 3
+    12.3.3 | Verify that TLS or another appropriate transport encryption mechanism used for all connectivity between internal, HTTP-based services within the application, and does not fall back to insecure or unencrypted communications. | 2
+    12.3.4 | Verify that TLS connections between internal services use trusted certificates. Where internally generated or self-signed certificates are used, the consuming service must be configured to only trust specific internal CAs and specific self-signed certificates. | 2
+    12.3.5 | Verify that services communicating internally within a system (intra-service communications) use strong authentication to ensure that each endpoint is verified. Strong authentication methods, such as TLS client authentication, must be employed to ensure identity, using public-key infrastructure and mechanisms that are resistant to replay attacks. For microservice architectures, consider using a service mesh to simplify certificate management and enhance security. | 3
 
   # ----------------------------------------------------------------------------
   # APPLICATION
@@ -515,7 +531,7 @@ security_requirements:
   "ASVS V1.3: Sanitization": |
     1.3.1 | Verify that all untrusted HTML input from WYSIWYG editors or similar is sanitized using a well-known and secure HTML sanitization library or framework feature. | 1
     1.3.2 | Verify that the application avoids the use of eval() or other dynamic code execution features such as Spring Expression Language (SpEL). Where there is no alternative, any user input being included must be sanitized before being executed. | 1
-    1.3.5 | Verify that the application sanitizes or disables user-supplied scriptable or expression template language content, such as Markdown, CSS or XSL stylesheets, BBCode, or similar -- including wiki macro directives and OGNL/Velocity expression syntax. | 2
+    1.3.5 | Verify that the application sanitizes or disables user-supplied scriptable or expression template language content, such as Markdown, CSS or XSL stylesheets, BBCode, or similar. | 2
     1.3.7 | Verify that the application protects against template injection attacks by not allowing templates to be built based on untrusted input. Where there is no alternative, any untrusted input being included dynamically during template creation must be sanitized or strictly validated. | 2
 
   "ASVS V2.3: Business Logic Security": |
@@ -536,25 +552,25 @@ security_requirements:
     3.2.3 | Verify that the application avoids DOM clobbering when using client-side JavaScript by employing explicit variable declarations, performing strict type checking, avoiding storing global variables on the document object, and implementing namespace isolation. | 3
 
   "ASVS V3.3: Cookie Setup": |
-    3.3.1 | Verify that cookies have the ‘Secure'attribute set, and if the '__Host-'prefix is not used for the cookie name, the '__Secure-'prefix must be used for the cookie name. | 1
-    3.3.2 | Verify that each cookie's ‘SameSite'attribute value is set according to the purpose of the cookie, to limit exposure to user interface redress attacks and browser-based request forgery attacks, commonly known as cross-site request forgery (CSRF). | 2
-    3.3.3 | Verify that cookies have the '__Host-'prefix for the cookie name unless they are explicitly designed to be shared with other hosts. | 2
-    3.3.4 | Verify that if the value of a cookie is not meant to be accessible to client-side scripts (such as a session token), the cookie must have the ‘HttpOnly' attribute set and the same value (e. g. session token) must only be transferred to the client via the ‘Set-Cookie'header field. | 2
+    3.3.1 | Verify that cookies have the 'Secure' attribute set, and if the '__Host-' prefix is not used for the cookie name, the '__Secure-' prefix must be used for the cookie name. | 1
+    3.3.2 | Verify that each cookie's 'SameSite' attribute value is set according to the purpose of the cookie, to limit exposure to user interface redress attacks and browser-based request forgery attacks, commonly known as cross-site request forgery (CSRF). | 2
+    3.3.3 | Verify that cookies have the '__Host-' prefix for the cookie name unless they are explicitly designed to be shared with other hosts. | 2
+    3.3.4 | Verify that if the value of a cookie is not meant to be accessible to client-side scripts (such as a session token), the cookie must have the 'HttpOnly' attribute set and the same value (e. g. session token) must only be transferred to the client via the 'Set-Cookie' header field. | 2
     3.3.5 | Verify that when the application writes a cookie, the cookie name and value length combined are not over 4096 bytes. Overly large cookies will not be stored by the browser and therefore not sent with requests, preventing the user from using application functionality which relies on that cookie. | 3
 
   "ASVS V3.4: Browser Security Mechanism Headers": |
     3.4.1 | Verify that a Strict-Transport-Security header field is included on all responses to enforce an HTTP Strict Transport Security (HSTS) policy. A maximum age of at least 1 year must be defined, and for L2 and up, the policy must apply to all subdomains as well. | 1
-    3.4.2 | Verify that the Cross-Origin Resource Sharing (CORS) Access-Control-Allow-Origin header field is a fixed value by the application, or if the Origin HTTP request header field value is used, it is validated against an allowlist of trusted origins. When 'Access-Control-Allow-Origin: *'needs to be used, verify that the response does not include any sensitive information. | 1
-    3.4.3 | Verify that HTTP responses include a Content-Security-Policy response header field which defines directives to ensure the browser only loads and executes trusted content or resources, in order to limit execution of malicious JavaScript. As a minimum, a global policy must be used which includes the directives object-src ‘none'and base-uri ‘none'and defines either an allowlist or uses nonces or hashes. For an L3 application, a per-response policy with nonces or hashes must be defined. | 2
-    3.4.4 | Verify that all HTTP responses contain an ‘X-Content-Type-Options: nosniff' header field. This instructs browsers not to use content sniffing and MIME type guessing for the given response, and to require the response's Content-Type header field value to match the destination resource. For example, the response to a request for a style is only accepted if the response's Content-Type is ‘text/css'. This also enables the use of the Cross-Origin Read Blocking (CORB) functionality by the browser. | 2
-    3.4.5 | Verify that the application sets a referrer policy to prevent leakage of technically sensitive data to third-party services via the ‘Referer'HTTP request header field. This can be done using the Referrer-Policy HTTP response header field or via HTML element attributes. Sensitive data could include path and query data in the URL, and for internal non-public applications also the hostname. | 2
+    3.4.2 | Verify that the Cross-Origin Resource Sharing (CORS) Access-Control-Allow-Origin header field is a fixed value by the application, or if the Origin HTTP request header field value is used, it is validated against an allowlist of trusted origins. When 'Access-Control-Allow-Origin: *' needs to be used, verify that the response does not include any sensitive information. | 1
+    3.4.3 | Verify that HTTP responses include a Content-Security-Policy response header field which defines directives to ensure the browser only loads and executes trusted content or resources, in order to limit execution of malicious JavaScript. As a minimum, a global policy must be used which includes the directives object-src 'none' and base-uri 'none' and defines either an allowlist or uses nonces or hashes. For an L3 application, a per-response policy with nonces or hashes must be defined. | 2
+    3.4.4 | Verify that all HTTP responses contain an 'X-Content-Type-Options: nosniff' header field. This instructs browsers not to use content sniffing and MIME type guessing for the given response, and to require the response's Content-Type header field value to match the destination resource. For example, the response to a request for a style is only accepted if the response's Content-Type is 'text/css'. This also enables the use of the Cross-Origin Read Blocking (CORB) functionality by the browser. | 2
+    3.4.5 | Verify that the application sets a referrer policy to prevent leakage of technically sensitive data to third-party services via the 'Referer' HTTP request header field. This can be done using the Referrer-Policy HTTP response header field or via HTML element attributes. Sensitive data could include path and query data in the URL, and for internal non-public applications also the hostname. | 2
     3.4.6 | Verify that the web application uses the frame-ancestors directive of the Content-Security-Policy header field for every HTTP response to ensure that it cannot be embedded by default and that embedding of specific resources is allowed only when necessary. Note that the X-Frame-Options header field, although supported by browsers, is obsolete and may not be relied upon. | 2
     3.4.7 | Verify that the Content-Security-Policy header field specifies a location to report violations. | 3
     3.4.8 | Verify that all HTTP responses that initiate a document rendering (such as responses with Content-Type text/html), include the Cross-Origin-Opener-Policy header field with the same-origin directive or the same-origin-allow-popups directive as required. This prevents attacks that abuse shared access to Window objects, such as tabnabbing and frame counting. | 3
 
   "ASVS V3.5: Browser Origin Separation": |
     3.5.1 | Verify that, if the application does not rely on the CORS preflight mechanism to prevent disallowed cross-origin requests to use sensitive functionality, these requests are validated to ensure they originate from the application itself. This may be done by using and validating anti-forgery tokens or requiring extra HTTP header fields that are not CORS-safelisted request-header fields. This is to defend against browser-based request forgery attacks, commonly known as cross-site request forgery (CSRF). | 1
-    3.5.2 | Verify that, if the application relies on the CORS preflight mechanism to prevent disallowed cross-origin use of sensitive functionality, it is not possible to call the functionality with a request which does not trigger a CORS-preflight request. This may require checking the values of the ‘Origin' and ‘Content-Type'request header fields or using an extra header field that is not a CORS-safelisted header-field. | 1
+    3.5.2 | Verify that, if the application relies on the CORS preflight mechanism to prevent disallowed cross-origin use of sensitive functionality, it is not possible to call the functionality with a request which does not trigger a CORS-preflight request. This may require checking the values of the 'Origin' and 'Content-Type' request header fields or using an extra header field that is not a CORS-safelisted header-field. | 1
     3.5.3 | Verify that HTTP requests to sensitive functionality use appropriate HTTP methods such as POST, PUT, PATCH, or DELETE, and not methods defined by the HTTP specification as "safe" such as HEAD, OPTIONS, or GET. Alternatively, strict validation of the Sec-Fetch-* request header fields can be used to ensure that the request did not originate from an inappropriate cross-origin call, a navigation request, or a resource load (such as an image source) where this is not expected. | 1
     3.5.4 | Verify that separate applications are hosted on different hostnames to leverage the restrictions provided by same-origin policy, including how documents or scripts loaded by one origin can interact with resources from another origin and hostname-based restrictions on cookies. | 2
     3.5.5 | Verify that messages received by the postMessage interface are discarded if the origin of the message is not trusted, or if the syntax of the message is invalid. | 2
@@ -573,27 +589,27 @@ security_requirements:
     3.7.5 | Verify that the application behaves as documented (such as warning the user or blocking access) if the browser used to access the application does not support the expected security features. | 3
 
   "ASVS V4.1: Generic Web Service Security": |
-    4.1.1 | Verify that every HTTP response with a message body contains a Content-Type header field that matches the actual content of the response. | 1
-    4.1.2 | Verify that only user-facing endpoints automatically redirect from HTTP to HTTPS, while other services or endpoints do not implement transparent redirects. | 2
-    4.1.3 | Verify that any HTTP header field used by the application and set by an intermediary layer cannot be overridden by the end-user. | 2
-    4.1.4 | Verify that only HTTP methods that are explicitly supported by the application or its API can be used and that unused methods are blocked. | 3
+    4.1.1 | Verify that every HTTP response with a message body contains a Content-Type header field that matches the actual content of the response, including the charset parameter to specify safe character encoding (e.g., UTF-8, ISO-8859-1) according to IANA Media Types, such as "text/", "/+xml" and "/xml". | 1
+    4.1.2 | Verify that only user-facing endpoints (intended for manual web-browser access) automatically redirect from HTTP to HTTPS, while other services or endpoints do not implement transparent redirects. This is to avoid a situation where a client is erroneously sending unencrypted HTTP requests, but since the requests are being automatically redirected to HTTPS, the leakage of sensitive data goes undiscovered. | 2
+    4.1.3 | Verify that any HTTP header field used by the application and set by an intermediary layer, such as a load balancer, a web proxy, or a backend-for-frontend service, cannot be overridden by the end-user. Example headers might include X-Real-IP, X-Forwarded-*, or X-User-ID. | 2
+    4.1.4 | Verify that only HTTP methods that are explicitly supported by the application or its API (including OPTIONS during preflight requests) can be used and that unused methods are blocked. | 3
 
   "ASVS V5.1: File Handling Documentation": |
-    5.1.1 | Verify that the documentation defines the permitted file types, expected file extensions, and maximum size (including unpacked size) for each upload feature, and how files are made safe for end-users to download and process. | 2
+    5.1.1 | Verify that the documentation defines the permitted file types, expected file extensions, and maximum size (including unpacked size) for each upload feature. Additionally, ensure that the documentation specifies how files are made safe for end-users to download and process, such as how the application behaves when a malicious file is detected. | 2
 
   "ASVS V5.2: File Upload and Content": |
     5.2.1 | Verify that the application will only accept files of a size which it can process without causing a loss of performance or a denial of service attack. | 1
-    5.2.2 | Verify that when the application accepts a file, it checks if the file extension matches an expected file extension and validates that the contents correspond to the type represented by the extension. | 1
-    5.2.3 | Verify that the application checks compressed files against maximum allowed uncompressed size and against maximum number of files before uncompressing the file. | 2
-    5.2.5 | Verify that the application does not allow uploading compressed files containing symlinks unless this is specifically required. | 3
+    5.2.2 | Verify that when the application accepts a file, either on its own or within an archive such as a zip file, it checks if the file extension matches an expected file extension and validates that the contents correspond to the type represented by the extension. This includes, but is not limited to, checking the initial 'magic bytes', performing image re-writing, and using specialized libraries for file content validation. For L1, this can focus just on files which are used to make specific business or security decisions. For L2 and up, this must apply to all files being accepted. | 1
+    5.2.3 | Verify that the application checks compressed files (e.g., zip, gz, docx, odt) against maximum allowed uncompressed size and against maximum number of files before uncompressing the file. | 2
+    5.2.5 | Verify that the application does not allow uploading compressed files containing symlinks unless this is specifically required (in which case it will be necessary to enforce an allowlist of the files that can be symlinked to). | 3
     5.2.6 | Verify that the application rejects uploaded images with a pixel size larger than the maximum allowed, to prevent pixel flood attacks. | 3
 
   "ASVS V5.3: File Storage": |
     5.3.1 | Verify that files uploaded or generated by untrusted input and stored in a public folder, are not executed as server-side program code when accessed directly with an HTTP request. | 1
-    5.3.2 | Verify that when the application creates file paths for file operations, it uses internally generated or trusted data rather than user-submitted filenames, to protect against path traversal, LFI, RFI, and SSRF attacks. | 1
+    5.3.2 | Verify that when the application creates file paths for file operations, instead of user-submitted filenames, it uses internally generated or trusted data, or if user-submitted filenames or file metadata must be used, strict validation and sanitization must be applied. This is to protect against path traversal, local or remote file inclusion (LFI, RFI), and server-side request forgery (SSRF) attacks. | 1
 
   "ASVS V5.4: File Download": |
-    5.4.1 | Verify that the application validates or ignores user-submitted filenames and specifies a filename in the Content-Disposition header field in the response. | 2
+    5.4.1 | Verify that the application validates or ignores user-submitted filenames, including in a JSON, JSONP, or URL parameter and specifies a filename in the Content-Disposition header field in the response. | 2
     5.4.3 | Verify that files obtained from untrusted sources are scanned by antivirus scanners to prevent serving of known malicious content. | 2
 
   "ASVS V13.3: Secret Management": |
@@ -636,55 +652,55 @@ security_requirements:
   # ----------------------------------------------------------------------------
 
   "ASVS V11.1: Cryptographic Inventory and Documentation": |
-    11.1.1 | Verify that there is a documented policy for management of cryptographic keys and a cryptographic key lifecycle that follows a key management standard such as NIST SP 800-57. | 2
-    11.1.2 | Verify that a cryptographic inventory is performed, maintained, regularly updated, and includes all cryptographic keys, algorithms, and certificates used by the application. | 2
+    11.1.1 | Verify that there is a documented policy for management of cryptographic keys and a cryptographic key lifecycle that follows a key management standard such as NIST SP 800-57. This should include ensuring that keys are not overshared (for example, with more than two entities for shared secrets and more than one entity for private keys). | 2
+    11.1.2 | Verify that a cryptographic inventory is performed, maintained, regularly updated, and includes all cryptographic keys, algorithms, and certificates used by the application. It must also document where keys can and cannot be used in the system, and the types of data that can and cannot be protected using the keys. | 2
 
   "ASVS V11.2: Secure Cryptography Implementation": |
-    11.2.1 | Verify that industry-validated implementations (including libraries and hardware-accelerated implementations) are used for cryptographic operations -- hand-rolled or non-standard cryptographic routines are prohibited. | 2
-    11.2.2 | Verify that the application is designed with crypto agility such that algorithms, key lengths, and modes can be reconfigured, upgraded, or swapped at any time. | 2
-    11.2.3 | Verify that all cryptographic primitives utilize a minimum of 128-bits of security based on the algorithm, key size, and configuration. | 2
+    11.2.1 | Verify that industry-validated implementations (including libraries and hardware-accelerated implementations) are used for cryptographic operations. | 2
+    11.2.2 | Verify that the application is designed with crypto agility such that random number, authenticated encryption, MAC, or hashing algorithms, key lengths, rounds, ciphers and modes can be reconfigured, upgraded, or swapped at any time, to protect against cryptographic breaks. Similarly, it must also be possible to replace keys and passwords and re-encrypt data. This will allow for seamless upgrades to post-quantum cryptography (PQC), once high-assurance implementations of approved PQC schemes or standards are widely available. | 2
+    11.2.3 | Verify that all cryptographic primitives utilize a minimum of 128-bits of security based on the algorithm, key size, and configuration. For example, a 256-bit ECC key provides roughly 128 bits of security where RSA requires a 3072-bit key to achieve 128 bits of security. | 2
 
   "ASVS V14.1: Data Protection Documentation": |
-    14.1.1 | Verify that all sensitive data created and processed by the application has been identified and classified into protection levels. | 2
-    14.1.2 | Verify that all sensitive data protection levels have a documented set of protection requirements. | 2
+    14.1.1 | Verify that all sensitive data created and processed by the application has been identified and classified into protection levels. This includes data that is only encoded and therefore easily decoded, such as Base64 strings or the plaintext payload inside a JWT. Protection levels need to take into account any data protection and privacy regulations and standards which the application is required to comply with. | 2
+    14.1.2 | Verify that all sensitive data protection levels have a documented set of protection requirements. This must include (but not be limited to) requirements related to general encryption, integrity verification, retention, how the data is to be logged, access controls around sensitive data in logs, database-level encryption, privacy and privacy-enhancing technologies to be used, and other confidentiality requirements. | 2
 
   "ASVS V14.2: General Data Protection": |
-    14.2.1 | Verify that sensitive data is only sent to the server in the HTTP message body or header fields. | 1
-    14.2.2 | Verify that the application prevents sensitive data from being cached in server components. | 2
-    14.2.3 | Verify that defined sensitive data is not sent to untrusted parties. | 2
-    14.2.4 | Verify that controls around sensitive data related to encryption, integrity verification, retention, and logging are implemented as defined in the documentation. | 2
-    14.2.7 | Verify that sensitive information is subject to data retention classification, ensuring that outdated or unnecessary data is deleted automatically or on a defined schedule. | 3
+    14.2.1 | Verify that sensitive data is only sent to the server in the HTTP message body or header fields, and that the URL and query string do not contain sensitive information, such as an API key or session token. | 1
+    14.2.2 | Verify that the application prevents sensitive data from being cached in server components, such as load balancers and application caches, or ensures that the data is securely purged after use. | 2
+    14.2.3 | Verify that defined sensitive data is not sent to untrusted parties (e.g., user trackers) to prevent unwanted collection of data outside of the application's control. | 2
+    14.2.4 | Verify that controls around sensitive data related to encryption, integrity verification, retention, how the data is to be logged, access controls around sensitive data in logs, privacy and privacy-enhancing technologies, are implemented as defined in the documentation for the specific data's protection level. | 2
+    14.2.7 | Verify that sensitive information is subject to data retention classification, ensuring that outdated or unnecessary data is deleted automatically, on a defined schedule, or as the situation requires. | 3
 
   # ----------------------------------------------------------------------------
   # DETECTION
   # ----------------------------------------------------------------------------
 
   "ASVS V16.1: Security Logging Documentation": |
-    16.1.1 | Verify that an inventory exists documenting the logging performed at each layer of the application's technology stack. | 2
+    16.1.1 | Verify that an inventory exists documenting the logging performed at each layer of the application's technology stack, what events are being logged, log formats, where that logging is stored, how it is used, how access to it is controlled, and for how long logs are kept. | 2
 
   "ASVS V16.2: General Logging": |
-    16.2.1 | Verify that each log entry includes necessary metadata (when, where, who, what). | 2
-    16.2.2 | Verify that time sources for all logging components are synchronized, and that timestamps use UTC or include an explicit time zone offset. | 2
-    16.2.3 | Verify that the application only stores or broadcasts logs to the files and services documented in the log inventory. | 2
-    16.2.4 | Verify that logs can be read and correlated by the log processor in use, preferably using a common logging format. | 2
-    16.2.5 | Verify that logging sensitive data enforces the data's protection level. | 2
+    16.2.1 | Verify that each log entry includes necessary metadata (such as when, where, who, what) that would allow for a detailed investigation of the timeline when an event happens. | 2
+    16.2.2 | Verify that time sources for all logging components are synchronized, and that timestamps in security event metadata use UTC or include an explicit time zone offset. UTC is recommended to ensure consistency across distributed systems and to prevent confusion during daylight saving time transitions. | 2
+    16.2.3 | Verify that the application only stores or broadcasts logs to the files and services that are documented in the log inventory. | 2
+    16.2.4 | Verify that logs can be read and correlated by the log processor that is in use, preferably by using a common logging format. | 2
+    16.2.5 | Verify that when logging sensitive data, the application enforces logging based on the data's protection level. For example, it may not be allowed to log certain data, such as credentials or payment details. Other data, such as session tokens, may only be logged by being hashed or masked, either in full or partially. | 2
 
   "ASVS V16.3: Security Events": |
-    16.3.1 | Verify that all authentication operations are logged, including successful and unsuccessful attempts. | 2
-    16.3.2 | Verify that failed authorization attempts are logged. | 2
-    16.3.3 | Verify that the application logs the security events defined in documentation and attempts to bypass security controls. | 2
-    16.3.4 | Verify that the application logs unexpected errors and security control failures. | 2
+    16.3.1 | Verify that all authentication operations are logged, including successful and unsuccessful attempts. Additional metadata, such as the type of authentication or factors used, should also be collected. | 2
+    16.3.2 | Verify that failed authorization attempts are logged. For L3, this must include logging all authorization decisions, including logging when sensitive data is accessed (without logging the sensitive data itself). | 2
+    16.3.3 | Verify that the application logs the security events that are defined in the documentation and also logs attempts to bypass the security controls, such as input validation, business logic, and anti-automation. | 2
+    16.3.4 | Verify that the application logs unexpected errors and security control failures such as backend TLS failures. | 2
 
   "ASVS V16.4: Log Protection": |
     16.4.1 | Verify that all logging components appropriately encode data to prevent log injection. | 2
     16.4.2 | Verify that logs are protected from unauthorized access and cannot be modified. | 2
-    16.4.3 | Verify that logs are securely transmitted to a logically separate system for analysis, detection, alerting, and escalation. | 2
+    16.4.3 | Verify that logs are securely transmitted to a logically separate system for analysis, detection, alerting, and escalation. The aim is to ensure that if the application is breached, the logs are not compromised. | 2
 
   "ASVS V16.5: Error Handling": |
-    16.5.1 | Verify that a generic message is returned to the consumer when an unexpected or security-sensitive error occurs. | 2
-    16.5.2 | Verify that the application continues to operate securely when external resource access fails. | 2
-    16.5.3 | Verify that the application fails gracefully and securely, preventing fail-open conditions. | 2
-    16.5.4 | Verify that a "last resort" error handler is defined which will catch all unhandled exceptions. | 3
+    16.5.1 | Verify that a generic message is returned to the consumer when an unexpected or security-sensitive error occurs, ensuring no exposure of sensitive internal system data such as stack traces, queries, secret keys, and tokens. | 2
+    16.5.2 | Verify that the application continues to operate securely when external resource access fails, for example, by using patterns such as circuit breakers or graceful degradation. | 2
+    16.5.3 | Verify that the application fails gracefully and securely, including when an exception occurs, preventing fail-open conditions such as processing a transaction despite errors resulting from validation logic. | 2
+    16.5.4 | Verify that a "last resort" error handler is defined which will catch all unhandled exceptions. This is both to avoid losing error details that must go to log files and to ensure that an error does not take down the entire application process, leading to a loss of availability. | 3
 
   # ----------------------------------------------------------------------------
   # RESPONSE
@@ -739,7 +755,7 @@ security_design:
         Tokens and assertions are validated, scoped, and protected in every federation role the
         application plays.
       status: implemented
-      requirements: ["ASVS V9.1", "ASVS V9.2", "ASVS V10.1", "ASVS V10.5"]
+      requirements: ["ASVS V9.1", "ASVS V9.2", "ASVS V10.1", "ASVS V10.4", "ASVS V10.5", "ASVS V10.6"]
       implementation: >
         Confluence is an OIDC relying party of Entra ID, and it does not accept OAuth access tokens
         as a resource server. It uses only the authorization code flow with PKCE and exact-match
@@ -749,6 +765,10 @@ security_design:
         A self-managed Keycloak instance acts as a SAML service provider for legacy and partner
         flows. The SAML path resists XML Signature Wrapping, disables XXE in its parser, and checks
         the recipient, audience, and expiry of every assertion.
+
+        Keycloak is also the authorization server and OpenID provider for mission users. It
+        registers each client with exact-match redirect URIs and the authorization code grant
+        alone, issues short-lived authorization codes, and expires and revokes refresh tokens.
 
     - name: Emergency Access Accounts
       description: >

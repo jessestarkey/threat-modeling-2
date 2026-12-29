@@ -58,7 +58,7 @@ so this catalog gives only the starting ratings.
 | Missing Identity Provider Isolation | Built-in platform rule | Identity providers/stores share a trust boundary with other assets, easing a pivot to identity assets. | Identity Provider, Identity Store (co-located) | Possible (same network segment). Likely (same execution environment) | Medium |
 | Missing Identity Store | Built-in platform rule | Model has no identity store or identity provider, so that component's risks go unseen (model-completeness gap). | Missing Identity Store | Unlikely | Low |
 | Certificate Validation Service Soft-Fail Revocation Checking | Extension rule | Fail-open revocation checks let revoked certificates authenticate, especially in degraded (DDIL) conditions. | OCSP Responder, CRL Distribution Point | Possible | Medium |
-| Insecure Session Management | Extension rule | Front end issues session tokens without secure handling, so stolen tokens grant prolonged access. | Web Application, Client Application | Likely | Medium |
+| Insecure Session Management | Extension rule | A web application issues session tokens without secure handling, so stolen tokens grant prolonged access. | Web Application, Identity Provider | Likely | Medium |
 | Broken Function-Level Authorization (BFLA) | Extension rule | Admin endpoints trust client role claims, so low-privilege users can invoke privileged functions. | Back-End API | Likely | High |
 | Broken Object-Level Authorization (BOLA/IDOR) | Extension rule | Missing per-record access checks let users read, modify or delete others' records by changing IDs. | Back-End API | Likely | Medium |
 | Broken Object Property Level Authorization (Mass Assignment) | Extension rule | Unrestricted field binding lets clients set privileged fields or receive unintended sensitive ones. | Back-End API | Possible | Medium |
@@ -83,7 +83,7 @@ so this catalog gives only the starting ratings.
 
 | Threat | Location | Description | Technology / Attribute / Behavior | Likelihood | Impact |
 |---|---|---|---|---|---|
-| Missing Cloud Hardening | Built-in platform rule | Cloud components not hardened per vendor best practices may be accessed in unintended ways. | Cloud Hosting (AWS, Azure, GCP, OpenShift) | Possible | Low |
+| Missing Cloud Hardening | Built-in platform rule | Cloud components not hardened per vendor best practices may be accessed in unintended ways. | Cloud Hosting (Cloud Trust Boundary) | Possible | Low |
 | Missing Hardening | Built-in platform rule | High-attractiveness assets lack explicit hardening, making high-value targets easier to attack. | High RAA (55%+, 40%+ for data stores) | Unlikely | Low |
 | Mixed Targets on Shared Runtime | Built-in platform rule | Mixing frontend, backend or data store targets on one runtime eases pivots to higher-value targets. | Mixed-Target Shared Runtime | Unlikely | Low |
 | Container Platform Escape | Built-in platform rule | Escaping to the container platform gives control of every container on it. | Container Platform (Kubernetes, OpenShift) | Unlikely | High |
@@ -425,13 +425,13 @@ implementers to fail closed, and A07:2025 maps CWE-295 Improper Certificate Vali
 *Control verification. Starts at Likely / Medium, and on a typical IL5 asset it is Likely / High
 (severity High).*
 
-**Likelihood.** Likely, the cap for a control verification, since the rule fires on every front end.
-The weakness itself would rate Very Likely: CAPEC-593 (Session Hijacking) rates Likelihood High
-because the skill required is Low ("exploiting a poorly protected identity token is a well
-understood attack with many helpful resources available") and the only prerequisite is an
-application that uses sessions. Microsoft reported detecting 147,000 token replay attacks in 2024,
-up 111% year over year, and the 2025 DBIR found token theft was the most common MFA-bypass technique
-(31%) against Microsoft 365 accounts (ATT&CK T1539, T1550.004).
+**Likelihood.** Likely, the cap for a control verification, since the rule fires on every asset that
+serves a web application. The weakness itself would rate Very Likely: CAPEC-593 (Session Hijacking)
+rates Likelihood High because the skill required is Low ("exploiting a poorly protected identity
+token is a well understood attack with many helpful resources available") and the only prerequisite
+is an application that uses sessions. Microsoft reported detecting 147,000 token replay attacks in
+2024, up 111% year over year, and the 2025 DBIR found token theft was the most common MFA-bypass
+technique (31%) against Microsoft 365 accounts (ATT&CK T1539, T1550.004).
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a hijacked session
 carries the victim's full authenticated access. The rating steps on the asset's integrity rating
@@ -499,12 +499,12 @@ on the asset's integrity rating. CWE-915 maps to OWASP A08:2025.
 *Control verification. Starts at Possible / High, and on a typical IL5 asset it is Possible / Very
 High (severity High).*
 
-**Likelihood.** Possible, one level below the weakness itself, since the rule fires on the
-multi-tenant flag alone. The weakness would rate Likely, since tenant isolation is a single shared
-control and cross-tenant flaws occur even on mature platforms. Wiz's 2021 ChaosDB research exposed
-other Azure customers' Cosmos DB primary keys, and Microsoft notified over 30% of Cosmos DB
-customers to rotate them. Cross-tenant access also falls under OWASP A01:2025 Broken Access Control,
-the most prevalent category.
+**Likelihood.** Possible, one level below the weakness itself, since the rule fires on every
+multi-tenant asset with custom-developed parts. The weakness would rate Likely, since tenant
+isolation is a single shared control and cross-tenant flaws occur even on mature platforms. Wiz's
+2021 ChaosDB research exposed other Azure customers' Cosmos DB primary keys, and Microsoft notified
+over 30% of Cosmos DB customers to rotate them. Cross-tenant access also falls under OWASP A01:2025
+Broken Access Control, the most prevalent category.
 
 **Impact.** High at the baseline, and Very High on a typical IL5 asset, since one isolation flaw
 exposes every tenant's data in bulk. The rating sits a level above single-tenant equivalents for
@@ -749,7 +749,7 @@ ATT&CK pattern applies because this is a resilience failure, not an attack, and 
 statistic on break-glass failures was found, so the rating is judgment.
 
 **Impact.** Medium, since the consequence is losing administrative recovery during an incident
-(CWE-1008), which lengthens an outage rather than enabling compromise. A recovery gap is the
+(CWE-654), which lengthens an outage rather than enabling compromise. A recovery gap is the
 rubric's anchor for Medium impact. No external data was found to ground it further.
 
 ### Over-Privileged Workload Identity and Cloud Control-Plane Pivot
@@ -2480,8 +2480,8 @@ ATLAS AML.T0085.000 (Data from AI Services: RAG Databases) records RAG data extr
 Studio (AML.CS0037) and EchoLeak (AML.CS0059).
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since confidential data is
-disclosed in responses. The rule fires only with confidential data in reach, so that data sets the
-floor for the confidentiality step, and strictly confidential data raises it further.
+disclosed in responses. The rule fires only with confidential data in reach, and the step on the
+asset's confidentiality rating is the same at Confidential and at Strictly Confidential.
 
 ### Shared AI Accelerator Isolation Gap
 
@@ -2505,13 +2505,13 @@ steps on the asset's confidentiality rating.
 High (severity High).*
 
 **Likelihood.** Possible, one level below the weakness itself, since the rule fires on registries,
-serving platforms, and agents. The weakness would rate Likely: public hubs carry real malicious
-content. JFrog found about 100 Hugging Face models with code-execution payloads (February 2024),
-Protect AI reported 352,000 unsafe or suspicious issues across 51,700 models (April 2025), and Unit
-42 (AML.CS0065) showed deleted author namespaces can be reclaimed so unpinned references resolve to
-attacker models. Frameworks and tools have the same history: PyTorch-nightly's torchtriton
-dependency confusion (AML.CS0015, December 2022), Ultralytics PyPI releases 8.3.41 to 8.3.46
-shipping a cryptominer (December 2024), and the postmark-mcp npm package (AML.CS0053, 2025).
+serving platforms, agents, and tool servers. The weakness would rate Likely: public hubs carry real
+malicious content. JFrog found about 100 Hugging Face models with code-execution payloads (February
+2024), Protect AI reported 352,000 unsafe or suspicious issues across 51,700 models (April 2025),
+and Unit 42 (AML.CS0065) showed deleted author namespaces can be reclaimed so unpinned references
+resolve to attacker models. Frameworks and tools have the same history: PyTorch-nightly's
+torchtriton dependency confusion (AML.CS0015, December 2022), Ultralytics PyPI releases 8.3.41 to
+8.3.46 shipping a cryptominer (December 2024), and the postmark-mcp npm package (AML.CS0053, 2025).
 Likelihood steps up one level when the asset pulls from an external source such as a public model
 hub, while callers of the asset do not count.
 
@@ -2554,8 +2554,9 @@ chat history and API keys.
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since AI observability stores
 hold a full, often weaker-protected copy of the confidential prompts and responses the application
-protects (OWASP LLM02, CWE-532). Strictly confidential data raises it further. Tampering with the
-observability stack to destroy evidence is covered by the security-control tamper-resistance row.
+protects (OWASP LLM02, CWE-532). The step on the asset's confidentiality rating is the same at
+Confidential and at Strictly Confidential. Tampering with the observability stack to destroy
+evidence is covered by the security-control tamper-resistance row.
 
 ### Third-Party Tool Server Trust
 
@@ -2600,10 +2601,10 @@ the integrity rating.
 (severity Elevated).*
 
 **Likelihood.** Likely, since the rule fires where outside callers reach the endpoint or gateway
-directly, and exhaustion needs only request volume. An LLM endpoint reached only through internal
-services, such as an AI gateway, does not fire, and the gateway carries the finding. OWASP API4:2023
-(Unrestricted Resource Consumption) rates prevalence Widespread, CAPEC-125 (Flooding) rates
-Likelihood High, and cost harvesting (AML.T0034) is realized in LLMjacking (AML.CS0030).
+directly, and exhaustion needs only request volume. An endpoint whose every caller, apart from
+monitoring, is an in-scope AI gateway does not fire, and the gateway carries the finding. OWASP
+API4:2023 (Unrestricted Resource Consumption) rates prevalence Widespread, CAPEC-125 (Flooding)
+rates Likelihood High, and cost harvesting (AML.T0034) is realized in LLMjacking (AML.CS0030).
 
 **Impact.** Medium, since the typical harm is outage and spend (Sysdig estimated up to $46,000 a day
 for one model), or chaff that floods human-in-the-loop queues and hides real activity (AML.T0046),
@@ -3572,7 +3573,7 @@ Thus, the table a value lands in depends on whether it names a *what*, a *proper
 | CDS Data Diode | The fork's native `cds-data-diode` technology attribute: a one-way (unidirectional) hardware device used in a cross-domain solution to physically enforce data flow in a single direction. | Extension rule |
 | CDS Submitter, CDS Receiver | The general, unqualified terms for the submitting or receiving role on either side of a cross-domain solution: see the Low-Side/High-Side entries below for the specific tagged roles. | Organization-specific category |
 | Client Application | Threagile's native generic client technology types: `browser`, `desktop`, `mobile-app`, `client-system`: as distinct from a full Web Application. | Extension rule |
-| Cloud Hosting (AWS, Azure, GCP, OpenShift) | The built-in Missing Cloud Hardening rule's own detection category: any element hosted on a named cloud platform or technology. | Built-in platform rule |
+| Cloud Hosting (Cloud Trust Boundary) | The built-in Missing Cloud Hardening rule's own detection category: a cloud-type trust boundary that holds an in-scope asset, and a shared runtime that runs an asset inside one. | Built-in platform rule |
 | Container Platform (Kubernetes, OpenShift) | Threagile's native `container-platform` technology type: a container orchestration platform such as AKS, EKS, or OpenShift. | Built-in platform rule |
 | Containerized Workload | The asset's native `machine` field set to `container`: a containerized workload such as an AKS pod or Docker container (also written "Container Deployment" in some rows: the same condition). | Built-in platform rule, Extension rule |
 | Content Provenance Service, Watermarking | Native attribute `ai-content-provenance-service`: a service that attaches or verifies provenance metadata/watermarks on AI-generated content. | Extension rule |
@@ -3667,7 +3668,7 @@ Thus, the table a value lands in depends on whether it names a *what*, a *proper
 | Missing Identity Store | A model-completeness check, not an attacker-exploitable condition: no asset anywhere in the model carries the Identity Provider/Identity Store technology type, so identity-store risks cannot be assessed at all. | Built-in platform rule |
 | Missing Vault (Secrets Storage) | The built-in Missing Vault rule's own detection condition: no Vault technology-type asset exists anywhere in the model to hold configuration secrets. | Built-in platform rule |
 | Mixed-Target Shared Runtime | A Threagile shared runtime whose running-assets list mixes different sensitivity tiers (frontend, backend, data store) on the same underlying compute. | Built-in platform rule |
-| Multi-Tenant Deployment | Threagile's native `multi_tenant` boolean field set true on a technical asset. | Extension rule |
+| Multi-Tenant Deployment | Threagile's native `multi_tenant` boolean field set true on a technical asset that also has `custom_developed_parts` set true. | Extension rule |
 | Network IDS (Missing) | Threagile's native `ids` technology type, assessed as absent on an internet-reachable component. | Organization-specific category |
 | Policy Exception: Container Runs as Root | Tag `exception:runs-as-root`: the container executes as UID 0 or with elevated Linux capabilities, requiring an AO waiver. | Organization-specific category |
 | Policy Exception: Direct Admin Access | Tag `exception:direct-admin-access`: the VM has SSH/RDP exposed directly rather than routed through a bastion host or JIT access, requiring an AO waiver. | Organization-specific category |

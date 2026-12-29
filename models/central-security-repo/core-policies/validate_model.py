@@ -364,6 +364,12 @@ def shape_errors(model: dict) -> list:
             elif any(not isinstance(row.get("requirements") or [], list) for row in rows or []):
                 errors.append(f"02-abuse-and-reqs.yml: security_design.'{area}' has a row whose "
                               f"'requirements' is not a list of control IDs")
+            elif any(not isinstance(row.get("name") or "", str) for row in rows or []):
+                errors.append(f"02-abuse-and-reqs.yml: security_design.'{area}' has a row whose "
+                              f"'name' is not text (quote it if it is a number)")
+    tags = model.get("tags_available")
+    if tags is not None and not (isinstance(tags, list) and all(isinstance(tag, str) for tag in tags)):
+        errors.append("03-tags.yml: 'tags_available' must be a list of tag names")
     return errors
 
 

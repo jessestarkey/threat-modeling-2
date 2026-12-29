@@ -270,6 +270,9 @@ class ChecklistWarnings(unittest.TestCase):
                 ("a design row that is a string", {"security_design": {"Identity": ["row"]}}, "must be a list of rows"),
                 ("a design row whose requirements is a string",
                  {"security_design": {"Identity": [{"requirements": "AC-2"}]}}, "'requirements' is not a list"),
+                ("a design row whose name is a mapping",
+                 {"security_design": {"Identity": [{"name": {"a": "b"}}]}}, "'name' is not text"),
+                ("a tag written as a mapping", {"tags_available": [{"feature": "oauth"}]}, "'tags_available' must be"),
                 ("questions written as a list", {"questions": ["Feature: Compute"]}, "'questions' must map"),
                 ("requirements written as a list", {"security_requirements": ["AC-2"]}, "'security_requirements' must map")):
             with self.subTest(name):
