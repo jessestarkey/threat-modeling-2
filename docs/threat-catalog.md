@@ -485,7 +485,7 @@ confidentiality rating. OWASP A01:2025 maps CWE-639.
 The weakness would rate Likely: OWASP API3:2023 rates exploitability Easy and prevalence Common,
 since excess properties are visible in responses, while hidden writable ones are found by fuzzing,
 which takes more effort though automated tools exist. CWE gives CWE-915 no Likelihood of Exploit
-rating and no CISA KEV entry is tagged CWE-915 (October 2026). The best-known real case is the 2012
+rating and no CISA KEV entry is tagged CWE-915 (December 2026). The best-known real case is the 2012
 GitHub incident, where a researcher used Rails mass assignment to add his key to the Rails
 organization's repository.
 
@@ -1527,8 +1527,8 @@ to OWASP Top 10:2025 A04.
 application link and anti-CSRF protection is not modeled. The weakness would rate about Likely.
 CAPEC-62 rates Likelihood of Attack High because the attacker needs only "the exact representation
 of requests" and a way to get a link in front of a logged-in victim. CWE-352 ranks #3 in the 2025
-CWE Top 25, but CWE itself rates its Likelihood of Exploit only Medium, just 6 of the 1,739 CISA KEV
-entries (October 2026) are tagged CWE-352, and browser SameSite cookie defaults blunt many cases.
+CWE Top 25, but CWE itself rates its Likelihood of Exploit only Medium, just 6 of the 1,870 CISA KEV
+entries (December 2026) are tagged CWE-352, and browser SameSite cookie defaults blunt many cases.
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the typical consequence is
 one forged action performed as the victim, a limited direct harm. CAPEC-62's Very High typical
@@ -1562,7 +1562,7 @@ the asset's confidentiality and integrity ratings.
 link. CAPEC-136 rates Likelihood of Attack High, requiring only that unsanitized user input be
 inserted into an LDAP filter, with knowledge of LDAP query syntax and no special resources. Observed
 exploitation is far rarer than SQL injection, though: CWE assigns CWE-90 no Likelihood of Exploit
-and none of the 1,739 CISA KEV entries (October 2026) is tagged CWE-90.
+and none of the 1,870 CISA KEV entries (December 2026) is tagged CWE-90.
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a manipulated filter can
 read or modify directory objects beyond the caller's rights. CAPEC-136 rates Typical Severity High.
@@ -1594,7 +1594,7 @@ security than the systems they build and deploy.
 accept files. The weakness would rate Likely. CAPEC-17 (Using Malicious Files) rates Likelihood of
 Attack High, since its prerequisite is simply a system that lets an attacker upload files that are
 later executed or served, mediated by access controls that "assume a benign environment." CWE rates
-CWE-434's Likelihood of Exploit Medium, yet at least 23 CISA KEV entries (October 2026) are tagged
+CWE-434's Likelihood of Exploit Medium, yet at least 26 CISA KEV entries (December 2026) are tagged
 CWE-434, with ATT&CK T1505.003 (Web Shell) the usual follow-on.
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a malicious upload
@@ -1610,7 +1610,7 @@ non-executable stores, the exposure is malware delivery and parser abuse such as
 **Likelihood.** Likely, the cap for a control verification, since the rule fires on file-serving
 assets. The weakness itself would rate Very Likely. CAPEC-126 rates Likelihood of Attack High, since
 the attacker needs only control over a requested path and simple command-line tools. CWE rates
-CWE-22's Likelihood of Exploit High, at least 83 of 1,819 CISA KEV entries (December 2026) are
+CWE-22's Likelihood of Exploit High, at least 85 of 1,870 CISA KEV entries (December 2026) are
 tagged CWE-22, and CISA and FBI issued a May 2024 Secure by Design alert on directory traversal
 after exploitation of flaws such as ScreenConnect CVE-2024-1708.
 
@@ -1659,7 +1659,7 @@ disclosure of the indexed data, escalating to tampering or code execution in the
 **Likelihood.** Possible, one level below the weakness itself, since the rule fires on outgoing web
 calls. The weakness would rate Likely: CAPEC-664 rates Likelihood of Attack High with no specialized
 resources required, OWASP API7:2023 rates exploitability Easy and prevalence Common because modern
-applications routinely fetch client-supplied URIs, and at least 22 CISA KEV entries (October 2026)
+applications routinely fetch client-supplied URIs, and at least 28 CISA KEV entries (December 2026)
 are tagged CWE-918. Administrative destinations are set by operators rather than callers, so links
 over a DevOps channel skip the RAA and internet steps.
 
@@ -1681,7 +1681,7 @@ and the rating matches server-side PDF generation injection, which reaches the s
 database. The weakness itself would rate Very Likely. CAPEC-66 and CAPEC-676 both rate Likelihood of
 Attack High, and CAPEC-66 notes SQL injection is "fairly simple for someone with basic SQL
 knowledge". CWE-89 is #2 in the 2025 CWE Top 25, OWASP A05:2025 counts more than 14,000 SQL
-injection CVEs, at least 32 CISA KEV entries (October 2026) are tagged CWE-89, and CISA and FBI
+injection CVEs, at least 37 CISA KEV entries (December 2026) are tagged CWE-89, and CISA and FBI
 issued a March 2024 Secure by Design alert after the MOVEit Transfer SQLi (CVE-2023-34362) hit
 thousands of organizations (ATT&CK T1190). Administrative queries are not built from caller input,
 so links over a DevOps channel skip the RAA and internet steps.
@@ -1717,7 +1717,7 @@ High (severity High).*
 technologies and protocols. The weakness would rate Likely. CAPEC-586 (Object Injection) rates
 Likelihood of Attack only Medium and CWE rates CWE-502's Likelihood of Exploit Medium, since the
 target must deserialize before validating and the attacker generally needs a usable gadget chain on
-the classpath. Real exploitation is nonetheless heavy: at least 74 of 1,819 CISA KEV entries
+the classpath. Real exploitation is nonetheless heavy: at least 75 of 1,870 CISA KEV entries
 (December 2026) are tagged CWE-502, including Progress Telerik UI CVE-2019-18935 and Log4Shell.
 
 **Impact.** High at the baseline, and Very High on a typical IL5 asset, since successful
@@ -1735,7 +1735,7 @@ A08:2025.
 The weakness would rate Likely at most. CAPEC-221 (Data Serialization External Entities Blowup)
 publishes no Likelihood of Attack, but the closely related CAPEC-201 (Serialized Data External
 Linking) rates it High, requiring only a parser that follows external references without validation.
-Observed exploitation is moderate: at least 8 CISA KEV entries (October 2026) are tagged CWE-611
+Observed exploitation is moderate: at least 10 CISA KEV entries (December 2026) are tagged CWE-611
 (for example, Adobe Commerce CVE-2024-34102).
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since XXE typically reads local
@@ -1821,8 +1821,8 @@ the worst case. Impact steps on the asset's highest CIA rating.
 **Likelihood.** Likely, the cap for a control verification, since the rule fires on custom
 application logic. The weakness itself would rate Very Likely. CAPEC-88 rates Likelihood of Attack
 High, since its only prerequisite is user-controllable input used in an OS command. CWE rates
-CWE-78's Likelihood of Exploit High, it is the second most common CWE tag in CISA's KEV catalog (117
-of 1,819 entries, December 2026), and CISA and FBI issued a July 2024 Secure by Design alert after
+CWE-78's Likelihood of Exploit High, it is the most common CWE tag in CISA's KEV catalog (123 of
+1,870 entries, December 2026), and CISA and FBI issued a July 2024 Secure by Design alert after
 edge-device campaigns exploiting Palo Alto CVE-2024-3400 and Ivanti CVE-2024-21887 (ATT&CK T1059).
 The rule skips external entities.
 
@@ -1855,7 +1855,7 @@ A03:2025 maps CWE-1035, CWE-1104, and CWE-1395.
 **Likelihood.** Likely, the cap for a control verification, since the rule fires on a feature tag.
 The weakness itself would rate Very Likely where user input reaches a template or eval. CAPEC-242
 (Code Injection) rates Likelihood of Attack High, requiring only that user-controlled input reach an
-interpreter "through legitimate data channels." At least 71 CISA KEV entries (October 2026) are
+interpreter "through legitimate data channels." At least 76 CISA KEV entries (December 2026) are
 tagged CWE-94, and Atlassian Confluence alone has two KEV-listed expression and template injection
 flaws exploited in the wild, CVE-2022-26134 (OGNL) and CVE-2023-22527, both through ATT&CK T1190.
 
@@ -1906,7 +1906,7 @@ API7:2023 rates technical impact Moderate, and OWASP A01:2025 maps CWE-918.
 rates Likelihood of Attack High with a minimal skill requirement ("to distribute email"), and
 CAPEC-134 (Email Injection) requires only a user-controllable header field that the application
 fails to sanitize for CRLF separators. Real-world grounding is thin, though: CWE assigns CWE-93 no
-Likelihood of Exploit and only 1 of 1,819 CISA KEV entries (December 2026) is tagged CWE-93, so the
+Likelihood of Exploit and only 1 of 1,870 CISA KEV entries (December 2026) is tagged CWE-93, so the
 evidence reflects ease of exploitation more than observed frequency.
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the outcome is mail
@@ -1923,7 +1923,7 @@ A05:2025 maps CWE-93.
 (Signature Spoofing by Improper Validation) rates Likelihood of Attack Low because it assumes
 cryptanalysis of a weak verification algorithm, but an unsigned webhook needs none of that, since
 anyone who learns or guesses the URL can post forged events. CWE gives CWE-347 no Likelihood of
-Exploit, only 6 CISA KEV entries (October 2026) are tagged CWE-347, and no published statistic
+Exploit, only 8 CISA KEV entries (December 2026) are tagged CWE-347, and no published statistic
 specific to webhooks was found.
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since a forged event triggers
@@ -1988,7 +1988,7 @@ Cross-site WebSocket hijacking is a CSRF variant: browsers send cookies on the h
 Same-Origin Policy does not block cross-origin WebSockets, so CAPEC-62's High Likelihood of Attack
 applies whenever the server skips Origin validation (CWE-1385, CWE-346). Snyk's CVE-2023-0957 in
 Gitpod showed this producing full account takeover from a single visited link, but CWE assigns these
-CWEs no Likelihood of Exploit and no CISA KEV entry is tagged CWE-1385 (October 2026). The finding
+CWEs no Likelihood of Exploit and no CISA KEV entry is tagged CWE-1385 (December 2026). The finding
 fires on an incoming ws or wss link.
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since the attacker reads and
@@ -2023,8 +2023,8 @@ Severity High. OWASP A02:2025 maps CWE-942, and A06:2025 maps CWE-1021.
 (TOCTOU) rates Likelihood of Attack High but notes the attack "can get sophisticated" because it
 must land in a short window, and a job that reuses permissions captured at enqueue time stretches
 that window to the whole queue delay. CWE rates CWE-863's Likelihood of Exploit High and CWE-367's
-Medium, and at least 18 CISA KEV entries (October 2026) are tagged CWE-863. No statistic specific to
-background jobs was found.
+Medium, and at least 23 CISA KEV entries (December 2026) are tagged CWE-863. No statistic specific
+to background jobs was found.
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since one job running with stale
 rights or tampered queue parameters can act on data the requester can no longer access. The
@@ -2139,7 +2139,7 @@ exploiting it needs a compromised or faulty third-party service first. OWASP API
 exploitability Easy and prevalence Common, while noting the attacker must first identify and
 potentially compromise an integrated third-party service, which is usually not trivial. Verizon's
 2025 DBIR found third-party involvement in breaches doubled to 30%, and CWE rates CWE-20's
-Likelihood of Exploit High (it is the most common CWE tag in CISA KEV, 120 of 1,819 entries,
+Likelihood of Exploit High (it is the second most common CWE tag in CISA KEV, 122 of 1,870 entries,
 December 2026).
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since an unchecked response can
