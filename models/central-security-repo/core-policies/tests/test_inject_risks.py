@@ -835,5 +835,73 @@ class RaisedRatings(unittest.TestCase):
         self.assertLess(inject_risks.IMPACT_ORDER.index(declared), inject_risks.IMPACT_ORDER.index(raised))
 
 
+class BuiltInExemptionsAndExposure(unittest.TestCase):
+    """Gates that mirror the fork: the waiver against unguarded-access-from-internet, and the
+    assets that receive internet traffic."""
+
+    ADMIN_TITLE = "Policy Exception: Direct Admin Access"
+    NIDS_TITLE = "Network Intrusion Detection and Traffic Anomaly Blind Spot"
+    CONTAINMENT_TITLE = "Undocumented Incident Containment Disposition"
+
+    @staticmethod
+    def browser(target, **link):
+        return probe_asset([], id="browser", internet=True, out_of_scope=True, technology="browser",
+                           communication_links={"a": {"target": target, "usage": "business", **link}})
+
+    def test_the_waiver_fires_where_the_built_in_exempts_the_technology(self):
+        tags = ["exception:direct-admin-access"]
+        https = self.browser("probe", protocol="https")
+        self.assertIn(self.ADMIN_TITLE, run_engine(probe_asset(tags, technology="web-server"), https),
+                      "a web server on HTTPS that is not custom-developed: the built-in exempts it")
+        self.assertNotIn(self.ADMIN_TITLE,
+                         run_engine(probe_asset(tags, technology="web-server", custom_developed_parts=True), https),
+                         "custom-developed: the built-in covers it")
+        self.assertIn(self.ADMIN_TITLE, run_engine(probe_asset(tags, technology="load-balancer"), https),
+                      "the built-in skips every load balancer")
+        monitor = probe_asset([], id="monitor", internet=True, out_of_scope=True, technology="monitoring",
+                              communication_links={"a": {"target": "probe", "protocol": "ssh"}})
+        self.assertIn(self.ADMIN_TITLE, run_engine(probe_asset(tags, technology="database"), monitor),
+                      "the built-in skips a monitoring caller")
+
+    @unittest.skipUnless(os.path.isfile(FORK_TECHNOLOGIES), "the Threagile fork is not checked out")
+    def test_the_exemption_sets_match_the_fork_catalog(self):
+        with open(FORK_TECHNOLOGIES, encoding="utf-8") as f:
+            catalog = yaml.safe_load(f)
+        for attribute, technologies in (
+                ("load-balancer", inject_risks.LOAD_BALANCER_TECHNOLOGIES),
+                ("monitoring", inject_risks.MONITORING_TECHNOLOGIES),
+                ("http_internet_access_ok", inject_risks.HTTP_INTERNET_ACCESS_OK_TECHNOLOGIES),
+                ("ftp_internet_access_ok", inject_risks.FTP_INTERNET_ACCESS_OK_TECHNOLOGIES)):
+            marked = {name for name, entry in catalog.items() if (entry.get("attributes") or {}).get(attribute)}
+            self.assertEqual(technologies, marked, attribute)
+
+    def test_an_internet_asset_behind_an_edge_keeps_its_findings(self):
+        def findings(app_internet):
+            return run_engine(
+                self.browser("waf"),
+                probe_asset([], id="waf", internet=True, technology="waf",
+                            communication_links={"a": {"target": "app", "usage": "business"}}),
+                probe_asset([], id="app", internet=app_internet))
+        for app_internet in (False, True):
+            result = findings(app_internet)
+            for title in (self.NIDS_TITLE, self.CONTAINMENT_TITLE):
+                self.assertTrue(any(name.endswith(" at Asset app") for name in result.get(title, {})),
+                                f"{title}, internet={app_internet}")
+
+    def test_a_public_endpoint_needs_a_containment_disposition(self):
+        result = run_engine(self.browser("probe"), probe_asset([], internet=True))
+        self.assertIn(self.CONTAINMENT_TITLE, result)
+        self.assertNotIn(self.CONTAINMENT_TITLE, run_engine(probe_asset([], internet=True)),
+                         "an internet asset with no outside caller carries outbound traffic only")
+
+    def test_search_index_stays_on_the_caller_of_an_out_of_scope_engine(self):
+        title = "Search Index Abuse and Data Exposure"
+        def result(out_of_scope):
+            return run_engine(
+                probe_asset(["feature:search-index"], communication_links={"a": {"target": "engine"}}),
+                probe_asset([], id="engine", technology="search-engine", out_of_scope=out_of_scope))
+        self.assertTrue(any(name.endswith(" at Asset probe") for name in result(True)[title]))
+        self.assertTrue(all(name.endswith(" at Asset engine") for name in result(False)[title]))
+
 if __name__ == "__main__":
     unittest.main()

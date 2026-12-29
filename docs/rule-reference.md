@@ -5588,8 +5588,10 @@ that lives only within a session, with no persistence across sessions.
 
 **False positives.** The agent uses only context-window memory, with no external persistence layer,
 and discards that memory entirely at the end of the session. Additionally, likelihood is one level
-higher when the memory store is written from outside its trust boundary, namely when it is
-internet-facing or has a non-readonly incoming link from another boundary.
+higher when the memory store is written from outside its trust boundary, namely when it has a
+non-readonly incoming link from (1) an internet-facing, out-of-scope, or external-entity caller, or
+(2) a frontend in another network boundary. The step does not apply to an asset that is itself
+internet-exposed, since exposure already raises likelihood by one level.
 
 **AISVS.** C8.2 - Embedding Sanitization & Validation / C8.3 - Memory Expiry & Revocation
 
@@ -8958,9 +8960,11 @@ Management); NIST SP 800-61r2 (Computer Security Incident Handling Guide)
 
 *`undocumented-containment-disposition`. Custom rule. STRIDE denial of service. CWE-1059.*
 
-**Description.** An asset in a mission-essential or mission-critical system has no documented
-containment disposition. Specifically, nothing records whether the asset may be isolated
-automatically during a suspected compromise, or whether isolation requires human approval first.
+**Description.** This asset has no documented containment disposition. Specifically, nothing records
+whether the asset may be isolated automatically during a suspected compromise, or whether isolation
+requires human approval first. The rule covers an asset when (1) its system is mission-essential or
+mission-critical, (2) it receives internet traffic, directly or behind an edge component, (3) it
+carries a policy exception, or (4) it is a cross-domain interface.
 
 **Impact.** If this risk remains unmitigated, the response to an active incident stalls while
 someone makes an ad hoc approval decision. Alternatively, the asset is isolated in a way that causes
@@ -8988,8 +8992,7 @@ approval, or is prohibited. Then, confirm that any automated response playbooks 
 on the asset's availability rating, moving one level up at Confidential/Critical or above and one
 level down at Internal/Operational or below. Additionally, likelihood moves with the asset's
 attractiveness and internet reachability. Once the condition is confirmed, the finding is High for
-any asset in a mission-essential or mission-critical system with no documented containment
-disposition.
+any asset the rule covers that has no documented containment disposition.
 
 **False positives.** A containment disposition for this asset is documented in the incident response
 runbook, and both the asset owner and the response team have agreed to it.
