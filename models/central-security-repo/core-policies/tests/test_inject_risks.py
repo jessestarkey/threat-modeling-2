@@ -460,6 +460,24 @@ class ReviewRegressions(unittest.TestCase):
         # Baseline possible, RAA pinned low (-1): unlikely, and one step up for either grade.
         self.assertEqual((plain, edge, behind), ("unlikely", "possible", "possible"))
 
+    def test_a_writer_on_an_open_path_is_an_outside_writer(self):
+        title = "Agent Memory and Context Poisoning"
+        boundaries = {"Core": {"id": "core", "technical_assets_inside": ["probe", "api"]}}
+        def result(edge_target):
+            return run_engine(
+                probe_asset(["ai:agent-memory"]),
+                probe_asset([], id="user", internet=True, out_of_scope=True, technology="browser",
+                            communication_links={"a": {"target": "gateway", "usage": "business"}}),
+                probe_asset([], id="gateway", internet=True, technology="waf",
+                            communication_links={"a": {"target": edge_target, "usage": "business"}}),
+                probe_asset([], id="api", technology="web-service-rest", communication_links={"Write": link("probe")}),
+                probe_asset([], id="other", technology="web-service-rest"),
+                trust_boundaries=boundaries)
+        # The API shares the memory's boundary and is no frontend, so only the open path makes it
+        # an outside writer.
+        self.assertEqual(likelihood_of(result("other"), title), "unlikely")
+        self.assertEqual(likelihood_of(result("api"), title), "possible")
+
     def test_internal_backend_in_another_boundary_is_not_an_outside_writer(self):
         title = "Agent Memory and Context Poisoning"
         boundaries = {"Core": {"id": "core", "technical_assets_inside": ["probe"]},

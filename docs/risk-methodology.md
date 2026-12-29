@@ -206,13 +206,14 @@ Likelihood could only rise as a model grows. Additionally, 15.0 sits well below 
 mirroring it (at 60.0), so an asset must be clearly low-value, not merely below average, to step
 down.
 
-**The internet step.** An asset takes the step in two cases. The first is the native
-`internet: true`, which marks the edge component that the internet connects to directly. The second
-is an **open path**: internet traffic reaches the asset through that edge, typically the
-application behind a gateway, since most vulnerability classes pass through a WAF untouched. The
-author sets only `internet`, because several triggers treat an asset with `internet: true` as an
-internet-side caller, so setting it on the application would make the application's own backend
-calls look like internet traffic.
+**The internet step.** An asset takes the step in two cases. The first is the native `internet:
+true`, which marks the edge component that the internet connects to directly. The second is an
+**open path**: internet traffic reaches the asset through that edge, typically the application
+behind a gateway, since most vulnerability classes pass through a WAF untouched. The author sets
+only `internet`, because several triggers treat an asset with `internet: true` as an internet-side
+caller, so setting it on the application would make every one of its backend calls look like
+internet traffic. The rules that are gated on an outside caller count the first asset on an open
+path as one, since it relays the requests it receives, and they stop there.
 
 The fork derives the open path from the links, and no field sets it. The walk starts at each asset
 with `internet: true` that either forwards or is an internet-side caller (an external entity or an
@@ -533,9 +534,9 @@ depart from that or take their own steps:
   already sits at the G-class cap.
 - `cicd-pipeline-tampering-outside-repo` takes High impact rather than the Medium of a missing
   control, since a tampered pipeline ships attacker code.
-- `missing-authentication` rates the target when its link carries no data, and
-  `unencrypted-communication` steps on the higher of the link data's Confidentiality and Integrity,
-  since it fires on either.
+- `missing-authentication` rates the target when its link carries no data.
+- `unencrypted-communication` and `unencrypted-asset` step on the higher of the Confidentiality
+  and Integrity of the data on the link or in the store, since each fires on either.
 - Custom `ai-unexpected-code-execution` takes its isolation step only on an explicitly physical
   machine.
 - The script `missing-network-micro-segmentation` steps on the highest of C, I, and A, like the

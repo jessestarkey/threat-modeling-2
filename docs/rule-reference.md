@@ -5589,9 +5589,10 @@ that lives only within a session, with no persistence across sessions.
 **False positives.** The agent uses only context-window memory, with no external persistence layer,
 and discards that memory entirely at the end of the session. Additionally, likelihood is one level
 higher when the memory store is written from outside its trust boundary, namely when it has a
-non-readonly incoming link from (1) an internet-facing, out-of-scope, or external-entity caller, or
-(2) a frontend in another network boundary. The step does not apply to an asset that is itself
-internet-exposed, since exposure already raises likelihood by one level.
+non-readonly incoming link from (1) an internet-facing, out-of-scope, or external-entity caller, (2)
+a caller on an open path behind an edge component, or (3) a frontend in another network boundary.
+The step does not apply to an asset that is itself internet-exposed, since exposure already raises
+likelihood by one level.
 
 **AISVS.** C8.2 - Embedding Sanitization & Validation / C8.3 - Memory Expiry & Revocation
 
@@ -5869,10 +5870,12 @@ finding is High when they are pulled through an internal registry without scanni
 **False positives.** This rule fires on every in-scope ai-model-registry, ai-model-serving,
 ai-agent-orchestrator, and ai-tool-server asset, because each one loads third-party AI components.
 However, likelihood steps up one level when the asset pulls, through an outgoing readonly link, from
-an external asset, namely an external entity, or an internet-facing or out-of-scope asset, such as a
-public model hub or package index. Callers of the asset do not count. Dispose of a
-confirmed-compliant asset through risk_tracking, logging it as mitigated once approved-source
-admission, pinning with verification, scanning, and an AI bill of materials are confirmed.
+a source the organization does not run, namely an external entity or an out-of-scope asset, such as
+a public model hub or package index. An in-scope internet-facing asset is the organization's own and
+does not count, and neither do callers of the asset. The link must set readonly, since a link that
+only sends (a call to a vendor API) pulls no component. Dispose of a confirmed-compliant asset
+through risk_tracking, logging it as mitigated once approved-source admission, pinning with
+verification, scanning, and an AI bill of materials are confirmed.
 
 **ASVS.** V15 - Secure Coding and Architecture
 
@@ -6429,12 +6432,13 @@ business logic, internal tool definitions, or guardrail rules. Otherwise, the fi
 **False positives.** This rule fires on an in-scope ai-llm-endpoint, ai-rag-pipeline, or
 ai-agent-orchestrator that is internet-facing or on an open path behind an edge component, or that
 has an incoming link from an outside caller. An outside caller is an external entity, an
-internet-facing or out-of-scope asset, or a frontend (a web application, reverse proxy, WAF, load
-balancer, or client) in a different network boundary. As in Threagile's own rules,
-execution-environment boundaries are looked through to the enclosing network boundary. Thus, an
-asset that only internal services reach does not fire. Dispose of a confirmed-compliant asset
-through risk_tracking, logging it as mitigated once the hidden context is confirmed free of secrets
-and access-control logic, and an output filter for hidden-context echoes is active.
+internet-facing or out-of-scope asset, an asset on an open path behind an edge component, or a
+frontend (a web application, reverse proxy, WAF, load balancer, or client) in a different network
+boundary. As in Threagile's own rules, execution-environment boundaries are looked through to the
+enclosing network boundary. Thus, an asset reached only by internal services that are not on an open
+path does not fire. Dispose of a confirmed-compliant asset through risk_tracking, logging it as
+mitigated once the hidden context is confirmed free of secrets and access-control logic, and an
+output filter for hidden-context echoes is active.
 
 **ASVS.** V8 - Authorization
 
@@ -6609,10 +6613,11 @@ the boundary without per-identity budgets. Otherwise, the finding is Medium.
 **False positives.** This rule fires on an in-scope ai-llm-endpoint or ai-model-serving asset that
 is internet-facing or on an open path behind an edge component, or that has an incoming link from an
 outside caller. An outside caller is an external entity, an internet-facing or out-of-scope asset,
-or a frontend (a web application, reverse proxy, WAF, load balancer, or client) in a different
-network boundary. As in Threagile's own rules, execution-environment boundaries are looked through
-to the enclosing network boundary. Thus, a model reached only through internal services (for
-example, an agent orchestrator) does not fire. Dispose of a confirmed-compliant asset through
+an asset on an open path behind an edge component, or a frontend (a web application, reverse proxy,
+WAF, load balancer, or client) in a different network boundary. As in Threagile's own rules,
+execution-environment boundaries are looked through to the enclosing network boundary. Thus, a model
+reached only through internal services that are not on an open path (for example, an agent
+orchestrator two hops behind the edge) does not fire. Dispose of a confirmed-compliant asset through
 risk_tracking, logging it as mitigated once authenticated, budgeted access, minimal outputs, and
 privacy-preserving training are confirmed.
 
@@ -6935,13 +6940,13 @@ sensitive data. Otherwise, the finding is Medium.
 **False positives.** This rule fires on an in-scope ai-rag-ingest-pipeline or ai-rag-pipeline that
 takes content in from outside, in one of two ways. First, an outside caller writes into it through
 an incoming link that is not readonly. An outside caller is an external entity, an internet-facing
-or out-of-scope asset, or a frontend (a web application, reverse proxy, WAF, load balancer, or
-client) in a different network boundary, and as in Threagile's own rules, execution-environment
-boundaries are looked through to the enclosing network boundary. Second, it pulls from an external
-asset through an outgoing readonly link. Read-only queries from users are not corpus writes, so they
-do not count. Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated
-once approved-source ingest, per-chunk provenance, validation, and trust-level separation are
-confirmed.
+or out-of-scope asset, an asset on an open path behind an edge component, or a frontend (a web
+application, reverse proxy, WAF, load balancer, or client) in a different network boundary, and as
+in Threagile's own rules, execution-environment boundaries are looked through to the enclosing
+network boundary. Second, it pulls from an external asset through an outgoing readonly link.
+Read-only queries from users are not corpus writes, so they do not count. Dispose of a
+confirmed-compliant asset through risk_tracking, logging it as mitigated once approved-source
+ingest, per-chunk provenance, validation, and trust-level separation are confirmed.
 
 **AISVS.** C8.2 - Embedding Sanitization & Validation / C12.5 - Training Data & Model Lifecycle
 Audit
@@ -6997,11 +7002,11 @@ is High for confidential data.
 ai-agent-orchestrator that processes a data asset rated confidential or higher, and that is
 internet-facing, is on an open path behind an edge component, or has an incoming link from an
 outside caller. An outside caller is an external entity, an internet-facing or out-of-scope asset,
-or a frontend (a web application, reverse proxy, WAF, load balancer, or client) in a different
-network boundary. As in Threagile's own rules, execution-environment boundaries are looked through
-to the enclosing network boundary. Dispose of a confirmed-compliant asset through risk_tracking,
-logging it as mitigated once retrieval-time authorization, input minimization, and output filtering
-are confirmed.
+an asset on an open path behind an edge component, or a frontend (a web application, reverse proxy,
+WAF, load balancer, or client) in a different network boundary. As in Threagile's own rules,
+execution-environment boundaries are looked through to the enclosing network boundary. Dispose of a
+confirmed-compliant asset through risk_tracking, logging it as mitigated once retrieval-time
+authorization, input minimization, and output filtering are confirmed.
 
 **ASVS.** V8 - Authorization
 
@@ -7227,11 +7232,12 @@ ai-feature-store, and ai-eval-pipeline asset, because poisoning by an insider or
 account needs nothing that the model records. However, likelihood steps up one level when an outside
 caller writes into the asset through an incoming link that is not readonly, unless the asset is
 internet-exposed and already takes the internet step. An outside caller is an external entity, an
-internet-facing or out-of-scope asset, or a frontend (a web application, reverse proxy, WAF, load
-balancer, or client) in a different network boundary, and as in Threagile's own rules,
-execution-environment boundaries are looked through to the enclosing network boundary. Dispose of a
-confirmed-compliant asset through risk_tracking, logging it as mitigated once restricted write
-access, provenance, validation, baseline comparison, and a separate evaluation are confirmed.
+internet-facing or out-of-scope asset, an asset on an open path behind an edge component, or a
+frontend (a web application, reverse proxy, WAF, load balancer, or client) in a different network
+boundary, and as in Threagile's own rules, execution-environment boundaries are looked through to
+the enclosing network boundary. Dispose of a confirmed-compliant asset through risk_tracking,
+logging it as mitigated once restricted write access, provenance, validation, baseline comparison,
+and a separate evaluation are confirmed.
 
 **AISVS.** C1.3 - Training Data Quality and Security Assurance / C1.1 - Training Data Origin & Data
 Security / C3.2 - Model Validation & Testing
@@ -7287,12 +7293,12 @@ availability-critical work. Otherwise, the finding is Medium.
 **False positives.** This rule fires on an in-scope ai-llm-endpoint or ai-gateway that is
 internet-facing or on an open path behind an edge component, or that has an incoming link from an
 outside caller. An outside caller is an external entity, an internet-facing or out-of-scope asset,
-or a frontend (a web application, reverse proxy, WAF, load balancer, or client) in a different
-network boundary, and as in Threagile's own rules, execution-environment boundaries are looked
-through to the enclosing network boundary. An asset whose every caller, apart from monitoring, is an
-in-scope ai-gateway does not fire, since the gateway carries the finding. Dispose of a
-confirmed-compliant asset through risk_tracking, logging it as mitigated once per-caller limits,
-budgets, input caps, and spend alerting are confirmed.
+an asset on an open path behind an edge component, or a frontend (a web application, reverse proxy,
+WAF, load balancer, or client) in a different network boundary, and as in Threagile's own rules,
+execution-environment boundaries are looked through to the enclosing network boundary. An asset
+whose every caller, apart from monitoring, is an in-scope ai-gateway does not fire, since the
+gateway carries the finding. Dispose of a confirmed-compliant asset through risk_tracking, logging
+it as mitigated once per-caller limits, budgets, input caps, and spend alerting are confirmed.
 
 **ASVS.** V2 - Validation and Business Logic
 
@@ -8515,10 +8521,11 @@ snapshots inherit the encryption. Finally, confirm the cryptographic module's FI
 status.
 
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Low. Impact steps on the
-confidentiality of the data that the asset stores, moving one level up for a rating of
-Confidential/Critical or above and one level down for Internal/Operational or below. Additionally,
-likelihood moves one level with the asset's attractiveness (RAA) and internet exposure. The rule
-excludes load balancers, reverse proxies, WAFs, IDS/IPS, private endpoints, and embedded libraries.
+higher of the confidentiality and the integrity of the data that the asset stores, since the rule
+fires on either, moving one level up for a rating of Confidential/Critical or above and one level
+down for Internal/Operational or below. Additionally, likelihood moves one level with the asset's
+attractiveness (RAA) and internet exposure. The rule excludes load balancers, reverse proxies, WAFs,
+IDS/IPS, private endpoints, and embedded libraries.
 
 **False positives.** Two kinds of asset can be treated as false positives after verification: (1)
 assets whose sensitive data is already encrypted at the document or field level before it is
@@ -8761,8 +8768,9 @@ running a benign test that triggers a signature, and confirm that an alert visib
 the asset's integrity rating, moving one level up at Confidential/Critical or above and one level
 down at Internal/Operational or below. Additionally, likelihood moves with the asset's
 attractiveness and internet reachability. Once the condition is confirmed, the finding is High for
-any internet-facing or internet-reachable asset with no network-based detection observing its
-ingress and egress traffic.
+any asset that receives internet traffic with no network-based detection observing its ingress and
+egress traffic. An internet-facing asset with no modeled outside caller carries outbound traffic
+only, and the rule leaves it out.
 
 **False positives.** Dispose of a confirmed-compliant asset through risk_tracking, logging it as
 mitigated once it is confirmed that network-based intrusion detection or NDR coverage is deployed
