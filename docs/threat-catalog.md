@@ -429,9 +429,9 @@ implementers to fail closed, and A07:2025 maps CWE-295 Improper Certificate Vali
 serves a web application. The weakness itself would rate Very Likely: CAPEC-593 (Session Hijacking)
 rates Likelihood High because the skill required is Low ("exploiting a poorly protected identity
 token is a well understood attack with many helpful resources available") and the only prerequisite
-is an application that uses sessions. Microsoft reported detecting 147,000 token replay attacks in
-2024, up 111% year over year, and the 2025 DBIR found token theft was the most common MFA-bypass
-technique (31%) against Microsoft 365 accounts (ATT&CK T1539, T1550.004).
+is an application that uses sessions. Microsoft reported in 2024 that it had detected 147,000 token
+replay attacks in the previous year, up 111% year over year, and the 2025 DBIR found token theft was
+the most common MFA-bypass technique (31%) against Microsoft 365 accounts (ATT&CK T1539, T1550.004).
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a hijacked session
 carries the victim's full authenticated access. The rating steps on the asset's integrity rating
@@ -591,10 +591,11 @@ Severity High, and OWASP A04:2025 maps CWE-347 Improper Verification of Cryptogr
 **Likelihood.** Likely, the cap for a control verification, and the binding control is commonly
 absent in practice. CAPEC-60 (Reusing Session IDs) rates Likelihood High, since its prerequisites
 are just session IDs that control access and lack protection against theft (exactly the condition of
-unbound tokens), and its baseline skill is Low. Microsoft reported detecting 147,000 token replay
-attacks in 2024 (up 111% year over year) and named device-bound tokens as its main countermeasure.
-The 2025 DBIR found 46% of infostealer-infected devices holding corporate credentials were
-unmanaged, a steady supply of exportable tokens (ATT&CK T1528, T1550.001).
+unbound tokens), and its baseline skill is Low. Microsoft reported in 2024 that it had detected
+147,000 token replay attacks in the previous year (up 111% year over year) and named device-bound
+tokens as its main countermeasure. The 2025 DBIR found 46% of infostealer-infected devices holding
+corporate credentials were unmanaged, a steady supply of exportable tokens (ATT&CK T1528,
+T1550.001).
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since a replayed token carries
 the full authenticated session without MFA being challenged again. CAPEC-60 rates Typical Severity
@@ -880,10 +881,10 @@ Severity Very High, and OWASP A08:2025 maps CWE-345 Insufficient Verification of
 
 **Likelihood.** Possible, since the rule fires on every container without evidence that capabilities
 are dropped, and abusing them needs code execution inside the container first. Permissive privilege
-is common: Sysdig's 2023 report found 76% of container images run as root. ATT&CK T1611's mitigation
-M1026 says containers should not "use unnecessary privileges," and its procedure examples (TeamTNT,
-Doki) show actors using privileged containers and host mounts to escape. No statistic was found for
-these specific capabilities.
+is common: Sysdig's 2022 report found 76% of containers run as root. ATT&CK T1611's mitigation M1026
+says containers should not "use unnecessary privileges," and its procedure examples (TeamTNT, Doki)
+show actors using privileged containers and host mounts to escape. No statistic was found for these
+specific capabilities.
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since CAP_SYS_ADMIN and similar
 capabilities give an attacker direct primitives for escaping to the host or stealing credentials.
@@ -1008,8 +1009,8 @@ attacker both access and a target list at once. CAPEC-560 rates Typical Severity
 
 **Likelihood.** Possible, since the exception asserts a container running as root, and exploiting it
 still requires code execution inside the container first (CWE-250). The condition is common:
-Sysdig's 2023 report found 76% of container images run as root (up 31% year over year), and ATT&CK
-T1611's mitigation M1026 says directly to "ensure containers are not running as root by default."
+Sysdig's 2022 report found 76% of containers run as root (up 31% year over year), and ATT&CK T1611's
+mitigation M1026 says directly to "ensure containers are not running as root by default."
 
 **Impact.** Medium at the baseline, and High on a typical IL5 asset, since root inside the container
 makes it easier to abuse host mounts and escape, as ATT&CK T1611's examples (TeamTNT, Doki) show.
@@ -1952,9 +1953,9 @@ request discloses or overwrites many records. OWASP A01:2025 maps CWE-862.
 **Likelihood.** Likely, the cap for a control verification, since disabled introspection and depth
 limits are commonly absent in practice. CAPEC-54 (Query System for Information) rates Likelihood of
 Attack High because mapping "does not strictly require authorized access," only interaction and
-time, and open introspection hands over the full schema in one query. Escape's 2022 State of GraphQL
-survey found only 43.2% of respondents had disabled introspection, and OWASP API4:2023 rates
-unrestricted resource consumption prevalence Widespread.
+time, and open introspection hands over the full schema in one query. The 2022 State of GraphQL
+community survey found only 43.2% of respondents had disabled introspection, and OWASP API4:2023
+rates unrestricted resource consumption prevalence Widespread.
 
 **Impact.** Low at the baseline, and Medium on a typical IL5 asset, since introspection alone is
 reconnaissance (CAPEC-54 Typical Severity Low), while unbounded query depth enables resource
@@ -2934,10 +2935,11 @@ or backups (ATT&CK T1530, Data from Cloud Storage, T1005, Data from Local System
 when the stored data is rated Confidential or higher for confidentiality, or Critical or higher for
 integrity.
 
-**Impact.** Low at the baseline, and Medium on a typical IL5 asset, since encryption at rest is
-defense in depth behind storage access control. Impact steps on the higher of the confidentiality
-and integrity ratings, and the class falls under OWASP Top 10:2025 A04 (Cryptographic Failures, data
-at rest).
+**Impact.** Low at the baseline, and Medium on every finding, since encryption at rest is defense in
+depth behind storage access control. Impact steps on the higher of the confidentiality and integrity
+ratings of the stored data, and the gate already requires one of them at Confidential/Critical or
+above, so the step is always one level up. The class falls under OWASP Top 10:2025 A04
+(Cryptographic Failures, data at rest).
 
 ### CUI Telemetry Spillage
 
@@ -3705,7 +3707,7 @@ Thus, the table a value lands in depends on whether it names a *what*, a *proper
 | Authorization Ignoring Propagated User Identity | "Identity propagation" means passing the original end user's identity through every hop of a call chain so each service authorizes per-user rather than trusting the caller's own service identity. This is the built-in rule firing where that propagation is missing, so a compromised upstream component can act as any user. | Built-in platform rule |
 | Bulk Data Export (No DLP Inspection) | An export path moving data out of the environment in bulk with no Data Loss Prevention inspection against classification labels. | Organization-specific category |
 | Confidential Telemetry Link | An outgoing link from an AI asset to a monitoring or AI observability asset that carries a data asset rated confidential or higher, i.e. prompts, documents or responses sent as telemetry. | Extension rule |
-| Content From Outside the Trust Boundary | Content an asset takes in from outside: an outside caller writes into it through a non-read-only incoming link (an external entity, an internet-facing or out-of-scope asset, an asset on an open path behind an edge component, or a frontend (web application, reverse proxy, WAF, load balancer, client) in a different network boundary, with execution-environment boundaries looked through to the enclosing network boundary as in Threagile's own rules), or the asset pulls (an outgoing read-only link) from an external asset such as a public model hub. Read-only user queries do not count. | Extension rule |
+| Content From Outside the Trust Boundary | Content an asset takes in from outside: an outside caller writes into it through a non-read-only incoming link (an external entity, an internet-facing or out-of-scope asset, an asset on an open path behind an edge component, or a frontend (web application, reverse proxy, WAF, load balancer, client) in a different network boundary, with execution-environment boundaries looked through to the enclosing network boundary as in Threagile's own rules), or the asset pulls (an outgoing read-only link) from an external asset such as a public model hub. For the corpus poisoning rule, an external asset is an external entity or an internet-facing or out-of-scope asset, while the supply chain rule counts only a source the organization does not run (an external entity or an out-of-scope asset). Read-only user queries do not count. | Extension rule |
 | Bulk Import/Export | A feature of an asset that imports or exports data in bulk rather than one record at a time. | Organization-specific category |
 | Business Flow Automation | A valuable multi-step business process (for example, checkout, account creation) exposed through an API without anti-automation controls. | Organization-specific category |
 | Cross-Boundary Access to Availability-Critical Assets | The built-in DoS-risky Access rule's own detection condition: a communication link crosses a network trust boundary to reach an asset rated highly on Availability. | Built-in platform rule |

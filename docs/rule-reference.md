@@ -8522,10 +8522,10 @@ status.
 
 **Risk assessment.** Likelihood starts at Unlikely, and impact starts at Low. Impact steps on the
 higher of the confidentiality and the integrity of the data that the asset stores, since the rule
-fires on either, moving one level up for a rating of Confidential/Critical or above and one level
-down for Internal/Operational or below. Additionally, likelihood moves one level with the asset's
-attractiveness (RAA) and internet exposure. The rule excludes load balancers, reverse proxies, WAFs,
-IDS/IPS, private endpoints, and embedded libraries.
+fires on either. The rule fires only when one of them is Confidential/Critical or above, so impact
+always lands at Medium. Additionally, likelihood moves one level with the asset's attractiveness
+(RAA) and internet exposure. The rule excludes load balancers, reverse proxies, WAFs, IDS/IPS,
+private endpoints, and embedded libraries.
 
 **False positives.** Two kinds of asset can be treated as false positives after verification: (1)
 assets whose sensitive data is already encrypted at the document or field level before it is
