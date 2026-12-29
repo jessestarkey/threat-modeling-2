@@ -1186,11 +1186,12 @@ builtin_risks:
     asvs: V14 - Data Protection
     cheat_sheet: "https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
     risk_assessment: >
-      Likelihood starts at Unlikely, and impact starts at Low. Impact steps on the confidentiality
-      of the data that the asset stores, moving one level up for a rating of Confidential/Critical
-      or above and one level down for Internal/Operational or below. Additionally, likelihood moves
-      one level with the asset's attractiveness (RAA) and internet exposure. The rule excludes load
-      balancers, reverse proxies, WAFs, IDS/IPS, private endpoints, and embedded libraries.
+      Likelihood starts at Unlikely, and impact starts at Low. Impact steps on the higher of the
+      confidentiality and the integrity of the data that the asset stores, since the rule fires on
+      either, moving one level up for a rating of Confidential/Critical or above and one level down
+      for Internal/Operational or below. Additionally, likelihood moves one level with the asset's
+      attractiveness (RAA) and internet exposure. The rule excludes load balancers, reverse proxies,
+      WAFs, IDS/IPS, private endpoints, and embedded libraries.
     false_positives: >
       Two kinds of asset can be treated as false positives after verification: (1) assets whose
       sensitive data is already encrypted at the document or field level before it is written, and

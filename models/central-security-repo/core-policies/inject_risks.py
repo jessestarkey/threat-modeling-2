@@ -458,10 +458,13 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
         return False
 
     def is_outside_caller(caller_id, own_network_boundary):
-        # External (an external entity, out of scope, or internet-facing), or a frontend in a
-        # different network boundary, the same test the fork's rules use.
+        # External (an external entity, out of scope, or internet-facing), on an open path behind
+        # an edge component, or a frontend in a different network boundary, the same test the
+        # fork's rules use.
         caller = assets_by_id.get(caller_id) or {}
         if caller.get('internet') or caller.get('out_of_scope') or caller.get('type', 'external-entity') == 'external-entity':
+            return True
+        if caller_id in exposed_ids:
             return True
         return bool(technologies_by_id.get(caller_id, set()) & FRONTEND_TECHNOLOGIES) and \
             network_boundary(caller_id) != own_network_boundary
