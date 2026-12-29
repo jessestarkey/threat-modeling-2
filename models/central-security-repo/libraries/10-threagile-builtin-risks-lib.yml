@@ -396,9 +396,10 @@ builtin_risks:
       of the data on the unauthenticated link, or of the target asset when the link carries no data,
       moving one level up for a rating of Confidential/Critical or above and one level down for
       Internal/Operational or below. Additionally, likelihood moves one level with the asset's
-      attractiveness (RAA) and internet exposure. The rule excludes monitoring callers, in-process
-      calls, and load balancers, reverse proxies, WAFs, IDS/IPS, and service registries. Treat any
-      unauthenticated path to CUI as High.
+      attractiveness (RAA) and internet exposure. The rule excludes monitoring, IDS, and IPS
+      callers, data stores as callers, process-local links, and load balancers, reverse proxies,
+      WAFs, IDS/IPS, private endpoints, and service registries. Treat any unauthenticated path to
+      CUI as High.
     false_positives: >
       Where authentication genuinely occurs but was not modeled (for example, mutual TLS enforced by
       a service mesh), fix the model rather than accepting the finding. However, assets that serve
@@ -499,10 +500,11 @@ builtin_risks:
   missing-cloud-hardening:
     title: "Missing Cloud Hardening"
     description: >
-      This cloud asset, trust boundary, or shared runtime is not marked as hardened against its
-      provider's baseline (the CIS Foundations Benchmark or the DISA Cloud Computing SRG). Typical
-      gaps are public storage or database endpoints, missing control-plane audit logging, long-lived
-      access keys, IMDSv1, and over-broad role assignments.
+      This cloud trust boundary, or this shared runtime that runs an asset inside one, has not been
+      shown to meet its provider's hardening baseline (the CIS Foundations Benchmark or the DISA
+      Cloud Computing SRG). The rule fires on every such boundary and runtime that holds an in-scope
+      asset. Typical gaps are public storage or database endpoints, missing control-plane audit
+      logging, long-lived access keys, IMDSv1, and over-broad role assignments.
     impact: >
       If this risk remains unmitigated, an attacker can reach cloud resources through paths that
       bypass the application, such as public storage, leaked keys, or metadata credentials stolen
@@ -513,8 +515,9 @@ builtin_risks:
       of the asset, shared runtime, or trust boundary (meaning its highest-rated content), moving
       one level up for a rating of Confidential/Critical or above and one level down for
       Internal/Operational or below. Additionally, likelihood moves one level with the asset's
-      attractiveness (RAA) and internet exposure. Treat any publicly accessible store of CUI as High
-      regardless of score.
+      attractiveness (RAA) and internet exposure on a finding for a single asset, and stays at
+      Possible on a finding for a boundary or a runtime. Treat any publicly accessible store of CUI
+      as High regardless of score.
     false_positives: >
       Two kinds of component can be treated as false positives after review: (1) cloud components
       that run no part of the target architecture, and (2) components already scored against the
@@ -618,10 +621,10 @@ builtin_risks:
   missing-identity-propagation:
     title: "Missing Identity Propagation"
     description: >
-      This service processes end-user data and receives authenticated requests from another in-scope
-      component, but the flow is not authorized by the originating user's identity. Thus, the
-      backend trusts the calling service and acts on whatever user or object identifiers it
-      supplies, so authorization exists only at the edge.
+      This service processes end-user data and receives authenticated requests from another
+      component, in scope or out of scope, but the flow is not authorized by the originating user's
+      identity. Thus, the backend trusts the calling service and acts on whatever user or object
+      identifiers it supplies, so authorization exists only at the edge.
     impact: >
       If this risk remains unmitigated, an attacker who compromises any upstream component can call
       this backend directly and read or change any user's records. A single-component compromise
@@ -638,7 +641,7 @@ builtin_risks:
     false_positives: >
       Two cases can be treated as false positives after review: (1) flows where the end-user token
       is in fact forwarded and validated, in which case the model's authorization field should be
-      fixed to enduser-identity-propagation, and (2) assets that serve no user-linked data or
+      fixed to end-user-identity-propagation, and (2) assets that serve no user-linked data or
       functions.
     detection_logic: >
       Trace a user request end to end, and confirm that the backend receives a signed user token and
@@ -717,7 +720,7 @@ builtin_risks:
     detection_logic: >
       Check whether the model contains any asset with the identity-provider, identity-store-ldap, or
       identity-store-database technology, and compare that against the communication links with the
-      enduser-identity-propagation authorization. Then, confirm which identity provider actually
+      end-user-identity-propagation authorization. Then, confirm which identity provider actually
       authenticates users, using the application team, the OIDC or SAML configuration (issuer URLs
       and metadata endpoints), and the application settings. Finally, add that identity provider to
       the model.
@@ -728,7 +731,7 @@ builtin_risks:
   missing-network-segmentation:
     title: "Missing Network Segmentation"
     description: >
-      A sensitive, high-attractiveness asset (an RAA of 50% or higher) or a data store shares a
+      An asset with an RAA of 50% or higher that is either sensitive or a data store shares a
       network segment, with no trust boundary, with lower-trust components that have no legitimate
       direct connection to it, such as clients, web tiers, build pipelines, or monitoring hosts.
     impact: >
@@ -1187,7 +1190,7 @@ builtin_risks:
       of the data that the asset stores, moving one level up for a rating of Confidential/Critical
       or above and one level down for Internal/Operational or below. Additionally, likelihood moves
       one level with the asset's attractiveness (RAA) and internet exposure. The rule excludes load
-      balancers, reverse proxies, WAFs, IDS/IPS, and embedded libraries.
+      balancers, reverse proxies, WAFs, IDS/IPS, private endpoints, and embedded libraries.
     false_positives: >
       Two kinds of asset can be treated as false positives after verification: (1) assets whose
       sensitive data is already encrypted at the document or field level before it is written, and

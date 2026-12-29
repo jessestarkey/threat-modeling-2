@@ -106,6 +106,7 @@ custom_risk_definitions:
     function: architecture
     stride: spoofing
     cwe: 308
+    detection_logic: 'Ask the system owner for the signed AO risk acceptance that covers local authentication on this asset, and check its scope and expiry date. Then, compare the local accounts on the asset with those the acceptance names, and confirm that their credentials rotate in the vault every 30 days and that the login endpoint is restricted by source IP.'
     risks_identified: {}
 
   Insecure Password Reset and Credential Recovery:
@@ -244,6 +245,7 @@ custom_risk_definitions:
     function: architecture
     stride: spoofing
     cwe: 294
+    detection_logic: 'Capture an access token and a refresh token from a legitimate session, and replay each from a different host. A token that is accepted there is not bound to its client. Additionally, review the authorization server configuration for DPoP or mutual TLS sender constraints.'
     risks_identified: {}
 
   OAuth Illicit Consent Grant via Malicious Application Registration:
@@ -277,6 +279,7 @@ custom_risk_definitions:
     function: architecture
     stride: spoofing
     cwe: 285
+    detection_logic: 'Review the tenant or authorization server consent settings to confirm whether a user can consent to applications from unverified publishers. Then, list the existing delegated grants and flag any high-privilege scope held by an application that no administrator approved.'
     risks_identified: {}
 
   Self-Managed Directory Tier-0 Infrastructure Compromise:
@@ -309,6 +312,7 @@ custom_risk_definitions:
     function: architecture
     stride: spoofing
     cwe: 269
+    detection_logic: 'Run a directory security assessment (for example, PingCastle or BloodHound) against this directory. Specifically, check for unconstrained delegation, AdminSDHolder changes, trusts without SID filtering, unsigned LDAP, and the age of the krbtgt password.'
     risks_identified: {}
 
   Self-Managed Certificate Authority Template Privilege Escalation:
@@ -339,6 +343,7 @@ custom_risk_definitions:
     function: architecture
     stride: spoofing
     cwe: 269
+    detection_logic: 'Enumerate the certificate templates on this CA (for example, with Certify or Certipy), and flag any template that lets the enrollee supply the subject name while low-privileged principals hold enrollment rights. Additionally, review who can edit templates and the CA configuration.'
     risks_identified: {}
 
   Self-Managed Hybrid Identity Synchronization Server Compromise:
@@ -371,6 +376,7 @@ custom_risk_definitions:
     function: operations
     stride: elevation-of-privilege
     cwe: 522
+    detection_logic: 'Review who can log on to the hybrid sync server and who administers it, and compare that set with the Tier-0 administrators of the directory. Additionally, check the privileges of the sync service account and whether its credential is rotated and monitored.'
     risks_identified: {}
 
   # --- 1.2 AUTHORIZATION ---
@@ -437,6 +443,7 @@ custom_risk_definitions:
     function: operations
     stride: elevation-of-privilege
     cwe: 269
+    detection_logic: 'List the vendor accounts and remote support channels on this asset, and check each for an expiry date and a linked support case. Then, review the access logs for vendor sessions that fall outside any open case.'
     risks_identified: {}
 
   Standing Privileged Access with No Administrative Tiering:
@@ -467,6 +474,7 @@ custom_risk_definitions:
     function: operations
     stride: elevation-of-privilege
     cwe: 269
+    detection_logic: 'List the standing members of the administrative roles on this asset, and confirm whether activation is time-bound and approved. Additionally, review sign-in logs to see whether privileged accounts authenticate from ordinary workstations.'
     risks_identified: {}
 
   Privileged Session Credential Disclosure Without Vaulting or Brokering:
@@ -496,6 +504,7 @@ custom_risk_definitions:
     function: operations
     stride: elevation-of-privilege
     cwe: 522
+    detection_logic: 'Review how administrators obtain shared credentials for this asset, and confirm whether the privileged access tool injects the secret into the session or shows it to the operator. Then, check whether the secret is rotated after each checkout.'
     risks_identified: {}
 
   Break-Glass Emergency Access Circular Dependency or Untested Procedure:
@@ -522,7 +531,8 @@ custom_risk_definitions:
     false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once two things are confirmed: (1) the break-glass credentials have an access path independent of the primary identity platform, and (2) the procedure has been exercised within the current ATO period. Additionally, this finding does not apply if the asset relies on the enterprise PAM and break-glass program.'
     function: operations
     stride: denial-of-service
-    cwe: 1008
+    cwe: 654
+    detection_logic: 'Trace where the break-glass credentials are stored and how they are retrieved, and confirm that no step depends on the primary identity platform. Then, ask for the date and the result of the last exercise of the procedure.'
     risks_identified: {}
 
   Over-Privileged Workload Identity and Cloud Control-Plane Pivot:
@@ -642,6 +652,7 @@ custom_risk_definitions:
     function: operations
     stride: elevation-of-privilege
     cwe: 284
+    detection_logic: 'Scan the management network for BMC interfaces (IPMI, Redfish, and the web console), and test each for default credentials and for services that are not needed. Additionally, confirm that the BMC interfaces are reachable only from the isolated management segment.'
     risks_identified: {}
 
   Self-Managed Below-OS Firmware Persistence Gap:
@@ -670,6 +681,7 @@ custom_risk_definitions:
     function: operations
     stride: tampering
     cwe: 1395
+    detection_logic: 'Inventory the firmware versions on this host (UEFI or BIOS, TPM, BMC, and option ROMs), and compare them with the current vendor releases and advisories. Then, confirm that firmware is tracked in patch management on its own cadence.'
     risks_identified: {}
 
   Self-Managed Boot Integrity Bypass:
@@ -699,6 +711,7 @@ custom_risk_definitions:
     function: architecture
     stride: tampering
     cwe: 1326
+    detection_logic: 'Check the host firmware settings for secure boot and for TPM-backed measured boot. Then, confirm that an attestation service evaluates the measurements, and that a host failing attestation is kept out of service.'
     risks_identified: {}
 
   # #############################################################################
@@ -734,6 +747,7 @@ custom_risk_definitions:
     function: architecture
     stride: elevation-of-privilege
     cwe: 653
+    detection_logic: 'Compare the firewall and ACL rule base of this network with a map of the communication paths it requires. Then, scan from a low-trust segment to confirm that only the mapped paths are reachable, and that the default action is deny.'
     risks_identified: {}
 
   Rogue Access Point and Evil-Twin Credential Harvesting on Self-Managed Wireless:
@@ -761,6 +775,7 @@ custom_risk_definitions:
     function: operations
     stride: spoofing
     cwe: 300
+    detection_logic: 'Confirm that wireless intrusion detection is deployed and alerts on an evil-twin access point, by standing up a test access point with the production SSID. Additionally, review the client configuration for server certificate validation under EAP.'
     risks_identified: {}
 
   Missing Route Origin Validation on Self-Managed External Routing:
@@ -785,6 +800,7 @@ custom_risk_definitions:
     function: architecture
     stride: spoofing
     cwe: 346
+    detection_logic: 'Review the router configuration on each external BGP adjacency for route origin validation against an RPKI validator. Then, look up the advertised prefixes in a public RPKI validator to confirm that a route origin authorization covers each one.'
     risks_identified: {}
 
   # --- 3.2 CROSS-DOMAIN SOLUTION (CDS) INTERFACES ---
@@ -835,7 +851,7 @@ custom_risk_definitions:
         tags: [cds:low-side-submitter]
       - title: CDS High-Side Audit Trail Risk
         tags: [cds:high-side-submitter]
-    description: 'Classification correctness on the low-to-high transfer path is a human judgment that the application cannot enforce technically. Thus, the application''s main contribution to spillage prevention is the completeness of the audit trail it produces.'
+    description: 'Classification correctness on a cross-domain transfer path, in either direction, is a human judgment that the application cannot enforce technically. Thus, the application''s main contribution to spillage prevention is the completeness of the audit trail it produces.'
     impact: 'If this risk remains unmitigated, an incomplete or tampered audit trail prevents a spillage event from being reconstructed or attributed after the fact.'
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Logging_Vocabulary_Cheat_Sheet.html
     action: 'Implement a complete, tamper-evident transfer audit trail that captures the full submission context, and forward it to a write-once SIEM.'
@@ -1161,12 +1177,13 @@ custom_risk_definitions:
       and SSL 3.0.
 
       Restrict cipher suites to those that provide forward secrecy (ECDHE key exchange) and strong
-      symmetric ciphers (AES-128-GCM, AES-256-GCM, and CHACHA20-POLY1305).
+      symmetric ciphers (AES-128-GCM and AES-256-GCM). CHACHA20-POLY1305 is not a FIPS-approved
+      algorithm, so leave it out wherever FIPS 140 validation applies.
 
       Disable the RC4, 3DES, NULL, EXPORT, and anonymous DH cipher suites.
 
-      For Azure Application Gateway and Front Door, apply the predefined TLS policy
-      AppGwSslPolicy20220101S or an equivalent.
+      For Azure Application Gateway, apply the predefined TLS policy AppGwSslPolicy20220101S or an
+      equivalent. For Azure Front Door, set the minimum TLS version to 1.2.
 
       Verify the configuration with automated TLS scanning on every deployment.
     references: DISA Application Security and Development STIG V5R3 (APSC-DV-002010, APSC-DV-002030); NIST SP 800-52r2 (Guidelines for TLS); NSA/CISA TLS Best Practices
@@ -1253,13 +1270,13 @@ custom_risk_definitions:
     impact: 'If this risk remains unmitigated, an attacker can use injected HTML or CSS to read local files, or to reach the cloud metadata endpoint, from the rendering process.'
     asvs: V1 - Encoding and Sanitization
     cheat_sheet: https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html
-    action: 'Disable JavaScript execution and external resource loading in the PDF renderer, and sanitize all user-supplied content before inserting it into a template.'
+    action: 'Disable JavaScript execution in the PDF renderer, block its outbound network access, and sanitize all user-supplied content before inserting it into a template.'
     mitigation: >-
       Disable JavaScript execution in the PDF renderer's configuration (for wkhtmltopdf,
-      --disable-javascript, and for Puppeteer, javascript=false).
+      --disable-javascript, and for Puppeteer, page.setJavaScriptEnabled(false)).
 
-      Disable external resource loading (for wkhtmltopdf, --no-background and
-      --disable-local-file-access).
+      Disable local file access (for wkhtmltopdf, --disable-local-file-access). The renderer does
+      not stop remote fetches itself, so the sandbox below is what blocks external resource loading.
 
       Sanitize all user-supplied content with a strict HTML sanitizer (for example, DOMPurify)
       before inserting it into the PDF template, and allow only a safe subset of formatting tags.
@@ -1804,6 +1821,7 @@ custom_risk_definitions:
     function: operations
     stride: spoofing
     cwe: 672
+    detection_logic: 'Export the DNS records of this asset, and resolve each CNAME and alias target to confirm that the resource behind it still exists and is still owned by the organization. Flag any record that points to a deprovisioned or renamed resource.'
     risks_identified: {}
 
   # --- 4.4 LOGGING AND OBSERVABILITY ---
@@ -2019,6 +2037,7 @@ custom_risk_definitions:
     function: architecture
     stride: elevation-of-privilege
     cwe: 1426
+    detection_logic: 'Trace every path from the AI system output to an OT or safety-critical actuator, and confirm that each one passes a human authorization gate that the AI system cannot bypass. Then, test the gate by submitting an actuation request without approval.'
     risks_identified: {}
 
   Offline or Air-Gapped Model Package Integrity Gap:
@@ -2052,6 +2071,7 @@ custom_risk_definitions:
     function: architecture
     stride: tampering
     cwe: 494
+    detection_logic: 'Review how the model package is assembled and signed before transfer, and how it is verified inside the enclave. Then, alter one file of a test package and confirm that loading fails against the pinned key.'
     risks_identified: {}
 
   Ungoverned Third-Party Foundation Model API Dependency:
@@ -2086,6 +2106,7 @@ custom_risk_definitions:
     function: architecture
     stride: information-disclosure
     cwe: 201
+    detection_logic: 'Review the contract and data-handling terms with the model vendor for a training-use opt-out and for the data classifications allowed. Then, inspect the requests sent to the API, including retrieved context, check how the API key is stored and rotated, and ask for the date of the last review of the security posture of the vendor.'
     risks_identified: {}
 
   Overreliance and Human-Agent Trust Exploitation:
@@ -2121,6 +2142,7 @@ custom_risk_definitions:
     function: operations
     stride: tampering
     cwe: 1426
+    detection_logic: 'Walk through each workflow in which AI-generated output feeds a consequential decision, and check whether the interface shows a confidence indicator, a citation, or provenance. Then, confirm that the workflow records an explicit human verification step.'
     risks_identified: {}
 
   # OWASP-anchored AI categories that read tags.
@@ -2349,6 +2371,7 @@ custom_risk_definitions:
     function: operations
     stride: information-disclosure
     cwe: 359
+    detection_logic: 'Ask the system owner and the privacy office for the current Privacy Impact Assessment, and compare its description of the PII collected, its use, sharing, and retention with what the system does today. Additionally, check the date of the last reassessment.'
     risks_identified: {}
 
   Missing Data Provenance and Lineage Chain-of-Custody:
@@ -2376,6 +2399,7 @@ custom_risk_definitions:
     function: architecture
     stride: tampering
     cwe: 345
+    detection_logic: 'List the external feeds this asset ingests, and check each against an origin register. Then, alter a test copy of one feed and confirm that the integrity or provenance check rejects it before the data is used.'
     risks_identified: {}
 
   Data Loss Prevention Egress Path Blind Spot:
@@ -2406,6 +2430,7 @@ custom_risk_definitions:
     function: architecture
     stride: information-disclosure
     cwe: 200
+    detection_logic: 'Enumerate the bulk-export, attachment, and outbound file-transfer paths of this asset, and send a marked test file through each. Then, confirm that the enterprise DLP inspection point records every one of them.'
     risks_identified: {}
 
   Media Downgrading Procedure Gap:
@@ -2435,6 +2460,7 @@ custom_risk_definitions:
     function: architecture
     stride: information-disclosure
     cwe: 212
+    detection_logic: 'Ask for the documented downgrading procedure and for the records of recent transfers to a lower-classification enclave. Then, confirm that each transfer was verified by a second party, and that the procedure is distinct from media destruction.'
     risks_identified: {}
 
   Released Dataset Re-Identification Risk:
@@ -2464,6 +2490,7 @@ custom_risk_definitions:
     function: architecture
     stride: information-disclosure
     cwe: 202
+    detection_logic: 'Ask for the re-identification test performed on the dataset before its release, and review the auxiliary data it used. Where none exists, attempt to link a sample of records to realistic public data and record the match rate.'
     risks_identified: {}
 
   Missing Data Rights Management on Released Files:
@@ -2485,6 +2512,7 @@ custom_risk_definitions:
     function: architecture
     stride: information-disclosure
     cwe: 311
+    detection_logic: 'Take a file that this asset releases outside its boundary, and open it with an account that should have no access. Then, confirm that the rights-management policy travels with the file and that access can be revoked after release.'
     risks_identified: {}
 
   # --- 6.2 SECRETS AND CRYPTOGRAPHY ---
@@ -2519,7 +2547,7 @@ custom_risk_definitions:
     function: architecture
     stride: information-disclosure
     cwe: 1240
-    detection_logic: 'Run DISA STIG compliance scans (ACAS or Nessus) that target the cryptographic configuration checks. For AKS, verify the node pool''s FIPS status with `az aks nodepool show --query fipsEnabled`. Finally, for application cryptography, use SAST rules to flag imports of crypto libraries that are not FIPS-validated variants.'
+    detection_logic: 'Run DISA STIG compliance scans (ACAS or Nessus) that target the cryptographic configuration checks. For AKS, verify the node pool''s FIPS status with `az aks nodepool show --query enableFips`. Finally, for application cryptography, use SAST rules to flag imports of crypto libraries that are not FIPS-validated variants.'
     risks_identified: {}
 
   Missing Post-Quantum Cryptography Migration Plan:
@@ -2616,6 +2644,7 @@ custom_risk_definitions:
     function: operations
     stride: repudiation
     cwe: 778
+    detection_logic: 'Send a burst of requests over the rate limit, a sequence of object IDs, and repeated unauthorized calls to this endpoint from one identity. Then, confirm that each pattern appears in the SIEM, correlated by caller.'
     risks_identified: {}
 
   Network Intrusion Detection and Traffic Anomaly Blind Spot:
@@ -2677,6 +2706,7 @@ custom_risk_definitions:
     function: operations
     stride: denial-of-service
     cwe: 1059
+    detection_logic: 'Ask the incident response team where the containment disposition for this asset is recorded, and confirm that the record states whether automated containment is permitted, needs approval, or is prohibited. Then, confirm that any automated response playbooks follow it.'
     risks_identified: {}
 
   Undocumented Credential Blast Radius for Incident-Driven Rotation:
@@ -2706,6 +2736,7 @@ custom_risk_definitions:
     function: operations
     stride: elevation-of-privilege
     cwe: 1059
+    detection_logic: 'Ask for the inventory of the credentials and secrets that this asset consumes or issues, and compare it with the secrets found in its configuration, its vault paths, and its service accounts. Flag any credential with no owner or no rotation procedure.'
     risks_identified: {}
 
   Untested Incident Response Plan:
@@ -2731,7 +2762,8 @@ custom_risk_definitions:
     false_positives: 'Dispose of this finding through risk_tracking, under the bare category ID, logging it as mitigated once it is confirmed that a tabletop or live-fire incident response exercise covering this system has been conducted within the current ATO period.'
     function: operations
     stride: denial-of-service
-    cwe: 1008
+    cwe: 1059
+    detection_logic: 'Ask for the after-action report of the last incident response exercise that covered this asset, and check its date, its scenario, and whether the plan was updated afterward. An exercise older than the defined cadence counts as untested.'
     risks_identified: {}
 
   DFARS 252.204-7012 72-Hour Cyber Incident Reporting Gap:
@@ -2760,6 +2792,7 @@ custom_risk_definitions:
     function: operations
     stride: denial-of-service
     cwe: 1059
+    detection_logic: 'Review the contract of the system for cyber incident reporting clauses, and confirm that a written procedure names who reports, to whom, and within what time. Additionally, confirm that the reporting party holds the access the reporting portal requires.'
     risks_identified: {}
 
   Forensic Evidence Chain-of-Custody Gap:
@@ -2785,6 +2818,7 @@ custom_risk_definitions:
     function: operations
     stride: repudiation
     cwe: 1059
+    detection_logic: 'Ask for the forensic evidence-handling procedure for this asset, and confirm that it covers acquisition, custody logging, storage, and transfer, with a named owner. Then, review the custody record of a past incident or exercise for gaps.'
     risks_identified: {}
 
   # #############################################################################
@@ -2856,6 +2890,7 @@ custom_risk_definitions:
     function: operations
     stride: tampering
     cwe: 653
+    detection_logic: 'Compare the membership of the backup administration roles with the production administration roles, and flag any identity that holds both. Then, attempt a destructive backup operation with one account to confirm that a second authorization is required.'
     risks_identified: {}
 
   Backup Immutability Not Enforced:
@@ -2884,6 +2919,7 @@ custom_risk_definitions:
     function: operations
     stride: tampering
     cwe: 284
+    detection_logic: 'Review the lock mode and retention period configured on the backup store, and confirm that the lock is in compliance mode. Then, attempt to delete or shorten the retention of a test backup with the most privileged account available.'
     risks_identified: {}
 
   Backup Encryption Key Rotation and Retention Mismatch:
@@ -2910,7 +2946,8 @@ custom_risk_definitions:
     false_positives: 'Either (1) backup encryption key rotation is documented and confirmed to retain superseded key versions for the life of every backup they encrypted, or (2) the backup platform uses envelope encryption, which decouples key rotation from the decryptability of existing backups.'
     function: operations
     stride: information-disclosure
-    cwe: 1008
+    cwe: 1059
+    detection_logic: 'List the backup encryption keys, their rotation cadence, and the retention period of the backups each one encrypts. Then, restore the oldest retained backup to confirm that the key version that encrypted it is still available.'
     risks_identified: {}
 
   Recovery Objective Definition Gap:
@@ -2941,6 +2978,7 @@ custom_risk_definitions:
     function: operations
     stride: denial-of-service
     cwe: 1059
+    detection_logic: 'Ask for the documented RTO and RPO of this asset and for the criticality tier they derive from. Then, compare both figures with the measured duration and data loss of the last restore test.'
     risks_identified: {}
 
   Untested Restoration Procedure:
@@ -2971,6 +3009,7 @@ custom_risk_definitions:
     function: operations
     stride: denial-of-service
     cwe: 1059
+    detection_logic: 'Ask for the record of the last full restoration of this asset from a stored backup, and check its date, its result, and whether the written procedure alone was used. A restoration older than the defined cadence counts as untested.'
     risks_identified: {}
 
   Unsupported or SaaS Service Backup Gap:
@@ -2999,7 +3038,8 @@ custom_risk_definitions:
     false_positives: 'Dispose of a confirmed-compliant asset through risk_tracking, logging it as mitigated once it is confirmed that a native or purpose-built export job routes its data into enterprise-controlled backup storage on a recurring schedule, independent of the vendor''s own in-tenant retention.'
     function: operations
     stride: denial-of-service
-    cwe: 1008
+    cwe: 693
+    detection_logic: 'Confirm whether the enterprise backup platform can enroll this service. Where it cannot, review the export job that copies its data into enterprise-controlled storage, and restore a sample from that copy.'
     risks_identified: {}
 
   # #############################################################################

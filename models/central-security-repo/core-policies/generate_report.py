@@ -1209,7 +1209,21 @@ def md_code(value) -> str:
     return f"`{value}`"
 
 
+def md_text(value):
+    """Returns the value with every opening angle bracket in its strings written as an entity.
+    Titles, descriptions, and justifications come from the model, and Markdown passes raw HTML
+    through, so a tag in that text would otherwise become markup in report.md."""
+    if isinstance(value, str):
+        return value.replace("<", "&lt;")
+    if isinstance(value, dict):
+        return {key: md_text(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return type(value)(md_text(item) for item in value)
+    return value
+
+
 def render_markdown(context: dict) -> str:
+    context = md_text(context)
     env = Environment(loader=FileSystemLoader(str(TEMPLATES_DIR)), autoescape=False,
                       trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True)
     env.filters["cell"] = md_cell

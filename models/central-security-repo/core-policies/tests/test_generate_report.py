@@ -346,6 +346,14 @@ class FindingClasses(unittest.TestCase):
         self.assertEqual(report.md_cell("Line one.\n  Line | two."), "Line one. Line \\| two.")
         self.assertEqual(report.md_cell(None), "")
 
+    def test_markdown_writes_a_tag_in_model_text_as_text(self):
+        context = {"application_name": "<script>x</script>", "assets": [{"title": "a < b", "rank": 3}]}
+        text = report.md_text(context)
+        self.assertEqual(text["application_name"], "&lt;script>x&lt;/script>")
+        self.assertEqual(text["assets"], [{"title": "a &lt; b", "rank": 3}])
+        self.assertEqual(context["application_name"], "<script>x</script>",
+                         "the HTML report escapes the same context itself, so it stays unchanged")
+
     def test_markdown_mitigation_leads_with_the_action_and_lists_one_step_per_line(self):
         import jinja2
         env = jinja2.Environment(loader=jinja2.FileSystemLoader(str(Path(report.__file__).parent / "templates")),
