@@ -87,6 +87,12 @@ MULTI_AGENT_GATEWAY_TECHNOLOGIES = {"ai-multi-agent-gateway"}
 DATASET_STORE_TECHNOLOGIES = {"ai-dataset-store"}
 # Search engines and indexes: the asset a search-index finding belongs to.
 SEARCH_TECHNOLOGIES = {"search-engine", "search-index"}
+# The technologies that the fork's unguarded-access-from-internet exempts: its attributes
+# load-balancer, monitoring, http_internet_access_ok, and ftp_internet_access_ok.
+LOAD_BALANCER_TECHNOLOGIES = {"load-balancer"}
+MONITORING_TECHNOLOGIES = {"ai-observability-stack", "monitoring"}
+HTTP_INTERNET_ACCESS_OK_TECHNOLOGIES = {"gateway", "reverse-proxy", "waf", "web-application", "web-server"}
+FTP_INTERNET_ACCESS_OK_TECHNOLOGIES = {"gateway"}
 # Network edge devices, preferred as the holder of findings about a whole self-managed network.
 NETWORK_EDGE_TECHNOLOGIES = {"gateway", "load-balancer", "reverse-proxy", "waf", "network-encryptor", "ids", "ips"}
 # Assets whose content reaches an agent's model as context: retrieved documents, tool results,
@@ -556,8 +562,10 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
         # --- 1b. SOFTWARE BEHAVIORAL FEATURES ---
         # Search index abuse belongs to the search engine itself, or to an app tagged
         # feature:search-index whose search is built in, rather than to every app that calls a
-        # modeled search engine.
-        calls_search_engine = any(technologies_by_id.get(t, set()) & SEARCH_TECHNOLOGIES for t in outgoing_targets)
+        # modeled search engine. An out-of-scope engine takes no finding, so its caller keeps it.
+        calls_search_engine = any(technologies_by_id.get(t, set()) & SEARCH_TECHNOLOGIES
+                                  and not (assets_by_id.get(t) or {}).get('out_of_scope')
+                                  for t in outgoing_targets)
         if asset_techs & SEARCH_TECHNOLOGIES or ('feature:search-index' in tags and not calls_search_engine):
             inject("Search Index Abuse and Data Exposure", "Search Index Risk")
         # WebSocket: an incoming ws or wss link, or the feature:websocket tag where the protocol is
@@ -623,15 +631,23 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
 
         # --- 3. POLICY EXCEPTIONS (Explicit Bad) ---
         # Direct admin access waiver. Where the built-in unguarded-access-from-internet already
-        # raises the exposure (a non-VPN link from an internet-side caller to an asset rated
-        # confidential or critical, its gate mirrored here), the waiver is recorded as accepted on
-        # that finding instead. Thus, this fires only where the built-in stays silent: a
-        # lower-value VM, or an admin path the model does not draw as a link.
+        # raises the exposure, the waiver is recorded as accepted on that finding instead. Its gate
+        # is mirrored here in full, so that this fires wherever the built-in stays silent: a
+        # lower-value VM, a technology the built-in exempts, or an admin path the model does not
+        # draw as a link.
         if 'exception:direct-admin-access' in tags:
+            def built_in_fires_on(source, link):
+                protocol = link.get('protocol')
+                tolerated = not asset_data.get('custom_developed_parts') and (
+                    (asset_techs & HTTP_INTERNET_ACCESS_OK_TECHNOLOGIES and protocol in ('http', 'https'))
+                    or (asset_techs & FTP_INTERNET_ACCESS_OK_TECHNOLOGIES and protocol in ('ftp', 'ftps', 'sftp')))
+                return (is_internet_side_caller(assets_by_id.get(source) or {})
+                        and not link.get('vpn') and not tolerated
+                        and not technologies_by_id.get(source, set()) & MONITORING_TECHNOLOGIES)
             built_in_covers = (
-                max(ranks_by_id.get(str(asset_id), _asset_cia_ranks(asset_data))[:2]) >= 3
-                and any(is_internet_side_caller(assets_by_id.get(source) or {}) and not link.get('vpn')
-                        for source, link in incoming))
+                not asset_techs & LOAD_BALANCER_TECHNOLOGIES
+                and max(ranks_by_id.get(str(asset_id), _asset_cia_ranks(asset_data))[:2]) >= 3
+                and any(built_in_fires_on(source, link) for source, link in incoming))
             if not built_in_covers:
                 inject("Policy Exception: Direct Admin Access", "Admin Access Waiver")
 
@@ -647,9 +663,18 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
         if public_endpoint:
             inject("Dangling DNS Record and Subdomain Takeover", "Dangling DNS Risk")
 
+        # An asset that sets internet itself is left out of the derived set, so one that an
+        # internet-exposed edge component forwards to is added back here.
+        behind_an_edge = bool(asset_data.get('internet')) and any(
+            str(link.get('usage')).strip() == 'business'
+            and technologies_by_id.get(source, set()) & OPEN_PATH_FORWARDING_TECHNOLOGIES
+            and ((assets_by_id.get(source) or {}).get('internet') or source in exposed_ids)
+            for source, link in incoming)
+        receives_internet_traffic = public_endpoint or asset_is_internet_reachable or behind_an_edge
+
         # Network detection gap, on the public endpoint or an asset that internet traffic reaches,
         # since a sensor at the edge does not cover traffic to the application a few hops behind.
-        if public_endpoint or asset_is_internet_reachable:
+        if receives_internet_traffic:
             inject("Network Intrusion Detection and Traffic Anomaly Blind Spot", "Network IDS Blind Spot Risk")
 
         # Physical host hardening applies only to self-managed bare metal, since a cloud provider
@@ -665,12 +690,12 @@ def inject_risks(yaml_file_path, output_path='threagile_injected.yml', raa_file=
 
         # --- 6. INCIDENT-RESPONSE READINESS ---
 
-        # Containment disposition, on internet-reachable, exception-bearing, and CDS-interface
-        # assets, and on every asset in a mission-essential model. It reads the derived
-        # reachability rather than zone:dmz, since the likely compromise target is usually the
-        # application behind the edge.
+        # Containment disposition, on exception-bearing and CDS-interface assets, on every asset
+        # that receives internet traffic, and on every asset in a mission-essential model. It reads
+        # the derived reachability rather than zone:dmz, since the likely compromise target is
+        # usually the application behind the edge.
         if (model_is_mission_essential
-                or asset_is_internet_reachable
+                or receives_internet_traffic
                 or any(tag.startswith('exception:') for tag in tags)
                 or any(tag.startswith('cds:') for tag in tags)):
             inject("Undocumented Incident Containment Disposition", "Containment Disposition Gap Risk")
